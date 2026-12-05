@@ -37,10 +37,10 @@
 
 ## Slice 4: `:core:ui` y paquete `designsystem`
 > Rules: `core/ui/AGENTS.md` (copia de `presentation.AGENTS.md`).
-- [ ] `designsystem/{color,typography,theme,components}` con `AppTheme` mínimo, tokens de espaciado y forma.
-- [ ] `UiText`, `DataError.toUiText()` con `values/` y `values-es/`, `ObserveAsEvents`, `AccessibilityExtensions.kt`, `@FontScalePreviews`.
-- [ ] Tests de `DataError.toUiText()`.
-- [ ] **Verify**: `./gradlew :core:ui:testDebugUnitTest`. Commit.
+- [x] `designsystem/{color,typography,theme,components}` con `AppTheme` mínimo, tokens de espaciado y forma.
+- [x] `UiText`, `DataError.toUiText()` con `values/` y `values-es/`, `ObserveAsEvents`, `AccessibilityExtensions.kt`, `@FontScalePreviews`.
+- [x] Tests de `DataError.toUiText()`.
+- [x] **Verify**: `./gradlew :core:ui:testDebugUnitTest`. Commit.
 
 ## Slice 5: `:app` raíz de composición
 - [ ] `MisDocsSegurosApp` con `startKoin` (sin `workManagerFactory()`), `MainActivity`, `AppNavigationHost` (`NavDisplay` + decoradores) con `StartKey` provisional.
