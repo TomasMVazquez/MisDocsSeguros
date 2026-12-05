@@ -1,6 +1,6 @@
 # Feature Spec: HU-1 · Crear el proyecto con el General Framework IA
 
-- **Status**: `DRAFT`
+- **Status**: `APPROVED` (Toms, 2026-12-05)
 - **Slug**: `HU-1-bootstrap`
 - **Historia**: HU-1 (épica EP-1, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `build-logic`, `:core:domain`, `:core:data`, `:core:ui`, `:app`
@@ -110,27 +110,32 @@ Desviación del Prompt 1: **se omite `DataError.Network`** (ADR-0002, YAGNI). IN
 ## 6. Configuración del proyecto y versiones propuestas
 
 - **App Name**: MisDocsSeguros
-- **Application ID / paquete base**: `io.github.tomasmvazquez.misdocsseguros` ← **propuesta, confírmala** (no se puede cambiar tras publicar en la Play Store).
+- **Application ID / paquete base**: `com.applications.toms.misdocsseguros` (decisión de Toms, 2026-12-05).
 - **Propósito**: guardar, escanear y compartir con marca de agua documentos personales, cifrados y solo en el móvil.
 - **JDK 21** (toolchain; ya hay un JDK 21 en `~/.gradle/jdks`), `minSdk = 26`, `compileSdk`/`targetSdk` = última estable.
 
-Versiones **preliminares** (detectadas en la caché local de Gradle y el SDK instalado; se verificarán en fuentes oficiales antes de pedir la aprobación definitiva):
+Versiones verificadas el 2026-12-05 en fuentes oficiales (`maven-metadata.xml` de Google Maven y Maven Central, `services.gradle.org`, catálogo del SDK de Android, notas de versión de AGP, Kotlin y KSP). **Pendientes de aprobación (YELLOW).**
 
-| Componente | Propuesta preliminar |
-| --- | --- |
-| Gradle Wrapper | 9.6.0 |
-| Android Gradle Plugin | 9.5.1 |
-| Kotlin | 2.4.10 |
-| KSP | compatible con Kotlin 2.4.10 (a verificar) |
-| `compileSdk` / `targetSdk` | 36 (hay también `android-37.0` instalado: verificar si es estable) |
-| Compose BOM (+ Material 3) | 2026.09.00 |
-| Navigation 3 | a verificar |
-| Lifecycle (runtime-compose, viewmodel) | a verificar |
-| Koin BOM | a verificar |
-| Room | 2.8.5 (o la última estable) |
-| DataStore Preferences | a verificar |
-| Coroutines / JUnit / Turbine | a verificar |
-| ~~Retrofit, OkHttp, Kotlinx Serialization (red), WorkManager~~ | **excluidos (ADR-0002)** |
+| Componente | Versión | Nota |
+| --- | --- | --- |
+| Gradle Wrapper | 9.8.1 | La última es 9.9.3, pero Kotlin 2.5.0 solo garantiza hasta 9.8.1; AGP 9.5 exige ≥ 9.6.0 |
+| Android Gradle Plugin | 9.5.3 | Última estable; soporta hasta API 37 |
+| Kotlin (+ plugin Compose Compiler y Serialization) | 2.5.0 | Última estable. Su tabla oficial prueba AGP hasta 9.4.1: AGP 9.5.3 queda fuera del rango probado (riesgo bajo; alternativa: AGP 9.4.x) |
+| KSP | 2.3.15 | Exige KGP ≥ 2.2.10 y Gradle ≥ 8.13 |
+| `compileSdk` / `targetSdk` | 37 | API 37 estable (canal 0) e instalada; máximo de AGP 9.5 |
+| `minSdk` | 26 | Framework |
+| Compose BOM (+ Material 3) | 2026.12.00 | |
+| Navigation 3 (runtime, ui) | 1.2.2 | |
+| Lifecycle (runtime-compose, viewmodel-compose, viewmodel-navigation3) | 2.11.1 | |
+| Activity Compose | 1.13.0 | |
+| Core KTX | 1.19.1 | |
+| Koin BOM | 4.2.2 | |
+| Room | 2.8.5 | Solo en el convention plugin; sin `@Database` en HU-1 |
+| DataStore Preferences | 1.3.0 | |
+| Kotlinx Coroutines | 1.11.0 | |
+| Kotlinx Serialization (core, para `NavKey`) | 1.13.0 | |
+| JUnit 4 / Turbine | 4.13.2 / 1.2.1 | |
+| ~~Retrofit, OkHttp, Kotlinx Serialization JSON (red), WorkManager~~ | — | **Excluidos (ADR-0002)** |
 
 Kotlinx Serialization (plugin) sí se incluye, porque Navigation 3 usa `@Serializable` en las `NavKey`.
 
@@ -142,7 +147,7 @@ Kotlinx Serialization (plugin) sí se incluye, porque Navigation 3 usa `@Seriali
 | --- | --- | --- |
 | Rama `chore/bootstrap-architecture` | `feat/HU-1-bootstrap` | Instrucción de la historia |
 | Commit inicial en `main` | Todo se commitea en la rama; nada en `main` | Git ya existe; regla RED |
-| Proyecto Empty Activity de Android Studio previo | Se genera el Gradle Wrapper con la distribución 9.6.0 ya descargada y se crean los archivos a mano | El repo no tiene proyecto Android |
+| Proyecto Empty Activity de Android Studio previo | Se genera el Gradle Wrapper (versión aprobada en el apartado 6) y se crean los archivos a mano | El repo no tiene proyecto Android |
 | Slice 3 con red, Outbox y WorkManager | Sin red, Outbox ni WorkManager | ADR-0002 |
 | `DataError.Network` | Omitido | ADR-0002 |
 | ADR `0001-initial-architecture.md` | No se crea | Ya existe ADR-0001 |
@@ -150,6 +155,6 @@ Kotlinx Serialization (plugin) sí se incluye, porque Navigation 3 usa `@Seriali
 
 ## 8. Decisiones que necesito de ti
 
-1. ¿Apruebas el spec?
-2. ¿Paquete `io.github.tomasmvazquez.misdocsseguros` u otro?
-3. ¿Apruebas consultar en la red las versiones estables actuales para presentarte la tabla definitiva (que aprobarás aparte antes de tocar Gradle)?
+1. Spec aprobado (2026-12-05).
+2. Paquete: `com.applications.toms.misdocsseguros` (resuelto).
+3. Consulta de versiones en la red aprobada (2026-12-05); la tabla definitiva requiere aprobación aparte.
