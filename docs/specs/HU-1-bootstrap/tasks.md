@@ -13,15 +13,15 @@
 ---
 
 ## Slice 0: `.gitignore` y Gradle Wrapper
-- [ ] Crear `.gitignore` raíz: `**/build/`, `.gradle/`, `.kotlin/`, `.cxx/`, `.externalNativeBuild/`, `captures/`, `local.properties`, `.env`, `.env.*`, `*.jks`, `*.keystore`, `keystore.properties`, `.idea/`, `*.iml`, `.DS_Store`, `Thumbs.db`, `*.log`, `*.apk`, `*.aab`; sin ignorar `AGENTS.md`, `.agents/`, `docs/`, `build-logic/`, `gradle/wrapper/`, `**/schemas/`.
-- [ ] Generar Gradle Wrapper con la versión aprobada.
-- [ ] **Verify**: `git check-ignore` sobre `local.properties`, `x.jks`, `x.keystore`, `.env`, `keystore.properties`. Commit.
+- [x] Crear `.gitignore` raíz: `**/build/`, `.gradle/`, `.kotlin/`, `.cxx/`, `.externalNativeBuild/`, `captures/`, `local.properties`, `.env`, `.env.*`, `*.jks`, `*.keystore`, `keystore.properties`, `.idea/`, `*.iml`, `.DS_Store`, `Thumbs.db`, `*.log`, `*.apk`, `*.aab`; sin ignorar `AGENTS.md`, `.agents/`, `docs/`, `build-logic/`, `gradle/wrapper/`, `**/schemas/`.
+- [x] Generar Gradle Wrapper con la versión aprobada.
+- [x] **Verify**: `git check-ignore` sobre `local.properties`, `x.jks`, `x.keystore`, `.env`, `keystore.properties`. Commit.
 
 ## Slice 1: Build System
-- [ ] `gradle/libs.versions.toml` con las versiones aprobadas (sin red ni WorkManager).
-- [ ] `settings.gradle.kts` (`includeBuild("build-logic")`, `TYPESAFE_PROJECT_ACCESSORS`) y `build.gradle.kts` raíz.
-- [ ] `build-logic/convention` con `convention.kotlin.domain`, `convention.android.library`, `convention.android.compose`, `convention.android.room`, `convention.android.feature.data` (sin Retrofit/OkHttp/WorkManager), `convention.android.feature.presentation`, `convention.android.application`.
-- [ ] **Verify**: `./gradlew help`. Commit.
+- [x] `gradle/libs.versions.toml` con las versiones aprobadas (sin red ni WorkManager).
+- [x] `settings.gradle.kts` (`includeBuild("build-logic")`, `TYPESAFE_PROJECT_ACCESSORS`) y `build.gradle.kts` raíz.
+- [x] `build-logic/convention` con `convention.kotlin.domain`, `convention.android.library`, `convention.android.compose`, `convention.android.room`, `convention.android.feature.data` (sin Retrofit/OkHttp/WorkManager), `convention.android.feature.presentation`, `convention.android.application`.
+- [x] **Verify**: `./gradlew help`. Commit.
 
 ## Slice 2: `:core:domain`
 > Rules: `core/domain/AGENTS.md` (copia de `docs/templates/module-rules/domain.AGENTS.md`).
