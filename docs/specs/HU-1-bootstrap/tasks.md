@@ -25,9 +25,9 @@
 
 ## Slice 2: `:core:domain`
 > Rules: `core/domain/AGENTS.md` (copia de `docs/templates/module-rules/domain.AGENTS.md`).
-- [ ] `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local`, `AppDispatchers`.
-- [ ] Tests unitarios de los helpers de `Result`.
-- [ ] **Verify**: `./gradlew :core:domain:test`. Commit.
+- [x] `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local`, `AppDispatchers`.
+- [x] Tests unitarios de los helpers de `Result`.
+- [x] **Verify**: `./gradlew :core:domain:test`. Commit.
 
 ## Slice 3: `:core:data`
 > Rules: `core/data/AGENTS.md` (copia de `data.AGENTS.md`).
