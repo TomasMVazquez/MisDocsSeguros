@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_disk_full">No queda espacio suficiente en el móvil.</string>
+    <string name="error_corrupted">No se han podido leer los datos guardados.</string>
+    <string name="error_not_found">No se ha encontrado el documento.</string>
+    <string name="error_permission_denied">La app no tiene permiso para hacer esto.</string>
+    <string name="error_generic">Algo ha ido mal. Inténtalo de nuevo.</string>
+</resources>

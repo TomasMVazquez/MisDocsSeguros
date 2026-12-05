@@ -18,6 +18,8 @@
 
 General Framework IA v1.0 (ADR-0001): Kotlin, JDK 21, `minSdk 26`, Jetpack Compose + Material 3, MVI-Lite (ADR-0008), Navigation 3, Koin (Constructor DSL), Room, DataStore, arquitectura Onion Core + Feature.
 
+Paquete: `com.applications.toms.misdocsseguros` (applicationId y namespace de `:app`; los módulos usan `com.applications.toms.misdocsseguros.<módulo>`), según el paquete base de todos los proyectos Android de Toms.
+
 Ajustes al framework para esta app (todos con ADR):
 - Se omiten Retrofit, OkHttp, la tabla Outbox y la sincronización con WorkManager (ADR-0002).
 - Se añade el módulo `:core:security` (ADR-0003).
