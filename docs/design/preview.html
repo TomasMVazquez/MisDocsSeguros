@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MisDocsSeguros · Vista previa del sistema de diseño</title>
+<style>
+  :root { --ink:#1D1C18; --muted:#4A473E; --cream:#FBF8F1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Roboto, "Segoe UI", system-ui, sans-serif; background:#EFEBE1; color:var(--ink); }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; }
+  p.lead { color: var(--muted); margin: 0 0 8px; }
+  .status { display:inline-block; font-size:13px; padding:4px 10px; border-radius:999px; background:#F1E3C8; color:#2B2210; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .sw { border-radius: 16px; padding: 14px; min-height: 92px; display:flex; flex-direction:column; justify-content:space-between; font-size: 13px; }
+  .sw b { font-size: 14px; }
+  .row { display:flex; gap: 28px; flex-wrap: wrap; align-items:flex-start; }
+  .phone { width: 300px; height: 600px; border-radius: 36px; border: 10px solid #2a2a27; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .cap { font-size: 13px; color: var(--muted); margin-top: 8px; text-align:center; width:300px; }
+  .bar { height: 28px; }
+  .top { padding: 8px 16px 4px; display:flex; align-items:center; gap:10px; }
+  .top h3 { margin:0; font-size: 22px; font-weight: 500; }
+  .chips { display:flex; gap:8px; padding: 10px 16px; overflow:hidden; }
+  .chip { font-size: 13px; padding: 6px 12px; border-radius: 8px; white-space:nowrap; border:1px solid; }
+  .empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 0 28px; gap: 12px; }
+  .empty h4 { margin:0; font-size: 18px; font-weight:500; }
+  .empty p { margin:0; font-size: 14px; }
+  .btn { border:none; border-radius: 999px; padding: 12px 22px; font-size: 14px; font-weight: 500; }
+  .fab { position:absolute; right:16px; bottom:20px; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:28px; }
+  .doc { margin: 0 16px 10px; border-radius: 16px; padding: 12px; display:flex; gap:12px; align-items:center; }
+  .thumb { width:44px; height:56px; border-radius:8px; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; border-radius: 24px 24px 0 0; padding: 18px 18px 22px; display:flex; flex-direction:column; gap: 12px; }
+  .switch { display:flex; justify-content:space-between; align-items:center; font-size:15px; }
+  .tog { width:44px; height:26px; border-radius:999px; position:relative; }
+  .tog::after { content:""; position:absolute; right:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; }
+  .field { border-radius: 8px; padding: 10px 12px; font-size: 14px; border:1px solid; }
+  .check { display:flex; gap:10px; align-items:center; font-size:14px; }
+  .box { width:20px; height:20px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; }
+  .wm { position:relative; height: 150px; border-radius: 12px; overflow:hidden; background:#fff; border:1px solid #ddd; }
+  .wm .idcard { position:absolute; inset: 14px; border-radius:8px; background: linear-gradient(135deg,#dfe9f3,#f7f1e3); }
+  .wm .band { position:absolute; left:-20%; right:-20%; top: 52px; height: 42px; background: rgba(0,0,0,.55); transform: rotate(-14deg); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size: 12px; letter-spacing:.3px; }
+  .note { font-size: 13px; color: var(--muted); max-width: 760px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>MisDocsSeguros · Sistema de diseño</h1>
+  <p class="lead">Dirección «Cercana y familiar»: verde salvia, crema y formas redondeadas. Material 3, modo claro y oscuro.</p>
+  <span class="status">Borrador pendiente de aprobación</span>
+
+  <h2>Concepto de icono</h2>
+  <div class="row">
+    <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Concepto de icono: carpeta verde salvia con marca de verificación">
+      <rect width="120" height="120" rx="28" fill="#FBF8F1"/>
+      <path d="M22 40 a8 8 0 0 1 8-8 h20 l8 8 h32 a8 8 0 0 1 8 8 v34 a10 10 0 0 1-10 10 H32 a10 10 0 0 1-10-10z" fill="#3F6B50"/>
+      <path d="M22 50 h76 v32 a10 10 0 0 1-10 10 H32 a10 10 0 0 1-10-10z" fill="#5C8A6C"/>
+      <path d="M48 70 l8 8 l16-17" stroke="#F1E3C8" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Concepto de icono en modo oscuro">
+      <rect width="120" height="120" rx="28" fill="#141512"/>
+      <path d="M22 40 a8 8 0 0 1 8-8 h20 l8 8 h32 a8 8 0 0 1 8 8 v34 a10 10 0 0 1-10 10 H32 a10 10 0 0 1-10-10z" fill="#27503A"/>
+      <path d="M22 50 h76 v32 a10 10 0 0 1-10 10 H32 a10 10 0 0 1-10-10z" fill="#A6D1B3"/>
+      <path d="M48 70 l8 8 l16-17" stroke="#141512" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <p class="note">Carpeta de esquinas redondeadas con una marca de verificación: «tus documentos, en orden y a salvo». Es un concepto; el icono definitivo se produce en la iniciativa de publicación.</p>
+  </div>
+
+  <h2>Paleta · modo claro</h2>
+  <div class="grid">
+    <div class="sw" style="background:#3F6B50;color:#fff"><b>primary</b>#3F6B50</div>
+    <div class="sw" style="background:#CFE6D5;color:#0F2A1A"><b>primaryContainer</b>#CFE6D5</div>
+    <div class="sw" style="background:#6B5E46;color:#fff"><b>secondary</b>#6B5E46</div>
+    <div class="sw" style="background:#F1E3C8;color:#2B2210"><b>secondaryContainer</b>#F1E3C8</div>
+    <div class="sw" style="background:#FBF8F1;color:#1D1C18;border:1px solid #E6E2D6"><b>surface</b>#FBF8F1</div>
+    <div class="sw" style="background:#E6E2D6;color:#4A473E"><b>surfaceVariant</b>#E6E2D6</div>
+    <div class="sw" style="background:#B3261E;color:#fff"><b>error</b>#B3261E</div>
+  </div>
+
+  <h2>Paleta · modo oscuro</h2>
+  <div class="grid">
+    <div class="sw" style="background:#A6D1B3;color:#0F3720"><b>primary</b>#A6D1B3</div>
+    <div class="sw" style="background:#27503A;color:#CFE6D5"><b>primaryContainer</b>#27503A</div>
+    <div class="sw" style="background:#D7C6A6;color:#2B2210"><b>secondary</b>#D7C6A6</div>
+    <div class="sw" style="background:#4F4632;color:#F1E3C8"><b>secondaryContainer</b>#4F4632</div>
+    <div class="sw" style="background:#141512;color:#E6E2D9"><b>surface</b>#141512</div>
+    <div class="sw" style="background:#45473F;color:#C6C4B9"><b>surfaceVariant</b>#45473F</div>
+    <div class="sw" style="background:#F2B8B5;color:#601410"><b>error</b>#F2B8B5</div>
+  </div>
+  <p class="note">Contraste comprobado: todos los pares de texto superan 4,5:1 (WCAG AA); texto principal 16,1:1 en claro y 14,2:1 en oscuro.</p>
+
+  <h2>Pantallas de referencia</h2>
+  <div class="row">
+    <div>
+      <div class="phone" style="background:#FBF8F1;color:#1D1C18">
+        <div class="bar"></div>
+        <div class="top"><h3>MisDocsSeguros</h3></div>
+        <div class="chips">
+          <span class="chip" style="background:#CFE6D5;border-color:#CFE6D5;color:#0F2A1A">Todos</span>
+          <span class="chip" style="border-color:#7A776D;color:#4A473E">Identidad</span>
+          <span class="chip" style="border-color:#7A776D;color:#4A473E">Trabajo</span>
+          <span class="chip" style="border-color:#7A776D;color:#4A473E">Vehículo</span>
+        </div>
+        <div class="empty">
+          <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="44" fill="#CFE6D5"/><path d="M22 34 a6 6 0 0 1 6-6 h14 l6 6 h14 a6 6 0 0 1 6 6 v20 a6 6 0 0 1-6 6 H28 a6 6 0 0 1-6-6z" fill="#3F6B50"/></svg>
+          <h4>Aún no tienes documentos</h4>
+          <p style="color:#4A473E">Escanea o importa tu DNI, pasaporte o cualquier documento. Todo se guarda solo en este móvil.</p>
+          <button class="btn" style="background:#3F6B50;color:#fff">Añadir documento</button>
+        </div>
+        <div class="fab" style="background:#CFE6D5;color:#0F2A1A">+</div>
+      </div>
+      <div class="cap">Biblioteca vacía · modo claro (HU-2)</div>
+    </div>
+
+    <div>
+      <div class="phone" style="background:#141512;color:#E6E2D9">
+        <div class="bar"></div>
+        <div class="top"><h3>MisDocsSeguros</h3></div>
+        <div class="chips">
+          <span class="chip" style="background:#27503A;border-color:#27503A;color:#CFE6D5">Todos</span>
+          <span class="chip" style="border-color:#908F86;color:#C6C4B9">Identidad</span>
+          <span class="chip" style="border-color:#908F86;color:#C6C4B9">Trabajo</span>
+          <span class="chip" style="border-color:#908F86;color:#C6C4B9">Salud</span>
+        </div>
+        <div class="doc" style="background:#45473F"><div class="thumb" style="background:#4F4632"></div><div><div style="font-size:15px">DNI</div><div style="font-size:13px;color:#C6C4B9">Identidad · 5 dic 2026</div></div></div>
+        <div class="doc" style="background:#45473F"><div class="thumb" style="background:#27503A"></div><div><div style="font-size:15px">Nómina noviembre</div><div style="font-size:13px;color:#C6C4B9">Trabajo · 2 dic 2026</div></div></div>
+        <div class="doc" style="background:#45473F"><div class="thumb" style="background:#4F4632"></div><div><div style="font-size:15px">Carnet de conducir</div><div style="font-size:13px;color:#C6C4B9">Vehículo · 28 nov 2026</div></div></div>
+        <div class="fab" style="background:#27503A;color:#CFE6D5">+</div>
+      </div>
+      <div class="cap">Biblioteca con documentos · modo oscuro (datos de ejemplo)</div>
+    </div>
+
+    <div>
+      <div class="phone" style="background:#FBF8F1;color:#1D1C18">
+        <div class="bar"></div>
+        <div class="top"><h3 style="font-size:18px">DNI</h3></div>
+        <div class="sheet" style="background:#F4F0E6;box-shadow:0 -1px 0 #E6E2D6">
+          <div style="font-size:18px;font-weight:500">Compartir</div>
+          <div class="switch">Añadir marca de agua <span class="tog" style="background:#3F6B50"></span></div>
+          <div class="field" style="border-color:#7A776D;color:#1D1C18">Solo para alquiler del piso en Valencia</div>
+          <div class="check"><span class="box" style="background:#3F6B50">✓</span>Incluir fecha</div>
+          <div class="wm"><div class="idcard"></div><div class="band">SOLO PARA ALQUILER DEL PISO EN VALENCIA · 05/12/2026</div></div>
+          <button class="btn" style="background:#3F6B50;color:#fff">Compartir copia</button>
+        </div>
+      </div>
+      <div class="cap">Compartir con marca de agua opcional (INI-5)</div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

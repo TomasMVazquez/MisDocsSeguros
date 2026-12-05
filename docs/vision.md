@@ -1,0 +1,26 @@
+# Visión de producto: MisDocsSeguros
+
+- Problema: los documentos personales sensibles (DNI, pasaporte, carnet de conducir, nóminas, contratos y similares) están dispersos entre la galería de fotos y Drive, y para pasarlos a PDF hace falta otra aplicación. Compartirlos expone una copia limpia que podría reutilizarse para otro fin.
+- Cliente objetivo: primero el propio autor y su familia (cada persona con su propia app, uso personal); después, cualquier usuario de Android a través de la Play Store.
+- Alternativas actuales: fotos sueltas en la galería, carpetas en Google Drive y apps de terceros para convertir fotos a PDF.
+- Propuesta de valor: todos tus documentos personales en un solo lugar, ordenados, protegidos y listos para compartir de forma segura con marca de agua.
+- Modelo de negocio: gratuita en la Play Store; el objetivo no es generar ingresos sino utilidad y alcance.
+- Objetivos:
+  - OBJ-1 Estabilidad: ≥ 99,5 % de sesiones sin crashes (actual: n/a, app nueva).
+  - OBJ-2 Adopción: entre 50 y 100 descargas en los primeros 6 meses tras el lanzamiento (actual: 0).
+  - OBJ-3 Alcance: maximizar el alcance en la Play Store con una estrategia de marketing (métrica y objetivo PENDIENTES; se definirán tras OBJ-2).
+- Métrica principal (north star): sesiones sin crashes ≥ 99,5 % (la app tiene que funcionar sin fallos antes de crecer).
+- Hipótesis críticas (propuestas del consultor, a validar):
+  - H1: centralizar los documentos ahorra tiempo frente a buscarlos en galería y Drive. Validar: que la familia la use en vez de la galería durante 2–4 semanas.
+  - H2: la marca de agua al compartir es un motivo diferencial para elegir la app. Validar: uso real de la función de compartir y comentarios en la Play Store.
+  - H3: el almacenamiento solo local es aceptable para los usuarios. Validar: peticiones de copia en la nube en reseñas y feedback.
+  - Riesgo: al ser documentos sensibles, un fallo de seguridad o pérdida del móvil afecta directamente al usuario; por eso el bloqueo con huella o PIN va en el MVP.
+- Alcance del MVP:
+  - Organizar los documentos personales.
+  - Escanear con la cámara y convertir a PDF.
+  - Compartir con marca de agua (capa con un mensaje que indica el fin específico del envío).
+  - Bloqueo de la app con huella o PIN.
+  - Almacenamiento solo local en el dispositivo.
+- Fuera de alcance (segunda fase): sincronización o copia de seguridad en la nube.
+- Nombre: MisDocsSeguros. Verificación (2026-12-05): no se encontró ninguna app con ese nombre en búsquedas web de Google Play y App Store. Nombres cercanos del ámbito de seguros (pólizas): "MISeguros", "Mis Seguros". Pendiente: comprobación final en la Play Console al registrar la app.
+- Decisión: GO — aprobada por Toms el 2026-12-05.

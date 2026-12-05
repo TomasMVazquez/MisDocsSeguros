@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MisDocsSeguros · Diagramas de arquitectura</title>
+<style>body{margin:0;font-family:Roboto,"Segoe UI",system-ui,sans-serif;background:#FBF8F1;color:#1D1C18}main{max-width:1000px;margin:0 auto;padding:32px 20px 64px}h1{font-size:26px;margin:0 0 6px}p{color:#4A473E}h2{font-size:18px;margin:36px 0 12px}section{background:#fff;border:1px solid #E6E2D6;border-radius:16px;padding:8px 20px 20px;margin-top:20px;overflow-x:auto}</style>
+</head><body><main><h1>MisDocsSeguros · Diagramas de arquitectura</h1><p>Sprint 0 · fuente: docs/architecture.md · patrón MVI-Lite (ADR-0008)</p><section><h2>D1 · Módulos y dependencias</h2><pre class="mermaid">graph TD
+  app[&quot;:app&quot;]
+  lock[&quot;:feature:lock&quot;]
+  library[&quot;:feature:library&quot;]
+  scanner[&quot;:feature:scanner&quot;]
+  share[&quot;:feature:share&quot;]
+  ui[&quot;:core:ui&quot;]
+  data[&quot;:core:data&quot;]
+  security[&quot;:core:security&quot;]
+  domain[&quot;:core:domain&quot;]
+  app --&gt; lock &amp; library &amp; scanner &amp; share
+  app --&gt; ui &amp; data &amp; security
+  lock --&gt; ui &amp; security &amp; domain
+  library --&gt; ui &amp; data &amp; domain
+  scanner --&gt; ui &amp; data &amp; domain
+  share --&gt; ui &amp; domain
+  share --&gt; library
+  data --&gt; security &amp; domain
+  security --&gt; domain
+  ui --&gt; domain
+</pre></section><section><h2>D2 · Flujo de datos por capas (ejemplo: biblioteca)</h2><pre class="mermaid">graph LR
+  subgraph presentation[&quot;presentation&quot;]
+    S[&quot;LibraryScreen&quot;] -- &quot;UiAction&quot; --&gt; VM[&quot;LibraryViewModel&quot;]
+    VM -- &quot;StateFlow UiState&quot; --&gt; S
+    VM -- &quot;UiEffect&quot; --&gt; S
+  end
+  subgraph domainLayer[&quot;domain&quot;]
+    UC[&quot;ObserveDocumentsUseCase / SaveDocumentUseCase&quot;]
+    RI[&quot;DocumentRepository (interfaz)&quot;]
+  end
+  subgraph dataLayer[&quot;data&quot;]
+    RImpl[&quot;DocumentRepositoryImpl&quot;]
+    DAO[&quot;DocumentDao (Room + SQLCipher)&quot;]
+    FS[&quot;EncryptedFileStore&quot;]
+  end
+  VM --&gt; UC --&gt; RI
+  RImpl -. implementa .-&gt; RI
+  RImpl --&gt; DAO
+  RImpl --&gt; FS
+  FS --&gt; KS[&quot;KeystoreCipher (:core:security)&quot;]
+</pre></section><section><h2>D3 · Secuencia: desbloquear la app</h2><pre class="mermaid">sequenceDiagram
+  actor U as Usuario
+  participant LS as LockScreen
+  participant VM as LockViewModel
+  participant BP as BiometricPrompt (sistema)
+  participant KS as Keystore
+  participant DB as Base de datos cifrada
+  U-&gt;&gt;LS: Abre la app o vuelve de segundo plano
+  LS-&gt;&gt;VM: UiAction.OnUnlockClick
+  VM--&gt;&gt;LS: UiEffect.ShowBiometricPrompt
+  LS-&gt;&gt;BP: Mostrar diálogo (huella o PIN del móvil)
+  BP--&gt;&gt;LS: Autenticación correcta
+  LS-&gt;&gt;VM: UiAction.OnAuthenticated
+  VM-&gt;&gt;KS: Obtener la clave de la base de datos
+  KS--&gt;&gt;VM: Clave disponible
+  VM-&gt;&gt;DB: Abrir con la clave
+  VM--&gt;&gt;LS: UiEffect.NavigateToLibrary
+  Note over BP,LS: Si falla o se cancela, se queda en la pantalla de bloqueo
+</pre></section><section><h2>D4 · Secuencia: guardar un documento escaneado y cifrado</h2><pre class="mermaid">sequenceDiagram
+  actor U as Usuario
+  participant SC as ScannerScreen
+  participant ML as ML Kit Document Scanner
+  participant VM as ScannerViewModel
+  participant UC as SaveDocumentUseCase
+  participant R as DocumentRepository
+  participant FS as EncryptedFileStore
+  participant DB as Room (SQLCipher)
+  U-&gt;&gt;SC: Pulsa «Escanear»
+  SC-&gt;&gt;ML: Abrir escáner
+  ML--&gt;&gt;SC: PDF temporal (páginas recortadas)
+  U-&gt;&gt;SC: Escribe nombre y elige categoría
+  SC-&gt;&gt;VM: UiAction.OnSaveClick
+  VM-&gt;&gt;UC: Guardar(nombre, categoría, PDF temporal)
+  UC-&gt;&gt;R: save(...)
+  R-&gt;&gt;FS: Cifrar y guardar PDF y miniatura (AES-256-GCM)
+  FS--&gt;&gt;R: Rutas cifradas
+  R-&gt;&gt;DB: Insertar metadatos
+  R--&gt;&gt;UC: Result.Success
+  UC--&gt;&gt;VM: Result.Success
+  VM-&gt;&gt;VM: Borrar el PDF temporal
+  VM--&gt;&gt;SC: UiEffect.NavigateBack y mensaje «Documento guardado»
+</pre></section></main>
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true,theme:"base",themeVariables:{primaryColor:"#CFE6D5",primaryTextColor:"#0F2A1A",primaryBorderColor:"#3F6B50",lineColor:"#6B5E46",secondaryColor:"#F1E3C8",tertiaryColor:"#FBF8F1",fontFamily:"Roboto, Segoe UI, sans-serif"}});</script></body></html>
