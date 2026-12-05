@@ -8,7 +8,7 @@
 ## Pre-Flight Gate
 - [x] `spec.md` status is `APPROVED` by developer (Toms, 2026-12-05).
 - [x] Paquete `com.applications.toms.misdocsseguros` decidido.
-- [ ] Tabla de versiones de `spec.md` §6 aprobada (YELLOW). **Hasta entonces no se toca ningún archivo de Gradle** (criterio 4).
+- [x] Tabla de versiones de `spec.md` §6 aprobada (YELLOW) por Toms el 2026-12-05.
 
 ---
 

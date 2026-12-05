@@ -114,7 +114,7 @@ Desviación del Prompt 1: **se omite `DataError.Network`** (ADR-0002, YAGNI). IN
 - **Propósito**: guardar, escanear y compartir con marca de agua documentos personales, cifrados y solo en el móvil.
 - **JDK 21** (toolchain; ya hay un JDK 21 en `~/.gradle/jdks`), `minSdk = 26`, `compileSdk`/`targetSdk` = última estable.
 
-Versiones verificadas el 2026-12-05 en fuentes oficiales (`maven-metadata.xml` de Google Maven y Maven Central, `services.gradle.org`, catálogo del SDK de Android, notas de versión de AGP, Kotlin y KSP). **Pendientes de aprobación (YELLOW).**
+Versiones verificadas el 2026-12-05 en fuentes oficiales (`maven-metadata.xml` de Google Maven y Maven Central, `services.gradle.org`, catálogo del SDK de Android, notas de versión de AGP, Kotlin y KSP). **Aprobadas por Toms el 2026-12-05 (YELLOW).**
 
 | Componente | Versión | Nota |
 | --- | --- | --- |
