@@ -22,7 +22,7 @@
 | Módulos del núcleo y `:app` existen y compilan | Cumplido |
 | Las pruebas unitarias pasan | Cumplido (19/19) |
 | `.gitignore` sin secretos, keystores ni `local.properties` | Cumplido |
-| Android Studio sincroniza sin errores ni pasos extra y ejecuta y depura «app» | Simulado con el JDK de Android Studio e instalación en el emulador. **Toms lo confirma al abrir el proyecto en Android Studio** |
+| Android Studio sincroniza sin errores ni pasos extra y ejecuta y depura «app» | Cumplido: Toms confirmó el 2026-12-05 que en Android Studio compila y se ejecuta correctamente |
 | `applicationId` y `namespace` = `com.applications.toms.misdocsseguros` | Cumplido en `app/build.gradle.kts` |
 | Sin tocar Gradle antes de aprobar las versiones | Cumplido: el primer commit con archivos de Gradle (`a4f9459`) es posterior a la aprobación |
 
