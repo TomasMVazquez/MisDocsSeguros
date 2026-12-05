@@ -31,9 +31,9 @@
 
 ## Slice 3: `:core:data`
 > Rules: `core/data/AGENTS.md` (copia de `data.AGENTS.md`).
-- [ ] `ErrorReporter` (solo `Log`, sin PII), `safeLocalCall`, `DefaultAppDispatchers`, helper DataStore, `FileStorage`, `coreDataModule`.
-- [ ] Tests de `safeLocalCall` (incluido relanzar `CancellationException`) y `FileStorage`.
-- [ ] **Verify**: `./gradlew :core:data:testDebugUnitTest`. Commit.
+- [x] `ErrorReporter` (solo `Log`, sin PII), `safeLocalCall`, `DefaultAppDispatchers`, helper DataStore, `FileStorage`, `coreDataModule`.
+- [x] Tests de `safeLocalCall` (incluido relanzar `CancellationException`) y `FileStorage`.
+- [x] **Verify**: `./gradlew :core:data:testDebugUnitTest`. Commit.
 
 ## Slice 4: `:core:ui` y paquete `designsystem`
 > Rules: `core/ui/AGENTS.md` (copia de `presentation.AGENTS.md`).
