@@ -1,0 +1,236 @@
+---
+name: android-compose-ui
+description: >-
+  Jetpack Compose UI architecture and performance rules for Native Android —
+  strict MaterialTheme token usage (:core:ui), stability & recomposition skipping,
+  state ownership, side effects, LazyColumn keys, draw/layout-phase animations,
+  Modifier factories, Slot APIs, TextField UDF, and multi-state/font-scale previews.
+  Trigger on phrases like "composable", "MaterialTheme", "recomposition",
+  "LaunchedEffect", "Modifier", "LazyColumn", "preview", "animation", "design system",
+  "stability", "graphicsLayer", "slot API", or "Compose performance".
+---
+
+# Native Android Jetpack Compose UI Standards
+
+## 1. Core Principle: Dumb UI + Strict `MaterialTheme`
+
+1. **Zero Business Logic in Compose**: Composables render `UiState` and forward `UiAction`s — nothing more. All state derivation and domain orchestration live in `ViewModel`s and `UseCase`s.
+2. **100% `MaterialTheme` Construction (`:core:ui`)**:
+   - Colors: `MaterialTheme.colorScheme.*` ONLY (never hardcode `Color(0xFF...)` or `Color.Red` inside `:feature:*:presentation`).
+   - Typography: `MaterialTheme.typography.*` ONLY (never hardcode raw `fontSize = 14.sp` in feature screens).
+   - Shapes & Spacing: `MaterialTheme.shapes.*` and `MaterialTheme.spacing.*` tokens exposed from `:core:ui`.
+3. **Accessibility First**: Always pair this skill with `.agents/skills/compose-accessibility/SKILL.md` for non-truncated text scaling, TalkBack semantics, and `48.dp` touch targets.
+
+---
+
+## 2. Stability & Recomposition
+
+Strong skipping mode is active by default in Kotlin 2.x Compose Compiler.
+- Annotate a `UiState` or `*Ui` data class with `@Stable` or `@Immutable` **when** it holds fields the compiler treats as potentially unstable (`List`, `Set`, `Map`, or interfaces such as `UiText`).
+- When all properties are primitives, `String`, or already-stable classes, no annotation is needed:
+
+```kotlin
+// Needs @Stable / @Immutable — holds List<NoteUi> and UiText interface
+@Immutable
+data class NoteListUiState(
+    val notes: List<NoteUi> = emptyList(),
+    val error: UiText? = null,
+    val isLoading: Boolean = false
+)
+
+// No annotation needed — primitives and Strings only
+data class NoteDetailUiState(
+    val title: String = "",
+    val body: String = "",
+    val isSaving: Boolean = false
+)
+```
+
+---
+
+## 3. State Ownership & `derivedStateOf`
+
+- **Application & Screen State**: Owned exclusively by the `ViewModel`'s `StateFlow` and observed in `*Route` via `collectAsStateWithLifecycle()`. Never store domain or form state in `remember` / `rememberSaveable` inside composables.
+- **Compose-Internal Widget State**: Only UI-scroll/gesture controllers (`LazyListState`, `PagerState`, `ScrollState`, `SnackbarHostState`) use `remember*` inside composables.
+- Reserve `derivedStateOf` strictly for high-frequency Compose widget state (such as scroll offsets) driving boolean thresholds:
+
+```kotlin
+val lazyListState = rememberLazyListState()
+val showScrollToTop by remember {
+    derivedStateOf { lazyListState.firstVisibleItemIndex > 5 }
+}
+```
+
+---
+
+## 4. Side Effects
+
+Prefer handling behavior via `ViewModel.onAction(...)` over composable side effects. When an Android UI/lifecycle bridge genuinely has no `ViewModel` equivalent, isolate it into a dedicated small helper composable:
+
+```kotlin
+@Composable
+fun ObserveLifecycle(onStart: () -> Unit, onStop: () -> Unit) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> onStart()
+                Lifecycle.Event.ON_STOP -> onStop()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+}
+```
+
+**CompositionLocal Rule**: Never define custom `CompositionLocal`s inside `:feature:*:presentation` modules. Only `:core:ui`'s `AppTheme` defines design-system tokens (e.g., `LocalAppSpacing`).
+
+---
+
+## 5. Lazy Layouts
+
+Always provide stable `key`s (and `contentType` when mixing heterogeneous item types) on `LazyColumn` / `LazyRow` items with unique IDs:
+
+```kotlin
+LazyColumn(
+    contentPadding = PaddingValues(MaterialTheme.spacing.medium),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
+) {
+    items(
+        items = state.notes,
+        key = { it.id }
+    ) { note ->
+        NoteCard(
+            note = note,
+            onClick = { onAction(NoteListUiAction.OnNoteClick(note.id)) }
+        )
+    }
+}
+```
+
+---
+
+## 6. Recomposition-Free Animations & Deferred Reads
+
+Animate in the **layout or draw phase** instead of triggering per-frame composition:
+- **`Modifier.graphicsLayer { ... }`** for alpha, scale, rotation, and translation.
+- **Lambda-based `Modifier.offset { ... }`** for positional changes.
+- **Pass state providers `() -> T`** rather than raw values into animated helpers to defer reads past composition:
+
+```kotlin
+// Good — reads animated float inside draw phase only (zero recomposition)
+val alpha by animateFloatAsState(
+    targetValue = if (state.isVisible) 1f else 0f,
+    label = "card_alpha"
+)
+Box(modifier = Modifier.graphicsLayer { this.alpha = alpha })
+
+// Good — deferred lambda read in layout phase
+fun Modifier.animatedOffset(offsetProvider: () -> IntOffset): Modifier =
+    offset { offsetProvider() }
+```
+
+---
+
+## 7. Modifier Extensions
+
+Write plain `Modifier` factory chains or `Modifier.Node` implementations. Avoid `@Composable fun Modifier.*` extensions:
+
+```kotlin
+fun Modifier.cardContainer(
+    containerColor: Color,
+    shape: Shape
+): Modifier = clip(shape).background(containerColor, shape)
+```
+
+---
+
+## 8. Design System (`:core:ui` → `designsystem` Package) & Slot APIs
+
+Inside `:core:ui`, organize all design-system tokens and reusable UI primitives under the **`designsystem` package** (`<basePackage>.core.ui.designsystem` — written without a hyphen so Kotlin `package`/`import` declarations remain clean and backtick-free):
+
+```text
+core/ui/src/main/kotlin/<basePackage>/core/ui/
+├── designsystem/
+│   ├── color/          # Palette constants & Light/Dark Material 3 ColorSchemes
+│   ├── typography/     # Font families & Material 3 Typography definitions
+│   ├── theme/          # AppTheme, Shapes, AppSpacing (MaterialTheme.spacing)
+│   └── components/     # Reusable stateless Compose components (cards, buttons, inputs, bars)
+├── accessibility/      # AccessibilityExtensions.kt
+├── preview/            # @FontScalePreviews
+├── ObserveAsEvents.kt
+└── UiText.kt
+```
+
+- Use **Slot APIs** (`@Composable () -> Unit`) in `core.ui.designsystem.components` for components wrapping flexible layouts; prefer explicit **typed data parameters** in `:feature:*:presentation` composables for readability:
+
+```kotlin
+package com.app.core.ui.designsystem.components
+
+// :core:ui (designsystem.components) — flexible Slot API
+@Composable
+fun AppSectionCard(
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
+    ) {
+        Column(modifier = Modifier.padding(MaterialTheme.spacing.medium)) {
+            header()
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+            content()
+        }
+    }
+}
+```
+
+---
+
+## 9. TextField Unidirectional Flow
+
+Keep text state in the `ViewModel` (`UiState`) and dispatch an action on change:
+
+```kotlin
+OutlinedTextField(
+    value = state.title,
+    onValueChange = { onAction(NoteEditorUiAction.OnTitleChange(it)) },
+    label = { Text(text = stringResource(R.string.label_note_title)) },
+    isError = state.titleError != null,
+    supportingText = state.titleError?.let { error -> { Text(text = error.asString()) } },
+    modifier = Modifier.fillMaxWidth()
+)
+```
+
+---
+
+## 10. Previews (`@PreviewLightDark` & `@FontScalePreviews`)
+
+Every stateless `*Screen` MUST include realistic previews wrapped in `AppTheme` (`Content`, `Empty`/`Error`, Light/Dark, and large font scale):
+
+```kotlin
+@PreviewLightDark
+@FontScalePreviews
+@Composable
+private fun NoteListScreenPreview() {
+    AppTheme {
+        NoteListScreen(
+            state = NoteListUiState(
+                notes = listOf(
+                    NoteUi("1", "Architecture review notes", "Nov 29"),
+                    NoteUi("2", "Offline sync conflict checklist", "Nov 28")
+                )
+            ),
+            onAction = {}
+        )
+    }
+}
+```

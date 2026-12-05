@@ -1,0 +1,84 @@
+# Build Logic & Dependency Governance (`build-logic/AGENTS.md`)
+
+> **Permission Reminder**: Editing any file inside `build-logic/`, root `build.gradle.kts`, `settings.gradle.kts`, or `gradle/libs.versions.toml` is a **YELLOW-zone action**—always ask explicit developer approval before writing changes.
+
+---
+
+## 1. Core Principles
+
+1. **Single Version Source of Truth**: Every dependency, BOM, and Gradle plugin coordinate MUST reside in `gradle/libs.versions.toml`. Hardcoded version strings or raw `"group:artifact:version"` literals inside module `build.gradle.kts` files are strictly forbidden.
+2. **Thin Feature Gradle Scripts**: Feature modules apply preconfigured convention plugins from `build-logic` and declare only module-to-module project dependencies (`implementation(projects.feature.tasks.domain)`). Feature `build.gradle.kts` files MUST stay under 25 lines.
+3. **Enable Typesafe Project Accessors**: Keep `enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` active in `settings.gradle.kts`.
+
+---
+
+## 2. Standard Convention Plugins (`build-logic`)
+
+Maintain the following convention plugins so every Onion module inherits identical SDK targets (`minSdk = 26`, and `compileSdk` / `targetSdk` set to the **latest stable Android SDK available** in `gradle/libs.versions.toml`), Kotlin compiler options (`JvmTarget.JVM_21`), **Java 21 LTS** toolchain (`JavaVersion.VERSION_21` / `jvmToolchain(21)`), and test runners:
+
+| Plugin ID | Applied To | Configures |
+| :--- | :--- | :--- |
+| `convention.kotlin.domain` | `:core:domain`, `:feature:*:domain` | Pure `org.jetbrains.kotlin.jvm` library (no Android plugin!), `jvmToolchain(21)`, `kotlinx-coroutines-core`, JUnit + `kotlinx-coroutines-test`. Enforces zero `android.*` classpath access. |
+| `convention.android.library` | `:core:data`, shared Android libs | `com.android.library`, `minSdk = 26`, `compileSdk = latest stable`, `JavaVersion.VERSION_21` & `JvmTarget.JVM_21`, consumer ProGuard rules, unit test defaults. |
+| `convention.android.compose` | `:core:ui` | Composes `convention.android.library` + Compose Compiler plugin + Compose BOM + Material 3 + UI Tooling Preview (`debugImplementation` for UI Tooling). |
+| `convention.android.room` | `:core:data`, `:feature:*:data` | KSP plugin + `room-runtime` + `room-ktx` + `room-compiler` + `room { schemaDirectory("$projectDir/schemas") }`. |
+| `convention.android.feature.data` | `:feature:*:data` | Composes `convention.android.library` + Kotlinx Serialization + Koin core/android + WorkManager + Retrofit/OkHttp bundles + `:core:domain` & `:core:data`. |
+| `convention.android.feature.presentation` | `:feature:*:presentation` | Composes `convention.android.compose` + Lifecycle Runtime Compose + ViewModel + Navigation 3 + Koin Compose ViewModel + `:core:domain` & `:core:ui`. |
+| `convention.android.application` | `:app` | `com.android.application`, `targetSdk = latest stable`, R8 full mode for release builds, packaging exclusions, Koin + Navigation 3 host wiring. |
+
+---
+
+## 3. Canonical Feature `build.gradle.kts` Blueprints
+
+### `:feature:tasks:domain/build.gradle.kts`
+```kotlin
+plugins {
+    alias(libs.plugins.convention.kotlin.domain)
+}
+
+dependencies {
+    api(projects.core.domain)
+}
+```
+
+### `:feature:tasks:data/build.gradle.kts`
+```kotlin
+plugins {
+    alias(libs.plugins.convention.android.feature.data)
+    alias(libs.plugins.convention.android.room)
+}
+
+android {
+    namespace = "com.app.feature.tasks.data"
+}
+
+dependencies {
+    implementation(projects.feature.tasks.domain)
+}
+```
+
+### `:feature:tasks:presentation/build.gradle.kts`
+```kotlin
+plugins {
+    alias(libs.plugins.convention.android.feature.presentation)
+}
+
+android {
+    namespace = "com.app.feature.tasks.presentation"
+}
+
+dependencies {
+    implementation(projects.feature.tasks.domain)
+}
+```
+
+---
+
+## 4. Safe Dependency & Android SDK Update Rules
+
+1. **Aligned Ecosystem Matrix**: Never bump Kotlin, KSP, AGP, Compose BOM, Room, or Navigation 3 in isolation without verifying cross-version compatibility (especially `kotlin` ↔ `ksp` version alignment).
+2. **Prefer BOMs Where Official**: Use `compose-bom`, `koin-bom`, and `okhttp-bom` via `platform(...)` in convention plugins so artifacts within a family never drift out of sync.
+3. **Post-Change Verification**: After developer approval and updating `libs.versions.toml` or `build-logic`:
+   - Run `./gradlew help` to validate Gradle sync and convention plugin compilation.
+   - Run `./gradlew testDebugUnitTest` across all modules to verify Koin `verify()` and unit test suites pass.
+   - Document major architectural or library migrations in `docs/adr/`.
