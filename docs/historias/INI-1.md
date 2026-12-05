@@ -12,6 +12,8 @@ Criterios de aceptación:
 - Dado un proyecto Android vacío en GitHub\MisDocsSeguros, cuando se ejecuta el prompt de bootstrap del framework, entonces existen los módulos del núcleo y :app y el proyecto compila.
 - Dado el proyecto creado, cuando se ejecutan las pruebas unitarias, entonces todas pasan.
 - Dado el repositorio, cuando se revisa .gitignore, entonces no se versionan secretos, keystores ni local.properties.
+- Dado el proyecto creado, cuando lo abro con Android Studio, entonces sincroniza sin errores ni pasos extra y puedo ejecutar y depurar la configuración «app» en un emulador o dispositivo.
+- Dado el proyecto creado, cuando se revisa, entonces el applicationId y el namespace son com.applications.toms.misdocsseguros.
 - Dado que el bootstrap propone versiones de librerías (zona YELLOW), cuando aún no hay aprobación, entonces no se modifica ningún archivo de Gradle.
 Estimación: 3 puntos · Diseño: no aplica · Datos de prueba: no aplica
 Nota: dividida el 2026-12-05 para que quepa en un sprint de 1 semana (4 puntos); los ajustes de arquitectura pasan a HU-8.

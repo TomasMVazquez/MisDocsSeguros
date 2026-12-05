@@ -17,9 +17,18 @@ El repositorio solo contiene documentación. Hay que crear el proyecto Android M
 - [ ] Dado un proyecto Android vacío en GitHub\MisDocsSeguros, cuando se ejecuta el prompt de bootstrap del framework, entonces existen los módulos del núcleo y :app y el proyecto compila.
 - [ ] Dado el proyecto creado, cuando se ejecutan las pruebas unitarias, entonces todas pasan.
 - [ ] Dado el repositorio, cuando se revisa .gitignore, entonces no se versionan secretos, keystores ni local.properties.
+- [ ] Dado el proyecto creado, cuando lo abro con Android Studio, entonces sincroniza sin errores ni pasos extra y puedo ejecutar y depurar la configuración «app» en un emulador o dispositivo.
+- [ ] Dado el proyecto creado, cuando se revisa, entonces el applicationId y el namespace son com.applications.toms.misdocsseguros.
 - [ ] Dado que el bootstrap propone versiones de librerías (zona YELLOW), cuando aún no hay aprobación, entonces no se modifica ningún archivo de Gradle.
 
-Verificación: `./gradlew testDebugUnitTest assembleDebug` en verde; `git status` / `git check-ignore` confirman que `local.properties`, `*.jks`, `*.keystore`, `.env*` y `keystore.properties` quedan ignorados; el historial de la rama muestra que el primer commit con archivos de Gradle es posterior a tu aprobación de versiones.
+Criterios 4 y 5 añadidos a HU-1 el 2026-12-05 a petición de Toms, con el spec ya aprobado.
+
+Verificación:
+- `./gradlew testDebugUnitTest assembleDebug` en verde.
+- `git check-ignore` confirma que `local.properties`, `*.jks`, `*.keystore`, `.env*` y `keystore.properties` quedan ignorados.
+- Android Studio: el agente simula la sincronización ejecutando Gradle con el JDK que trae Android Studio (`jbr`) y sin `local.properties`, que Android Studio crea solo al abrir el proyecto. Si hay un emulador o dispositivo conectado, instala la app con `installDebug` y la abre. Abrir, sincronizar y depurar en Android Studio lo confirma Toms al revisar el pull request.
+- `:app` declara `namespace` y `applicationId` = `com.applications.toms.misdocsseguros`. Los módulos del núcleo usan subpaquetes (`com.applications.toms.misdocsseguros.core.domain`, `.core.data`, `.core.ui`), porque Android exige un namespace distinto por módulo.
+- El historial de la rama muestra que el primer commit con archivos de Gradle es posterior a la aprobación de versiones.
 
 ### Explicit Non-Goals (YAGNI)
 - **Capa de red y sincronización** (ADR-0002): no se crean Retrofit, OkHttp, Kotlinx Serialization para red, `safeApiCall`, `SyncStatus`, `SyncOutboxEntity`, WorkManager ni `enqueueUniqueSync`. El convention plugin `convention.android.feature.data` se crea sin esos bundles. Tampoco se declara el permiso `INTERNET`.
