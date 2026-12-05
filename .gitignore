@@ -1,0 +1,33 @@
+# Build & tool caches
+**/build/
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+
+# Secrets & local machine configs (RED zone)
+local.properties
+.env
+.env.*
+*.jks
+*.keystore
+keystore.properties
+
+# IDE & OS noise
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+*.apk
+*.aab
+
+# Always tracked
+!AGENTS.md
+!**/AGENTS.md
+!.agents/
+!docs/
+!build-logic/
+!gradle/wrapper/
+!**/schemas/
