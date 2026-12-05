@@ -43,10 +43,10 @@
 - [x] **Verify**: `./gradlew :core:ui:testDebugUnitTest`. Commit.
 
 ## Slice 5: `:app` raíz de composición
-- [ ] `MisDocsSegurosApp` con `startKoin` (sin `workManagerFactory()`), `MainActivity`, `AppNavigationHost` (`NavDisplay` + decoradores) con `StartKey` provisional.
-- [ ] Manifiesto sin permisos; `app_name` en recursos.
-- [ ] `KoinGraphVerificationTest` con `verify()`.
-- [ ] **Verify**: `./gradlew testDebugUnitTest assembleDebug`. Commit.
+- [x] `MisDocsSegurosApp` con `startKoin` (sin `workManagerFactory()`), `MainActivity`, `AppNavigationHost` (`NavDisplay` + decoradores) con `StartKey` provisional.
+- [x] Manifiesto sin permisos; `app_name` en recursos.
+- [x] `KoinGraphVerificationTest` con `verify()`.
+- [x] **Verify**: `./gradlew testDebugUnitTest assembleDebug`. Commit.
 
 ## Cierre y QA
 - [ ] Auditoría Reviewer/QA de 8 puertas (`.agents/skills/multi-agent-workflow/SKILL.md`).

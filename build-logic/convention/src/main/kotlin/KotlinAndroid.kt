@@ -13,7 +13,11 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     val jvm = libs.version("jvmTarget")
     commonExtension.apply {
-        compileSdk = libs.version("compileSdk").toInt()
+        compileSdk {
+            version = release(libs.version("compileSdk").toInt()) {
+                minorApiLevel = libs.version("compileSdkMinor").toInt()
+            }
+        }
         defaultConfig.minSdk = libs.version("minSdk").toInt()
         compileOptions.sourceCompatibility = JavaVersion.toVersion(jvm)
         compileOptions.targetCompatibility = JavaVersion.toVersion(jvm)

@@ -4,6 +4,7 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.15"
 compileSdk = "37"
+compileSdkMinor = "2" # Compose BOM 2026.12.00 needs 37.1+; approved by Toms 2026-12-05
 targetSdk = "37"
 minSdk = "26"
 jvmTarget = "21"

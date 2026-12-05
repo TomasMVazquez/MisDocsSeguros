@@ -131,7 +131,7 @@ Versiones verificadas el 2026-12-05 en fuentes oficiales (`maven-metadata.xml` d
 | Android Gradle Plugin | 9.5.3 | Última estable; soporta hasta API 37 |
 | Kotlin (+ plugin Compose Compiler y Serialization) | 2.5.0 | Última estable. Su tabla oficial prueba AGP hasta 9.4.1: AGP 9.5.3 queda fuera del rango probado (riesgo bajo; alternativa: AGP 9.4.x) |
 | KSP | 2.3.15 | Exige KGP ≥ 2.2.10 y Gradle ≥ 8.13 |
-| `compileSdk` / `targetSdk` | 37 | API 37 estable (canal 0) e instalada; máximo de AGP 9.5 |
+| `compileSdk` / `targetSdk` | 37.2 / 37 | API 37 estable (canal 0); máximo de AGP 9.5. `compileSdk` pasó de 37.0 a 37.2 el 2026-12-05 (aprobado por Toms) porque Compose BOM 2026.12.00 exige 37.1 o superior |
 | `minSdk` | 26 | Framework |
 | Compose BOM (+ Material 3) | 2026.12.00 | |
 | Navigation 3 (runtime, ui) | 1.2.2 | |
