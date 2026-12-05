@@ -51,4 +51,4 @@
 ## Cierre y QA
 - [x] Auditoría Reviewer/QA de 8 puertas (`.agents/skills/multi-agent-workflow/SKILL.md`).
 - [x] Actualizar `docs/context/PROJECT_STATE.md` y marcar `spec.md` como `IMPLEMENTED`.
-- [ ] Pedir aprobación para `git push` y abrir el pull request contra `main` citando HU-1.
+- [x] Push aprobado por Toms; pull request #1 contra `main`: https://github.com/TomasMVazquez/MisDocsSeguros/pull/1
