@@ -1,6 +1,6 @@
 # Feature Spec: HU-1 · Crear el proyecto con el General Framework IA
 
-- **Status**: `APPROVED` (Toms, 2026-12-05)
+- **Status**: `IMPLEMENTED` (aprobado por Toms el 2026-12-05)
 - **Slug**: `HU-1-bootstrap`
 - **Historia**: HU-1 (épica EP-1, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `build-logic`, `:core:domain`, `:core:data`, `:core:ui`, `:app`

@@ -6,11 +6,14 @@
 
 ## 1. Project Snapshot
 
-- **App Name**: `<Your App Name>`
-- **Package Root**: `com.app`
-- **SDK Baseline**: JDK 21 LTS | `minSdk = 26` | `compileSdk = latest stable available` | `targetSdk = latest stable available`
-- **Architecture**: Core + Feature Onion Architecture | Mandatory `UseCase` Mediation | MVI-Lite | Local-First (Room SSOT + Outbox + WorkManager)
-- **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose, Material 3 (`MaterialTheme`), Navigation 3, Room, Jetpack DataStore, File Storage, Retrofit + OkHttp + Kotlinx Serialization
+- **App Name**: `MisDocsSeguros`
+- **Package Root / Application ID**: `com.applications.toms.misdocsseguros`
+- **Purpose**: guardar, escanear y compartir con marca de agua documentos personales, cifrados y solo en el móvil (`docs/vision.md`).
+- **SDK Baseline**: JDK 21 LTS (toolchain) | `minSdk = 26` | `compileSdk = 37.2` | `targetSdk = 37`
+- **Build**: Gradle 9.8.1 | AGP 9.5.3 (built-in Kotlin) | Kotlin 2.5.0 | KSP 2.3.15 — versions in `gradle/libs.versions.toml`, approved 2026-12-05
+- **Architecture**: Core + Feature Onion | Mandatory `UseCase` Mediation | MVI-Lite (ADR-0008) | Local-only: Room SSOT + DataStore + Files, **no network, Outbox or WorkManager** (ADR-0002)
+- **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
+- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is resolved from `~/.gradle/jdks`).
 
 ---
 
@@ -18,10 +21,12 @@
 
 | Module | Type | Responsibility | Status |
 | :--- | :--- | :--- | :--- |
-| `:app` | Application | Root Koin graph, Navigation 3 `NavDisplay`, `WorkManager` init | Planned / Active |
-| `:core:domain` | Pure Kotlin | `Result<D, E>`, `Error`, `DataError`, `AppDispatchers` | Planned / Active |
-| `:core:data` | Android Lib | Retrofit/OkHttp builders, Room DB + `SyncOutboxEntity`, DataStore, File I/O, `safeApiCall` | Planned / Active |
-| `:core:ui` | Compose Lib | `designsystem` package (`components`, `color`, `theme`, `typography`), `UiText`, `ObserveAsEvents`, a11y helpers | Planned / Active |
+| `build-logic` | Included build | 7 convention plugins (`convention.kotlin.domain`, `.android.library`, `.android.compose`, `.android.room`, `.android.feature.data` without network, `.android.feature.presentation`, `.android.application`) | Active (HU-1) |
+| `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` with provisional `StartKey`, `KoinGraphVerificationTest` | Active (HU-1) |
+| `:core:domain` | Pure Kotlin | `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local` (no `Network`, ADR-0002), `AppDispatchers` | Active (HU-1) |
+| `:core:data` | Android Lib | `safeLocalCall`, `ErrorReporter` (Logcat only, no PII), `DefaultAppDispatchers`, `FileStorage` (relative paths under `filesDir`), Preferences DataStore, `coreDataModule` | Active (HU-1) |
+| `:core:ui` | Compose Lib | `designsystem` (`color`, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `UiText`, `DataError.toUiText()` (en + es), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews` | Active (HU-1) |
+| `:core:security` | Android Lib | Keystore, cipher, DB key, `BiometricPrompt` (ADR-0003) | Planned (HU-8 / INI-2) |
 
 *(Add `:feature:<name>:{domain,data,presentation}` rows as features are created.)*
 
@@ -31,20 +36,33 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| *(None yet)* | — | — | — | Start via SDD playbook |
+| *(None)* | — | — | — | Next: HU-3 (sprint 2) |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
-- *(None yet)*
+- **HU-1-bootstrap** (2026-12-05): `docs/specs/HU-1-bootstrap/` — project bootstrap with the General Framework IA. Review: `docs/specs/HU-1-bootstrap/review.md`.
 
 ### Accepted ADRs
-- **Baseline Framework (v1.0)**: Core + Feature Onion Architecture, mandatory UseCases, Koin Constructor DSL, MVI-Lite, Navigation 3, Local-First Outbox Sync.
+- ADR-0001 Base técnica: General Framework IA
+- ADR-0002 Sin capa de red ni sincronización en el MVP
+- ADR-0003 Cifrado local con Android Keystore y SQLCipher
+- ADR-0004 Desbloqueo con huella y credencial del dispositivo
+- ADR-0005 Escaneo con ML Kit Document Scanner
+- ADR-0006 PDF y marca de agua con APIs de la plataforma
+- ADR-0007 FLAG_SECURE y sin copia de seguridad del sistema
+- ADR-0008 Patrón de presentación MVI-Lite
 
 ---
 
 ## 5. Known Tech Debt & Open Follow-Ups
 
-- *(Record deferred edge cases, performance audits, or upcoming migrations here so context is never lost between sessions.)*
+- **JDK toolchain repositories** (YELLOW): Gradle warns that JDK 21 is auto-provisioned without toolchain repositories; other machines/CI without JDK 21 will fail and Gradle 10 makes it an error. Proposed fix: `org.gradle.toolchains.foojay-resolver-convention` in `settings.gradle.kts` — do it in HU-3 (CI).
+- **Window theme**: `@android:style/Theme.Material.Light.NoActionBar` flashes light in dark mode before Compose draws — fix in HU-5.
+- **Design system**: `AppTheme` uses Material 3 baseline colors/typography; HU-5 applies `docs/design/design-system.md`.
+- **Provisional start screen** (`StartKey` / `StartScreen` in `:app`): replaced by HU-2.
+- **HU-8**: `:core:security`, `allowBackup="false"`, data extraction rules, D1 dependency check.
+- **App icon**: INI-6.
+- `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.

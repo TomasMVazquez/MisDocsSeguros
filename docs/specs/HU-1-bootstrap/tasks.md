@@ -49,6 +49,6 @@
 - [x] **Verify**: `./gradlew testDebugUnitTest assembleDebug`. Commit.
 
 ## Cierre y QA
-- [ ] Auditoría Reviewer/QA de 8 puertas (`.agents/skills/multi-agent-workflow/SKILL.md`).
-- [ ] Actualizar `docs/context/PROJECT_STATE.md` y marcar `spec.md` como `IMPLEMENTED`.
+- [x] Auditoría Reviewer/QA de 8 puertas (`.agents/skills/multi-agent-workflow/SKILL.md`).
+- [x] Actualizar `docs/context/PROJECT_STATE.md` y marcar `spec.md` como `IMPLEMENTED`.
 - [ ] Pedir aprobación para `git push` y abrir el pull request contra `main` citando HU-1.

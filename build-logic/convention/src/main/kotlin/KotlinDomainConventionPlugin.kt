@@ -12,7 +12,8 @@ class KotlinDomainConventionPlugin : Plugin<Project> {
             jvmToolchain(libs.version("jvmTarget").toInt())
         }
         dependencies {
-            add("implementation", libs.library("kotlinx-coroutines-core"))
+            // api: AppDispatchers exposes CoroutineDispatcher and UseCases return Flow.
+            add("api", libs.library("kotlinx-coroutines-core"))
             add("testImplementation", libs.library("junit"))
             add("testImplementation", libs.library("kotlinx-coroutines-test"))
             add("testImplementation", libs.library("turbine"))
