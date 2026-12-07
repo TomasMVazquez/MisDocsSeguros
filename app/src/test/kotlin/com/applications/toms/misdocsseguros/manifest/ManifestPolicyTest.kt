@@ -10,7 +10,7 @@ import org.w3c.dom.Element
 
 /**
  * Guards the privacy decisions of ADR-0002 (no network) and ADR-0007 (no backup) in the
- * source manifest of :app. Gradle runs JVM unit tests with the module directory as working dir.
+ * source manifest of :app, and the window theme of HU-5 (no light flash in dark mode). Gradle runs JVM unit tests with the module directory as working dir.
  */
 class ManifestPolicyTest {
 
@@ -54,6 +54,23 @@ class ManifestPolicyTest {
 
         assertEquals(allDomains, rules.excludedWholeDomains())
         assertTrue(rules.childElements("include").isEmpty())
+    }
+
+    @Test
+    fun `window theme follows the system mode with the design surface color`() {
+        val application = parse("src/main/AndroidManifest.xml").elements("application").single()
+        assertEquals("@style/Theme.MisDocsSeguros", application.getAttributeNS(androidNs, "theme"))
+
+        mapOf("values" to "#FBF8F1", "values-night" to "#141512").forEach { (dir, surface) ->
+            val color = parse("src/main/res/$dir/colors.xml").elements("color")
+                .single { it.getAttribute("name") == "window_background" }
+            assertEquals("$dir window_background", surface, color.textContent.trim())
+
+            val style = parse("src/main/res/$dir/themes.xml").elements("style")
+                .single { it.getAttribute("name") == "Theme.MisDocsSeguros" }
+            val items = style.childElements("item").associate { it.getAttribute("name") to it.textContent.trim() }
+            assertEquals("$dir windowBackground", "@color/window_background", items["android:windowBackground"])
+        }
     }
 
     private fun parse(path: String): Document =

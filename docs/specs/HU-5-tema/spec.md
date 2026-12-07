@@ -1,6 +1,6 @@
 # Feature Spec: HU-5 · Tema visual claro y oscuro
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobado por Toms el 2026-12-07)
 - **Slug**: `HU-5-tema`
 - **Historia**: HU-5 (épica EP-3, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:core:ui` (designsystem), `:app` (manifiesto y recursos del tema de ventana)
