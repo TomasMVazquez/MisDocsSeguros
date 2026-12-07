@@ -7,6 +7,11 @@ pluginManagement {
     }
 }
 
+plugins {
+    // Downloads JDK 21 (toolchain) from foojay when the machine/CI lacks it (HU-3).
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
