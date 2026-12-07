@@ -13,9 +13,9 @@
 - **Build**: Gradle 9.8.1 | AGP 9.5.3 (built-in Kotlin) | Kotlin 2.5.0 | KSP 2.3.15 — versions in `gradle/libs.versions.toml`, approved 2026-12-05
 - **Architecture**: Core + Feature Onion | Mandatory `UseCase` Mediation | MVI-Lite (ADR-0008) | Local-only: Room SSOT + DataStore + Files, **no network, Outbox or WorkManager** (ADR-0002)
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
-- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
-- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3 and HU-8 done; next HU-9 → HU-5. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
+- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8 and HU-9 done; next HU-5. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
 
 ---
 
@@ -38,13 +38,14 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| *(None)* | — | — | — | Next: HU-9 (sprint 2) |
+| *(None)* | — | — | — | Next: HU-5 (sprint 2) |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-9-daemon-jvm** (2026-12-07): `docs/specs/HU-9-daemon-jvm/` — Gradle Daemon JVM criteria: `gradle/gradle-daemon-jvm.properties` (JDK 21 + foojay URLs) so Android Studio, terminal and CI share one daemon; README explains `updateDaemonJvm`.
 - **HU-8-ajustes-arquitectura** (2026-12-07): `docs/specs/HU-8-ajustes-arquitectura/` — `:core:security` module, `allowBackup="false"`, data extraction rules, D1 dependencies (PR #6).
 - **HU-3-ci** (2026-12-07): `docs/specs/HU-3-ci/` — GitHub Actions CI (`ci.yml`) + foojay toolchain resolver; ruleset «CI obligatoria» on `develop` and `main` requires PR + green `Test, Lint & Assemble Debug`.
 - **HU-1-bootstrap** (2026-12-05): `docs/specs/HU-1-bootstrap/` — project bootstrap with the General Framework IA. Review: `docs/specs/HU-1-bootstrap/review.md`.

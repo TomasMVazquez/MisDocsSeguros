@@ -1,6 +1,6 @@
 # Feature Spec: HU-9 · JDK del daemon de Gradle definido en el proyecto
 
-- **Status**: `APPROVED` (aprobado por Toms el 2026-12-07)
+- **Status**: `IMPLEMENTED` (aprobado por Toms el 2026-12-07)
 - **Slug**: `HU-9-daemon-jvm`
 - **Target Modules**: ninguno de producción. Toca `gradle/gradle-daemon-jvm.properties` (nuevo), `README.md`
 - **Last Updated**: `2026-12-07`
