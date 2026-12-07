@@ -26,7 +26,7 @@
 | `:core:domain` | Pure Kotlin | `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local` (no `Network`, ADR-0002), `AppDispatchers` | Active (HU-1) |
 | `:core:data` | Android Lib | `safeLocalCall`, `ErrorReporter` (Logcat only, no PII), `DefaultAppDispatchers`, `FileStorage` (relative paths under `filesDir`), Preferences DataStore, `coreDataModule` | Active (HU-1) |
 | `:core:ui` | Compose Lib | `designsystem` (`color`, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `UiText`, `DataError.toUiText()` (en + es), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews` | Active (HU-1) |
-| `:core:security` | Android Lib | Keystore, cipher, DB key, `BiometricPrompt` (ADR-0003) | Planned (HU-8 / INI-2) |
+| `:core:security` | Android Lib | Keystore, cipher, DB key, `BiometricPrompt` (ADR-0003). HU-8: empty module + `coreSecurityModule`; `:core:data` and `:app` depend on it (D1) | Created (HU-8); implementation in INI-2 |
 
 *(Add `:feature:<name>:{domain,data,presentation}` rows as features are created.)*
 
@@ -36,7 +36,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| *(None)* | — | — | — | Next: HU-8 |
+| `HU-8-ajustes-arquitectura` | `docs/specs/HU-8-ajustes-arquitectura/spec.md` | `docs/specs/HU-8-ajustes-arquitectura/tasks.md` | Slices 1–2 done; local build OK (Toms, 2026-12-07), CI pending | PR #6 |
 
 ---
 
@@ -64,6 +64,7 @@
 - **Window theme**: `@android:style/Theme.Material.Light.NoActionBar` flashes light in dark mode before Compose draws — fix in HU-5.
 - **Design system**: `AppTheme` uses Material 3 baseline colors/typography; HU-5 applies `docs/design/design-system.md`.
 - **Provisional start screen** (`StartKey` / `StartScreen` in `:app`): replaced by HU-2.
-- **HU-8**: `:core:security`, `allowBackup="false"`, data extraction rules, D1 dependency check.
+- **HU-8** (in flight): `:core:security`, `allowBackup="false"`, data extraction rules, D1 dependency check.
+- **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.
