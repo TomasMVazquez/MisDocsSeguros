@@ -1,6 +1,6 @@
 # Sprint 2: MisDocsSeguros
 
-- Estado: EN CURSO desde el lunes 2026-12-07 (adelantado: estaba previsto del 14 al 20 dic; decisión de Toms, 2026-12-07)
+- Estado: ALCANCE COMPLETO el 2026-12-07 (empezó ese mismo día, adelantado desde el 14 dic). Se cierra al fusionar el PR `sprint/02 → develop`; retrospectiva pendiente con Toms.
 - Fechas: lunes 2026-12-07 a domingo 2026-12-13
 - Duración: 1 semana
 - Capacidad: 4 h por semana
@@ -20,7 +20,7 @@ Orden de trabajo: HU-8 → HU-9 → HU-5.
 | HU-8 · Aplicar los ajustes de arquitectura al proyecto | 2 | HECHA: PR #6 fusionado en develop el 2026-12-07 |
 | HU-9 · JDK del daemon de Gradle definido en el proyecto | 1 | HECHA: PR #10 fusionado en `sprint/02` el 2026-12-07 |
 | HU-5 · Tema visual claro y oscuro | 2 | HECHA: PR #9 fusionado en `sprint/02` el 2026-12-07 |
-| **Total** | **8** (5 hechos + 3 pendientes) | |
+| **Total** | **8** (8 hechos) | |
 
 - HU-3 se hizo entre el cierre del sprint 1 y el inicio de este sprint. Desde hoy rige la regla de abajo: se contabiliza en el sprint 2 y no se repite.
 - **Capacidad:** al planificar quedaban 5 puntos pendientes frente a una velocidad de 4; con HU-8 fusionada el mismo día quedan 3. Se mantiene el alcance por decisión de Toms. Si no entra todo, HU-5 (la última) vuelve al backlog y se replanifica en la planning del sprint 3; no se termina entre sprints.
@@ -66,3 +66,20 @@ Con el sprint 2 adelantado, la base técnica (19 puntos) termina en el sprint 4.
 ## Tablero (Trello «MisDocsSeguros»)
 
 El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Estado: HU-3 y HU-8 en «Hecho»; HU-5 en «Hecho»; HU-9 en «En revisión (PR)» hasta fusionar el PR #10.
+
+## Review (2026-12-07)
+
+| Historia | Puntos | Resultado |
+| --- | --- | --- |
+| HU-3 · Integración continua | 3 | HECHA: PR #5 en develop |
+| HU-8 · Ajustes de arquitectura | 2 | HECHA: PR #6 en develop |
+| HU-5 · Tema claro y oscuro | 2 | HECHA: PR #9 en `sprint/02`, verificada en local y a mano por Toms |
+| HU-9 · JDK del daemon de Gradle | 1 | HECHA: PR #10 en `sprint/02`, compilación local verificada por Toms |
+
+- Objetivo del sprint: cumplido.
+- Velocidad real: 8 puntos (5 de ellos el mismo día de inicio). Es muy superior a los 4 planificados: revisar en la retrospectiva si 1 punto ≈ 1 h sigue valiendo y si se apuntaron las horas reales.
+- Integración: HU-5 y HU-9 llegan a develop con el PR `sprint/02 → develop`, el primero con el flujo de ramas por sprint; la CI corre en ese PR.
+
+## Retrospectiva
+
+Pendiente con Toms (10 minutos). Al terminarla, el sprint queda CERRADO; el siguiente trabajo empieza por la planning del sprint 3.

@@ -15,7 +15,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
-- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8, HU-5 and HU-9 done (sprint scope complete). Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
+- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8, HU-5 and HU-9 done (sprint scope complete); closes when `sprint/02 → develop` merges, retro pending. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
 
 ---
 
@@ -38,14 +38,15 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `HU-5-tema` | `docs/specs/HU-5-tema/spec.md` | `docs/specs/HU-5-tema/tasks.md` | Done: verified by Toms, PR #9 merged into `sprint/02` (2026-12-07) | Move to Completed Specs at sprint close |
-| `HU-9-daemon-jvm` | `docs/specs/HU-9-daemon-jvm/spec.md` | — (1 generated file + README) | Done: local build verified by Toms, PR #10 into `sprint/02` (2026-12-07). `gradle/gradle-daemon-jvm.properties` pins the daemon to JDK 21 | Move to Completed Specs at sprint close |
+| *(None)* | — | — | — | Next: sprint 3 planning (HU-6, HU-2) |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-9-daemon-jvm** (2026-12-07): `docs/specs/HU-9-daemon-jvm/` — `gradle/gradle-daemon-jvm.properties` pins the Gradle daemon to JDK 21 (PR #10, via `sprint/02`).
+- **HU-5-tema** (2026-12-07): `docs/specs/HU-5-tema/` — light/dark theme with the approved palette, no startup flash (PR #9, via `sprint/02`).
 - **HU-8-ajustes-arquitectura** (2026-12-07): `docs/specs/HU-8-ajustes-arquitectura/` — `:core:security` module, `allowBackup="false"`, data extraction rules, D1 dependencies (PR #6).
 - **HU-3-ci** (2026-12-07): `docs/specs/HU-3-ci/` — GitHub Actions CI (`ci.yml`) + foojay toolchain resolver; ruleset «CI obligatoria» on `develop` and `main` requires PR + green `Test, Lint & Assemble Debug`.
 - **HU-1-bootstrap** (2026-12-05): `docs/specs/HU-1-bootstrap/` — project bootstrap with the General Framework IA. Review: `docs/specs/HU-1-bootstrap/review.md`.
