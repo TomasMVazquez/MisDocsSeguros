@@ -15,14 +15,14 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
-- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8, HU-5 and HU-9 done (sprint scope complete); closes when `sprint/02 → develop` merges, retro pending. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
+- **Active sprint**: none. Sprint 2 (`docs/sprints/sprint-02.md`) CLOSED on 2026-12-07: HU-3, HU-8, HU-5 and HU-9 done, merged into develop (PR #11), sprint QA and retro done. Next: sprint 3 planning (HU-6, HU-2). Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/NN`; one `sprint/NN → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · Desarrollo, cierre del sprint 2 (`sprint/02`).
-  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado (2026-12-07).
-  - QA del sprint (momento b) sobre `sprint/02`: regresión ligera hecha el 2026-12-07 con CI en verde (PR #11, 247419a), sin defectos; pendiente solo de HU-9 TC-2 y TC-3.
+  - Fase actual: Fase 3 · Desarrollo, sin sprint en curso; toca la planning del sprint 3 (Scrum Master).
+  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07).
+  - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: comprobaciones manuales de HU-9 TC-2 y TC-3 (Toms), retrospectiva y Trello.
+  - Pendiente: planning del sprint 3 (crear `docs/sprints/sprint-03.md` y la rama `sprint/03` desde develop).
 
 ---
 
