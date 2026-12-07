@@ -21,7 +21,7 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 ## Requisitos
 
 - Android Studio (versión estable más reciente) y JDK 21 (toolchain de Gradle).
-- Desde terminal: `ANDROID_HOME` definido y un `JAVA_HOME` con JDK 17 o superior. Android Studio crea `local.properties` al sincronizar por primera vez.
+- Desde terminal: `ANDROID_HOME` definido y un `JAVA_HOME` con JDK 17 o superior (solo arranca el wrapper; el daemon usa el JDK 21 del proyecto, ver abajo). Android Studio crea `local.properties` al sincronizar por primera vez.
 - Dispositivo o emulador con Android 8.0 (API 26) o superior y Google Play services (para el escáner).
 
 ## Compilar y ejecutar
@@ -42,6 +42,14 @@ En cada pull request y cada push a `develop` y `main`, GitHub Actions ([`ci.yml`
 ```
 
 Si falta el JDK 21, Gradle lo descarga solo (plugin `foojay-resolver-convention`).
+
+### JDK del daemon de Gradle
+
+El proyecto fija el JDK con el que corre el daemon de Gradle (*Daemon JVM criteria*) en [`gradle/gradle-daemon-jvm.properties`](gradle/gradle-daemon-jvm.properties): JDK 21, con URLs de descarga para cada sistema. Así Android Studio, la terminal y la CI usan el mismo JDK y comparten daemon (evita los errores de caché de Kotlin por daemons con JDK distintos). Si la máquina no tiene un JDK 21, Gradle lo descarga.
+
+- **Android Studio**: en *Settings → Build, Execution, Deployment → Build Tools → Gradle*, «Gradle JDK» debe ser *Daemon JVM criteria*.
+- **Cambiar de versión**: no edites el archivo a mano. Ejecuta `./gradlew updateDaemonJvm --jvm-version=<N>`, comprueba el build y versiona el archivo generado.
+- **Comprobar**: `./gradlew --status` debe mostrar un solo daemon activo tras sincronizar el IDE y compilar desde la terminal.
 
 ## Estructura
 

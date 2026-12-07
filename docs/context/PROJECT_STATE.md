@@ -13,9 +13,9 @@
 - **Build**: Gradle 9.8.1 | AGP 9.5.3 (built-in Kotlin) | Kotlin 2.5.0 | KSP 2.3.15 — versions in `gradle/libs.versions.toml`, approved 2026-12-05
 - **Architecture**: Core + Feature Onion | Mandatory `UseCase` Mediation | MVI-Lite (ADR-0008) | Local-only: Room SSOT + DataStore + Files, **no network, Outbox or WorkManager** (ADR-0002)
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
-- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
-- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3 and HU-8 done; next HU-9 → HU-5. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
+- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8, HU-5 and HU-9 done (sprint scope complete). Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
 
 ---
 
@@ -39,6 +39,7 @@
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `HU-5-tema` | `docs/specs/HU-5-tema/spec.md` | `docs/specs/HU-5-tema/tasks.md` | Done: verified by Toms, PR #9 merged into `sprint/02` (2026-12-07) | Move to Completed Specs at sprint close |
+| `HU-9-daemon-jvm` | `docs/specs/HU-9-daemon-jvm/spec.md` | — (1 generated file + README) | Done: local build verified by Toms, PR #10 into `sprint/02` (2026-12-07). `gradle/gradle-daemon-jvm.properties` pins the daemon to JDK 21 | Move to Completed Specs at sprint close |
 
 ---
 

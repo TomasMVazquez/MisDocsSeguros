@@ -18,7 +18,7 @@ Orden de trabajo: HU-8 → HU-9 → HU-5.
 | --- | --- | --- |
 | HU-3 · Integración continua | 3 | HECHA: PR #5 fusionado en develop el 2026-12-07 |
 | HU-8 · Aplicar los ajustes de arquitectura al proyecto | 2 | HECHA: PR #6 fusionado en develop el 2026-12-07 |
-| HU-9 · JDK del daemon de Gradle definido en el proyecto | 1 | Lista (DOR) |
+| HU-9 · JDK del daemon de Gradle definido en el proyecto | 1 | HECHA: PR #10 fusionado en `sprint/02` el 2026-12-07 |
 | HU-5 · Tema visual claro y oscuro | 2 | HECHA: PR #9 fusionado en `sprint/02` el 2026-12-07 |
 | **Total** | **8** (5 hechos + 3 pendientes) | |
 
@@ -65,4 +65,4 @@ Con el sprint 2 adelantado, la base técnica (19 puntos) termina en el sprint 4.
 
 ## Tablero (Trello «MisDocsSeguros»)
 
-El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Estado: HU-3 y HU-8 en «Hecho»; HU-9 y HU-5 arriba de «Listo (DOR)».
+El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Estado: HU-3 y HU-8 en «Hecho»; HU-5 en «Hecho»; HU-9 en «En revisión (PR)» hasta fusionar el PR #10.
