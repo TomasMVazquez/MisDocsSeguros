@@ -36,13 +36,14 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `HU-3-ci` | `docs/specs/HU-3-ci/spec.md` | `docs/specs/HU-3-ci/tasks.md` | Slices 1–3 hechos; falta verificar en CI y proteger ramas | Spec pendiente de aprobación |
+| *(None)* | — | — | — | Next: HU-8 |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-3-ci** (2026-12-07): `docs/specs/HU-3-ci/` — GitHub Actions CI (`ci.yml`) + foojay toolchain resolver; ruleset «CI obligatoria» on `develop` and `main` requires PR + green `Test, Lint & Assemble Debug`.
 - **HU-1-bootstrap** (2026-12-05): `docs/specs/HU-1-bootstrap/` — project bootstrap with the General Framework IA. Review: `docs/specs/HU-1-bootstrap/review.md`.
 
 ### Accepted ADRs
@@ -59,7 +60,7 @@
 
 ## 5. Known Tech Debt & Open Follow-Ups
 
-- **JDK toolchain repositories**: fixed in HU-3 with `foojay-resolver-convention` 1.0.0 in both `settings.gradle.kts` files (pending verification).
+- **JDK toolchain repositories**: fixed in HU-3 with `foojay-resolver-convention` 1.0.0 in both `settings.gradle.kts` files (CI green on PR #5).
 - **Window theme**: `@android:style/Theme.Material.Light.NoActionBar` flashes light in dark mode before Compose draws — fix in HU-5.
 - **Design system**: `AppTheme` uses Material 3 baseline colors/typography; HU-5 applies `docs/design/design-system.md`.
 - **Provisional start screen** (`StartKey` / `StartScreen` in `:app`): replaced by HU-2.

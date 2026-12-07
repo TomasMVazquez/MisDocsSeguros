@@ -1,6 +1,6 @@
 # Feature Spec: HU-3 · Integración continua
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `IMPLEMENTED` (aprobado por Toms el 2026-12-07)
 - **Slug**: `HU-3-ci`
 - **Target Modules**: ninguno de producción. Toca `.github/workflows/`, `settings.gradle.kts`, `build-logic/settings.gradle.kts`, `README.md`
 - **Last Updated**: `2026-12-07`
@@ -12,9 +12,9 @@
 Hoy las pruebas y el lint solo se ejecutan si alguien se acuerda de lanzarlos en local. Queremos que GitHub Actions los ejecute en cada pull request para no fusionar código roto. Además, el JDK 21 del toolchain solo se resuelve si ya está en `~/.gradle/jdks` (deuda de HU-1, `review.md` hallazgo 2).
 
 ### Acceptance Criteria (de `docs/historias/INI-1.md`)
-- [ ] Dado un pull request en GitHub, cuando se abre o se actualiza, entonces GitHub Actions compila, ejecuta las pruebas unitarias y el lint.
-- [ ] Dado que alguna comprobación falla, cuando intento fusionar, entonces la fusión queda bloqueada (regla de protección de `develop` y `main` que exige el check `Test, Lint & Assemble Debug`).
-- [ ] Existe un comando local documentado en el README que ejecuta las mismas comprobaciones.
+- [x] Dado un pull request en GitHub, cuando se abre o se actualiza, entonces GitHub Actions compila, ejecuta las pruebas unitarias y el lint.
+- [x] Dado que alguna comprobación falla, cuando intento fusionar, entonces la fusión queda bloqueada (regla de protección de `develop` y `main` que exige el check `Test, Lint & Assemble Debug`).
+- [x] Existe un comando local documentado en el README que ejecuta las mismas comprobaciones.
 
 ### Explicit Non-Goals (YAGNI)
 - `cd-release.yml`, firma, secretos y subida a Play: se harán con la primera publicación (INI-6).
@@ -24,9 +24,9 @@ Hoy las pruebas y el lint solo se ejecutan si alguien se acuerda de lanzarlos en
 
 ## 2. YELLOW-Zone Approvals Required
 
-- [ ] `.github/workflows/ci.yml` nuevo (según `.agents/skills/android-ci-cd-github-actions/SKILL.md` §4).
-- [ ] Plugin de settings `org.gradle.toolchains.foojay-resolver-convention` **1.0.0** en `settings.gradle.kts` y `build-logic/settings.gradle.kts`. No cambia `gradle/libs.versions.toml` (un plugin de settings no puede leer el catálogo).
-- [ ] Protección de ramas `develop` y `main` en GitHub (ajuste del repositorio, lo hace Toms o Claude con su OK).
+- [x] `.github/workflows/ci.yml` nuevo (según `.agents/skills/android-ci-cd-github-actions/SKILL.md` §4).
+- [x] Plugin de settings `org.gradle.toolchains.foojay-resolver-convention` **1.0.0** en `settings.gradle.kts` y `build-logic/settings.gradle.kts`. No cambia `gradle/libs.versions.toml` (un plugin de settings no puede leer el catálogo).
+- [x] Protección de ramas `develop` y `main` en GitHub (ajuste del repositorio, lo hace Toms o Claude con su OK).
 - Dependencias de la app, módulos, Room, manifiesto: `None`.
 
 ---
