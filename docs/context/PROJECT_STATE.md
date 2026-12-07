@@ -17,6 +17,11 @@
 
 - **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8, HU-5 and HU-9 done (sprint scope complete); closes when `sprint/02 → develop` merges, retro pending. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
 
+- **Estado del proceso** (ver `ORCHESTRATOR.md`):
+  - Fase actual: Fase 3 · Desarrollo, cierre del sprint 2 (`sprint/02`).
+  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado (2026-12-07).
+  - Pendiente: comprobaciones manuales de HU-9 (Toms), QA del sprint sobre `sprint/02`, PR `sprint/02 → develop` y retrospectiva.
+
 ---
 
 ## 2. Module Registry

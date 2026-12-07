@@ -44,7 +44,7 @@ Decisión de Toms, 2026-12-07, para acelerar las fusiones:
 - Cada historia del sprint sale de `sprint/NN` (por ejemplo `chore/hu-9-daemon-jvm`) y, al terminarla, abre su PR contra `sprint/NN`.
 - Al cerrar el sprint (después de la review) se abre un único PR `sprint/NN → develop` con todo el sprint.
 - `sprint/NN` se mantiene al día fusionando `develop` en ella (sin rebase).
-- La CI («Test, Lint & Assemble Debug») no corre en las PR de historias hacia `sprint/NN`: solo en el PR final `sprint/NN → develop` (decisión de Toms, 2026-12-07). Antes de abrir el PR de una historia se ejecuta en local `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+- La CI («Test, Lint & Assemble Debug») no corre en las PR de historias hacia `sprint/NN`: solo en el PR final `sprint/NN → develop` (decisión de Toms, 2026-12-07). La compilación local antes de cada PR de historia y los momentos fijos de QA están en `AGENTS.md` (regla 1b) y `docs/dod.md`.
 - En el sprint 2, HU-3 y HU-8 ya se fusionaron directamente en `develop` antes de esta regla; HU-9 y HU-5 siguen el flujo nuevo.
 
 ## Plan de los siguientes sprints (orientativo)
@@ -80,6 +80,15 @@ El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo
 - QA (2026-12-07): HU-3, HU-8 y HU-5 APROBADAS; HU-9 APROBADA con 3 comprobaciones pendientes de Toms (sincronizar en Android Studio, un solo daemon en Windows, descarga del JDK 21 en una máquina sin él). Sin defectos medios ni altos. Detalle en `docs/pruebas/HU-3.md`, `HU-8.md`, `HU-5.md` y `HU-9.md`.
 - Velocidad real: 8 puntos (5 de ellos el mismo día de inicio). Es muy superior a los 4 planificados: revisar en la retrospectiva si 1 punto ≈ 1 h sigue valiendo y si se apuntaron las horas reales.
 - Integración: HU-5 y HU-9 llegan a develop con el PR `sprint/02 → develop`, el primero con el flujo de ramas por sprint; la CI corre en ese PR.
+
+## Checklist de cierre
+
+- [x] Review hecha (2026-12-07)
+- [x] QA de cada historia registrado: `docs/pruebas/HU-3.md`, `HU-8.md`, `HU-5.md` y `HU-9.md` (HU-9 con 3 comprobaciones pendientes de Toms)
+- [ ] QA del sprint sobre `sprint/02` (regresión ligera con CI en verde)
+- [ ] PR `sprint/02 → develop` aprobado y fusionado
+- [ ] Retrospectiva registrada
+- [ ] Trello y `PROJECT_STATE.md` al día
 
 ## Retrospectiva
 
