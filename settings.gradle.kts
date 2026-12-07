@@ -22,4 +22,5 @@ rootProject.name = "MisDocsSeguros"
 include(":core:domain")
 include(":core:data")
 include(":core:ui")
+include(":core:security")
 include(":app")
