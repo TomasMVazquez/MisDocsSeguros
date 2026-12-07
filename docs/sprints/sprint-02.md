@@ -19,7 +19,7 @@ Orden de trabajo: HU-8 → HU-9 → HU-5.
 | HU-3 · Integración continua | 3 | HECHA: PR #5 fusionado en develop el 2026-12-07 |
 | HU-8 · Aplicar los ajustes de arquitectura al proyecto | 2 | HECHA: PR #6 fusionado en develop el 2026-12-07 |
 | HU-9 · JDK del daemon de Gradle definido en el proyecto | 1 | Lista (DOR) |
-| HU-5 · Tema visual claro y oscuro | 2 | En revisión: PR #9 hacia `sprint/02` (falta build local y prueba manual) |
+| HU-5 · Tema visual claro y oscuro | 2 | En revisión: PR #9 hacia `sprint/02` (build local y prueba manual OK, 2026-12-07) |
 | **Total** | **8** (5 hechos + 3 pendientes) | |
 
 - HU-3 se hizo entre el cierre del sprint 1 y el inicio de este sprint. Desde hoy rige la regla de abajo: se contabiliza en el sprint 2 y no se repite.
