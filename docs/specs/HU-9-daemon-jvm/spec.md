@@ -1,6 +1,6 @@
 # Feature Spec: HU-9 · JDK del daemon de Gradle definido en el proyecto
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobado por Toms el 2026-12-07)
 - **Slug**: `HU-9-daemon-jvm`
 - **Target Modules**: ninguno de producción. Toca `gradle/gradle-daemon-jvm.properties` (nuevo), `README.md`
 - **Last Updated**: `2026-12-07`
@@ -30,7 +30,7 @@ Con *Daemon JVM criteria* (Gradle 8.13+, estable en Gradle 9) el proyecto declar
 
 ## 2. YELLOW-Zone Approvals Required
 
-- [ ] Archivo raíz de Gradle nuevo: `gradle/gradle-daemon-jvm.properties` (generado, no escrito a mano).
+- [x] Archivo raíz de Gradle nuevo: `gradle/gradle-daemon-jvm.properties` (generado, no escrito a mano).
 - Dependencias en `gradle/libs.versions.toml`: `None`. Plugins / `build-logic`: `None` (el plugin `foojay-resolver-convention` 1.0.0 ya está desde HU-3).
 - Room, manifiesto, módulos, CI: `None`.
 
