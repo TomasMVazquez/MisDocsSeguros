@@ -13,7 +13,7 @@
 - **Build**: Gradle 9.8.1 | AGP 9.5.3 (built-in Kotlin) | Kotlin 2.5.0 | KSP 2.3.15 — versions in `gradle/libs.versions.toml`, approved 2026-12-05
 - **Architecture**: Core + Feature Onion | Mandatory `UseCase` Mediation | MVI-Lite (ADR-0008) | Local-only: Room SSOT + DataStore + Files, **no network, Outbox or WorkManager** (ADR-0002)
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
-- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is resolved from `~/.gradle/jdks`).
+- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
 ---
 
@@ -36,7 +36,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| *(None)* | — | — | — | Next: HU-3 (sprint 2) |
+| `HU-3-ci` | `docs/specs/HU-3-ci/spec.md` | `docs/specs/HU-3-ci/tasks.md` | Slices 1–3 hechos; falta verificar en CI y proteger ramas | Spec pendiente de aprobación |
 
 ---
 
@@ -59,7 +59,7 @@
 
 ## 5. Known Tech Debt & Open Follow-Ups
 
-- **JDK toolchain repositories** (YELLOW): Gradle warns that JDK 21 is auto-provisioned without toolchain repositories; other machines/CI without JDK 21 will fail and Gradle 10 makes it an error. Proposed fix: `org.gradle.toolchains.foojay-resolver-convention` in `settings.gradle.kts` — do it in HU-3 (CI).
+- **JDK toolchain repositories**: fixed in HU-3 with `foojay-resolver-convention` 1.0.0 in both `settings.gradle.kts` files (pending verification).
 - **Window theme**: `@android:style/Theme.Material.Light.NoActionBar` flashes light in dark mode before Compose draws — fix in HU-5.
 - **Design system**: `AppTheme` uses Material 3 baseline colors/typography; HU-5 applies `docs/design/design-system.md`.
 - **Provisional start screen** (`StartKey` / `StartScreen` in `:app`): replaced by HU-2.

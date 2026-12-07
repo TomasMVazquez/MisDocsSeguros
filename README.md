@@ -27,8 +27,18 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 ./gradlew assembleDebug          # compilar
 ./gradlew installDebug           # instalar en el dispositivo conectado
 ./gradlew testDebugUnitTest      # pruebas unitarias
-./gradlew lint                   # análisis estático
+./gradlew lintDebug              # análisis estático
 ```
+
+### Integración continua
+
+En cada pull request y cada push a `develop` y `main`, GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta las pruebas unitarias, el lint y la compilación debug. Para lanzar las mismas comprobaciones en local antes de abrir un PR:
+
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+Si falta el JDK 21, Gradle lo descarga solo (plugin `foojay-resolver-convention`).
 
 ## Estructura
 
