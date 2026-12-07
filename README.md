@@ -2,7 +2,9 @@
 
 App Android gratuita para guardar tus documentos personales (DNI, pasaporte, carnet de conducir, nóminas, contratos) en un solo lugar, ordenados por categorías, protegidos con huella y cifrados en el propio móvil, y compartirlos de forma segura con una marca de agua opcional.
 
-> Estado: arquitectura aprobada (sprint 0 cerrado). Desarrollo del MVP pendiente de empezar.
+> **Estado (diciembre 2026):** sprint 1 cerrado. La base técnica (HU-1) está hecha y fusionada en `develop`: proyecto creado con el General Framework IA, módulos `core` y la app compilando, con QA 6/6. Todavía no hay funcionalidades para el usuario: la app muestra una pantalla de inicio provisional.
+>
+> **Siguiente:** HU-3 Integración continua (sprint 2, 14–20 dic), luego HU-8 Ajustes de arquitectura y HU-5 Tema claro y oscuro. El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
 
 ## Características del MVP
 
@@ -18,7 +20,8 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 
 ## Requisitos
 
-- Android Studio (versión estable más reciente) y JDK 21.
+- Android Studio (versión estable más reciente) y JDK 21 (toolchain de Gradle).
+- Desde terminal: `ANDROID_HOME` definido y un `JAVA_HOME` con JDK 17 o superior. Android Studio crea `local.properties` al sincronizar por primera vez.
 - Dispositivo o emulador con Android 8.0 (API 26) o superior y Google Play services (para el escáner).
 
 ## Compilar y ejecutar
@@ -27,22 +30,40 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 ./gradlew assembleDebug          # compilar
 ./gradlew installDebug           # instalar en el dispositivo conectado
 ./gradlew testDebugUnitTest      # pruebas unitarias
-./gradlew lint                   # análisis estático
+./gradlew lintDebug              # análisis estático
 ```
+
+### Integración continua
+
+En cada pull request y cada push a `develop` y `main`, GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta las pruebas unitarias, el lint y la compilación debug. Para lanzar las mismas comprobaciones en local antes de abrir un PR:
+
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+Si falta el JDK 21, Gradle lo descarga solo (plugin `foojay-resolver-convention`).
 
 ## Estructura
 
+Módulos que ya existen (HU-1):
+
 ```
-app/                 Raíz de composición, navegación y tema
-core/domain          Modelos y resultados comunes (Kotlin puro)
-core/data            Base de datos cifrada, DataStore y archivos cifrados
-core/security        Keystore, cifrado y desbloqueo biométrico
-core/ui              Sistema de diseño y utilidades de accesibilidad
+build-logic/         Plugins de convención de Gradle
+app/                 Raíz de composición (Koin), navegación (Navigation 3) y pantalla de inicio provisional
+core/domain          Result, errores y dispatchers comunes (Kotlin puro)
+core/data            Llamadas locales seguras, DataStore y almacenamiento de archivos
+core/ui              Tema base, UiText y utilidades de accesibilidad
+docs/                Documentación del producto y del proceso
+```
+
+Módulos planificados:
+
+```
+core/security        Keystore, cifrado y desbloqueo biométrico (HU-8 / INI-2)
 feature/lock         Bienvenida y bloqueo
 feature/library      Biblioteca, categorías, importar y visor
 feature/scanner      Escaneo a PDF
 feature/share        Compartir con marca de agua
-docs/                Documentación del producto y del proceso
 ```
 
 ## Documentación
@@ -51,6 +72,8 @@ docs/                Documentación del producto y del proceso
 - [Roadmap](docs/roadmap.md) e [iniciativas](docs/iniciativas/)
 - [Sistema de diseño](docs/design/design-system.md) y [flujos](docs/design/flujos.md)
 - [Arquitectura](docs/architecture.md) y [decisiones (ADR)](docs/adr/)
+- [Estado del proyecto](docs/context/PROJECT_STATE.md): módulos, specs completadas y deuda técnica
+- [Historias](docs/historias/), [sprints](docs/sprints/), [specs](docs/specs/) y [pruebas](docs/pruebas/)
 
 ## Estabilidad
 
