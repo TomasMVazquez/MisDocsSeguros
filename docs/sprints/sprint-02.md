@@ -14,16 +14,16 @@ El proyecto tiene CI obligatoria, cumple las decisiones de seguridad y privacida
 
 Orden de trabajo: HU-8 → HU-9 → HU-5.
 
-| Historia | Puntos | Estado al iniciar |
+| Historia | Puntos | Estado |
 | --- | --- | --- |
 | HU-3 · Integración continua | 3 | HECHA: PR #5 fusionado en develop el 2026-12-07 |
-| HU-8 · Aplicar los ajustes de arquitectura al proyecto | 2 | En revisión: PR #6 abierto |
+| HU-8 · Aplicar los ajustes de arquitectura al proyecto | 2 | HECHA: PR #6 fusionado en develop el 2026-12-07 |
 | HU-9 · JDK del daemon de Gradle definido en el proyecto | 1 | Lista (DOR) |
 | HU-5 · Tema visual claro y oscuro | 2 | Lista (DOR) |
-| **Total** | **8** (3 hechos + 5 pendientes) | |
+| **Total** | **8** (5 hechos + 3 pendientes) | |
 
 - HU-3 se hizo entre el cierre del sprint 1 y el inicio de este sprint. Desde hoy rige la regla de abajo: se contabiliza en el sprint 2 y no se repite.
-- **Riesgo de capacidad:** quedan 5 puntos pendientes frente a una velocidad de 4. Se mantiene el alcance por decisión de Toms. Si no entra todo, HU-5 (la última) vuelve al backlog y se replanifica en la planning del sprint 3; no se termina entre sprints.
+- **Capacidad:** al planificar quedaban 5 puntos pendientes frente a una velocidad de 4; con HU-8 fusionada el mismo día quedan 3. Se mantiene el alcance por decisión de Toms. Si no entra todo, HU-5 (la última) vuelve al backlog y se replanifica en la planning del sprint 3; no se termina entre sprints.
 - HU-9 toca archivos raíz de Gradle (zona YELLOW): requiere aprobación antes de implementar.
 - Apuntar las horas reales dedicadas (acción de la retro del sprint 1) para recalibrar la velocidad.
 
@@ -54,4 +54,4 @@ Con el sprint 2 adelantado, la base técnica (19 puntos) termina en el sprint 4.
 
 ## Tablero (Trello «MisDocsSeguros»)
 
-El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Al iniciar el sprint 2: HU-3 en «Hecho», HU-8 en «En revisión (PR)», HU-9 y HU-5 arriba de «Listo (DOR)».
+El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Estado: HU-3 y HU-8 en «Hecho»; HU-9 y HU-5 arriba de «Listo (DOR)».

@@ -15,7 +15,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
-- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). Order: HU-8 → HU-9 → HU-5. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first.
+- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3 and HU-8 done; next HU-9 → HU-5. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first.
 
 ---
 
@@ -38,13 +38,14 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `HU-8-ajustes-arquitectura` | `docs/specs/HU-8-ajustes-arquitectura/spec.md` | `docs/specs/HU-8-ajustes-arquitectura/tasks.md` | Slices 1–2 done; local build OK (Toms, 2026-12-07), CI pending | PR #6 |
+| *(None)* | — | — | — | Next: HU-9 (sprint 2) |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-8-ajustes-arquitectura** (2026-12-07): `docs/specs/HU-8-ajustes-arquitectura/` — `:core:security` module, `allowBackup="false"`, data extraction rules, D1 dependencies (PR #6).
 - **HU-3-ci** (2026-12-07): `docs/specs/HU-3-ci/` — GitHub Actions CI (`ci.yml`) + foojay toolchain resolver; ruleset «CI obligatoria» on `develop` and `main` requires PR + green `Test, Lint & Assemble Debug`.
 - **HU-1-bootstrap** (2026-12-05): `docs/specs/HU-1-bootstrap/` — project bootstrap with the General Framework IA. Review: `docs/specs/HU-1-bootstrap/review.md`.
 
@@ -66,7 +67,6 @@
 - **Window theme**: `@android:style/Theme.Material.Light.NoActionBar` flashes light in dark mode before Compose draws — fix in HU-5.
 - **Design system**: `AppTheme` uses Material 3 baseline colors/typography; HU-5 applies `docs/design/design-system.md`.
 - **Provisional start screen** (`StartKey` / `StartScreen` in `:app`): replaced by HU-2.
-- **HU-8** (in flight): `:core:security`, `allowBackup="false"`, data extraction rules, D1 dependency check.
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.
