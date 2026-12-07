@@ -6,8 +6,8 @@
 ---
 
 ## Pre-Flight Gate
-- [ ] `spec.md` status is `APPROVED` by developer.
-- [ ] YELLOW: nuevo módulo, `settings.gradle.kts` y `AndroidManifest.xml` aprobados.
+- [x] `spec.md` status is `APPROVED` by developer (Toms, 2026-12-07).
+- [x] YELLOW: nuevo módulo, `settings.gradle.kts` y `AndroidManifest.xml` aprobados (Toms, 2026-12-07).
 
 ---
 

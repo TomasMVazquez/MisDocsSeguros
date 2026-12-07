@@ -1,6 +1,6 @@
 # Feature Spec: HU-8 · Aplicar los ajustes de arquitectura al proyecto
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobado por Toms el 2026-12-07)
 - **Slug**: `HU-8-ajustes-arquitectura`
 - **Historia**: HU-8 (épica EP-1, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:core:security` (nuevo), `:core:data`, `:app`, `settings.gradle.kts`

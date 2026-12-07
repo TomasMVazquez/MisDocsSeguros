@@ -36,7 +36,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `HU-8-ajustes-arquitectura` | `docs/specs/HU-8-ajustes-arquitectura/spec.md` | `docs/specs/HU-8-ajustes-arquitectura/tasks.md` | Slices 1–2 coded; build/tests pending | Spec DRAFT, awaiting Toms |
+| `HU-8-ajustes-arquitectura` | `docs/specs/HU-8-ajustes-arquitectura/spec.md` | `docs/specs/HU-8-ajustes-arquitectura/tasks.md` | Slices 1–2 coded; build/tests pending | Spec APPROVED 2026-12-07; build/tests to run locally |
 
 ---
 
