@@ -35,7 +35,7 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 
 ### Integración continua
 
-En cada pull request y cada push a `develop` y `main`, GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta las pruebas unitarias, el lint y la compilación debug. Para lanzar las mismas comprobaciones en local antes de abrir un PR:
+En cada pull request hacia `develop` o `main` y en cada push a esas ramas, GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta las pruebas unitarias, el lint y la compilación debug. Para lanzar las mismas comprobaciones en local antes de abrir un PR:
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug assembleDebug
@@ -67,7 +67,7 @@ docs/                Documentación del producto y del proceso
 Módulos planificados:
 
 ```
-core/security        Keystore, cifrado y desbloqueo biométrico (HU-8 / INI-2)
+core/security        Keystore, cifrado y desbloqueo biométrico (módulo creado en HU-8; implementación en INI-2)
 feature/lock         Bienvenida y bloqueo
 feature/library      Biblioteca, categorías, importar y visor
 feature/scanner      Escaneo a PDF

@@ -65,7 +65,7 @@ Con el sprint 2 adelantado, la base técnica (19 puntos) termina en el sprint 4.
 
 ## Tablero (Trello «MisDocsSeguros»)
 
-El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Estado: HU-3 y HU-8 en «Hecho»; HU-5 en «Hecho»; HU-9 en «En revisión (PR)» hasta fusionar el PR #10.
+El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Estado al cierre: HU-3, HU-8, HU-5 y HU-9 en «Hecho».
 
 ## Review (2026-12-07)
 
@@ -77,6 +77,7 @@ El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo
 | HU-9 · JDK del daemon de Gradle | 1 | HECHA: PR #10 en `sprint/02`, compilación local verificada por Toms |
 
 - Objetivo del sprint: cumplido.
+- QA (2026-12-07): HU-3, HU-8 y HU-5 APROBADAS; HU-9 APROBADA con 3 comprobaciones pendientes de Toms (sincronizar en Android Studio, un solo daemon en Windows, descarga del JDK 21 en una máquina sin él). Sin defectos medios ni altos. Detalle en `docs/pruebas/HU-3.md`, `HU-8.md`, `HU-5.md` y `HU-9.md`.
 - Velocidad real: 8 puntos (5 de ellos el mismo día de inicio). Es muy superior a los 4 planificados: revisar en la retrospectiva si 1 punto ≈ 1 h sigue valiendo y si se apuntaron las horas reales.
 - Integración: HU-5 y HU-9 llegan a develop con el PR `sprint/02 → develop`, el primero con el flujo de ramas por sprint; la CI corre en ese PR.
 
