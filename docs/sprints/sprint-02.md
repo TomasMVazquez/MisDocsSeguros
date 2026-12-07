@@ -92,14 +92,16 @@ Regresión ligera sobre `sprint/02` (247419a), 2026-12-07:
 | Casos clave repetidos: HU-3 TC-1/TC-2, HU-8 TC-1/TC-3, HU-5 TC-2, HU-9 TC-1/TC-5 | PASA (mismos resultados que en el QA por historia) |
 | Pruebas manuales de HU-9 (TC-2 Gradle JDK = *Daemon JVM criteria*, TC-3 un solo daemon con `./gradlew --status`) | PENDIENTE (Toms) |
 
-Defectos: ninguno (sin DEF-n). Resultado: PENDIENTE hasta que Toms confirme HU-9 TC-2 y TC-3; con eso, se recomienda fusionar en develop. Si el PR #11 recibe más commits, la CI debe volver a quedar en verde.
+Defectos: ninguno (sin DEF-n). Resultado: PENDIENTE hasta que Toms confirme HU-9 TC-2 y TC-3.
+
+Desviación: el PR #11 se fusionó en develop el 2026-12-07 (14:24 UTC, 9128892) antes de confirmar HU-9 TC-2 y TC-3, es decir, sin el QA (b) completo. Queda anotado para la retrospectiva; el QA (b) se cierra cuando Toms confirme esos dos casos.
 
 ## Checklist de cierre
 
 - [x] Review hecha (2026-12-07)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-3.md`, `HU-8.md`, `HU-5.md` y `HU-9.md` (HU-9 con 3 comprobaciones pendientes de Toms)
 - [ ] QA del sprint sobre `sprint/02` (regresión ligera con CI en verde): hecho el 2026-12-07, falta confirmar HU-9 TC-2 y TC-3
-- [ ] PR `sprint/02 → develop` aprobado y fusionado
+- [x] PR `sprint/02 → develop` aprobado y fusionado (PR #11, 2026-12-07, antes de completar el QA del sprint)
 - [ ] Retrospectiva registrada
 - [ ] Trello y `PROJECT_STATE.md` al día
 
