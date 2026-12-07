@@ -44,6 +44,7 @@ Decisión de Toms, 2026-12-07, para acelerar las fusiones:
 - Cada historia del sprint sale de `sprint/NN` (por ejemplo `chore/hu-9-daemon-jvm`) y, al terminarla, abre su PR contra `sprint/NN`.
 - Al cerrar el sprint (después de la review) se abre un único PR `sprint/NN → develop` con todo el sprint.
 - `sprint/NN` se mantiene al día fusionando `develop` en ella (sin rebase).
+- La CI («Test, Lint & Assemble Debug») no corre en las PR de historias hacia `sprint/NN`: solo en el PR final `sprint/NN → develop` (decisión de Toms, 2026-12-07). Antes de abrir el PR de una historia se ejecuta en local `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 - En el sprint 2, HU-3 y HU-8 ya se fusionaron directamente en `develop` antes de esta regla; HU-9 y HU-5 siguen el flujo nuevo.
 
 ## Plan de los siguientes sprints (orientativo)
