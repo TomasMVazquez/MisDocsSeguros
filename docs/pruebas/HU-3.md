@@ -3,6 +3,7 @@
 - Historia: docs/historias/INI-1.md (HU-3) · PR #5 (rama chore/hu-3-ci, head 2f8aa17, fusionado en develop con 1f77d48)
 - Ejecutado por: QA, 2026-12-07
 - Evidencias: docs/specs/HU-3-ci/spec.md y tasks.md, revisión de .github/workflows/ci.yml, settings.gradle.kts, build-logic/settings.gradle.kts y README.md en origin/sprint/02; check runs de GitHub «Test, Lint & Assemble Debug» en 2f8aa17 (PR #5), 1f77d48 (push a develop), 8750b91 (PR #6) y 7db8898 (PR #11), todos `success`; reglas de rama leídas con la API de GitHub (`rules/branches/develop` y `main`)
+- Re-ejecución: 2026-12-07 sobre `sprint/02` (247419a): ci.yml, README y reglas de develop/main revisados de nuevo con la API de GitHub; mismos resultados. Registro retroactivo: HU-3 se fusionó en develop antes de fijar el QA (a) en AGENTS.md (regla 1b).
 
 | Caso | Criterio | Pasos | Resultado esperado | Resultado obtenido |
 | --- | --- | --- | --- | --- |

@@ -3,6 +3,7 @@
 - Historia: docs/historias/INI-1.md (HU-9) · PR #10 (rama claude/project-thread-qyems9, commits af8795f y 7737271, head d8a92e5, fusionado en sprint/02 con a299e0b sin CI, como establece el flujo del sprint)
 - Ejecutado por: QA, 2026-12-07
 - Evidencias: docs/specs/HU-9-daemon-jvm/spec.md, revisión de gradle/gradle-daemon-jvm.properties y README.md, docs/sprints/sprint-02.md (review: «compilación local verificada por Toms») y check run «Test, Lint & Assemble Debug» en 7db8898 (PR #11 sprint/02 → develop): `success`
+- Re-ejecución: 2026-12-07 sobre `sprint/02` (247419a): gradle-daemon-jvm.properties (cabecera, `toolchainVersion=21`, 10 URLs) y README revisados de nuevo; mismos resultados. Registro retroactivo: HU-9 se fusionó en `sprint/02` antes de fijar el QA (a) en AGENTS.md (regla 1b).
 
 | Caso | Criterio | Pasos | Resultado esperado | Resultado obtenido |
 | --- | --- | --- | --- | --- |

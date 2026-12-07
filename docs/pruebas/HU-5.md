@@ -3,6 +3,7 @@
 - Historia: docs/historias/INI-1.md (HU-5) · PR #9 (rama claude/project-thread-2cthon, commit 7a5b7ef, head 16782f6, fusionado en sprint/02 con df8bc60 sin CI, como establece el flujo del sprint)
 - Ejecutado por: QA, 2026-12-07
 - Evidencias: docs/specs/HU-5-tema/spec.md y tasks.md (verificación local y manual de Toms registrada en 3f7dc99), revisión de código del PR #9 contra docs/design/design-system.md y check run «Test, Lint & Assemble Debug» en 7db8898 (PR #11 sprint/02 → develop): `success`, con `:core:ui:testDebugUnitTest` y `:app:testDebugUnitTest` ejecutados sin caché
+- Re-ejecución: 2026-12-07 sobre `sprint/02` (247419a): búsqueda de `Color(0x…)`, `N.dp` y `N.sp` fuera de designsystem sin resultados; mismos resultados. Registro retroactivo: HU-5 se fusionó en `sprint/02` antes de fijar el QA (a) en AGENTS.md (regla 1b).
 
 | Caso | Criterio | Pasos | Resultado esperado | Resultado obtenido |
 | --- | --- | --- | --- | --- |

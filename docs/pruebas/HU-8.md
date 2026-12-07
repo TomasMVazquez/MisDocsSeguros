@@ -3,6 +3,7 @@
 - Historia: docs/historias/INI-1.md (HU-8) · PR #6 (rama claude/project-thread-z7sx2x, head 8750b91, fusionado en develop con d63ae16)
 - Ejecutado por: QA, 2026-12-07
 - Evidencias: docs/specs/HU-8-ajustes-arquitectura/spec.md y tasks.md, revisión de código en origin/sprint/02 (`git diff 1f77d48 d63ae16`), check runs «Test, Lint & Assemble Debug» en 8750b91 (PR #6), d63ae16 (push a develop) y 7db8898 (PR #11), todos `success`
+- Re-ejecución: 2026-12-07 sobre `sprint/02` (247419a): búsqueda de red/sync, manifiesto, reglas de backup y settings.gradle.kts revisados de nuevo; mismos resultados. Registro retroactivo: HU-8 se fusionó en develop antes de fijar el QA (a) en AGENTS.md (regla 1b).
 
 | Caso | Criterio | Pasos | Resultado esperado | Resultado obtenido |
 | --- | --- | --- | --- | --- |
