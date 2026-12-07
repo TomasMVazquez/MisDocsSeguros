@@ -38,7 +38,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| *(None)* | — | — | — | Next: HU-5 (sprint 2) |
+| *(None)* | — | — | — | Next: HU-9 (sprint 2) |
 
 ---
 
