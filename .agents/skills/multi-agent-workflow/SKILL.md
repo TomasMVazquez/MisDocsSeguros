@@ -64,7 +64,7 @@ Complete Slice <N> (<Layer>) in docs/specs/<feature-slug>/tasks.md.
 
 ## 4. Reviewer / QA Audit Checklist
 
-The Reviewer agent verifies all 8 gates before approving a feature:
+The Reviewer agent verifies all 9 gates before approving a feature:
 1. **Spec Fidelity**: Every acceptance criterion, state, and conflict rule in `spec.md` is implemented; zero unrequested extras (YAGNI).
 2. **Onion Purity**: `:domain` has zero `android.*`/Koin/Room/Retrofit imports; `:presentation` has zero `:data` imports.
 3. **Mandatory UseCases**: Every `ViewModel` injects `UseCase`s exclusively—zero direct `Repository` references in `:presentation`.
@@ -73,3 +73,4 @@ The Reviewer agent verifies all 8 gates before approving a feature:
 6. **Compose, `MaterialTheme` & Accessibility Compliance**: `collectAsStateWithLifecycle()` + `ObserveAsEvents` used; stateless `*Screen` separated from `*Route`; zero hardcoded `Color(...)`, `sp`, or string literals; zero `maxLines = 1` / `Ellipsis` text truncation; `>= 48.dp` touch targets & `AccessibilityExtensions` applied; `@PreviewLightDark` + `@FontScalePreviews` included.
 7. **Koin Graph Integrity**: Constructor DSL (`singleOf` / `factoryOf` / `viewModelOf` / `workerOf`) used and `:app` Koin `verify()` test passes.
 8. **Test Quality**: Fakes used over fragile mocks; happy-path and failure/offline edge cases covered.
+9. **Android Security & Manifest Hygiene**: Components default to `android:exported="false"` unless explicitly required and input-validated; `PendingIntent`s use `FLAG_IMMUTABLE`; sensitive stores are excluded in `data_extraction_rules.xml`; `File`/`Uri` resolution blocks path traversal; zero cleartext traffic, release `HttpLoggingInterceptor` body logs, or leaked tokens/PII.

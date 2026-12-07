@@ -21,7 +21,7 @@ Check **all four** Fast-Path conditions before writing code:
 4. Behavior is an unambiguous bugfix or minor UI/copy adjustment.
 
 - If **ALL 4 are true** → Execute **Fast-Path**:
-  1. Create and switch to a dedicated local branch (`git switch -c fix/<slug>`) without asking for approval.
+  1. Create and switch from `develop` to a dedicated local branch (`git switch -c fix/<slug>`) without asking for approval.
   2. Read module `AGENTS.md`.
   3. Write or update a unit test reproducing the defect.
   4. Apply the minimal fix (KISS / YAGNI).
@@ -32,7 +32,7 @@ Check **all four** Fast-Path conditions before writing code:
 
 ## Step 1: Branch Creation & Cold-Start Context Load
 
-0. Create and switch to a dedicated local git branch (`git switch -c feat/<feature-slug>` or `refactor/<slug>`) **autonomously without asking for approval**. Perform atomic local `git commit`s throughout Steps 2–5 without asking for approval, and always request explicit approval before `git push`, `git merge`, or `git rebase`.
+0. Create and switch from `develop` to a dedicated local git branch (`git switch -c feat/<feature-slug>` or `refactor/<slug>`) **autonomously without asking for approval**. Perform atomic local `git commit`s throughout Steps 2–5 without asking for approval, and always request explicit approval before `git push`, `git merge` (into `develop`), or `git rebase`.
 1. Read `docs/context/PROJECT_STATE.md` to understand existing modules, active specs, and cross-cutting constraints.
 2. Check `docs/adr/` for relevant prior architectural decisions.
 3. Inspect existing `:domain` contracts in related modules so you reuse established domain concepts instead of duplicating them.

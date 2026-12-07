@@ -24,11 +24,11 @@ Maintain the following convention plugins so every Onion module inherits identic
 | `convention.android.room` | `:core:data`, `:feature:*:data` | KSP plugin + `room-runtime` + `room-ktx` + `room-compiler` + `room { schemaDirectory("$projectDir/schemas") }`. |
 | `convention.android.feature.data` | `:feature:*:data` | Composes `convention.android.library` + Kotlinx Serialization + Koin core/android + WorkManager + Retrofit/OkHttp bundles + `:core:domain` & `:core:data`. |
 | `convention.android.feature.presentation` | `:feature:*:presentation` | Composes `convention.android.compose` + Lifecycle Runtime Compose + ViewModel + Navigation 3 + Koin Compose ViewModel + `:core:domain` & `:core:ui`. |
-| `convention.android.application` | `:app` | `com.android.application`, `targetSdk = latest stable`, R8 full mode for release builds, packaging exclusions, Koin + Navigation 3 host wiring. |
+| `convention.android.application` | `:app` | `com.android.application`, `targetSdk = latest stable`, explicit `debug` (`.debug` / `-debug` suffixes, debuggable, non-minified) and `release` (`isDebuggable = false`, R8 full mode + resource shrinking) `buildTypes`, packaging exclusions, Koin + Navigation 3 host wiring. |
 
 ---
 
-## 3. Canonical Feature `build.gradle.kts` Blueprints
+## 3. Canonical Module & Application `build.gradle.kts` Blueprints
 
 ### `:feature:tasks:domain/build.gradle.kts`
 ```kotlin
@@ -69,6 +69,31 @@ android {
 
 dependencies {
     implementation(projects.feature.tasks.domain)
+}
+```
+
+### `:app` / `convention.android.application` — Explicit `debug` & `release` `buildTypes`
+Always configure **both** `debug` and `release` `buildTypes` explicitly on `ApplicationExtension` (inside `convention.android.application`, extending in `:app/build.gradle.kts` only when attaching release signing). Use `getByName(...)` so AGP's built-in containers are configured rather than re-created. **NEVER** declare `applicationIdSuffix`, `versionNameSuffix`, or `isShrinkResources` inside `com.android.library` modules (AGP propagates the active variant from `:app` to library modules automatically):
+
+```kotlin
+buildTypes {
+    getByName("debug") {
+        isDebuggable = true
+        isMinifyEnabled = false
+        isShrinkResources = false
+        applicationIdSuffix = ".debug"
+        versionNameSuffix = "-debug"
+    }
+
+    getByName("release") {
+        isDebuggable = false
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(
+            getDefaultProguardFile("proguard-android-optimize.txt"),
+            "proguard-rules.pro"
+        )
+    }
 }
 ```
 

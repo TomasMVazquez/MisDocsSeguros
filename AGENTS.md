@@ -7,7 +7,7 @@
 
 ## 1. Core Directive: Pragmatic Spec-Driven Development (SDD) & Branch-Per-Demand
 
-1. **Branch-First & Cold-Start Context**: For **every user demand**, immediately create and switch to a dedicated local git branch (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, or `chore/<slug>`) **without asking for approval**, then read `docs/context/PROJECT_STATE.md` and any active feature spec or ADR affecting the target modules. Perform all needed atomic local `git commit`s on that branch **without asking for approval**; always ask explicit approval before `git push`, `git merge`, or `git rebase`.
+1. **Branch-First & Cold-Start Context**: For **every user demand**, immediately create and switch from `develop` to a dedicated local git branch (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, or `chore/<slug>`) **without asking for approval**, then read `docs/context/PROJECT_STATE.md` and any active feature spec or ADR affecting the target modules. Perform all needed atomic local `git commit`s on that branch **without asking for approval**; always ask explicit approval before `git push`, `git merge`, or `git rebase` (day-to-day branches integrate into `develop`; `main` is reserved exclusively for `develop → main` release PRs and `v*.*.*` tags).
 2. **Standard Path (Mandatory for Features, Refactors, Schema/Sync/Nav Changes)**:
    - Draft `docs/specs/<feature-slug>/spec.md` using `docs/specs/_SPEC_TEMPLATE.md` on the new working branch.
    - **PAUSE for human approval** of `spec.md` before writing production code.
@@ -31,7 +31,7 @@
 ### YELLOW — Ask Explicit Developer Approval First
 - Running `git push`, `git merge`, `git rebase`, or deleting branches/modules outside the active working branch.
 - Adding, upgrading, or removing libraries/plugins in `gradle/libs.versions.toml`.
-- Editing `build-logic/` convention plugins, root Gradle files, or R8/ProGuard keep rules.
+- Editing `build-logic/` convention plugins, root Gradle files, `.github/workflows/` CI/CD pipelines, or R8/ProGuard keep rules.
 - Modifying `AndroidManifest.xml` (permissions, exported components, intent filters).
 - Changing Room `@Database` versions, entity schemas, or `Migration` / `AutoMigration` specs.
 - Making external network calls or fetching remote assets.
@@ -42,6 +42,7 @@
 - Reading, printing, modifying, or staging `.env`, `local.properties`, `*.jks`, `*.keystore`, signing configs, or raw credentials.
 - Hardcoding API keys, tokens, base URLs, UI hex colors (`Color(0x...)`), or user-facing strings in Kotlin code.
 - Catching and swallowing `CancellationException`, or exposing raw exceptions, SQL errors, or HTTP 5xx payloads to `:presentation`.
+- Enabling cleartext HTTP traffic in release, installing trust-all `X509TrustManager` / `HostnameVerifier` bypasses, logging auth tokens/PII, or creating mutable `PendingIntent`s (`FLAG_MUTABLE` without an explicit OS requirement).
 
 ---
 
@@ -95,7 +96,7 @@ Agents collaborate exclusively via versioned files (`spec.md`, `tasks.md`, `PROJ
 ## 6. Progressive Context Routing Map
 
 Load deeper instructions on demand based on your active task:
-- **Workflow & Governance**: `.agents/skills/spec-driven-development/SKILL.md`, `.agents/skills/multi-agent-workflow/SKILL.md`, `build-logic/AGENTS.md`, `.agents/skills/dependency-management/SKILL.md`
+- **Workflow, CI/CD & Governance**: `.agents/skills/spec-driven-development/SKILL.md`, `.agents/skills/multi-agent-workflow/SKILL.md`, `.agents/skills/android-ci-cd-github-actions/SKILL.md`, `build-logic/AGENTS.md`, `.agents/skills/dependency-management/SKILL.md`
 - **DI, Errors, Sync & Testing**: `.agents/skills/android-di-koin/SKILL.md`, `.agents/skills/android-error-handling/SKILL.md`, `.agents/skills/local-first-sync/SKILL.md`, `.agents/skills/android-testing/SKILL.md`
 - **MVI, Navigation, Compose UI & a11y**: `.agents/skills/android-presentation-mvi/SKILL.md`, `.agents/skills/android-navigation/SKILL.md`, `.agents/skills/android-compose-ui/SKILL.md`, `.agents/skills/compose-accessibility/SKILL.md`
 - **Tech Radar (Explicit Prompt Only — Never Auto-Run)**: `.agents/skills/android-tech-radar/SKILL.md` (invoked via `TECH_RADAR_PROMPT.md`)
