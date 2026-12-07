@@ -1,0 +1,68 @@
+# Sprint 2: MisDocsSeguros
+
+- Estado: EN CURSO desde el lunes 2026-12-07 (adelantado: estaba previsto del 14 al 20 dic; decisión de Toms, 2026-12-07)
+- Fechas: lunes 2026-12-07 a domingo 2026-12-13
+- Duración: 1 semana
+- Capacidad: 4 h por semana
+- Velocidad planificada: 4 puntos por sprint (supuesto 1 punto ≈ 1 h; velocidad real del sprint 1: 3 puntos)
+
+## Objetivo del sprint
+
+El proyecto tiene CI obligatoria, cumple las decisiones de seguridad y privacidad del sprint 0, usa un único JDK para Gradle en todas partes y respeta el modo claro y oscuro del móvil.
+
+## Historias comprometidas
+
+Orden de trabajo: HU-8 → HU-9 → HU-5.
+
+| Historia | Puntos | Estado |
+| --- | --- | --- |
+| HU-3 · Integración continua | 3 | HECHA: PR #5 fusionado en develop el 2026-12-07 |
+| HU-8 · Aplicar los ajustes de arquitectura al proyecto | 2 | HECHA: PR #6 fusionado en develop el 2026-12-07 |
+| HU-9 · JDK del daemon de Gradle definido en el proyecto | 1 | Lista (DOR) |
+| HU-5 · Tema visual claro y oscuro | 2 | Lista (DOR) |
+| **Total** | **8** (5 hechos + 3 pendientes) | |
+
+- HU-3 se hizo entre el cierre del sprint 1 y el inicio de este sprint. Desde hoy rige la regla de abajo: se contabiliza en el sprint 2 y no se repite.
+- **Capacidad:** al planificar quedaban 5 puntos pendientes frente a una velocidad de 4; con HU-8 fusionada el mismo día quedan 3. Se mantiene el alcance por decisión de Toms. Si no entra todo, HU-5 (la última) vuelve al backlog y se replanifica en la planning del sprint 3; no se termina entre sprints.
+- HU-9 toca archivos raíz de Gradle (zona YELLOW): requiere aprobación antes de implementar.
+- Apuntar las horas reales dedicadas (acción de la retro del sprint 1) para recalibrar la velocidad.
+
+## Regla: no hay trabajo entre sprints
+
+Decisión de Toms, 2026-12-07:
+
+- Toda tarea pertenece a un sprint. No se trabaja fuera de un sprint.
+- Al cerrar un sprint (review y retrospectiva), si se vuelve a trabajar en el proyecto, primero se inicia el siguiente sprint (planning con su archivo `sprint-NN.md`, su alcance y fechas) y después se trabaja.
+- Si un sprint se cierra antes de su fecha prevista, el siguiente puede empezar en cuanto se retome el trabajo; las fechas del plan se desplazan.
+- Lo que aparezca a mitad de sprint (por ejemplo, una historia nueva como HU-9) entra en el sprint en curso solo si Toms lo decide; si no, va al backlog para la siguiente planning.
+
+## Ramas del sprint
+
+Decisión de Toms, 2026-12-07, para acelerar las fusiones:
+
+- Cada sprint tiene su rama `sprint/NN`, creada desde `develop` al iniciar el sprint. La de este sprint es `sprint/02`.
+- Cada historia del sprint sale de `sprint/NN` (por ejemplo `chore/hu-9-daemon-jvm`) y, al terminarla, abre su PR contra `sprint/NN`.
+- Al cerrar el sprint (después de la review) se abre un único PR `sprint/NN → develop` con todo el sprint.
+- `sprint/NN` se mantiene al día fusionando `develop` en ella (sin rebase).
+- La CI («Test, Lint & Assemble Debug») no corre en las PR de historias hacia `sprint/NN`: solo en el PR final `sprint/NN → develop` (decisión de Toms, 2026-12-07). Antes de abrir el PR de una historia se ejecuta en local `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+- En el sprint 2, HU-3 y HU-8 ya se fusionaron directamente en `develop` antes de esta regla; HU-9 y HU-5 siguen el flujo nuevo.
+
+## Plan de los siguientes sprints (orientativo)
+
+| Sprint | Fechas | Historias | Puntos |
+| --- | --- | --- | --- |
+| Sprint 3 | 14–20 dic | HU-6 Español e inglés, HU-2 Pantalla de inicio | 4 |
+| Sprint 4 | 21–27 dic | HU-7 Accesibilidad base, HU-4 Medir la estabilidad | 3 |
+
+Con el sprint 2 adelantado, la base técnica (19 puntos) termina en el sprint 4. Los sprints 3 y 4 coinciden con las fiestas: si la capacidad baja, se mueven historias sin cambiar el orden. Si HU-5 no entra en este sprint, encabeza el sprint 3.
+
+## Ceremonias (adaptadas a 1 semana y 4 h)
+
+- Planning: este documento, al inicio del sprint (5 minutos para confirmarlo).
+- Daily: no aplica con una sola persona; el Scrum Master resume el tablero cuando trabajes.
+- Refinamiento: preparar las historias del sprint siguiente si hace falta.
+- Review y retrospectiva: el último día, 10 minutos en total.
+
+## Tablero (Trello «MisDocsSeguros»)
+
+El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo (DOR)» en el orden de trabajo y cada tarjeta lleva un comentario con el sprint. Estado: HU-3 y HU-8 en «Hecho»; HU-9 y HU-5 arriba de «Listo (DOR)».
