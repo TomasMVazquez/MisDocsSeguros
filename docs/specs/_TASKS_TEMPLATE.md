@@ -56,5 +56,5 @@
 - [ ] Register `<feature>DataModule` and `<feature>PresentationModule` in `:app` Koin configuration.
 - [ ] Register `<feature>Entries(...)` in `:app` root Navigation 3 `NavDisplay`.
 - [ ] Run `:app` Koin `verify()` test and full unit test suite: `./gradlew testDebugUnitTest`.
-- [ ] Complete Reviewer / QA 8-gate audit (`.agents/skills/multi-agent-workflow/SKILL.md`).
+- [ ] Complete Reviewer / QA gate audit (all gates in `.agents/skills/multi-agent-workflow/SKILL.md`).
 - [ ] Update `docs/context/PROJECT_STATE.md` and mark `spec.md` as `IMPLEMENTED`.

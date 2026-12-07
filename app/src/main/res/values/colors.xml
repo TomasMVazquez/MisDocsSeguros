@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window color before Compose draws: surface of docs/design/design-system.md (HU-5).
+         Keep in sync with core/ui designsystem/color/Palette.kt (ManifestPolicyTest checks it). -->
+    <color name="window_background">#FBF8F1</color>
+</resources>

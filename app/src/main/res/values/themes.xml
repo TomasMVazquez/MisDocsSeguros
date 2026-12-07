@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme only: Compose draws with AppTheme. The background matches the light/dark
+         surface so there is no light flash in dark mode at startup (HU-5). Android 12+ splash
+         takes its color from windowBackground. -->
+    <style name="Theme.MisDocsSeguros" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:colorBackground">@color/window_background</item>
+    </style>
+</resources>

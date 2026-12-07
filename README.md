@@ -2,9 +2,9 @@
 
 App Android gratuita para guardar tus documentos personales (DNI, pasaporte, carnet de conducir, nóminas, contratos) en un solo lugar, ordenados por categorías, protegidos con huella y cifrados en el propio móvil, y compartirlos de forma segura con una marca de agua opcional.
 
-> **Estado (diciembre 2026):** sprint 1 cerrado; sprint 2 en curso. La base técnica (HU-1) está hecha y fusionada en `develop`: proyecto creado con el General Framework IA, módulos `core` y la app compilando, con QA 6/6. Todavía no hay funcionalidades para el usuario: la app muestra una pantalla de inicio provisional.
+> **Estado (diciembre 2026):** sprint 1 cerrado; sprint 2 con el alcance completo. La base técnica (HU-1) está hecha y fusionada en `develop`: proyecto creado con el General Framework IA, módulos `core` y la app compilando, con QA 6/6. Todavía no hay funcionalidades para el usuario: la app muestra una pantalla de inicio provisional.
 >
-> **Sprint 2 en curso (7–13 dic):** HU-3 Integración continua (hecha), HU-8 Ajustes de arquitectura, HU-9 JDK del daemon de Gradle y HU-5 Tema claro y oscuro ([plan](docs/sprints/sprint-02.md)). El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
+> **Sprint 2 (7–13 dic), alcance completo:** HU-3 Integración continua, HU-8 Ajustes de arquitectura, HU-9 JDK del daemon de Gradle y HU-5 Tema claro y oscuro ([sprint](docs/sprints/sprint-02.md)). Siguiente: planning del sprint 3 (HU-6, HU-2). El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
 
 ## Características del MVP
 
@@ -21,7 +21,7 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 ## Requisitos
 
 - Android Studio (versión estable más reciente) y JDK 21 (toolchain de Gradle).
-- Desde terminal: `ANDROID_HOME` definido y un `JAVA_HOME` con JDK 17 o superior. Android Studio crea `local.properties` al sincronizar por primera vez.
+- Desde terminal: `ANDROID_HOME` definido y un `JAVA_HOME` con JDK 17 o superior (solo arranca el wrapper; el daemon usa el JDK 21 del proyecto, ver abajo). Android Studio crea `local.properties` al sincronizar por primera vez.
 - Dispositivo o emulador con Android 8.0 (API 26) o superior y Google Play services (para el escáner).
 
 ## Compilar y ejecutar
@@ -35,13 +35,21 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 
 ### Integración continua
 
-En cada pull request y cada push a `develop` y `main`, GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta las pruebas unitarias, el lint y la compilación debug. Para lanzar las mismas comprobaciones en local antes de abrir un PR:
+En cada pull request hacia `develop` o `main` y en cada push a esas ramas, GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta las pruebas unitarias, el lint y la compilación debug. Para lanzar las mismas comprobaciones en local antes de abrir un PR:
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
 Si falta el JDK 21, Gradle lo descarga solo (plugin `foojay-resolver-convention`).
+
+### JDK del daemon de Gradle
+
+El proyecto fija el JDK con el que corre el daemon de Gradle (*Daemon JVM criteria*) en [`gradle/gradle-daemon-jvm.properties`](gradle/gradle-daemon-jvm.properties): JDK 21, con URLs de descarga para cada sistema. Así Android Studio, la terminal y la CI usan el mismo JDK y comparten daemon (evita los errores de caché de Kotlin por daemons con JDK distintos). Si la máquina no tiene un JDK 21, Gradle lo descarga.
+
+- **Android Studio**: en *Settings → Build, Execution, Deployment → Build Tools → Gradle*, «Gradle JDK» debe ser *Daemon JVM criteria*.
+- **Cambiar de versión**: no edites el archivo a mano. Ejecuta `./gradlew updateDaemonJvm --jvm-version=<N>`, comprueba el build y versiona el archivo generado.
+- **Comprobar**: `./gradlew --status` debe mostrar un solo daemon activo tras sincronizar el IDE y compilar desde la terminal.
 
 ## Estructura
 
@@ -59,7 +67,7 @@ docs/                Documentación del producto y del proceso
 Módulos planificados:
 
 ```
-core/security        Keystore, cifrado y desbloqueo biométrico (HU-8 / INI-2)
+core/security        Keystore, cifrado y desbloqueo biométrico (módulo creado en HU-8; implementación en INI-2)
 feature/lock         Bienvenida y bloqueo
 feature/library      Biblioteca, categorías, importar y visor
 feature/scanner      Escaneo a PDF

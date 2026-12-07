@@ -1,0 +1,27 @@
+# Definition of Done
+
+Una historia solo pasa a «Hecho» si cumple todo lo siguiente.
+
+## DOD general
+
+- [ ] Código revisado en el pull request por el Reviewer, sin bloqueantes
+- [ ] Pruebas unitarias escritas y pasando
+- [ ] Integración continua en verde en el PR `sprint/NN → develop` (en los PR de historia la sustituye la compilación local)
+- [ ] Criterios de aceptación verificados
+- [ ] Casos de QA registrados en `docs/pruebas/HU-n.md`, con un caso por criterio de aceptación y el resultado (QA momento a, antes de fusionar en `sprint/NN`)
+- [ ] Compilación local en verde antes de abrir el PR: `./gradlew testDebugUnitTest lintDebug assembleDebug`
+- [ ] APK de depuración instalado y probado en un emulador o dispositivo
+- [ ] Documentación técnica o de usuario actualizada, incluido el README si la historia cambia cómo se instala, se ejecuta o se usa la app
+- [ ] Sin defectos críticos ni bloqueantes abiertos
+
+## DOD adicional con el framework Android
+
+- [ ] `spec.md` en estado `IMPLEMENTED` y `tasks.md` con todas las slices marcadas
+- [ ] Auditoría de puertas del Reviewer del framework sin bloqueantes
+- [ ] `./gradlew testDebugUnitTest` y el test `verify()` de Koin en verde
+- [ ] `PROJECT_STATE.md` actualizado y ADR registrado si hubo una decisión de arquitectura
+- [ ] El proyecto abre y sincroniza en Android Studio, y la app se ejecuta y se depura desde allí en un emulador o dispositivo (prueba manual del usuario)
+
+## Cierre de sprint
+
+Un sprint solo se fusiona en `develop` con el QA del sprint (momento b) registrado en `docs/sprints/sprint-NN.md` y su checklist de cierre completo (plantilla «Sprint» en `docs/prompts/plantillas.md`).
