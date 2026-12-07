@@ -15,6 +15,8 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
+- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). Order: HU-8 → HU-9 → HU-5. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first.
+
 ---
 
 ## 2. Module Registry

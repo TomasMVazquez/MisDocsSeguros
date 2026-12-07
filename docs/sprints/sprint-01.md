@@ -22,14 +22,7 @@ Antes de empezar HU-1, el Desarrollador pregunta si se crea el repositorio remot
 
 ## Plan de los siguientes sprints (orientativo)
 
-| Sprint | Fechas | Historias | Puntos |
-| --- | --- | --- | --- |
-| Sprint 2 | 14–20 dic | HU-3 Integración continua | 3 |
-| Sprint 3 | 21–27 dic | HU-8 Ajustes de arquitectura, HU-9 JDK del daemon de Gradle, HU-5 Tema claro y oscuro | 5 |
-| Sprint 4 | 28 dic–3 ene | HU-6 Español e inglés, HU-2 Pantalla de inicio | 4 |
-| Sprint 5 | 4–10 ene | HU-7 Accesibilidad base, HU-4 Medir la estabilidad | 3 |
-
-La base técnica (19 puntos) ocupa unas 5 semanas. HU-9 se añadió al sprint de HU-8 el 2026-12-07 (decisión de Toms): el sprint queda en 5 puntos, 1 por encima de la velocidad planificada; si no entra, HU-5 pasa al sprint siguiente. Los sprints 3 y 4 coinciden con las fiestas: si la capacidad baja, se mueven historias sin cambiar el orden.
+Sustituido el 2026-12-07: el sprint 2 empezó antes de lo previsto (lunes 7 dic) con HU-3, HU-8, HU-9 y HU-5. El plan vigente está en [sprint-02.md](sprint-02.md).
 
 ## Ceremonias (adaptadas a 1 semana y 4 h)
 
