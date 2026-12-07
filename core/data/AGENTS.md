@@ -18,8 +18,8 @@
 | Storage Engine | Use When | Mandatory Best Practices |
 | :--- | :--- | :--- |
 | **Room (`androidx.room`)** | Structured/relational domain models, queryable/sortable lists, offline outbox queues, ACID multi-table writes. | Enable `exportSchema = true` and commit schema JSONs. Index foreign keys and query columns. Never expose `@Entity` outside `:data`. |
-| **Jetpack DataStore** | Small key-value preferences, feature toggles, onboarding flags, last-sync cursors/timestamps, session metadata. | Use Preferences DataStore for simple primitives or Typed DataStore (Kotlinx Serialization) for structured config. **Encrypt auth tokens/secrets via Android Keystore + Tink—never store tokens in plain text.** |
-| **File Storage (`filesDir` / `cacheDir`)** | Media (images, audio, video), PDFs, offline attachments, or large JSON exports (`> 100 KB`). | Store **only relative file paths + metadata** in Room—**NEVER** store large `ByteArray` BLOBs in SQLite rows. Execute all file I/O on `dispatchers.io` and handle `IOException` / disk-space errors explicitly. |
+| **Jetpack DataStore** | Small key-value preferences, feature toggles, onboarding flags, last-sync cursors/timestamps, session metadata. | Use Preferences DataStore for simple primitives or Typed DataStore (Kotlinx Serialization) for structured config. **Encrypt auth tokens/secrets via Android Keystore + Tink—never store tokens in plain text, and exclude sensitive stores from cloud/transfer backups via `data_extraction_rules.xml` / `backup_rules.xml`.** |
+| **File Storage (`filesDir` / `cacheDir`)** | Media (images, audio, video), PDFs, offline attachments, or large JSON exports (`> 100 KB`). | Store **only relative file paths + metadata** in Room—**NEVER** store large `ByteArray` BLOBs in SQLite rows. Canonicalize paths and verify resolved `File`s stay inside `filesDir`/`cacheDir` (reject `../` traversal and untrusted `ContentResolver` display names). Execute all file I/O on `dispatchers.io` and handle `IOException` / disk-space errors explicitly. |
 
 ---
 
@@ -35,6 +35,7 @@ Keep representations decoupled inside `:data`:
 ## 4. Networking & Bulletproof Error Boundary
 
 - **Stack**: `Retrofit` + `OkHttp` + `kotlinx-serialization-json` (`Json { ignoreUnknownKeys = true; explicitNulls = false }`).
+- **Transport & Logging Hardening**: Enforce HTTPS-only (`cleartextTrafficPermitted="false"` in `network_security_config.xml`; never install trust-all TLS verifiers), configure explicit OkHttp connect/read/write timeouts, and **NEVER** enable `HttpLoggingInterceptor` `HEADERS`/`BODY` logging in release builds (redact `Authorization` / `Cookie` headers even in debug).
 - **Zero Leaked Exceptions**: Wrap every Retrofit call and local DB/File write in `safeApiCall` / `safeLocalCall`.
   1. **Always rethrow `CancellationException`** (`coroutineContext.ensureActive()`).
   2. Never pass raw HTTP bodies, SQLite messages, or `Throwable.message` into domain errors.
