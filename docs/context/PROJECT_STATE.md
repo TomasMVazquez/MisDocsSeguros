@@ -38,7 +38,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `HU-5-tema` | `docs/specs/HU-5-tema/spec.md` | `docs/specs/HU-5-tema/tasks.md` | Verified locally by Toms (2026-12-07) | PR into `sprint/02` |
+| `HU-5-tema` | `docs/specs/HU-5-tema/spec.md` | `docs/specs/HU-5-tema/tasks.md` | Done: verified by Toms, PR #9 merged into `sprint/02` (2026-12-07) | Move to Completed Specs at sprint close |
 
 ---
 
