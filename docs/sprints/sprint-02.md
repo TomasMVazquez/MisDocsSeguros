@@ -36,6 +36,16 @@ Decisión de Toms, 2026-12-07:
 - Si un sprint se cierra antes de su fecha prevista, el siguiente puede empezar en cuanto se retome el trabajo; las fechas del plan se desplazan.
 - Lo que aparezca a mitad de sprint (por ejemplo, una historia nueva como HU-9) entra en el sprint en curso solo si Toms lo decide; si no, va al backlog para la siguiente planning.
 
+## Ramas del sprint
+
+Decisión de Toms, 2026-12-07, para acelerar las fusiones:
+
+- Cada sprint tiene su rama `sprint/NN`, creada desde `develop` al iniciar el sprint. La de este sprint es `sprint/02`.
+- Cada historia del sprint sale de `sprint/NN` (por ejemplo `chore/hu-9-daemon-jvm`) y, al terminarla, abre su PR contra `sprint/NN`.
+- Al cerrar el sprint (después de la review) se abre un único PR `sprint/NN → develop` con todo el sprint.
+- `sprint/NN` se mantiene al día fusionando `develop` en ella (sin rebase).
+- En el sprint 2, HU-3 y HU-8 ya se fusionaron directamente en `develop` antes de esta regla; HU-9 y HU-5 siguen el flujo nuevo.
+
 ## Plan de los siguientes sprints (orientativo)
 
 | Sprint | Fechas | Historias | Puntos |
