@@ -15,7 +15,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
-- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8 and HU-9 done; next HU-5. Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
+- **Active sprint**: Sprint 2, 2026-12-07 → 2026-12-13 (`docs/sprints/sprint-02.md`). HU-3, HU-8, HU-5 and HU-9 done (sprint scope complete). Rule: no work between sprints; resuming after a sprint closes starts the next sprint first. Branching: stories branch off and PR into `sprint/02`; one `sprint/02 → develop` PR at sprint close.
 
 ---
 
@@ -27,7 +27,7 @@
 | `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` with provisional `StartKey`, `KoinGraphVerificationTest` | Active (HU-1) |
 | `:core:domain` | Pure Kotlin | `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local` (no `Network`, ADR-0002), `AppDispatchers` | Active (HU-1) |
 | `:core:data` | Android Lib | `safeLocalCall`, `ErrorReporter` (Logcat only, no PII), `DefaultAppDispatchers`, `FileStorage` (relative paths under `filesDir`), Preferences DataStore, `coreDataModule` | Active (HU-1) |
-| `:core:ui` | Compose Lib | `designsystem` (`color`, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `UiText`, `DataError.toUiText()` (en + es), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews` | Active (HU-1) |
+| `:core:ui` | Compose Lib | `designsystem` (`color` with the approved palette since HU-5, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `UiText`, `DataError.toUiText()` (en + es), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews` | Active (HU-1) |
 | `:core:security` | Android Lib | Keystore, cipher, DB key, `BiometricPrompt` (ADR-0003). HU-8: empty module + `coreSecurityModule`; `:core:data` and `:app` depend on it (D1) | Created (HU-8); implementation in INI-2 |
 
 *(Add `:feature:<name>:{domain,data,presentation}` rows as features are created.)*
@@ -38,14 +38,14 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| *(None)* | — | — | — | Next: HU-9 (sprint 2) |
+| `HU-5-tema` | `docs/specs/HU-5-tema/spec.md` | `docs/specs/HU-5-tema/tasks.md` | Done: verified by Toms, PR #9 merged into `sprint/02` (2026-12-07) | Move to Completed Specs at sprint close |
+| `HU-9-daemon-jvm` | `docs/specs/HU-9-daemon-jvm/spec.md` | — (1 generated file + README) | Done: local build verified by Toms, PR #10 into `sprint/02` (2026-12-07). `gradle/gradle-daemon-jvm.properties` pins the daemon to JDK 21 | Move to Completed Specs at sprint close |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
-- **HU-9-daemon-jvm** (2026-12-07): `docs/specs/HU-9-daemon-jvm/` — Gradle Daemon JVM criteria: `gradle/gradle-daemon-jvm.properties` (JDK 21 + foojay URLs) so Android Studio, terminal and CI share one daemon; README explains `updateDaemonJvm`.
 - **HU-8-ajustes-arquitectura** (2026-12-07): `docs/specs/HU-8-ajustes-arquitectura/` — `:core:security` module, `allowBackup="false"`, data extraction rules, D1 dependencies (PR #6).
 - **HU-3-ci** (2026-12-07): `docs/specs/HU-3-ci/` — GitHub Actions CI (`ci.yml`) + foojay toolchain resolver; ruleset «CI obligatoria» on `develop` and `main` requires PR + green `Test, Lint & Assemble Debug`.
 - **HU-1-bootstrap** (2026-12-05): `docs/specs/HU-1-bootstrap/` — project bootstrap with the General Framework IA. Review: `docs/specs/HU-1-bootstrap/review.md`.
@@ -65,8 +65,7 @@
 ## 5. Known Tech Debt & Open Follow-Ups
 
 - **JDK toolchain repositories**: fixed in HU-3 with `foojay-resolver-convention` 1.0.0 in both `settings.gradle.kts` files (CI green on PR #5).
-- **Window theme**: `@android:style/Theme.Material.Light.NoActionBar` flashes light in dark mode before Compose draws — fix in HU-5.
-- **Design system**: `AppTheme` uses Material 3 baseline colors/typography; HU-5 applies `docs/design/design-system.md`.
+- **Window theme / design system**: fixed in HU-5 (`Theme.MisDocsSeguros` in `values`/`values-night`, approved palette and shapes). Component shapes (FAB 16 dp = `shapes.medium`, bottom sheet 24 dp = `shapes.large`) are applied with their stories.
 - **Provisional start screen** (`StartKey` / `StartScreen` in `:app`): replaced by HU-2.
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
