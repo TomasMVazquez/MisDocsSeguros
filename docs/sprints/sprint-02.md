@@ -81,12 +81,27 @@ El tablero no tiene listas de sprint: las historias del sprint encabezan «Listo
 - Velocidad real: 8 puntos (5 de ellos el mismo día de inicio). Es muy superior a los 4 planificados: revisar en la retrospectiva si 1 punto ≈ 1 h sigue valiendo y si se apuntaron las horas reales.
 - Integración: HU-5 y HU-9 llegan a develop con el PR `sprint/02 → develop`, el primero con el flujo de ramas por sprint; la CI corre en ese PR.
 
+## QA del sprint (momento b)
+
+Regresión ligera sobre `sprint/02` (247419a), 2026-12-07:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Cada historia tiene su `docs/pruebas/HU-n.md` | PASA (HU-3, HU-8, HU-5 y HU-9) |
+| CI «Test, Lint & Assemble Debug» en el PR #11 (`sprint/02 → develop`) | PASA (`success` en 247419a, 14:22 UTC) |
+| Casos clave repetidos: HU-3 TC-1/TC-2, HU-8 TC-1/TC-3, HU-5 TC-2, HU-9 TC-1/TC-5 | PASA (mismos resultados que en el QA por historia) |
+| Pruebas manuales de HU-9 (TC-2 Gradle JDK = *Daemon JVM criteria*, TC-3 un solo daemon con `./gradlew --status`) | PENDIENTE (Toms) |
+
+Defectos: ninguno (sin DEF-n). Resultado: PENDIENTE hasta que Toms confirme HU-9 TC-2 y TC-3.
+
+Desviación: el PR #11 se fusionó en develop el 2026-12-07 (14:24 UTC, 9128892) antes de confirmar HU-9 TC-2 y TC-3, es decir, sin el QA (b) completo. Queda anotado para la retrospectiva; el QA (b) se cierra cuando Toms confirme esos dos casos.
+
 ## Checklist de cierre
 
 - [x] Review hecha (2026-12-07)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-3.md`, `HU-8.md`, `HU-5.md` y `HU-9.md` (HU-9 con 3 comprobaciones pendientes de Toms)
-- [ ] QA del sprint sobre `sprint/02` (regresión ligera con CI en verde)
-- [ ] PR `sprint/02 → develop` aprobado y fusionado
+- [ ] QA del sprint sobre `sprint/02` (regresión ligera con CI en verde): hecho el 2026-12-07, falta confirmar HU-9 TC-2 y TC-3
+- [x] PR `sprint/02 → develop` aprobado y fusionado (PR #11, 2026-12-07, antes de completar el QA del sprint)
 - [ ] Retrospectiva registrada
 - [ ] Trello y `PROJECT_STATE.md` al día
 

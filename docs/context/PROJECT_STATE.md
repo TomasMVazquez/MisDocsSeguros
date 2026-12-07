@@ -20,7 +20,9 @@
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
   - Fase actual: Fase 3 · Desarrollo, cierre del sprint 2 (`sprint/02`).
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado (2026-12-07).
-  - Pendiente: comprobaciones manuales de HU-9 (Toms), QA del sprint sobre `sprint/02`, PR `sprint/02 → develop` y retrospectiva.
+  - QA del sprint (momento b) sobre `sprint/02`: regresión ligera hecha el 2026-12-07 con CI en verde (PR #11, 247419a), sin defectos; pendiente solo de HU-9 TC-2 y TC-3.
+  - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
+  - Pendiente: comprobaciones manuales de HU-9 TC-2 y TC-3 (Toms), retrospectiva y Trello.
 
 ---
 
