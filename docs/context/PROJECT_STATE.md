@@ -18,7 +18,7 @@
 - **Active sprint**: Sprint 3 (`docs/sprints/sprint-03.md`), 2026-12-08 → 2026-12-14, branch `sprint/03` (from develop 4e79662). Scope: HU-6 → HU-2 (4 points). Sprint 2 CLOSED on 2026-12-07. Rule: no work between sprints. Branching: stories branch off and PR into `sprint/03`; one `sprint/03 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 hecha; HU-2 en curso (Desarrollador): spec aprobada y código hecho; falta la compilación local y la prueba en el móvil de Toms antes del PR.
+  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 hecha; HU-2 en curso (Desarrollador): spec aprobada y código hecho; compilación local y prueba en el móvil OK de Toms (2026-12-08); PR → Reviewer → QA (a).
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 fusionada en `sprint/03` con revisión y QA (a) (PR #14, 2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
@@ -46,7 +46,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-2-pantalla-inicio | `docs/specs/HU-2-pantalla-inicio/spec.md` | `docs/specs/HU-2-pantalla-inicio/tasks.md` | Slices 1–3 coded; local build pending | Sprint 3 |
+| HU-2-pantalla-inicio | `docs/specs/HU-2-pantalla-inicio/spec.md` | `docs/specs/HU-2-pantalla-inicio/tasks.md` | Slices 1–3 done; local build + phone check OK (Toms); PR into sprint/03 | Sprint 3 |
 
 ---
 
