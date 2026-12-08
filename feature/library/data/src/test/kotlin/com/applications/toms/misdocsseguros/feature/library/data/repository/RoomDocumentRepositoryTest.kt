@@ -17,7 +17,11 @@ import java.io.File
 import java.io.FileNotFoundException
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -158,5 +162,36 @@ class RoomDocumentRepositoryTest {
         // Then
         assertEquals(listOf(DocumentId("b"), DocumentId("a")), documents.map { it.id })
         assertEquals(Instant.fromEpochMilliseconds(2_000), documents.first().createdAt)
+    }
+
+    @Test
+    fun `given the import is cancelled while the photo is copied, when it stops, then no file is left behind`() = runTest {
+        // Given
+        val repository = repository()
+        lateinit var job: Job
+        reader.onOpen = { job.cancel() }
+
+        // When
+        job = launch { repository.importDocument(source, "DNI", CategoryId(1)) }
+        job.join()
+
+        // Then
+        assertEquals(emptyList<String>(), storedFiles())
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given the import is cancelled while the row is saved, when it stops, then no file is left behind`() = runTest {
+        // Given
+        dao.suspendInsertForever = true
+        val repository = repository()
+        val job = launch { repository.importDocument(source, "DNI", CategoryId(1)) }
+        advanceUntilIdle()
+
+        // When
+        job.cancelAndJoin()
+
+        // Then
+        assertEquals(emptyList<String>(), storedFiles())
     }
 }

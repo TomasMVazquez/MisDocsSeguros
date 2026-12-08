@@ -10,17 +10,20 @@ import com.applications.toms.misdocsseguros.feature.library.data.source.Document
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class FakeDocumentDao : DocumentDao {
     val rows = MutableStateFlow<List<DocumentEntity>>(emptyList())
     var insertFailure: Exception? = null
+    var suspendInsertForever = false
 
     override fun observeAll(): Flow<List<DocumentEntity>> = rows
 
     override suspend fun insert(document: DocumentEntity) {
         insertFailure?.let { throw it }
+        if (suspendInsertForever) awaitCancellation()
         rows.value = rows.value + document
     }
 }
@@ -35,11 +38,13 @@ class FakeSourceReader(
     var mimeType: String? = "image/jpeg",
     var size: Long? = 1_000,
     var openFailure: Exception? = null,
+    var onOpen: () -> Unit = {},
 ) : DocumentSourceReader {
     override fun sizeInBytes(uri: String): Long? = size
     override fun mimeType(uri: String): String? = mimeType
     override fun open(uri: String): InputStream {
         openFailure?.let { throw it }
+        onOpen()
         return ByteArrayInputStream(bytes)
     }
 }
