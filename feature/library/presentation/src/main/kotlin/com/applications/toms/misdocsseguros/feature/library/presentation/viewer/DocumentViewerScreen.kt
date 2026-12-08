@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -158,10 +159,14 @@ private fun ZoomableImage(
     var zoom by remember { mutableStateOf(ZoomState()) }
     var viewportSize by remember { mutableStateOf(Viewport(0f, 0f)) }
     var imageSize by remember { mutableStateOf<Size?>(null) }
-    val viewport = imageSize
-        ?.takeIf { it.isSpecified && it.width > 0f && it.height > 0f }
-        ?.let { viewportSize.withFittedImage(it.width, it.height) }
-        ?: viewportSize
+    // The gesture detectors start once, so they must read the latest sizes, not the first ones.
+    val viewport by rememberUpdatedState(
+        imageSize
+            ?.takeIf { it.isSpecified && it.width > 0f && it.height > 0f }
+            ?.let { viewportSize.withFittedImage(it.width, it.height) }
+            ?: viewportSize,
+    )
+    val currentOnTap by rememberUpdatedState(onTap)
     val isDecoding = imageSize == null
     val toggleBarLabel = stringResource(R.string.viewer_toggle_bar)
     val file = remember(path) { File(path) }
@@ -176,11 +181,11 @@ private fun ZoomableImage(
                 .fillMaxSize()
                 .onSizeChanged { viewportSize = Viewport(it.width.toFloat(), it.height.toFloat()) }
                 // TalkBack cannot use the tap gesture, so the same toggle is offered as its click action.
-                .semantics { onClick(label = toggleBarLabel) { onTap(); true } }
+                .semantics { onClick(label = toggleBarLabel) { currentOnTap(); true } }
                 // Gestures read untransformed coordinates, so they go before graphicsLayer.
                 .pointerInput(Unit) {
                     detectTapGestures(
-                        onTap = { onTap() },
+                        onTap = { currentOnTap() },
                         onDoubleTap = { point -> zoom = zoom.doubleTapped(viewport, point.x, point.y) },
                     )
                 }
