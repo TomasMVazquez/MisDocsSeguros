@@ -114,6 +114,7 @@ Siguiente revisión: <fecha> · Aprobado por: <quién>, <fecha>
 # Sprint <NN> · <fecha inicio> → <fecha fin>
 - Objetivo del sprint: <una frase>
 - Capacidad: <horas de revisión> · Compromiso: HU-<n> (<puntos>), HU-<m> (<puntos>)
+- Paralelo: HU-<n> ∥ HU-<m> (independientes) · En secuencia: HU-<k> después de HU-<n> (<motivo>)
 ## Estado
 <fecha>: <avance, bloqueos, siguiente puerta>
 ## Cierre

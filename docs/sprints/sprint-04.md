@@ -50,17 +50,32 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 
 ## QA del sprint (momento b)
 
-Pendiente.
+Regresión ligera sobre `sprint/04` (2b6d966), 2026-12-08:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Cada historia tiene su registro de QA (a) | PASA (HU-7 4/4 y HU-4 2/3 en `docs/pruebas/`; las tareas técnicas en `docs/framework/review-pr17.md` 4/4 y `docs/specs/chore-paquete-navegacion-biblioteca/review.md` 3/3) |
+| CI «Test, Lint & Assemble Debug» en el PR #21 (`sprint/04 → develop`) | PASA (`success` en 2b6d966, 15:31 UTC). Es la primera CI con `koverVerify`: se cumplen el 80 % en `:core:domain` y el 70 % global en `:app` |
+| Casos clave repetidos: HU-7 TC-4 (`AccessibilityPolicyTest`) y HU-4 TC-1 (`ThirdPartySdkPolicyTest`, sin SDK de terceros) | PASA (en la misma CI) |
+| Regresión de sprints anteriores: `ThemeTokensPolicyTest`, `ManifestPolicyTest`, `TranslationsPolicyTest`, `HardcodedTextPolicyTest`, `ColorSchemesTest`, `KoinGraphVerificationTest`, y `ResultTest` de `:core:domain`, que antes no se ejecutaba | PASA (en la misma CI) |
+| La app arranca en la biblioteca vacía tras mover el paquete `navigation` | PASA (confirmado por Toms en su móvil, 2026-12-08) |
+
+Defectos: ninguno (sin DEF-n). Pendiente conocido: HU-4 TC-2 (Android vitals) hasta INI-6. Resultado: APROBADO el 2026-12-08.
 
 ## Retrospectiva
 
-Pendiente.
+2026-12-08 con Toms.
+
+- Bien: en general el sprint salió bastante bien; los 6 puntos, incluida la revisión del framework, se terminaron el día de inicio.
+- Mejorar: las historias se hicieron una detrás de otra aunque algunas no tocaban los mismos archivos (por ejemplo, HU-4 no depende de HU-7).
+- Acciones:
+  1. En la planning, marcar qué historias son independientes (no tocan los mismos archivos o módulos) y pueden ir en paralelo: un hilo por historia, cada una con su rama desde `sprint/NN`. Las que dependen de otra siguen en secuencia. Regla añadida en `ORCHESTRATOR.md` y en `docs/prompts/scrum-master.md` y la plantilla «Sprint» (hecho en el cierre).
 
 ## Checklist de cierre
 
 - [x] Review hecha con lo terminado según el DOD (2026-12-08)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-7.md` y `HU-4.md` (y el de las tareas en sus `review.md`)
-- [ ] QA del sprint sobre sprint/04 (regresión ligera con CI en verde)
+- [x] QA del sprint sobre sprint/04 (regresión ligera con CI en verde)
 - [ ] PR sprint/04 → develop aprobado y fusionado
-- [ ] Retrospectiva registrada
+- [x] Retrospectiva registrada
 - [ ] Trello y PROJECT_STATE.md al día
