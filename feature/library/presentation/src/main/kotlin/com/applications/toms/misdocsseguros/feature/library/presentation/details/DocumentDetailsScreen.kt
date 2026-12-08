@@ -1,5 +1,6 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.details
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,6 +78,9 @@ fun DocumentDetailsRoute(
     val locale = LocalConfiguration.current.locales[0]
     val suggestedName = stringResource(R.string.document_default_name, formatDocumentDate(Clock.System.now(), locale))
     LaunchedEffect(Unit) { viewModel.onAction(DocumentDetailsUiAction.OnNameSuggested(suggestedName)) }
+
+    // Leaving mid-save would cancel the copy; system back is held like the Close button until it ends.
+    BackHandler(enabled = state.isSaving) {}
 
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
@@ -173,7 +178,11 @@ private fun DocumentDetailsForm(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+            // Groups the chips so TalkBack announces the position, e.g. "1 of 5".
+            modifier = Modifier.selectableGroup(),
+        ) {
             state.categories.forEach { category ->
                 FilterChip(
                     selected = category.id == state.selectedCategoryId,

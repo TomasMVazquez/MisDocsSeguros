@@ -18,6 +18,8 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Clock
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -53,30 +55,45 @@ class RoomDocumentRepository(
         val filePath = "$DOCUMENTS_DIR/$id.${extensionForMimeType(mimeType)}"
         // Copy to a temporary name first so an interrupted copy never looks like a saved document.
         val partialPath = "$filePath.part"
-        val copied = fileStorage.copyFrom(partialPath) { sourceReader.open(source.uri) }
-        if (copied is Result.Failure) return Result.Failure(copied.error)
-        val moved = fileStorage.move(partialPath, filePath)
-        if (moved is Result.Failure) {
-            fileStorage.delete(partialPath)
-            return Result.Failure(moved.error)
-        }
+        var rowInserted = false
+        try {
+            val copied = fileStorage.copyFrom(partialPath) { sourceReader.open(source.uri) }
+            if (copied is Result.Failure) return Result.Failure(copied.error)
+            val moved = fileStorage.move(partialPath, filePath)
+            if (moved is Result.Failure) {
+                fileStorage.delete(partialPath)
+                return Result.Failure(moved.error)
+            }
 
-        val document = Document(
-            id = DocumentId(id),
-            name = name,
-            categoryId = categoryId,
-            type = DocumentType.IMAGE,
-            filePath = filePath,
-            createdAt = clock.now(),
-        )
-        val inserted = withContext(dispatchers.io) {
-            safeLocalCall(errorReporter) { documentDao.insert(document.toEntity()) }
+            val document = Document(
+                id = DocumentId(id),
+                name = name,
+                categoryId = categoryId,
+                type = DocumentType.IMAGE,
+                filePath = filePath,
+                createdAt = clock.now(),
+            )
+            val inserted = withContext(dispatchers.io) {
+                safeLocalCall(errorReporter) {
+                    documentDao.insert(document.toEntity())
+                    rowInserted = true
+                }
+            }
+            if (inserted is Result.Failure) {
+                fileStorage.delete(filePath)
+                return Result.Failure(inserted.error)
+            }
+            return Result.Success(document)
+        } catch (e: CancellationException) {
+            // Leaving the screen mid-save must not leave an orphan copy the user can neither see nor delete.
+            if (!rowInserted) {
+                withContext(NonCancellable) {
+                    fileStorage.delete(partialPath)
+                    fileStorage.delete(filePath)
+                }
+            }
+            throw e
         }
-        if (inserted is Result.Failure) {
-            fileStorage.delete(filePath)
-            return Result.Failure(inserted.error)
-        }
-        return Result.Success(document)
     }
 
     private companion object {
