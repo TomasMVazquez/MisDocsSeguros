@@ -47,6 +47,12 @@ class FileStorage(
             }
         }
 
+    /** Absolute path without touching the disk, so callers on the main thread can use it; null outside the root. */
+    fun pathOf(relativePath: String): String? = TODO("TDD RED")
+
+    /** The absolute path when the file exists and can be read; NOT_FOUND otherwise. */
+    suspend fun readablePath(relativePath: String): Result<String, DataError.Local> = TODO("TDD RED")
+
     fun exists(relativePath: String): Boolean = resolve(relativePath).exists()
 
     suspend fun write(relativePath: String, bytes: ByteArray): EmptyResult<DataError.Local> =

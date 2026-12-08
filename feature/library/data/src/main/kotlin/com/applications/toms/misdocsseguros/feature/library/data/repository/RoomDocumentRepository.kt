@@ -13,6 +13,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.mapper.toEntity
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
@@ -95,6 +96,8 @@ class RoomDocumentRepository(
             throw e
         }
     }
+
+    override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> = TODO("TDD RED")
 
     private companion object {
         const val DOCUMENTS_DIR = "documents"
