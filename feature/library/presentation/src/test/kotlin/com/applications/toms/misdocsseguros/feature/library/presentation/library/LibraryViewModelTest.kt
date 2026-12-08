@@ -116,16 +116,20 @@ class LibraryViewModelTest {
         // Given
         val viewModel = viewModel()
         documents.documents.emit(emptyList())
-        viewModel.onAction(LibraryUiAction.OnAddClick)
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnAddClick)
+            assertTrue(expectMostRecentItem().isAddSheetVisible)
+
             // When
             viewModel.onAction(LibraryUiAction.OnImportFromGalleryClick)
 
             // Then
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
+        }
+        viewModel.effects.test {
             assertEquals(LibraryUiEffect.LaunchPhotoPicker, awaitItem())
         }
-        assertFalse(viewModel.uiState.value.isAddSheetVisible)
     }
 
     @Test
@@ -161,16 +165,20 @@ class LibraryViewModelTest {
         // Given
         val viewModel = viewModel()
         documents.documents.emit(emptyList())
-        viewModel.onAction(LibraryUiAction.OnAddClick)
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnAddClick)
+            assertTrue(expectMostRecentItem().isAddSheetVisible)
+
             // When
             viewModel.onAction(LibraryUiAction.OnImportFromFilesClick)
 
             // Then
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
+        }
+        viewModel.effects.test {
             assertEquals(LibraryUiEffect.LaunchFilePicker, awaitItem())
         }
-        assertFalse(viewModel.uiState.value.isAddSheetVisible)
     }
 
     @Test

@@ -11,16 +11,22 @@ class PdfRendererInspector(private val contentResolver: ContentResolver) : PdfIn
     override fun isReadable(uri: String): Boolean {
         val descriptor = contentResolver.openFileDescriptor(Uri.parse(uri), "r") ?: throw FileNotFoundException()
         // PdfRenderer owns the descriptor once created; if creation fails it has to be closed here.
-        return try {
-            PdfRenderer(descriptor).use { renderer -> renderer.pageCount > 0 }
+        val renderer = try {
+            PdfRenderer(descriptor)
         } catch (e: SecurityException) {
             // Password-protected PDF.
             descriptor.close()
-            false
+            return false
         } catch (e: IOException) {
             // Damaged or not really a PDF.
             descriptor.close()
-            false
+            return false
+        } catch (e: IllegalArgumentException) {
+            // Some cloud providers hand out a pipe, which PdfRenderer can't seek: it can't be checked
+            // here, so it is accepted; the thumbnail renders from Coil's copy or falls back to the icon.
+            descriptor.close()
+            return true
         }
+        return renderer.use { it.pageCount > 0 }
     }
 }
