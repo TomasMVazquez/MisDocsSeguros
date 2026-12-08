@@ -8,7 +8,19 @@ data class ZoomState(val scale: Float = MIN_SCALE, val offsetX: Float = 0f, val 
     val isZoomed: Boolean get() = scale > MIN_SCALE
 }
 
-data class Viewport(val width: Float, val height: Float)
+/**
+ * The on-screen area and the size of the image fitted inside it. With `ContentScale.Fit` the
+ * content is smaller than the viewport on one axis (black bands), which limits how far it can move.
+ */
+data class Viewport(
+    val width: Float,
+    val height: Float,
+    val contentWidth: Float = width,
+    val contentHeight: Float = height,
+)
+
+/** The same viewport with an image of [imageWidth] × [imageHeight] fitted inside it. */
+fun Viewport.withFittedImage(imageWidth: Float, imageHeight: Float): Viewport = TODO("TDD RED")
 
 const val MIN_SCALE = 1f
 const val MAX_SCALE = 5f

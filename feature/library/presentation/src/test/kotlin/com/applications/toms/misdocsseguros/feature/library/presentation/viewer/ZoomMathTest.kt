@@ -98,7 +98,7 @@ class ZoomMathTest {
     }
 
     @Test
-    fun `given a zoomed image, when pinching around a point, then that point stays under the fingers`() {
+    fun `given the fitted image, when pinching around a point, then that point stays under the fingers`() {
         // Given
         val fitted = ZoomState()
 
@@ -109,5 +109,70 @@ class ZoomMathTest {
         assertEquals(2f, result.scale, delta)
         assertEquals(-200f, result.offsetX, delta) // (500 - 700) * (2 - 1)
         assertEquals(0f, result.offsetY, delta)
+    }
+
+    @Test
+    fun `given a landscape image in a portrait viewport, when fitting it, then it fills the width and keeps its proportions`() {
+        // Given
+        val portrait = Viewport(width = 1_000f, height = 2_000f)
+
+        // When
+        val fitted = portrait.withFittedImage(imageWidth = 1_600f, imageHeight = 1_000f)
+
+        // Then
+        assertEquals(Viewport(width = 1_000f, height = 2_000f, contentWidth = 1_000f, contentHeight = 625f), fitted)
+    }
+
+    @Test
+    fun `given a tall image in a landscape viewport, when fitting it, then it fills the height`() {
+        // Given
+        val landscape = Viewport(width = 2_000f, height = 1_000f)
+
+        // When
+        val fitted = landscape.withFittedImage(imageWidth = 500f, imageHeight = 1_000f)
+
+        // Then
+        assertEquals(500f, fitted.contentWidth, delta)
+        assertEquals(1_000f, fitted.contentHeight, delta)
+    }
+
+    @Test
+    fun `given a letterboxed image zoomed to the maximum, when dragging far, then it stops when its own edge reaches the screen edge`() {
+        // Given
+        val letterboxed = Viewport(width = 1_000f, height = 2_000f, contentWidth = 1_000f, contentHeight = 630f)
+        val zoomed = ZoomState(scale = MAX_SCALE)
+
+        // When
+        val result = zoomed.transformed(letterboxed, centroidX = 500f, centroidY = 1_000f, panX = 9_000f, panY = 9_000f, zoomChange = 1f)
+
+        // Then
+        assertEquals(2_000f, result.offsetX, delta) // (5 * 1000 - 1000) / 2
+        assertEquals(575f, result.offsetY, delta) // (5 * 630 - 2000) / 2
+    }
+
+    @Test
+    fun `given a letterboxed image still shorter than the screen, when dragging vertically, then it stays centred`() {
+        // Given
+        val letterboxed = Viewport(width = 1_000f, height = 2_000f, contentWidth = 1_000f, contentHeight = 630f)
+        val zoomed = ZoomState(scale = 2f)
+
+        // When
+        val result = zoomed.transformed(letterboxed, centroidX = 500f, centroidY = 1_000f, panX = 0f, panY = 800f, zoomChange = 1f)
+
+        // Then
+        assertEquals(0f, result.offsetY, delta)
+    }
+
+    @Test
+    fun `given a letterboxed image, when double tapping on the black band, then the image does not leave the screen`() {
+        // Given
+        val letterboxed = Viewport(width = 1_000f, height = 2_000f, contentWidth = 1_000f, contentHeight = 630f)
+
+        // When
+        val result = ZoomState().doubleTapped(letterboxed, tapX = 500f, tapY = 1_950f)
+
+        // Then
+        assertEquals(DOUBLE_TAP_SCALE, result.scale, delta)
+        assertEquals(0f, result.offsetY, delta) // 2.5 * 630 < 2000: the zoomed image still fits vertically
     }
 }
