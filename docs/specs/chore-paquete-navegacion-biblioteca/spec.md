@@ -1,6 +1,6 @@
 # Feature Spec: Tarea · Navegación de la biblioteca en el paquete `navigation`
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-08) · implementada, pendiente de la compilación local
 - **Slug**: `chore-paquete-navegacion-biblioteca`
 - **Origen**: retrospectiva del sprint 3, acción 3 (Toms, 2026-12-08) · Trello vx4FTRJS · 1 punto
 - **Target Modules**: `:feature:library:presentation`, `:app` (solo imports)

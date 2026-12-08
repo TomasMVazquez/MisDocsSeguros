@@ -7,8 +7,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.applications.toms.misdocsseguros.feature.library.presentation.LibraryKey
-import com.applications.toms.misdocsseguros.feature.library.presentation.libraryEntries
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
 
 @Composable
 fun AppNavigationHost(modifier: Modifier = Modifier) {
