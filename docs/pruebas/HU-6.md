@@ -20,4 +20,4 @@ Ninguno.
 
 ## Resultado
 
-HU-6 APROBADA en QA: 4/4 casos pasan (0 pendientes, 0 fallos). Recomendación: fusionar el PR #14 en `sprint/03` con la aprobación de Toms. Las mejoras de la revisión solo tocan pruebas JVM de `app/src/test` y documentación; Gradle las ejecutará en la CI del PR `sprint/03 → develop`.
+HU-6 APROBADA en QA: 4/4 casos pasan (0 pendientes, 0 fallos). Fusionado en `sprint/03` con la aprobación de Toms (PR #14, b6768e8, 2026-12-08). Las mejoras de la revisión solo tocan pruebas JVM de `app/src/test` y documentación; Gradle las ejecutará en la CI del PR `sprint/03 → develop`.

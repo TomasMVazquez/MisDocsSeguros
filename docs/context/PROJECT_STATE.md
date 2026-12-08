@@ -18,11 +18,11 @@
 - **Active sprint**: Sprint 3 (`docs/sprints/sprint-03.md`), 2026-12-08 → 2026-12-14, branch `sprint/03` (from develop 4e79662). Scope: HU-6 → HU-2 (4 points). Sprint 2 CLOSED on 2026-12-07. Rule: no work between sprints. Branching: stories branch off and PR into `sprint/03`; one `sprint/03 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 en curso (Desarrollador): spec aprobada el 2026-12-08, código hecho, compilación local y prueba en el móvil (es/en/fr) OK de Toms (2026-12-08); PR #14 revisado sin bloqueantes y QA (a) aprobado (2026-12-08); falta la aprobación de Toms para fusionar en `sprint/03`.
-  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08).
+  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 hecha; HU-2 en «Listo» → Desarrollador redacta `spec.md` (puerta: aprobación de Toms).
+  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 fusionada en `sprint/03` con revisión y QA (a) (PR #14, 2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: aprobación de Toms para fusionar el PR #14 (HU-6) en `sprint/03`; después HU-2 (rama `HU-2-pantalla-de-inicio`).
+  - Pendiente: aprobación del `spec.md` de HU-2 (`docs/specs/HU-2-pantalla-inicio/spec.md`, rama `HU-2-pantalla-de-inicio`).
 
 ---
 
@@ -45,13 +45,14 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-6-idiomas | `docs/specs/HU-6-idiomas/spec.md` | `docs/specs/HU-6-idiomas/tasks.md` | Slices 1–3 done; local build + device check OK (Toms); PR into sprint/03 | Sprint 3. Next: HU-2 |
+| HU-2-pantalla-inicio | `docs/specs/HU-2-pantalla-inicio/spec.md` | — | Spec DRAFT | Sprint 3; waiting for Toms's approval |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-6-idiomas** (2026-12-08): `docs/specs/HU-6-idiomas/` — English default + Spanish, APK limited to en/es (`localeFilters`), `TranslationsPolicyTest` and `HardcodedTextPolicyTest` (PR #14, via `sprint/03`).
 - **HU-9-daemon-jvm** (2026-12-07): `docs/specs/HU-9-daemon-jvm/` — `gradle/gradle-daemon-jvm.properties` pins the Gradle daemon to JDK 21 (PR #10, via `sprint/02`).
 - **HU-5-tema** (2026-12-07): `docs/specs/HU-5-tema/` — light/dark theme with the approved palette, no startup flash (PR #9, via `sprint/02`).
 - **HU-8-ajustes-arquitectura** (2026-12-07): `docs/specs/HU-8-ajustes-arquitectura/` — `:core:security` module, `allowBackup="false"`, data extraction rules, D1 dependencies (PR #6).
