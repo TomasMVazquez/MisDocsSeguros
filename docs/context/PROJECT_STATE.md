@@ -19,11 +19,11 @@
 - **Active sprint**: Sprint 4 (`docs/sprints/sprint-04.md`), 2026-12-08 → 2026-12-14, branch `sprint/04` (from develop 57b9402). Scope (6 points): General Framework IA review (2) → library `navigation` package (1) → HU-7 (2) → HU-4 (1). Sprint 3 CLOSED on 2026-12-08 (PR #16). Rule: no work between sprints. Branching: stories branch off and PR into `sprint/04`; one `sprint/04 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · sprint 4 en curso (confirmado por Toms el 2026-12-08). Framework v1.2.1 adoptado (PR #17). Framework y paquete `navigation` hechos (PR #17, #18). HU-7: spec aprobada e implementada; falta compilación local y QA manual de Toms.
+  - Fase actual: Fase 3 · sprint 4 en curso (confirmado por Toms el 2026-12-08). Framework v1.2.1 adoptado (PR #17). Framework y paquete `navigation` hechos (PR #17, #18). HU-7: PR #19 con compilación en verde, revisión sin bloqueantes y QA 4/4; falta la fusión. Después, HU-4.
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08); revisión del framework v1.2.1 fusionada en `sprint/04` (PR #17, 2026-12-08); paquete `navigation` de la biblioteca fusionado (PR #18, 2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: compilación local de HU-7 y casos TC-1 a TC-3 de `docs/pruebas/HU-7.md` en el móvil de Toms.
+  - Pendiente: aprobación de Toms para fusionar el PR #19 en `sprint/04`.
 
 ---
 
@@ -47,7 +47,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-7-accesibilidad | `docs/specs/HU-7-accesibilidad/spec.md` | `docs/specs/HU-7-accesibilidad/tasks.md` | Slices 1–2 done | Waiting for Toms's local build and manual QA |
+| HU-7-accesibilidad | `docs/specs/HU-7-accesibilidad/spec.md` | `docs/specs/HU-7-accesibilidad/tasks.md` | PR #19 | Local build green, review without blockers, QA 4/4; waiting for merge into `sprint/04` |
 
 ---
 

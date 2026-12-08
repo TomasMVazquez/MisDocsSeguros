@@ -14,7 +14,7 @@ Orden de trabajo: revisión del framework → paquete `navigation` → HU-7 → 
 | --- | --- | --- | --- |
 | Tarea · Revisar y actualizar el General Framework IA | 2 | `chore-actualizar-framework-android` | HECHA: PR #17 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA 4/4 en `docs/framework/review-pr17.md`) |
 | Tarea · Navegación de la biblioteca en el paquete `navigation` | 1 | `chore-paquete-navegacion-biblioteca` | HECHA: PR #18 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA 3/3) |
-| HU-7 · Accesibilidad base | 2 | `HU-7-accesibilidad-base` | PENDIENTE |
+| HU-7 · Accesibilidad base | 2 | `HU-7-accesibilidad-base` | EN QA: PR #19, revisión sin bloqueantes, QA (a) 4/4 (`docs/pruebas/HU-7.md`) |
 | HU-4 · Medir la estabilidad sin enviar datos a terceros | 1 | `HU-4-medir-estabilidad` | PENDIENTE |
 | **Total** | **6** | | |
 
@@ -36,6 +36,7 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 2026-12-08: spec aprobada; refactor hecho, compilación local en verde y arranque confirmado por Toms. PR #18 revisado sin bloqueantes, a la espera de la fusión.
 2026-12-08: PR #18 fusionado en `sprint/04` (676652b). Empieza HU-7 en `HU-7-accesibilidad-base`: `spec.md` a la espera de la aprobación de Toms.
 2026-12-08: spec de HU-7 aprobada; implementada con TDD (`AccessibilityPolicyTest` RED → GREEN en la nube). Falta la compilación local y la QA manual en el móvil.
+2026-12-08: compilación local en verde; PR #19 revisado sin bloqueantes; QA (a) 4/4 en el emulador de Toms (letra máxima en vertical y horizontal, TalkBack). A la espera de la fusión.
 
 ## Cierre
 
