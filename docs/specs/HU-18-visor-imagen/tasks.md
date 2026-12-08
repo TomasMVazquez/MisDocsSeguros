@@ -25,7 +25,7 @@
 
 ## Slice 4: `:app`
 - [x] Navegación: `libraryEntries(onOpenDocument)` → `DocumentViewerKey`.
-- [ ] Compilación local de Toms: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (confirma RED/GREEN de los ViewModels).
+- [ ] Compilación local de Toms (se hace sobre `sprint/05`, junto con las pruebas manuales del sprint): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (confirma RED/GREEN de los ViewModels).
 - [x] `PROJECT_STATE.md` actualizado.
 
 ## Correcciones de la revisión (`review.md`)
@@ -33,4 +33,4 @@
 - [x] B1 GREEN: límites con el tamaño de la imagen ajustada (13/13).
 - [x] M1, M2, M4, M6, M7 (RED → GREEN), M8, M9, M10.
 - [x] M3 al backlog (Toms, 2026-12-08, en `PROJECT_STATE.md`).
-- [ ] M5: al integrar `sprint/05` con HU-11, la tarjeta de un PDF no abre el visor.
+- [x] M5: integrado `sprint/05` (HU-11); la tarjeta de un PDF no se puede tocar hasta HU-19 (RED → GREEN).
