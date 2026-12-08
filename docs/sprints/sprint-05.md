@@ -43,7 +43,16 @@ Planning confirmada: se crean las tarjetas de INI-3 en «Backlog», y las de HU-
 
 ## QA del sprint (momento b)
 
-Pendiente.
+Regresión ligera sobre `sprint/05` (e45179d), 2026-12-08:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Cada historia tiene su registro de QA (a) | PASA (HU-10 7/8, HU-11 5/7 + 2 aceptados sin probar, HU-18 4/6, en `docs/pruebas/`) |
+| CI «Test, Lint & Assemble Debug» en el PR #25 (`sprint/05 → develop`) | PASA (`success` en e45179d, 21:19 UTC), con `koverVerify` (80 % en dominio y 70 % global), así que la mejora M6 de HU-11 no hace falta |
+| Pruebas de política y de sprints anteriores (`ThemeTokens`, `HardcodedText`, `Translations`, `Accessibility`, `ThirdPartySdk`, `Manifest`, `KoinGraphVerification`) | PASA (en la misma CI) |
+| La app compilada desde `sprint/05`: importar de la galería y de Archivos, tarjetas y visor de imágenes | PASA (Toms en su móvil, 2026-12-08: «todo ok») |
+
+Defectos: ninguno (sin DEF-n). Pendientes conocidos: HU-10 TC-7, HU-18 TC-4 y TC-5 (opcionales o sin confirmar), y el visor de PDF, que llega con HU-19. Resultado: APROBADO el 2026-12-08.
 
 ## Retrospectiva
 
@@ -58,7 +67,7 @@ Pendiente.
 
 - [x] Review hecha con lo terminado según el DOD (2026-12-08)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-10.md`, `HU-11.md` y `HU-18.md`
-- [ ] QA del sprint sobre sprint/05 (regresión ligera con CI en verde)
+- [x] QA del sprint sobre sprint/05 (regresión ligera con CI en verde)
 - [ ] PR sprint/05 → develop aprobado y fusionado
 - [x] Retrospectiva registrada
 - [ ] Trello y PROJECT_STATE.md al día
