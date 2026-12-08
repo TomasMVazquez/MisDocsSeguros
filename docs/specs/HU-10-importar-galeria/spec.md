@@ -143,7 +143,7 @@ data class DocumentCardUi(val id: String, val name: String, val categoryLabel: U
 sealed interface LibraryUiAction { OnAddClick; OnAddSheetDismiss; OnImportFromGalleryClick; OnPhotoPicked(uri: String?) }
 sealed interface LibraryUiEffect { LaunchPhotoPicker; NavigateToDocumentDetails(sourceUri: String) }
 ```
-- *Desviación anotada en la revisión (M2, pendiente del OK de Toms):* la tarjeta recibe `createdAt: Instant` y la pantalla le da formato con el idioma del sistema, porque el ViewModel no conoce el locale. El resultado del selector vuelve al ViewModel (`OnPhotoPicked`), que decide si navega (`NavigateToDocumentDetails`) o no hace nada (AC5), en vez de que la pantalla navegue sola.
+- *Desviación anotada en la revisión (M2, aprobada por Toms el 2026-12-08: «aprobado»):* la tarjeta recibe `createdAt: Instant` y la pantalla le da formato con el idioma del sistema, porque el ViewModel no conoce el locale. El resultado del selector vuelve al ViewModel (`OnPhotoPicked`), que decide si navega (`NavigateToDocumentDetails`) o no hace nada (AC5), en vez de que la pantalla navegue sola.
 - `LibraryRoute` + `LibraryScreen(state, onAction)`, como se acordó en la retro del sprint 3. El FAB «+» y el botón «Añadir documento» del estado vacío abren la hoja «Añadir» (`ModalBottomSheet`) con una sola opción, «Importar de la galería» (HU-11 añade «Importar de archivos»).
 - Tarjeta: miniatura con Coil (`AsyncImage`, archivo local, tamaño de la miniatura), nombre, «Categoría · 8 dic 2026» (fecha corta en el idioma del sistema). Sin chips (HU-12).
 
@@ -160,7 +160,7 @@ sealed interface LibraryUiEffect { LaunchPhotoPicker; NavigateToDocumentDetails(
 sealed interface DocumentDetailsUiAction { OnNameSuggested(String); OnNameChange(String); OnCategoryClick(Long); OnSaveClick; OnCloseClick }
 sealed interface DocumentDetailsUiEffect { NavigateBack; ShowError(message: UiText) }  // snackbar con «Reintentar»
 ```
-- *Desviación anotada en la revisión (M2, pendiente del OK de Toms):* el nombre propuesto necesita recursos de texto y la fecha de hoy, así que la pantalla lo envía una vez con `OnNameSuggested` y el ViewModel no necesita un `Context`. Solo se aplica si el usuario aún no escribió nada (`name == null`), así que no pisa un nombre recuperado tras la rotación.
+- *Desviación anotada en la revisión (M2, aprobada por Toms el 2026-12-08: «aprobado»):* el nombre propuesto necesita recursos de texto y la fecha de hoy, así que la pantalla lo envía una vez con `OnNameSuggested` y el ViewModel no necesita un `Context`. Solo se aplica si el usuario aún no escribió nada (`name == null`), así que no pisa un nombre recuperado tras la rotación.
 - Mientras se guarda, el botón Cerrar y el gesto atrás del sistema quedan bloqueados (`BackHandler`), y si la importación se cancela igualmente no queda ningún archivo (revisión, B1).
 - «Guardar» desactivado si el nombre está vacío o se está guardando (AC4). Mientras guarda, indicador de progreso (estado del mockup). El nombre y la categoría sobreviven a la rotación y a la muerte del proceso (`SavedStateHandle`).
 - Textos nuevos en `strings.xml` en inglés (por defecto) y español: los del mockup. Los nombres de las categorías predefinidas son recursos (`PredefinedCategory` → `R.string.category_*`).
