@@ -19,11 +19,11 @@
 - **Active sprint**: Sprint 5 (`docs/sprints/sprint-05.md`), 2026-12-08 → 2026-12-14, branch `sprint/05` (from develop 0ae8988). Scope (9 points): HU-10 (5) first, then HU-11 (2) ∥ HU-18 (2) in parallel threads. Stories of INI-3 in `docs/historias/INI-3.md` (25 points). Sprint 4 CLOSED on 2026-12-08 (PR #21). Rule: no work between sprints. Branching: stories branch off and PR into `sprint/NN`; one `sprint/NN → develop` PR at sprint close. Independent stories run in parallel (see `ORCHESTRATOR.md`).
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · sprint 5 en curso (confirmado por Toms el 2026-12-08). HU-10 en QA (a) (PR #22); después, HU-11 ∥ HU-18.
+  - Fase actual: Fase 3 · sprint 5 en curso (confirmado por Toms el 2026-12-08). HU-10 fusionada (PR #22, 2026-12-08); HU-11 ∥ HU-18 en curso.
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08); revisión del framework v1.2.1 fusionada en `sprint/04` (PR #17, 2026-12-08); paquete `navigation` de la biblioteca fusionado (PR #18, 2026-12-08); HU-7 fusionada con QA (a) 4/4 (PR #19, 2026-12-08); HU-4 fusionada con QA (a) 2/3, TC-2 pendiente hasta INI-6 (PR #20, 2026-12-08); QA del sprint 4 aprobado (CI del PR #21 en verde, primera con `koverVerify`) y retrospectiva hecha (2026-12-08); PR #21 fusionado y sprint 4 cerrado (2026-12-08). Historias de INI-3, mockups de HU-10/HU-18 y sprint 5 confirmados por Toms (2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: nueva compilación local de Toms de `HU-10-importar-foto-galeria` (tras las correcciones de la revisión), el esquema Room `1.json` que genera, los casos PENDIENTE de `docs/pruebas/HU-10.md` y la fusión del PR #22 en `sprint/05`. HU-4 TC-2 (Android vitals) tras la primera subida a prueba interna (INI-6). Decisión INI-3 (Toms, 2026-12-08): base de datos y archivos sin cifrar hasta INI-2, que añade SQLCipher y el cifrado de archivos (sin migración: la app no está publicada).
+  - Pendiente: HU-11 y HU-18 (en paralelo). Mejoras de la revisión de HU-10: M3 (la tarjeta arma la ruta con `filesDir`; resolver antes o dentro de HU-18) y M4 (disco lleno con tamaño desconocido, backlog). HU-10 TC-7 (móvil casi lleno) opcional. HU-4 TC-2 (Android vitals) tras la primera subida a prueba interna (INI-6). Decisión INI-3 (Toms, 2026-12-08): base de datos y archivos sin cifrar hasta INI-2, que añade SQLCipher y el cifrado de archivos (sin migración: la app no está publicada).
 
 ---
 
@@ -49,7 +49,6 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-10-importar-galeria | `docs/specs/HU-10-importar-galeria/spec.md` | `docs/specs/HU-10-importar-galeria/tasks.md` | Slices 0–4 coded, review fixes done | PR #22; local build green on b4ca8e5; review B1 fixed (cancel cleanup); QA (a) in `docs/pruebas/HU-10.md` |
 
 ---
 
