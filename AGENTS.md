@@ -9,13 +9,14 @@
 
 ## 1. Core Directive: Pragmatic Spec-Driven Development (SDD) & Branch-Per-Demand
 
-1. **Branch-First & Cold-Start Context**: For **every user demand**, immediately create and switch from the active sprint branch (`sprint/NN`, see rule 1b) to a dedicated local git branch (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, or `chore/<slug>`) **without asking for approval**, then read `docs/context/PROJECT_STATE.md` and any active feature spec or ADR affecting the target modules. Perform all needed atomic local `git commit`s on that branch **without asking for approval**; always ask explicit approval before `git push`, `git merge`, or `git rebase` (story branches integrate into the active `sprint/NN` branch; `main` is reserved exclusively for `develop → main` release PRs and `v*.*.*` tags).
+1. **Branch-First & Cold-Start Context**: For **every user demand**, immediately create and switch from the active sprint branch (`sprint/NN`, see rule 1b) to a dedicated local git branch **without asking for approval**, named per rule 1c, then read `docs/context/PROJECT_STATE.md` and any active feature spec or ADR affecting the target modules. Perform all needed atomic local `git commit`s on that branch **without asking for approval**; always ask explicit approval before `git push`, `git merge`, or `git rebase` (story branches integrate into the active `sprint/NN` branch; `main` is reserved exclusively for `develop → main` release PRs and `v*.*.*` tags).
 1a. **Sprint-Scoped Work Only** (Toms, 2026-12-07): every task belongs to the active sprint in `docs/sprints/`. No work happens between sprints: once a sprint is closed, resuming work means first starting the next sprint (new `sprint-NN.md` with scope and dates). If the demand is not in the active sprint's scope, or no sprint is active, stop and ask before branching.
 1b. **Sprint Branches** (Toms, 2026-12-07): each sprint has its own branch `sprint/NN` (e.g. `sprint/02`), created from `develop` when the sprint starts. Every story in the sprint branches off `sprint/NN` and, when finished, opens its PR into `sprint/NN`. When the sprint closes (after review), one PR `sprint/NN → develop` integrates the whole sprint. Keep `sprint/NN` up to date by merging `develop` into it (no rebase).
    - **Local build before every story PR**: CI only runs on the `sprint/NN → develop` PR, so before opening any story PR run `./gradlew testDebugUnitTest lintDebug assembleDebug` locally; it must be green.
    - **QA (a), per story**: after the Reviewer's review of the story PR and before merging it into `sprint/NN`, QA records one case per acceptance criterion with its result in `docs/pruebas/HU-n.md`. No story merges into `sprint/NN` without it.
    - **QA (b), per sprint**: a light regression on `sprint/NN`, with CI green, before opening the `sprint/NN → develop` PR, recorded in `docs/sprints/sprint-NN.md`. No sprint merges into `develop` without it, nor without the sprint close-out checklist complete.
    - Definition of Done: `docs/dod.md`.
+1c. **Branch Names** (Toms, 2026-12-08): a story branch is named with the story number plus a summary of at most 4 words, in lowercase and joined by hyphens, with no type prefix: `HU-<n>-<resumen>` (e.g. `HU-6-espanol-e-ingles`, `HU-2-pantalla-de-inicio`). Defects use `DEF-<n>-<resumen>`. Technical work with no story or defect uses `chore-<resumen>` (or `refactor-<resumen>`), also at most 4 words. Sprint branches stay `sprint/NN`.
 2. **Standard Path (Mandatory for Features, Refactors, Schema/Sync/Nav Changes)**:
    - Draft `docs/specs/<feature-slug>/spec.md` using `docs/specs/_SPEC_TEMPLATE.md` on the new working branch.
    - **PAUSE for human approval** of `spec.md` before writing production code.
@@ -23,7 +24,7 @@
    - Implement slice-by-slice, run verification checks after each slice, check off `tasks.md`, commit each verified slice locally, and update `docs/context/PROJECT_STATE.md` upon completion.
 3. **Lightweight Fast-Path (Bugfixes & Trivial Tweaks Only)**:
    - Permitted **only** when isolated to 1 module, `< 30 LOC` changed, and **zero** changes to `:domain` contracts, Room schemas, dependencies, or navigation routes.
-   - Flow: Create `fix/<slug>` branch → Reproduce with a failing unit test → Implement minimal fix → Run module tests → Commit locally → Summarize.
+   - Flow: Create a `DEF-<n>-<resumen>` branch (rule 1c) → Reproduce with a failing unit test → Implement minimal fix → Run module tests → Commit locally → Summarize.
 
 ---
 

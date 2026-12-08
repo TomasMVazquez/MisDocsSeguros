@@ -149,7 +149,7 @@ Siguiente revisión: <fecha> · Aprobado por: <quién>, <fecha>
 - Pasos para reproducir: 1) <...>
 - Resultado esperado: <...> · Resultado obtenido: <...>
 - Entorno: <dispositivo/emulador, versión de Android, versión de la app>
-- Estado: abierto / corregido en fix/DEF-<n>-<slug> / verificado
+- Estado: abierto / corregido en DEF-<n>-<resumen> / verificado
 ```
 
 **Plan de pruebas de iniciativa (fase 4)**

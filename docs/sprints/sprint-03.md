@@ -12,13 +12,14 @@ Orden de trabajo: HU-6 → HU-2. HU-6 va primero para que los textos nuevos de H
 
 | Historia | Puntos | Estado |
 | --- | --- | --- |
-| HU-6 · App en español e inglés | 2 | EN CURSO: `spec.md` pendiente de aprobación de Toms |
+| HU-6 · App en español e inglés | 2 | EN CURSO: spec aprobada (2026-12-08), PR #14 revisado y QA (a) aprobado; falta la fusión |
 | HU-2 · Pantalla de inicio | 2 | LISTO |
 | **Total** | **4** | |
 
 - Flujo por historia (`AGENTS.md`, regla 1b): rama desde `sprint/03` → `spec.md` aprobado por Toms → slices → compilación local en verde (`./gradlew testDebugUnitTest lintDebug assembleDebug`, Toms) → PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-n.md` → fusión aprobada por Toms.
 - Cambios en Gradle o en el manifiesto (zona YELLOW) se señalan en el `spec.md` y se aprueban con él.
 - Sprints 3 y 4 coinciden con las fiestas: si la capacidad baja, HU-2 pasa al sprint 4 sin cambiar el orden.
+- Cambio de proceso (Toms, 2026-12-08): las ramas de historia se llaman `HU-n-<resumen de 4 palabras como máximo>` (regla 1c de `AGENTS.md`). Se registró dentro del PR de HU-6 (#14); los próximos cambios de proceso van en una rama `chore-…` aparte.
 - Apuntar las horas reales dedicadas para recalibrar la velocidad.
 
 ## Plan de los siguientes sprints (orientativo)
