@@ -14,4 +14,4 @@ Skills: `compose-accessibility`, `android-compose-ui`, `android-testing`.
 
 ## Verificación
 - [x] Compilación local de Toms (2026-12-08, BUILD SUCCESSFUL): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`
-- [ ] QA manual (`docs/pruebas/HU-7.md`): letra 100/150/200 % en vertical PASA (título completo, cambio 4 no necesario); falta horizontal y TalkBack
+- [ ] QA manual (`docs/pruebas/HU-7.md`): letra 100/150/200 % en vertical PASA (título completo, cambio 4 no necesario); horizontal PASA (se desplaza); falta TalkBack

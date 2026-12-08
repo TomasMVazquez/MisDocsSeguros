@@ -6,8 +6,8 @@
 
 | Caso | Criterio | Pasos | Resultado esperado | Resultado obtenido |
 | --- | --- | --- | --- | --- |
-| TC-1 | 1 · Letra al 150 % | Ajustes > Pantalla > Tamaño de fuente al 150 %; abrir la app en vertical y en horizontal | Ningún texto cortado ni superpuesto (barra superior, título y mensaje del estado vacío) | PASA en vertical (emulador de Toms, 2026-12-08: título, estado vacío y mensaje completos, sin cortes). Horizontal PENDIENTE (Toms) |
-| TC-2 | 1 · Datos de prueba 100 % y 200 % | Repetir TC-1 con la letra al 100 % y al 200 % | Igual que TC-1. Si el título «MisDocsSeguros» se corta al 200 %, se corrige en esta historia (spec, cambio 4) | PASA en vertical (emulador, letra máxima y tamaño de pantalla máximo: «MisDocsSeguros» completo; el cambio 4 no hace falta). Horizontal PENDIENTE (Toms) |
+| TC-1 | 1 · Letra al 150 % | Ajustes > Pantalla > Tamaño de fuente al 150 %; abrir la app en vertical y en horizontal | Ningún texto cortado ni superpuesto (barra superior, título y mensaje del estado vacío) | PASA en vertical (emulador de Toms, 2026-12-08: título, estado vacío y mensaje completos, sin cortes). Horizontal PASA (emulador, letra y pantalla al máximo: el mensaje sigue al desplazar, sin superposiciones; Toms, 2026-12-08) |
+| TC-2 | 1 · Datos de prueba 100 % y 200 % | Repetir TC-1 con la letra al 100 % y al 200 % | Igual que TC-1. Si el título «MisDocsSeguros» se corta al 200 %, se corrige en esta historia (spec, cambio 4) | PASA en vertical (emulador, letra máxima y tamaño de pantalla máximo: «MisDocsSeguros» completo; el cambio 4 no hace falta). Horizontal PASA (el contenido se desplaza y se lee entero) |
 | TC-3 | 2 · TalkBack | Activar TalkBack y recorrer la pantalla deslizando | «MisDocsSeguros, encabezado»; después el estado vacío en una sola parada («título, mensaje, encabezado»: el bloque agrupado conserva la marca de encabezado); nada «sin etiqueta» | PENDIENTE (Toms) |
 | TC-4 | 3 · Zona táctil ≥ 48 dp | Sin botones en la pantalla hoy. Revisión de código + `AccessibilityPolicyTest` (no se desactiva el tamaño mínimo) + `accessibilityClick` con `minimumInteractiveComponentSize()`. Opcional: Accessibility Scanner | Ningún elemento pulsable por debajo de 48 dp | PASA por código y prueba de política (la pantalla no tiene elementos pulsables) |
 
@@ -17,4 +17,4 @@ Ninguno por ahora.
 
 ## Resultado
 
-PENDIENTE: TC-1/TC-2 en horizontal y TC-3 (TalkBack) en el emulador o móvil de Toms.
+PENDIENTE: TC-3 (TalkBack) en el emulador o móvil de Toms.
