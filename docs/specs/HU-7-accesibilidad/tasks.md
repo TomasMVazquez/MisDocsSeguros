@@ -13,5 +13,5 @@ Skills: `compose-accessibility`, `android-compose-ui`, `android-testing`.
 - [x] `accessibilityClick` añade `minimumInteractiveComponentSize()` (48 dp)
 
 ## Verificación
-- [ ] Compilación local de Toms: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`
-- [ ] QA manual en el móvil (`docs/pruebas/HU-7.md`): letra 100/150/200 %, TalkBack; título de la barra a 200 % (cambio 4 de la spec solo si se corta)
+- [x] Compilación local de Toms (2026-12-08, BUILD SUCCESSFUL): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`
+- [ ] QA manual (`docs/pruebas/HU-7.md`): letra 100/150/200 % en vertical PASA (título completo, cambio 4 no necesario); falta horizontal y TalkBack

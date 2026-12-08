@@ -52,6 +52,7 @@ class AccessibilityPolicyTest {
         // Given
         val lines = listOf(
             "CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {",
+            "CompositionLocalProvider(LocalMinimumInteractiveComponentEnforcement provides false) {",
             "Modifier.minimumInteractiveComponentSize()",
         )
 
@@ -59,7 +60,7 @@ class AccessibilityPolicyTest {
         val flagged = accessibilityViolations(lines)
 
         // Then
-        assertEquals(listOf(0), flagged)
+        assertEquals(listOf(0, 1), flagged)
     }
 
     @Test
@@ -94,6 +95,7 @@ class AccessibilityPolicyTest {
         Regex("""\bmaxLines\s*=\s*1\b"""),
         Regex("""\bTextOverflow\.Ellipsis\b"""),
         Regex("""\bLocalMinimumInteractiveComponentSize\s+provides\b"""),
+        Regex("""\bLocalMinimumInteractiveComponentEnforcement\s+provides\s+false\b"""),
         Regex("\\bcontentDescription\\s*=\\s*\"\""),
     )
     private val approvedException = Regex("""//\s*a11y:\s*\S""")
