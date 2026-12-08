@@ -22,7 +22,8 @@ class AccessibilityPolicyTest {
 
         // When
         val violations = sources.flatMap { file ->
-            accessibilityViolations(file.readLines()).map { index -> "${file.path}:${index + 1}: ${file.readLines()[index].trim()}" }
+            val lines = file.readLines()
+            accessibilityViolations(lines).map { index -> "${file.path}:${index + 1}: ${lines[index].trim()}" }
         }
 
         // Then
@@ -89,5 +90,17 @@ class AccessibilityPolicyTest {
         assertEquals(emptyList<Int>(), flagged)
     }
 
-    private fun accessibilityViolations(lines: List<String>): List<Int> = TODO("TDD RED")
+    private val forbidden = listOf(
+        Regex("""\bmaxLines\s*=\s*1\b"""),
+        Regex("""\bTextOverflow\.Ellipsis\b"""),
+        Regex("""\bLocalMinimumInteractiveComponentSize\s+provides\b"""),
+        Regex("\\bcontentDescription\\s*=\\s*\"\""),
+    )
+    private val approvedException = Regex("""//\s*a11y:\s*\S""")
+
+    private fun accessibilityViolations(lines: List<String>): List<Int> =
+        lines.indices.filter { index ->
+            val line = lines[index]
+            forbidden.any { it.containsMatchIn(line) } && !approvedException.containsMatchIn(line)
+        }
 }
