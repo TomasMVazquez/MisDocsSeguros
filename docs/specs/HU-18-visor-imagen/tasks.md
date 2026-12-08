@@ -32,4 +32,5 @@
 - [x] B1 RED: pruebas de `ZoomMath` con imagen con bandas negras (5 de 13 fallan).
 - [x] B1 GREEN: límites con el tamaño de la imagen ajustada (13/13).
 - [x] M1, M2, M4, M6, M7 (RED → GREEN), M8, M9, M10.
-- [ ] M3 y M5: backlog si Toms lo aprueba.
+- [x] M3 al backlog (Toms, 2026-12-08, en `PROJECT_STATE.md`).
+- [ ] M5: al integrar `sprint/05` con HU-11, la tarjeta de un PDF no abre el visor.

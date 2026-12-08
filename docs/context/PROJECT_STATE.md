@@ -90,4 +90,5 @@
 - **HU-4 TC-2** (Android vitals shows the crash rate): run after the first internal-testing upload (INI-6), record in `docs/pruebas/HU-4.md`.
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
+- **HU-18 review M3** (backlog, Toms 2026-12-08): in error/title bars (`TopAppBar`) a long document name is cut at large font scales; same pattern in every screen (HU-7 debt).
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.
