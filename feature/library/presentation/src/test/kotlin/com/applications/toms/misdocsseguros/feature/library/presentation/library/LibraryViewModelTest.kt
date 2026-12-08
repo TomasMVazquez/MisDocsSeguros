@@ -8,6 +8,12 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.fake.Fa
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
+import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
@@ -29,6 +35,7 @@ class LibraryViewModelTest {
     private fun viewModel() = LibraryViewModel(
         ObserveDocumentsUseCase(documents),
         ObserveCategoriesUseCase(FakeCategoryRepository()),
+        InspectImportSourceUseCase(documents),
         ResolveDocumentPathUseCase(FakeDocumentFileLocator()),
     )
 
@@ -141,16 +148,20 @@ class LibraryViewModelTest {
         // Given
         val viewModel = viewModel()
         documents.documents.emit(emptyList())
-        viewModel.onAction(LibraryUiAction.OnAddClick)
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnAddClick)
+            assertTrue(expectMostRecentItem().isAddSheetVisible)
+
             // When
             viewModel.onAction(LibraryUiAction.OnImportFromGalleryClick)
 
             // Then
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
+        }
+        viewModel.effects.test {
             assertEquals(LibraryUiEffect.LaunchPhotoPicker, awaitItem())
         }
-        assertFalse(viewModel.uiState.value.isAddSheetVisible)
     }
 
     @Test
@@ -163,7 +174,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnPhotoPicked("content://media/picker/0/42"))
 
             // Then
-            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42"), awaitItem())
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null), awaitItem())
         }
     }
 
@@ -178,6 +189,88 @@ class LibraryViewModelTest {
 
             // Then
             expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `given the add sheet, when choosing import from files, then the sheet closes and the file picker launches`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnAddClick)
+            assertTrue(expectMostRecentItem().isAddSheetVisible)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnImportFromFilesClick)
+
+            // Then
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
+        }
+        viewModel.effects.test {
+            assertEquals(LibraryUiEffect.LaunchFilePicker, awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the file picker, when it is closed without a file, then nothing is inspected or opened`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnFilePicked(null))
+
+            // Then
+            expectNoEvents()
+        }
+        assertTrue(documents.inspectCalls.isEmpty())
+    }
+
+    @Test
+    fun `given a readable PDF, when it is picked, then the document details open with its file name`() = runTest {
+        // Given
+        documents.inspectResult = Result.Success(SourceInfo(DocumentType.PDF, "Contrato alquiler.pdf"))
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/7"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://downloads/7", "Contrato alquiler"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given a protected or damaged PDF, when it is picked, then the PDF error shows and nothing opens`() = runTest {
+        // Given
+        documents.inspectResult = Result.Failure(InspectSourceError.UnreadablePdf)
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/8"))
+
+            // Then
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.import_error_pdf)), awaitItem())
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `given a file that can't be read, when it is picked, then the unreadable file error shows`() = runTest {
+        // Given
+        documents.inspectResult = Result.Failure(InspectSourceError.Storage(DataError.Local.PERMISSION_DENIED))
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/9"))
+
+            // Then
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.import_error_unreadable_file)), awaitItem())
         }
     }
 }

@@ -4,11 +4,14 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.details
 import com.applications.toms.misdocsseguros.feature.library.presentation.library.LibraryViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.viewer.DocumentViewerViewModel
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.documentImageLoader
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -18,6 +21,9 @@ val libraryPresentationModule = module {
     factoryOf(::ImportDocumentUseCase)
     factoryOf(::OpenDocumentUseCase)
     factoryOf(::ResolveDocumentPathUseCase)
+    factoryOf(::InspectImportSourceUseCase)
+    // One loader for cards and previews, so PDF thumbnails share its memory cache.
+    singleOf(::documentImageLoader)
     viewModelOf(::LibraryViewModel)
     viewModelOf(::DocumentDetailsViewModel)
     viewModelOf(::DocumentViewerViewModel)

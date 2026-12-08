@@ -7,7 +7,9 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeDocumentRepository : DocumentRepository {
     val documents = MutableStateFlow<List<Document>>(emptyList())
     var importError: DataError.Local? = null
+    var inspectResult: Result<SourceInfo, InspectSourceError> = Result.Success(SourceInfo(DocumentType.IMAGE, null))
     val importCalls = mutableListOf<Triple<ImportSource, String, CategoryId>>()
 
     override fun observeDocuments(): Flow<List<Document>> = documents
@@ -38,6 +41,8 @@ class FakeDocumentRepository : DocumentRepository {
         documents.value = listOf(document) + documents.value
         return Result.Success(document)
     }
+
+    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> = inspectResult
 
     var openResult: Result<DocumentFile, DataError.Local> = Result.Failure(DataError.Local.NOT_FOUND)
     val openCalls = mutableListOf<DocumentId>()

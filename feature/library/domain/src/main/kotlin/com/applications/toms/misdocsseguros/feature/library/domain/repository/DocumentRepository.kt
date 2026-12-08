@@ -6,7 +6,9 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import kotlinx.coroutines.flow.Flow
 
 interface DocumentRepository {
@@ -19,6 +21,8 @@ interface DocumentRepository {
         name: String,
         categoryId: CategoryId,
     ): Result<Document, DataError.Local>
+
+    suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError>
 
     /** NOT_FOUND when the row or its file is missing or unreadable; PERMISSION_DENIED if its path escapes storage. */
     suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local>
