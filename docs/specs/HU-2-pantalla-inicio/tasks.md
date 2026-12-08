@@ -30,4 +30,4 @@
 - [x] PR #15 contra `sprint/03`.
 - [x] Reviewer (2026-12-08): SIN BLOQUEANTES (`review.md`); 4 mejoras de documentación aplicadas.
 - [x] QA (a) en `docs/pruebas/HU-2.md`.
-- [ ] Fusión en `sprint/03` aprobada por Toms.
+- [x] Fusión en `sprint/03` aprobada por Toms (PR #15, e164e55, 2026-12-08).

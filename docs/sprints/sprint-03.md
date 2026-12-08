@@ -13,7 +13,7 @@ Orden de trabajo: HU-6 → HU-2. HU-6 va primero para que los textos nuevos de H
 | Historia | Puntos | Estado |
 | --- | --- | --- |
 | HU-6 · App en español e inglés | 2 | HECHA: PR #14 fusionado en `sprint/03` el 2026-12-08 (revisión sin bloqueantes, QA (a) 4/4) |
-| HU-2 · Pantalla de inicio | 2 | EN CURSO: spec aprobada (2026-12-08), PR #15 revisado y QA (a) aprobado; falta la fusión |
+| HU-2 · Pantalla de inicio | 2 | HECHA: PR #15 fusionado en `sprint/03` el 2026-12-08 (revisión sin bloqueantes, QA (a) 2/2) |
 | **Total** | **4** | |
 
 - Flujo por historia (`AGENTS.md`, regla 1b): rama desde `sprint/03` → `spec.md` aprobado por Toms → slices → compilación local en verde (`./gradlew testDebugUnitTest lintDebug assembleDebug`, Toms) → PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-n.md` → fusión aprobada por Toms.
@@ -37,11 +37,13 @@ HU-6 y HU-2 encabezan «Listo (DOR)» en el orden de trabajo, con el comentario 
 2026-12-08: planning hecha, rama `sprint/03` creada. Empieza HU-6 (Desarrollador): `spec.md` en `docs/specs/HU-6-idiomas/` a la espera de la aprobación de Toms. Sin bloqueos.
 2026-12-08: HU-6 hecha (PR #14 en `sprint/03`). Empieza HU-2 en la rama `HU-2-pantalla-de-inicio`: `spec.md` a la espera de la aprobación de Toms.
 2026-12-08: spec de HU-2 aprobada (sin chips ni botones; módulo `:feature:library:presentation`), compilación local y prueba en el móvil OK; PR #15 revisado sin bloqueantes y QA (a) aprobado. Falta la fusión en `sprint/03` y después el QA del sprint.
+2026-12-08: HU-2 fusionada (PR #15). Alcance del sprint completo; PR `sprint/03 → develop` (#16) abierto para la CI del QA del sprint.
 
 ## Cierre
 
-- Hecho según DOD: — · No terminado: —
-- Velocidad: — · Horas reales: —
+- Review (2026-12-08): hechas según el DOD HU-6 (PR #14) y HU-2 (PR #15), ambas con revisión sin bloqueantes, QA (a) aprobado, compilación local y prueba en el móvil de Toms. No terminado: nada.
+- Objetivo del sprint: cumplido (la app sigue el idioma del móvil y abre en la biblioteca vacía del diseño).
+- Velocidad: 4 puntos, hechos el mismo día de inicio · Horas reales: sin apuntar.
 
 ## QA del sprint (momento b)
 

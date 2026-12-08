@@ -16,4 +16,4 @@ Ninguno.
 
 ## Resultado
 
-HU-2 APROBADA en QA: 2/2 casos pasan (0 pendientes, 0 fallos). Recomendación: fusionar el PR #15 en `sprint/03` con la aprobación de Toms.
+HU-2 APROBADA en QA: 2/2 casos pasan (0 pendientes, 0 fallos). Fusionado en `sprint/03` con la aprobación de Toms (PR #15, e164e55, 2026-12-08).
