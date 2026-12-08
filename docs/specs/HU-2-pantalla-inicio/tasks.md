@@ -23,5 +23,5 @@
 ## Slice 3: `:app`
 - [x] `AppNavigationHost` arranca en `LibraryKey`; se borran `StartKey.kt` y `StartScreen.kt`; `:app` depende de `:feature:library:presentation`.
 - [x] **Verify (nube)**: pruebas de política 5/5 en verde con kotlinc + JUnit (Gradle no disponible en la nube).
-- [ ] **Verify (local, Toms)**: `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+- [x] **Verify (local, Toms, 2026-12-08)**: `./gradlew testDebugUnitTest lintDebug assembleDebug` en verde en `HU-2-pantalla-de-inicio`.
 - [ ] **Manual (Toms)**: claro/oscuro, español/inglés, giro y cambio de modo con la app abierta.
