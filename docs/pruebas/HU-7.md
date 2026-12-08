@@ -1,0 +1,20 @@
+# Pruebas de HU-7: Accesibilidad base
+
+- Historia: docs/historias/INI-1.md (HU-7) · rama `HU-7-accesibilidad-base` → `sprint/04`
+- Ejecutado por: QA, 2026-12-08
+- Evidencias: `AccessibilityPolicyTest` en verde en la nube (kotlinc + JUnit, 5/5); compilación local y casos manuales PENDIENTES (Toms).
+
+| Caso | Criterio | Pasos | Resultado esperado | Resultado obtenido |
+| --- | --- | --- | --- | --- |
+| TC-1 | 1 · Letra al 150 % | Ajustes > Pantalla > Tamaño de fuente al 150 %; abrir la app en vertical y en horizontal | Ningún texto cortado ni superpuesto (barra superior, título y mensaje del estado vacío) | PENDIENTE (Toms) |
+| TC-2 | 1 · Datos de prueba 100 % y 200 % | Repetir TC-1 con la letra al 100 % y al 200 % | Igual que TC-1. Si el título «MisDocsSeguros» se corta al 200 %, se corrige en esta historia (spec, cambio 4) | PENDIENTE (Toms) |
+| TC-3 | 2 · TalkBack | Activar TalkBack y recorrer la pantalla deslizando | «MisDocsSeguros, encabezado»; después el estado vacío en una sola parada (título y mensaje); nada «sin etiqueta» | PENDIENTE (Toms) |
+| TC-4 | 3 · Zona táctil ≥ 48 dp | Sin botones en la pantalla hoy. Revisión de código + `AccessibilityPolicyTest` (no se desactiva el tamaño mínimo) + `accessibilityClick` con `minimumInteractiveComponentSize()`. Opcional: Accessibility Scanner | Ningún elemento pulsable por debajo de 48 dp | PASA por código y prueba de política (la pantalla no tiene elementos pulsables) |
+
+## Defectos
+
+Ninguno por ahora.
+
+## Resultado
+
+PENDIENTE de la compilación local y de TC-1 a TC-3 en el móvil de Toms.

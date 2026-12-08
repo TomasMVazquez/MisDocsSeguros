@@ -35,6 +35,7 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 2026-12-08: PR #17 fusionado en `sprint/04` (1224954). Empieza la tarea del paquete `navigation`: `spec.md` a la espera de la aprobación de Toms.
 2026-12-08: spec aprobada; refactor hecho, compilación local en verde y arranque confirmado por Toms. PR #18 revisado sin bloqueantes, a la espera de la fusión.
 2026-12-08: PR #18 fusionado en `sprint/04` (676652b). Empieza HU-7 en `HU-7-accesibilidad-base`: `spec.md` a la espera de la aprobación de Toms.
+2026-12-08: spec de HU-7 aprobada; implementada con TDD (`AccessibilityPolicyTest` RED → GREEN en la nube). Falta la compilación local y la QA manual en el móvil.
 
 ## Cierre
 

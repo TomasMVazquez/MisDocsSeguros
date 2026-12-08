@@ -1,6 +1,6 @@
 # Feature Spec: HU-7 · Accesibilidad base
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `IN_PROGRESS` (aprobada por Toms el 2026-12-08; implementada, pendiente de compilación local y QA manual)
 - **Slug**: `HU-7-accesibilidad`
 - **Historia**: HU-7 (épica EP-3, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:core:ui` (componentes y extensiones de accesibilidad), `:app` (prueba de política)
