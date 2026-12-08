@@ -34,6 +34,10 @@
 
 - Recomendación: volver a «En curso», corregir B1 (con M1 y M8 en el mismo ciclo) y después pasar a QA (a).
 
-## Seguimiento
+## Seguimiento (2026-12-08)
 
-Se completa tras la corrección (ver más abajo).
+- B1: corregido con TDD. RED en 39a71e1 (las 2 pruebas de cancelación fallan dejando `.part` y el archivo definitivo); GREEN en el commit siguiente, con la limpieza en `NonCancellable` y `BackHandler(enabled = isSaving)`. 31/31 pruebas de `:data` en la nube.
+- Aplicadas: M2 (spec §5 actualizado, pendiente del OK de Toms), M5, M6, M7, M8 y M9.
+- Pendiente: M1 (el esquema `1.json` sale de la compilación local de Toms).
+- Para después: M3 (antes o dentro de HU-18) y M4 (backlog).
+- Sin bloqueantes abiertos: pasa a QA (a).

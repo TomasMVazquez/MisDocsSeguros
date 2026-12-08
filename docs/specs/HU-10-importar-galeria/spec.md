@@ -1,6 +1,6 @@
 # Feature Spec: HU-10 · Importar una foto de la galería
 
-- **Status**: `IN_PROGRESS` (aprobada por Toms el 2026-12-08: «apruebo», con los 4 puntos YELLOW de §2; código completo, falta la compilación local)
+- **Status**: `IN_PROGRESS` (aprobada por Toms el 2026-12-08: «apruebo», con los 4 puntos YELLOW de §2; código completo y compilación local en verde en b4ca8e5; correcciones de la revisión en curso, ver `review.md`)
 - **Slug**: `HU-10-importar-galeria`
 - **Historia**: HU-10 (épica EP-6, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Target Modules**: `:feature:library:domain` (nuevo), `:feature:library:data` (nuevo), `:feature:library:presentation`, `:app` (cableado)
@@ -139,10 +139,11 @@ interface CategoryRepository {
     val documents: List<DocumentCardUi> = emptyList(),   // vacío → EmptyState con «Añadir documento»
     val isAddSheetVisible: Boolean = false,
 )
-data class DocumentCardUi(val id: String, val name: String, val categoryLabel: UiText, val date: String, val filePath: String)
-sealed interface LibraryUiAction { OnAddClick; OnAddSheetDismiss; OnImportFromGalleryClick }
-sealed interface LibraryUiEffect { LaunchPhotoPicker }
+data class DocumentCardUi(val id: String, val name: String, val categoryLabel: UiText, val createdAt: Instant, val filePath: String)
+sealed interface LibraryUiAction { OnAddClick; OnAddSheetDismiss; OnImportFromGalleryClick; OnPhotoPicked(uri: String?) }
+sealed interface LibraryUiEffect { LaunchPhotoPicker; NavigateToDocumentDetails(sourceUri: String) }
 ```
+- *Desviación anotada en la revisión (M2, pendiente del OK de Toms):* la tarjeta recibe `createdAt: Instant` y la pantalla le da formato con el idioma del sistema, porque el ViewModel no conoce el locale. El resultado del selector vuelve al ViewModel (`OnPhotoPicked`), que decide si navega (`NavigateToDocumentDetails`) o no hace nada (AC5), en vez de que la pantalla navegue sola.
 - `LibraryRoute` + `LibraryScreen(state, onAction)`, como se acordó en la retro del sprint 3. El FAB «+» y el botón «Añadir documento» del estado vacío abren la hoja «Añadir» (`ModalBottomSheet`) con una sola opción, «Importar de la galería» (HU-11 añade «Importar de archivos»).
 - Tarjeta: miniatura con Coil (`AsyncImage`, archivo local, tamaño de la miniatura), nombre, «Categoría · 8 dic 2026» (fecha corta en el idioma del sistema). Sin chips (HU-12).
 
@@ -150,15 +151,17 @@ sealed interface LibraryUiEffect { LaunchPhotoPicker }
 ```kotlin
 @Immutable data class DocumentDetailsUiState(
     val sourceUri: String,
-    val name: String,                     // propuesto: «Documento 8 dic 2026»
+    val name: String?,                    // null hasta recibir el propuesto: «Documento 8 dic 2026»
     val nameError: UiText? = null,
     val categories: List<CategoryChipUi> = emptyList(),
     val selectedCategoryId: Long? = null, // OTHER al cargar
     val isSaving: Boolean = false,
 )
-sealed interface DocumentDetailsUiAction { OnNameChange(String); OnCategoryClick(Long); OnSaveClick; OnCloseClick }
+sealed interface DocumentDetailsUiAction { OnNameSuggested(String); OnNameChange(String); OnCategoryClick(Long); OnSaveClick; OnCloseClick }
 sealed interface DocumentDetailsUiEffect { NavigateBack; ShowError(message: UiText) }  // snackbar con «Reintentar»
 ```
+- *Desviación anotada en la revisión (M2, pendiente del OK de Toms):* el nombre propuesto necesita recursos de texto y la fecha de hoy, así que la pantalla lo envía una vez con `OnNameSuggested` y el ViewModel no necesita un `Context`. Solo se aplica si el usuario aún no escribió nada (`name == null`), así que no pisa un nombre recuperado tras la rotación.
+- Mientras se guarda, el botón Cerrar y el gesto atrás del sistema quedan bloqueados (`BackHandler`), y si la importación se cancela igualmente no queda ningún archivo (revisión, B1).
 - «Guardar» desactivado si el nombre está vacío o se está guardando (AC4). Mientras guarda, indicador de progreso (estado del mockup). El nombre y la categoría sobreviven a la rotación y a la muerte del proceso (`SavedStateHandle`).
 - Textos nuevos en `strings.xml` en inglés (por defecto) y español: los del mockup. Los nombres de las categorías predefinidas son recursos (`PredefinedCategory` → `R.string.category_*`).
 

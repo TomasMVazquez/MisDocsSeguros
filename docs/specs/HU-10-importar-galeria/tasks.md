@@ -31,5 +31,14 @@
 ## Slice 4: `:app`
 - [x] Koin: módulos de la biblioteca en `appModules` (cubiertos por `KoinGraphVerificationTest`).
 - [x] Navegación: `libraryEntries` con los callbacks de abrir «Datos del documento» y volver.
-- [ ] Compilación local de Toms: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (también confirma RED/GREEN de `:data` en Gradle y de `:presentation`).
+- [x] Compilación local de Toms (en verde en b4ca8e5, 2026-12-08; se repite tras las correcciones de la revisión): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (también confirma RED/GREEN de `:data` en Gradle y de `:presentation`).
 - [x] `PROJECT_STATE.md` actualizado.
+
+## Correcciones de la revisión (`review.md`)
+- [x] B1 RED: pruebas de cancelación durante la copia y durante el `insert` (fallan: queda `abc.jpg.part` y `abc.jpg`).
+- [x] B1 GREEN: limpieza en `NonCancellable` ante la cancelación (si la fila no llegó a guardarse) y `BackHandler` mientras se guarda. 31/31 en la nube.
+- [x] M5, M6, M7, M9: pruebas de permiso revocado y ruta fuera de la raíz, bloques Given/When/Then separados, prueba del UseCase simplificada, chips como grupo.
+- [x] M2, M8: spec §5 con el contrato real (pendiente del OK de Toms) y documentos al día.
+- [ ] M1: añadir `feature/library/data/schemas/…/1.json` que genera la compilación local de Toms.
+- [ ] Nueva compilación local de Toms y prueba en el móvil de los casos PENDIENTE de `docs/pruebas/HU-10.md`.
+- Para después: M3 (la tarjeta conoce la raíz de los archivos) antes o dentro de HU-18; M4 (disco lleno con tamaño desconocido) al backlog.

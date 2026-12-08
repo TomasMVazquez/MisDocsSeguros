@@ -10,7 +10,7 @@
 
 | Historia | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- |
-| HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | EN CURSO: `spec.md` pendiente de aprobación |
+| HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | EN QA: PR #22, revisión con 1 bloqueante corregido; QA (a) en `docs/pruebas/HU-10.md` |
 | HU-11 · Importar una imagen o un PDF desde Archivos | 2 | `HU-11-importar-desde-archivos` | En paralelo con HU-18, cuando HU-10 esté fusionada | Pendiente |
 | HU-18 · Ver una imagen a pantalla completa | 2 | `HU-18-visor-de-imagen` | En paralelo con HU-11, cuando HU-10 esté fusionada | Pendiente |
 | **Total** | **9** | | | |
@@ -50,3 +50,5 @@ Pendiente.
 - [ ] PR sprint/05 → develop aprobado y fusionado
 - [ ] Retrospectiva registrada
 - [ ] Trello y PROJECT_STATE.md al día
+2026-12-08: Toms aprueba el `spec.md` de HU-10 («apruebo»). Código por capas con TDD; compilación local en verde en b4ca8e5 y prueba en el móvil OK. PR #22 hacia `sprint/05`.
+2026-12-08: revisión de HU-10 en contexto limpio: 1 bloqueante (archivos huérfanos si se cancela la importación) corregido con TDD, y mejoras aplicadas. QA (a) registrado; quedan casos PENDIENTE para la próxima prueba en el móvil.
