@@ -1,6 +1,6 @@
 # Feature Spec: HU-18 · Ver una imagen a pantalla completa
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-08: «aprobado», con las tres decisiones tal cual)
 - **Slug**: `HU-18-visor-imagen`
 - **Historia**: HU-18 (épica EP-8, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:core:data` (`FileStorage`), `:core:ui` (tokens del visor), `:feature:library:presentation`, `:app` (navegación)
