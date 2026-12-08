@@ -13,7 +13,7 @@ Orden de trabajo: HU-6 → HU-2. HU-6 va primero para que los textos nuevos de H
 | Historia | Puntos | Estado |
 | --- | --- | --- |
 | HU-6 · App en español e inglés | 2 | HECHA: PR #14 fusionado en `sprint/03` el 2026-12-08 (revisión sin bloqueantes, QA (a) 4/4) |
-| HU-2 · Pantalla de inicio | 2 | EN CURSO: `spec.md` pendiente de aprobación de Toms |
+| HU-2 · Pantalla de inicio | 2 | EN CURSO: spec aprobada (2026-12-08), código listo; falta la compilación local |
 | **Total** | **4** | |
 
 - Flujo por historia (`AGENTS.md`, regla 1b): rama desde `sprint/03` → `spec.md` aprobado por Toms → slices → compilación local en verde (`./gradlew testDebugUnitTest lintDebug assembleDebug`, Toms) → PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-n.md` → fusión aprobada por Toms.

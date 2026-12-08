@@ -7,8 +7,8 @@
 
 ## Pre-Flight Gate
 - [x] `spec.md` aprobado por Toms (2026-12-08).
-- [ ] Confirmado: sin chips, botón «Añadir documento» ni botón flotante (§1).
-- [ ] YELLOW confirmado: módulo `:feature:library:presentation` en `settings.gradle.kts` (§2), o alternativa en `:app`.
+- [x] Confirmado por Toms (2026-12-08): sin chips, botón «Añadir documento» ni botón flotante (§1).
+- [x] YELLOW aprobado por Toms (2026-12-08): módulo `:feature:library:presentation` en `settings.gradle.kts` (§2).
 
 ## Slice 1: `:core:ui` estado vacío
 - [x] `designsystem/components/EmptyState.kt` (ilustración decorativa en círculo `primaryContainer` con tinte `primary`, título `titleMedium` como encabezado, mensaje `bodyMedium`), con `@PreviewLightDark` y `@FontScalePreviews`.
@@ -16,11 +16,12 @@
 - [x] **Verify (nube)**: `ThemeTokensPolicyTest`, `TranslationsPolicyTest` y `HardcodedTextPolicyTest` con kotlinc + JUnit: 5/5 en verde.
 
 ## Slice 2: `:feature:library:presentation`
-- [ ] Módulo y `build.gradle.kts` (YELLOW).
-- [ ] Textos `library_empty_title` / `library_empty_message` en `values` y `values-es`; `app_name` movida de `:app` a `:core:ui`.
-- [ ] `LibraryKey`, `LibraryScreen` (Scaffold + TopAppBar + EmptyState) con previews, `libraryEntries()`.
+- [x] Módulo, `build.gradle.kts` (plugin `convention.android.feature.presentation`), `AGENTS.md` de la plantilla de presentación.
+- [x] Textos `library_empty_title` / `library_empty_message` en `values` y `values-es`; `app_name` movida de `:app` a `:core:ui`.
+- [x] `LibraryKey`, `LibraryScreen` (Scaffold + TopAppBar + EmptyState, desplazable y centrado para horizontal y letra grande) con previews, `libraryEntries()`.
 
 ## Slice 3: `:app`
-- [ ] `AppNavigationHost` arranca en `LibraryKey`; se borran `StartKey.kt` y `StartScreen.kt`.
+- [x] `AppNavigationHost` arranca en `LibraryKey`; se borran `StartKey.kt` y `StartScreen.kt`; `:app` depende de `:feature:library:presentation`.
+- [x] **Verify (nube)**: pruebas de política 5/5 en verde con kotlinc + JUnit (Gradle no disponible en la nube).
 - [ ] **Verify (local, Toms)**: `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 - [ ] **Manual (Toms)**: claro/oscuro, español/inglés, giro y cambio de modo con la app abierta.

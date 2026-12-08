@@ -1,6 +1,6 @@
 # Feature Spec: HU-2 · Pantalla de inicio
 
-- **Status**: `APPROVED` (Toms, 2026-12-08). Pendiente de confirmar: sin chips ni botones (§1) y módulo nuevo (§2, YELLOW)
+- **Status**: `IN_PROGRESS` (aprobado por Toms el 2026-12-08, con la decisión de §1 —sin chips ni botones— y el módulo nuevo de §2)
 - **Slug**: `HU-2-pantalla-inicio`
 - **Historia**: HU-2 (épica EP-1, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:feature:library:presentation` (nuevo), `:core:ui` (componente de estado vacío y recursos), `:app` (navegación)
@@ -24,7 +24,7 @@ Hoy la app arranca en una pantalla provisional (`StartKey` / `StartScreen` en `:
 - Fondo `surface`; en modo oscuro, los mismos roles del tema oscuro.
 
 ### Decisión a confirmar con esta spec: sin botones todavía
-El diseño muestra también los chips de categoría, el botón «Añadir documento» y el botón flotante «+». **Propuesta: no incluirlos en HU-2.** Las categorías y añadir documentos llegan con INI-3 (y escanear con INI-4); hoy esos botones no harían nada, y un botón que no responde confunde y falla en TalkBack. Se añaden en la historia que les da función. El criterio de HU-2 solo pide el nombre y el estado vacío.
+El diseño muestra también los chips de categoría, el botón «Añadir documento» y el botón flotante «+». **Decisión (Toms, 2026-12-08): no se incluyen en HU-2.** Las categorías y añadir documentos llegan con INI-3 (y escanear con INI-4); hoy esos botones no harían nada, y un botón que no responde confunde y falla en TalkBack. Se añaden en la historia que les da función. El criterio de HU-2 solo pide el nombre y el estado vacío.
 
 ### Textos (HU-6: inglés por defecto + español)
 
@@ -54,7 +54,7 @@ El diseño muestra también los chips de categoría, el botón «Añadir documen
 ## 2. YELLOW-Zone Approvals Required
 
 - [ ] Dependencies in `gradle/libs.versions.toml`: `None`
-- [ ] **Módulo nuevo `:feature:library:presentation`**: `include(":feature:library:presentation")` en `settings.gradle.kts` (archivo raíz) y `feature/library/presentation/build.gradle.kts` con el plugin existente `convention.android.feature.presentation` y `namespace = "com.applications.toms.misdocsseguros.feature.library.presentation"`. `:app` depende de él (`implementation(projects.feature.library.presentation)`). Sin cambios en `build-logic/`.
+- [x] **Módulo nuevo `:feature:library:presentation`** (aprobado por Toms, 2026-12-08): `include(":feature:library:presentation")` en `settings.gradle.kts` (archivo raíz) y `feature/library/presentation/build.gradle.kts` con el plugin existente `convention.android.feature.presentation` y `namespace = "com.applications.toms.misdocsseguros.feature.library.presentation"`. `:app` depende de él (`implementation(projects.feature.library.presentation)`). Sin cambios en `build-logic/`.
   - Alternativa (si prefieres no crear módulos aún): dejar la pantalla en `:app`, renombrando `StartKey`/`StartScreen` a `LibraryKey`/`LibraryScreen`, sin tocar Gradle; en INI-3 habría que moverla a `:feature:library`. Recomiendo el módulo: es donde la pone `docs/architecture.md` (`:feature:library`, D1) y evita mover código en INI-3.
 - [ ] Room database schema changes / migrations: `None`
 - [ ] `AndroidManifest.xml`: `None` (sigue usando `@string/app_name`).

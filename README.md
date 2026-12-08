@@ -57,23 +57,24 @@ La app está en inglés (`values/strings.xml`, idioma por defecto) y español (`
 
 ## Estructura
 
-Módulos que ya existen (HU-1):
+Módulos que ya existen:
 
 ```
 build-logic/         Plugins de convención de Gradle
-app/                 Raíz de composición (Koin), navegación (Navigation 3) y pantalla de inicio provisional
+app/                 Raíz de composición (Koin) y navegación (Navigation 3)
 core/domain          Result, errores y dispatchers comunes (Kotlin puro)
 core/data            Llamadas locales seguras, DataStore y almacenamiento de archivos
-core/ui              Tema base, UiText y utilidades de accesibilidad
+core/ui              Sistema de diseño (tema, estado vacío), UiText, textos comunes y accesibilidad
+core/security        Keystore, cifrado y desbloqueo biométrico (creado en HU-8; implementación en INI-2)
+feature/library/presentation  Pantalla de inicio: biblioteca vacía (HU-2); domain y data llegan en INI-3
 docs/                Documentación del producto y del proceso
 ```
 
 Módulos planificados:
 
 ```
-core/security        Keystore, cifrado y desbloqueo biométrico (módulo creado en HU-8; implementación en INI-2)
 feature/lock         Bienvenida y bloqueo
-feature/library      Biblioteca, categorías, importar y visor
+feature/library      Biblioteca (domain, data), categorías, importar y visor
 feature/scanner      Escaneo a PDF
 feature/share        Compartir con marca de agua
 ```
