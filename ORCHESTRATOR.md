@@ -13,7 +13,7 @@ Reglas: nunca te saltes una puerta; nunca fusiones en main sin aprobación expre
 
 - Nombre de las ramas de historia (Toms, 2026-12-08): número de la historia y un resumen de 4 palabras como máximo, en minúsculas y con guiones: `HU-n-<resumen>` (por ejemplo `HU-6-espanol-e-ingles`); defectos `DEF-n-<resumen>` (ver `AGENTS.md`, regla 1c).
 - Cada sprint tiene su rama `sprint/NN` creada desde `develop`. Cada historia sale de `sprint/NN` y abre su PR contra `sprint/NN`. Al cerrar el sprint, un único PR `sprint/NN → develop` (ver `AGENTS.md`, regla 1b).
-- La CI solo corre en el PR `sprint/NN → develop`. Antes de abrir el PR de una historia: `./gradlew testDebugUnitTest lintDebug assembleDebug` en verde en local.
+- La CI solo corre en el PR `sprint/NN → develop`. Antes de abrir el PR de una historia: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` en verde en local.
 - **QA (a), por historia:** después de la revisión del Reviewer sobre el PR de la historia y antes de fusionarla en `sprint/NN`. Ninguna historia se fusiona en `sprint/NN` sin su registro en `docs/pruebas/HU-n.md`.
 - **QA (b), del sprint:** regresión ligera sobre `sprint/NN`, con la CI en verde, antes de abrir (o fusionar) el PR `sprint/NN → develop`. Ningún sprint se fusiona en `develop` sin el QA (b) registrado en `sprint-NN.md`.
 - Definition of Done: `docs/dod.md`.

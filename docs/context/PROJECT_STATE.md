@@ -11,9 +11,10 @@
 - **Purpose**: guardar, escanear y compartir con marca de agua documentos personales, cifrados y solo en el móvil (`docs/vision.md`).
 - **SDK Baseline**: JDK 21 LTS (toolchain) | `minSdk = 26` | `compileSdk = 37.2` | `targetSdk = 37`
 - **Build**: Gradle 9.8.1 | AGP 9.5.3 (built-in Kotlin) | Kotlin 2.5.0 | KSP 2.3.15 — versions in `gradle/libs.versions.toml`, approved 2026-12-05
+- **Framework**: General Framework IA **v1.2.1** (updated 2026-12-08, sprint 4; differences and decisions in `docs/framework/revision-v1.2.1.md`): Iterative TDD, mandatory skill index (`AGENTS.md` §6), `given …, when …, then …` tests, Kover gates (≥ 80 % `:domain`, ≥ 70 % global in `:app`, Kover 0.9.11).
 - **Architecture**: Core + Feature Onion | Mandatory `UseCase` Mediation | MVI-Lite (ADR-0008) | Local-only: Room SSOT + DataStore + Files, **no network, Outbox or WorkManager** (ADR-0002)
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
-- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+- **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
 - **Active sprint**: Sprint 4 (`docs/sprints/sprint-04.md`), 2026-12-08 → 2026-12-14, branch `sprint/04` (from develop 57b9402). Scope (6 points): General Framework IA review (2) → library `navigation` package (1) → HU-7 (2) → HU-4 (1). Sprint 3 CLOSED on 2026-12-08 (PR #16). Rule: no work between sprints. Branching: stories branch off and PR into `sprint/04`; one `sprint/04 → develop` PR at sprint close.
 
@@ -79,7 +80,8 @@
 - **Window theme / design system**: fixed in HU-5 (`Theme.MisDocsSeguros` in `values`/`values-night`, approved palette and shapes). Component shapes (FAB 16 dp = `shapes.medium`, bottom sheet 24 dp = `shapes.large`) are applied with their stories.
 - **Provisional start screen**: replaced by the library screen in HU-2 (`StartKey`/`StartScreen` removed).
 - **Library package layout** (retro sprint 3): move `LibraryKey` and `libraryEntries()` to `feature.library.presentation.navigation`; `LibraryRoute`/`LibraryViewModel` + stateless `LibraryScreen(state, onAction)` arrive with the first INI-3 story.
-- **Test names** (retro sprint 3): new rule GIVEN-WHEN-THEN; existing tests are renamed when touched.
+- **Test names** (retro sprint 3, format updated to the framework's on 2026-12-08): `given …, when …, then …` + `// Given/When/Then` blocks; existing tests are renamed when touched.
+- **Kover follow-ups** (review of PR #17): extract the exclusion list into a shared `configureKoverExclusions()` when feature modules gain logic; make `LogErrorReporter`'s log text a pure function and test that the exception message (PII) is never logged; `koverVerify` on Android modules also runs release unit tests (accepted).
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.
