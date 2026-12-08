@@ -4,6 +4,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
@@ -42,4 +43,12 @@ class FakeDocumentRepository : DocumentRepository {
     }
 
     override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> = inspectResult
+
+    var openResult: Result<DocumentFile, DataError.Local> = Result.Failure(DataError.Local.NOT_FOUND)
+    val openCalls = mutableListOf<DocumentId>()
+
+    override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> {
+        openCalls += id
+        return openResult
+    }
 }

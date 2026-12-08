@@ -4,6 +4,8 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
@@ -21,4 +23,7 @@ interface DocumentRepository {
     ): Result<Document, DataError.Local>
 
     suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError>
+
+    /** NOT_FOUND when the row or its file is missing or unreadable; PERMISSION_DENIED if its path escapes storage. */
+    suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local>
 }

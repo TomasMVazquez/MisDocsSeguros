@@ -6,12 +6,14 @@ import com.applications.toms.misdocsseguros.feature.library.domain.error.Inspect
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -71,6 +73,21 @@ class FakeDocumentRepository : DocumentRepository {
         inspectCalls += source
         return inspectResult
     }
+
+    var openResult: Result<DocumentFile, DataError.Local> = Result.Failure(DataError.Local.NOT_FOUND)
+    var openGate: CompletableDeferred<Unit>? = null
+    val openCalls = mutableListOf<DocumentId>()
+
+    override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> {
+        openCalls += id
+        openGate?.await()
+        return openResult
+    }
+}
+
+class FakeDocumentFileLocator : DocumentFileLocator {
+    override fun localPathOf(relativePath: String): String? =
+        if (relativePath.startsWith("..")) null else "/data/files/$relativePath"
 }
 
 class FakeCategoryRepository(categories: List<Category> = predefinedCategories) : CategoryRepository {

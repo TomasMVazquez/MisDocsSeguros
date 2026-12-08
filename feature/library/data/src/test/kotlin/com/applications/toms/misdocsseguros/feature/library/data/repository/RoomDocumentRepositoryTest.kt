@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.fake.TestAppDis
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
@@ -213,6 +214,45 @@ class RoomDocumentRepositoryTest {
         assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
         assertEquals(emptyList<String>(), storedFiles())
         assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given no saved document with that id, when opening it, then NOT_FOUND is returned`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.openDocument(DocumentId("missing"))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+    }
+
+    @Test
+    fun `given a saved row whose file is gone, when opening it, then NOT_FOUND is returned`() = runTest {
+        // Given
+        val repository = repository()
+        dao.rows.value = listOf(DocumentEntity("abc", "DNI", 1, "IMAGE", "documents/abc.jpg", now.toEpochMilliseconds()))
+
+        // When
+        val result = repository.openDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+    }
+
+    @Test
+    fun `given an imported photo, when opening it, then the document comes back with the absolute path of its file`() = runTest {
+        // Given
+        val repository = repository()
+        val imported = (repository.importDocument(source, "DNI", CategoryId(1)) as Result.Success).data
+
+        // When
+        val result = repository.openDocument(DocumentId("abc"))
+
+        // Then
+        val expectedPath = File(tempFolder.root.canonicalFile, "documents/abc.jpg").path
+        assertEquals(Result.Success(DocumentFile(imported, expectedPath)), result)
     }
 
     @Test

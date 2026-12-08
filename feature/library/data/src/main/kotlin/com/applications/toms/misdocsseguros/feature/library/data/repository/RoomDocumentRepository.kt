@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.core.domain.result.map
 import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.documentTypeForMimeType
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.extensionForMimeType
@@ -16,6 +17,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.source.PdfInspe
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
@@ -113,6 +115,13 @@ class RoomDocumentRepository(
             }
             throw e
         }
+    }
+
+    override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> {
+        val row = withContext(dispatchers.io) { safeLocalCall(errorReporter) { documentDao.findById(id.value) } }
+        if (row is Result.Failure) return Result.Failure(row.error)
+        val document = (row as Result.Success).data?.toDomain() ?: return Result.Failure(DataError.Local.NOT_FOUND)
+        return fileStorage.readablePath(document.filePath).map { path -> DocumentFile(document, path) }
     }
 
     private companion object {

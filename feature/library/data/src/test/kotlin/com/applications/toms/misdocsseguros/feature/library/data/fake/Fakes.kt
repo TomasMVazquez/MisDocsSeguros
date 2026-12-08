@@ -22,6 +22,8 @@ class FakeDocumentDao : DocumentDao {
 
     override fun observeAll(): Flow<List<DocumentEntity>> = rows
 
+    override suspend fun findById(id: String): DocumentEntity? = rows.value.firstOrNull { it.id == id }
+
     override suspend fun insert(document: DocumentEntity) {
         insertFailure?.let { throw it }
         if (suspendInsertForever) awaitCancellation()

@@ -17,7 +17,10 @@ data class DocumentCardUi(
     val name: String,
     val categoryLabel: UiText,
     val createdAt: Instant,
-    val filePath: String,
+    /** Absolute path resolved by :data; null shows the generic document icon. */
+    val thumbnailPath: String?,
+    /** False for PDFs until their viewer exists (HU-19): the card is not tappable. */
+    val isViewable: Boolean,
 )
 
 sealed interface LibraryUiAction {
@@ -31,6 +34,7 @@ sealed interface LibraryUiAction {
 
     /** Result of the system file picker; null when the user closed it without choosing. */
     data class OnFilePicked(val uri: String?) : LibraryUiAction
+    data class OnDocumentClick(val id: String) : LibraryUiAction
 }
 
 sealed interface LibraryUiEffect {
@@ -40,4 +44,5 @@ sealed interface LibraryUiEffect {
     /** [suggestedName] is null when the screen should propose its default name. */
     data class NavigateToDocumentDetails(val sourceUri: String, val suggestedName: String?) : LibraryUiEffect
     data class ShowError(val message: UiText) : LibraryUiEffect
+    data class NavigateToDocumentViewer(val documentId: String) : LibraryUiEffect
 }

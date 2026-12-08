@@ -57,3 +57,8 @@ internal val SurfaceContainerLowDark = Color(0xFF1C1D19)
 internal val SurfaceContainerDark = Color(0xFF20211D)
 internal val SurfaceContainerHighDark = Color(0xFF2A2B27)
 internal val SurfaceContainerHighestDark = Color(0xFF353631)
+
+// Image viewer: black in both themes, the Android viewer convention that maximises document contrast (HU-18).
+internal val ViewerBackground = Color(0xFF000000)
+internal val ViewerOnBackground = Color(0xFFFFFFFF)
+internal val ViewerBarScrim = Color(0xCC000000)

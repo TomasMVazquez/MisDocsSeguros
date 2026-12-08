@@ -10,10 +10,12 @@ import com.applications.toms.misdocsseguros.feature.library.domain.error.Inspect
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +31,7 @@ class LibraryViewModel(
     observeDocuments: ObserveDocumentsUseCase,
     observeCategories: ObserveCategoriesUseCase,
     private val inspectImportSource: InspectImportSourceUseCase,
+    private val resolveDocumentPath: ResolveDocumentPathUseCase,
 ) : ViewModel() {
 
     private val screenState = MutableStateFlow(LibraryUiState())
@@ -44,7 +47,7 @@ class LibraryViewModel(
         val categoriesById = categories.associateBy { it.id }
         current.copy(
             isLoading = false,
-            documents = documents.mapNotNull { it.toCardUi(categoriesById) },
+            documents = documents.mapNotNull { it.toCardUi(categoriesById, resolveDocumentPath) },
         )
     }.stateIn(
         scope = viewModelScope,
@@ -61,6 +64,7 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
             is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it, null)) }
+            is LibraryUiAction.OnDocumentClick -> send(LibraryUiEffect.NavigateToDocumentViewer(action.id))
             LibraryUiAction.OnImportFromFilesClick -> {
                 screenState.update { it.copy(isAddSheetVisible = false) }
                 send(LibraryUiEffect.LaunchFilePicker)
@@ -87,14 +91,21 @@ class LibraryViewModel(
     }
 }
 
-private fun Document.toCardUi(categoriesById: Map<CategoryId, Category>): DocumentCardUi? =
+private fun Document.toCardUi(
+    categoriesById: Map<CategoryId, Category>,
+    resolveDocumentPath: ResolveDocumentPathUseCase,
+): DocumentCardUi? =
     categoriesById[categoryId]?.let { category ->
         DocumentCardUi(
             id = id.value,
             name = name,
             categoryLabel = category.label(),
             createdAt = createdAt,
-            filePath = filePath,
+            thumbnailPath = resolveDocumentPath(filePath),
+            isViewable = when (type) {
+                DocumentType.IMAGE -> true
+                DocumentType.PDF -> false
+            },
         )
     }
 

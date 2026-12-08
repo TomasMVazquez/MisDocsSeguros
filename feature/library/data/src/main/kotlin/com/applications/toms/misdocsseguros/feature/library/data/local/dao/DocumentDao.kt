@@ -11,6 +11,9 @@ interface DocumentDao {
     @Query("SELECT * FROM documents ORDER BY created_at DESC")
     fun observeAll(): Flow<List<DocumentEntity>>
 
+    @Query("SELECT * FROM documents WHERE id = :id")
+    suspend fun findById(id: String): DocumentEntity?
+
     @Insert
     suspend fun insert(document: DocumentEntity)
 }

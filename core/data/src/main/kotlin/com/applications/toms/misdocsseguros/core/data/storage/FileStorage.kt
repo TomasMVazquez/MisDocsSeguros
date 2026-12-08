@@ -7,7 +7,9 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.InputStream
+import java.nio.file.InvalidPathException
 import kotlinx.coroutines.withContext
 
 /**
@@ -44,6 +46,27 @@ class FileStorage(
                 val target = resolve(toRelativePath)
                 target.parentFile?.mkdirs()
                 if (!resolve(fromRelativePath).renameTo(target)) throw java.io.IOException("Rename failed")
+            }
+        }
+
+    /** Absolute path without touching the disk, so callers on the main thread can use it; null outside the root. */
+    fun pathOf(relativePath: String): String? {
+        val root = rootDir.absoluteFile.toPath().normalize()
+        val path = try {
+            root.resolve(relativePath).normalize()
+        } catch (e: InvalidPathException) {
+            return null
+        }
+        return path.takeIf { it.startsWith(root) && it != root }?.toString()
+    }
+
+    /** NOT_FOUND when the file is missing or unreadable; PERMISSION_DENIED outside the root. */
+    suspend fun readablePath(relativePath: String): Result<String, DataError.Local> =
+        withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val file = resolve(relativePath)
+                if (!file.isFile || !file.canRead()) throw FileNotFoundException(relativePath)
+                file.path
             }
         }
 

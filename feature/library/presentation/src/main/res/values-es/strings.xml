@@ -28,4 +28,11 @@
     <string name="category_vehicle">Vehículo</string>
     <string name="category_health">Salud</string>
     <string name="category_other">Otros</string>
+    <string name="document_card_open">Abrir</string>
+    <string name="action_back">Atrás</string>
+    <string name="viewer_loading">Abriendo el documento…</string>
+    <string name="viewer_error">No se puede abrir este documento</string>
+    <string name="viewer_back_to_library">Volver a la biblioteca</string>
+    <string name="viewer_image_description">Imagen de %1$s</string>
+    <string name="viewer_toggle_bar">Mostrar u ocultar la barra</string>
 </resources>

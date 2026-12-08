@@ -59,6 +59,7 @@ import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 @Composable
 fun LibraryRoute(
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
+    onOpenDocument: (documentId: String) -> Unit,
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -75,6 +76,7 @@ fun LibraryRoute(
         when (effect) {
             LibraryUiEffect.LaunchPhotoPicker ->
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            is LibraryUiEffect.NavigateToDocumentViewer -> onOpenDocument(effect.documentId)
             LibraryUiEffect.LaunchFilePicker -> filePicker.launch(IMPORTABLE_MIME_TYPES)
             is LibraryUiEffect.NavigateToDocumentDetails ->
                 onOpenDocumentDetails(DocumentDetailsKey(effect.sourceUri, effect.suggestedName))
@@ -140,7 +142,16 @@ fun LibraryScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall),
             ) {
-                items(state.documents, key = { it.id }) { document -> DocumentCard(document) }
+                items(state.documents, key = { it.id }) { document ->
+                    DocumentCard(
+                        document,
+                        onClick = if (document.isViewable) {
+                            { onAction(LibraryUiAction.OnDocumentClick(document.id)) }
+                        } else {
+                            null
+                        },
+                    )
+                }
             }
         }
     }
@@ -193,8 +204,8 @@ private fun LibraryScreenContentPreview() {
             state = LibraryUiState(
                 isLoading = false,
                 documents = listOf(
-                    DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), "documents/1.jpg"),
-                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), "documents/2.jpg"),
+                    DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null, isViewable = true),
+                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null, isViewable = true),
                 ),
             ),
             onAction = {},
