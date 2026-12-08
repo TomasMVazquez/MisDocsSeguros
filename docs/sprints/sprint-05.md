@@ -10,7 +10,7 @@
 
 | Historia | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- |
-| HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | Pendiente |
+| HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | EN CURSO: `spec.md` pendiente de aprobación |
 | HU-11 · Importar una imagen o un PDF desde Archivos | 2 | `HU-11-importar-desde-archivos` | En paralelo con HU-18, cuando HU-10 esté fusionada | Pendiente |
 | HU-18 · Ver una imagen a pantalla completa | 2 | `HU-18-visor-de-imagen` | En paralelo con HU-11, cuando HU-10 esté fusionada | Pendiente |
 | **Total** | **9** | | | |
@@ -28,6 +28,7 @@ Planning confirmada: se crean las tarjetas de INI-3 en «Backlog», y las de HU-
 
 2026-12-08: sprint 4 cerrado (PR #21). Historias de INI-3 escritas (`docs/historias/INI-3.md`, 10 historias, 25 puntos), mockups de las historias del sprint y planning propuesta.
 2026-12-08: Toms aprueba todo («ok a todo»): historias, decisiones (cifrado en INI-2, HU-17 incluida, sin límite de tamaño), mockups y planning de 9 puntos. Rama `sprint/05` subida y tarjetas en Trello. Empieza HU-10.
+2026-12-08: HU-10 en curso: `spec.md` en `docs/specs/HU-10-importar-galeria/`, a la espera de la aprobación de Toms (incluye módulos nuevos, Coil y la primera base Room).
 
 ## Cierre
 
