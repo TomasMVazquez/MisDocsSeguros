@@ -13,7 +13,7 @@ Orden de trabajo: revisión del framework → paquete `navigation` → HU-7 → 
 | Trabajo | Puntos | Rama | Estado |
 | --- | --- | --- | --- |
 | Tarea · Revisar y actualizar el General Framework IA | 2 | `chore-actualizar-framework-android` | HECHA: PR #17 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA 4/4 en `docs/framework/review-pr17.md`) |
-| Tarea · Navegación de la biblioteca en el paquete `navigation` | 1 | `chore-paquete-navegacion-biblioteca` | EN QA: PR #18, compilación local y arranque en verde, revisión sin bloqueantes (`docs/specs/chore-paquete-navegacion-biblioteca/review.md`) |
+| Tarea · Navegación de la biblioteca en el paquete `navigation` | 1 | `chore-paquete-navegacion-biblioteca` | HECHA: PR #18 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA 3/3) |
 | HU-7 · Accesibilidad base | 2 | `HU-7-accesibilidad-base` | PENDIENTE |
 | HU-4 · Medir la estabilidad sin enviar datos a terceros | 1 | `HU-4-medir-estabilidad` | PENDIENTE |
 | **Total** | **6** | | |
@@ -34,6 +34,7 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 2026-12-08: Toms aprueba las 8 propuestas («ok a todo»). Framework v1.2.1 aplicado; primera compilación con Kover al 61,96 % global, ajustado y en verde. PR #17 revisado sin bloqueantes, a la espera de la fusión en `sprint/04`.
 2026-12-08: PR #17 fusionado en `sprint/04` (1224954). Empieza la tarea del paquete `navigation`: `spec.md` a la espera de la aprobación de Toms.
 2026-12-08: spec aprobada; refactor hecho, compilación local en verde y arranque confirmado por Toms. PR #18 revisado sin bloqueantes, a la espera de la fusión.
+2026-12-08: PR #18 fusionado en `sprint/04` (676652b). Empieza HU-7 en `HU-7-accesibilidad-base`: `spec.md` a la espera de la aprobación de Toms.
 
 ## Cierre
 
