@@ -1,6 +1,6 @@
 # Feature Spec: HU-11 · Importar una imagen o un PDF desde Archivos
 
-- **Status**: `DRAFT` (pendiente de la aprobación de Toms)
+- **Status**: `IN_PROGRESS` (aprobada por Toms el 2026-12-08: «aprobado», incluido el nombre del archivo como propuesta también para imágenes de Archivos)
 - **Slug**: `HU-11-importar-archivos`
 - **Historia**: HU-11 (épica EP-6, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation` (sin cambios en `:app` ni en Gradle)

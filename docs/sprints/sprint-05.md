@@ -11,7 +11,7 @@
 | Historia | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- |
 | HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | Pendiente |
-| HU-11 · Importar una imagen o un PDF desde Archivos | 2 | `HU-11-importar-desde-archivos` | En paralelo con HU-18, cuando HU-10 esté fusionada | EN CURSO: `spec.md` pendiente de aprobación |
+| HU-11 · Importar una imagen o un PDF desde Archivos | 2 | `HU-11-importar-desde-archivos` | En paralelo con HU-18, cuando HU-10 esté fusionada | EN CURSO: `spec.md` aprobado, TDD por capas |
 | HU-18 · Ver una imagen a pantalla completa | 2 | `HU-18-visor-de-imagen` | En paralelo con HU-11, cuando HU-10 esté fusionada | Pendiente |
 | **Total** | **9** | | | |
 

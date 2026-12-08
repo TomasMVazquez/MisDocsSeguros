@@ -1,8 +1,8 @@
 # Tasks: HU-11 · Importar una imagen o un PDF desde Archivos
 
-Spec: `docs/specs/HU-11-importar-archivos/spec.md` (pendiente de aprobación). Orden de abajo arriba; cada capa con RED y GREEN en commits separados.
+Spec: `docs/specs/HU-11-importar-archivos/spec.md` (aprobado por Toms el 2026-12-08). Orden de abajo arriba; cada capa con RED y GREEN en commits separados.
 
-- [ ] 0. Spec aprobado por Toms.
+- [x] 0. Spec aprobado por Toms.
 - [ ] 1. `:domain` RED: `InspectImportSourceUseCaseTest`, con `DocumentType.PDF`, `SourceInfo`, `ImportCandidate`, `InspectSourceError` y stubs `TODO("TDD RED")`.
 - [ ] 1. `:domain` GREEN.
 - [ ] 2. `:data` RED: `inspectSource`, importar un PDF y mapeos de MIME (lector e inspector falsos).
