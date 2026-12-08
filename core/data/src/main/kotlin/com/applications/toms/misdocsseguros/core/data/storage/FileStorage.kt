@@ -7,6 +7,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import java.io.File
+import java.io.InputStream
 import kotlinx.coroutines.withContext
 
 /**
@@ -17,7 +18,19 @@ class FileStorage(
     private val rootDir: File,
     private val dispatchers: AppDispatchers,
     private val errorReporter: ErrorReporter,
+    private val usableSpace: () -> Long = { rootDir.usableSpace },
 ) {
+    fun hasSpaceFor(bytes: Long): Boolean = TODO("TDD RED")
+
+    /** Streams [openInput] into [relativePath]; on failure the partial file is removed. */
+    suspend fun copyFrom(relativePath: String, openInput: () -> InputStream): EmptyResult<DataError.Local> =
+        TODO("TDD RED")
+
+    suspend fun move(fromRelativePath: String, toRelativePath: String): EmptyResult<DataError.Local> =
+        TODO("TDD RED")
+
+    fun exists(relativePath: String): Boolean = TODO("TDD RED")
+
     suspend fun write(relativePath: String, bytes: ByteArray): EmptyResult<DataError.Local> =
         withContext(dispatchers.io) {
             safeLocalCall(errorReporter) {

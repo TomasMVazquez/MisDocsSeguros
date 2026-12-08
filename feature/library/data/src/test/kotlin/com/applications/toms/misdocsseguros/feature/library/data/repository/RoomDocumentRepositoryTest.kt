@@ -1,0 +1,162 @@
+package com.applications.toms.misdocsseguros.feature.library.data.repository
+
+import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
+import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeDocumentDao
+import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeErrorReporter
+import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeSourceReader
+import com.applications.toms.misdocsseguros.feature.library.data.fake.TestAppDispatchers
+import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import java.io.File
+import java.io.FileNotFoundException
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class RoomDocumentRepositoryTest {
+
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
+    private val now = Instant.fromEpochMilliseconds(1_765_180_800_000)
+    private val source = ImportSource("content://media/picker/0/42")
+    private val dao = FakeDocumentDao()
+    private val reader = FakeSourceReader()
+
+    private fun TestScope.repository(usableSpace: Long = Long.MAX_VALUE): RoomDocumentRepository {
+        val dispatchers = TestAppDispatchers(StandardTestDispatcher(testScheduler))
+        return RoomDocumentRepository(
+            documentDao = dao,
+            fileStorage = FileStorage(tempFolder.root, dispatchers, FakeErrorReporter()) { usableSpace },
+            sourceReader = reader,
+            idGenerator = { "abc" },
+            clock = object : Clock {
+                override fun now(): Instant = now
+            },
+            dispatchers = dispatchers,
+            errorReporter = FakeErrorReporter(),
+        )
+    }
+
+    private fun storedFiles(): List<String> =
+        tempFolder.root.walkTopDown().filter { it.isFile }.map { it.relativeTo(tempFolder.root).path }.toList()
+
+    @Test
+    fun `given enough space, when importing a photo, then the file is copied and the row is saved`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.importDocument(source, "DNI", CategoryId(1))
+
+        // Then
+        val expected = Document(DocumentId("abc"), "DNI", CategoryId(1), DocumentType.IMAGE, "documents/abc.jpg", now)
+        assertEquals(Result.Success(expected), result)
+        assertEquals(listOf("documents" + File.separator + "abc.jpg"), storedFiles())
+        assertArrayEquals(reader.bytes, File(tempFolder.root, "documents/abc.jpg").readBytes())
+        assertEquals(
+            DocumentEntity("abc", "DNI", 1, "IMAGE", "documents/abc.jpg", now.toEpochMilliseconds()),
+            dao.rows.value.single(),
+        )
+    }
+
+    @Test
+    fun `given less free space than the photo plus margin, when importing, then DISK_FULL and nothing is written`() = runTest {
+        // Given
+        val repository = repository(usableSpace = 1_050)
+
+        // When
+        val result = repository.importDocument(source, "DNI", CategoryId(1))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.DISK_FULL), result)
+        assertTrue(storedFiles().isEmpty())
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given the photo can no longer be read, when importing, then NOT_FOUND and nothing is left behind`() = runTest {
+        // Given
+        reader.openFailure = FileNotFoundException()
+        val repository = repository()
+
+        // When
+        val result = repository.importDocument(source, "DNI", CategoryId(1))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertTrue(storedFiles().isEmpty())
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given saving the row fails, when importing, then the copied file is removed`() = runTest {
+        // Given
+        dao.insertFailure = IllegalStateException("db closed")
+        val repository = repository()
+
+        // When
+        val result = repository.importDocument(source, "DNI", CategoryId(1))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.UNKNOWN), result)
+        assertTrue(storedFiles().isEmpty())
+    }
+
+    @Test
+    fun `given an unknown size, when importing, then the space check is skipped and the photo is saved`() = runTest {
+        // Given
+        reader.size = null
+        val repository = repository(usableSpace = 0)
+
+        // When
+        val result = repository.importDocument(source, "DNI", CategoryId(1))
+
+        // Then
+        assertTrue(result is Result.Success)
+    }
+
+    @Test
+    fun `given an unknown MIME type, when importing, then the file gets the generic extension`() = runTest {
+        // Given
+        reader.mimeType = null
+        val repository = repository()
+
+        // When
+        val result = repository.importDocument(source, "DNI", CategoryId(1))
+
+        // Then
+        assertEquals("documents/abc.img", (result as Result.Success).data.filePath)
+    }
+
+    @Test
+    fun `given saved rows, when observing documents, then they are mapped in the DAO order`() = runTest {
+        // Given
+        dao.rows.value = listOf(
+            DocumentEntity("b", "Second", 2, "IMAGE", "documents/b.png", 2_000),
+            DocumentEntity("a", "First", 1, "IMAGE", "documents/a.jpg", 1_000),
+        )
+
+        // When
+        val documents = repository().observeDocuments().first()
+
+        // Then
+        assertEquals(listOf(DocumentId("b"), DocumentId("a")), documents.map { it.id })
+        assertEquals(Instant.fromEpochMilliseconds(2_000), documents.first().createdAt)
+    }
+}

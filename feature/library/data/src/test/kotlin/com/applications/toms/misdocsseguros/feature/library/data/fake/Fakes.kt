@@ -1,0 +1,55 @@
+package com.applications.toms.misdocsseguros.feature.library.data.fake
+
+import com.applications.toms.misdocsseguros.core.data.error.ErrorReporter
+import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
+import com.applications.toms.misdocsseguros.feature.library.data.local.dao.CategoryDao
+import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
+import com.applications.toms.misdocsseguros.feature.library.data.local.entity.CategoryEntity
+import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
+import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
+import java.io.ByteArrayInputStream
+import java.io.InputStream
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+class FakeDocumentDao : DocumentDao {
+    val rows = MutableStateFlow<List<DocumentEntity>>(emptyList())
+    var insertFailure: Exception? = null
+
+    override fun observeAll(): Flow<List<DocumentEntity>> = rows
+
+    override suspend fun insert(document: DocumentEntity) {
+        insertFailure?.let { throw it }
+        rows.value = rows.value + document
+    }
+}
+
+class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
+    private val flow = MutableStateFlow(rows)
+    override fun observeAll(): Flow<List<CategoryEntity>> = flow
+}
+
+class FakeSourceReader(
+    var bytes: ByteArray = ByteArray(1_000) { 1 },
+    var mimeType: String? = "image/jpeg",
+    var size: Long? = 1_000,
+    var openFailure: Exception? = null,
+) : DocumentSourceReader {
+    override fun sizeInBytes(uri: String): Long? = size
+    override fun mimeType(uri: String): String? = mimeType
+    override fun open(uri: String): InputStream {
+        openFailure?.let { throw it }
+        return ByteArrayInputStream(bytes)
+    }
+}
+
+class FakeErrorReporter : ErrorReporter {
+    override fun recordNonFatal(throwable: Throwable, tag: String) = Unit
+}
+
+class TestAppDispatchers(dispatcher: CoroutineDispatcher) : AppDispatchers {
+    override val io: CoroutineDispatcher = dispatcher
+    override val default: CoroutineDispatcher = dispatcher
+    override val main: CoroutineDispatcher = dispatcher
+}
