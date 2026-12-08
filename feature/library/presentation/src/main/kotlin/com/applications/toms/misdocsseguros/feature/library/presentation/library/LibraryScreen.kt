@@ -33,12 +33,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.applications.toms.misdocsseguros.core.ui.ObserveAsEvents
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.components.EmptyState
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
@@ -109,7 +109,7 @@ fun LibraryScreen(
                     end = MaterialTheme.spacing.medium,
                     top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.small,
                     // Room for the FAB so it never covers the last card.
-                    bottom = innerPadding.calculateBottomPadding() + FabClearance,
+                    bottom = innerPadding.calculateBottomPadding() + MaterialTheme.sizes.fabClearance,
                 ),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall),
             ) {
@@ -149,8 +149,6 @@ private fun EmptyLibrary(onAddClick: () -> Unit, modifier: Modifier = Modifier) 
         }
     }
 }
-
-private val FabClearance = 88.dp
 
 @PreviewLightDark
 @FontScalePreviews

@@ -31,7 +31,10 @@ class FileStorage(
                 openInput().use { input -> file.outputStream().use { output -> input.copyTo(output) } }
                 Unit
             }
-            if (result is Result.Failure) runCatching { resolve(relativePath).delete() }
+            // A rejected path never created a file, and resolving it again would throw.
+            if (result is Result.Failure && result.error != DataError.Local.PERMISSION_DENIED) {
+                resolve(relativePath).delete()
+            }
             result
         }
 

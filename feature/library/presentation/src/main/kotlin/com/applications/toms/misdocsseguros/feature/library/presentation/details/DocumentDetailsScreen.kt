@@ -45,12 +45,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.ObserveAsEvents
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
@@ -59,8 +59,6 @@ import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
-
-private val PreviewHeight = 160.dp
 
 @Composable
 fun DocumentDetailsRoute(
@@ -153,7 +151,7 @@ private fun DocumentDetailsForm(
             error = painterResource(R.drawable.ic_document),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(PreviewHeight)
+                .height(MaterialTheme.sizes.documentPreviewHeight)
                 .clip(MaterialTheme.shapes.medium),
         )
         val nameError = state.nameError

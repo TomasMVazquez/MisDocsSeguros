@@ -19,16 +19,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
 import java.io.File
-
-private val ThumbnailWidth = 44.dp
-private val ThumbnailHeight = 56.dp
 
 @Composable
 fun DocumentCard(document: DocumentCardUi, modifier: Modifier = Modifier) {
@@ -52,7 +49,7 @@ fun DocumentCard(document: DocumentCardUi, modifier: Modifier = Modifier) {
                 contentScale = ContentScale.Crop,
                 error = painterResource(R.drawable.ic_document),
                 modifier = Modifier
-                    .size(width = ThumbnailWidth, height = ThumbnailHeight)
+                    .size(width = MaterialTheme.sizes.documentThumbnailWidth, height = MaterialTheme.sizes.documentThumbnailHeight)
                     .clip(MaterialTheme.shapes.small),
             )
             Column(modifier = Modifier.weight(1f)) {

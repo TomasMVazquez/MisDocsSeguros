@@ -1,15 +1,16 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.library
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -26,10 +27,7 @@ fun AddDocumentSheet(
     onImportFromGallery: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         Text(
             text = stringResource(R.string.library_add_sheet_title),
             style = MaterialTheme.typography.titleMedium,
@@ -37,14 +35,35 @@ fun AddDocumentSheet(
                 .padding(horizontal = MaterialTheme.spacing.large)
                 .semantics { heading() },
         )
-        val importFromGallery = stringResource(R.string.library_import_from_gallery)
-        ListItem(
-            headlineContent = { Text(text = importFromGallery) },
-            leadingContent = { Icon(painter = painterResource(R.drawable.ic_photo), contentDescription = null) },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier
-                .padding(bottom = MaterialTheme.spacing.medium)
-                .accessibilityClick(label = importFromGallery, onClick = onImportFromGallery),
+        AddOption(
+            label = stringResource(R.string.library_import_from_gallery),
+            iconRes = R.drawable.ic_photo,
+            onClick = onImportFromGallery,
+            modifier = Modifier.padding(bottom = MaterialTheme.spacing.large),
         )
+    }
+}
+
+@Composable
+private fun AddOption(
+    label: String,
+    iconRes: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .accessibilityClick(label = label, onClick = onClick)
+            .padding(horizontal = MaterialTheme.spacing.large, vertical = MaterialTheme.spacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(text = label, style = MaterialTheme.typography.bodyLarge)
     }
 }
