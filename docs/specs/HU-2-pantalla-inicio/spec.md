@@ -72,10 +72,10 @@ Sin cambios.
 ## 5. `:presentation` MVI-Lite & UI Contract
 
 ### 5.1 `:core:ui` — componente de estado vacío (`designsystem/components/EmptyState.kt`)
-- `EmptyState(title: String, message: String, modifier: Modifier = Modifier, illustration: Painter)`: columna centrada con la ilustración dentro de un círculo `primaryContainer` (tinte `primary`), `title` (`titleMedium`, `onSurface`, semántica `heading()`) y `message` (`bodyMedium`, `onSurfaceVariant`, centrado). Los textos no se fuerzan a una línea (letra al 200 %).
+- `EmptyState(title: String, message: String, modifier: Modifier = Modifier, illustration: Painter = painterResource(R.drawable.ic_empty_folder))`: columna centrada con la ilustración dentro de un círculo `primaryContainer` (tinte `primary`), `title` (`titleMedium`, `onSurface`, semántica `heading()`) y `message` (`bodyMedium`, `onSurfaceVariant`, centrado). Los textos no se fuerzan a una línea (letra al 200 %).
 - Tamaños (88 dp de la ilustración, espaciados) desde el tema o constantes del paquete `designsystem` (el único sitio donde se permiten `dp`, según `ThemeTokensPolicyTest`).
 - La ilustración es decorativa: `contentDescription = null`; TalkBack lee el título y el mensaje.
-- Recurso `ic_folder.xml` (vector con la carpeta del diseño, color de relleno neutro y tinte desde Compose, sin hex de marca en el XML).
+- Recurso `ic_empty_folder.xml` (vector con la carpeta del diseño, color de relleno neutro y tinte desde Compose, sin hex de marca en el XML).
 - `app_name` se mueve aquí desde `:app`.
 
 ### 5.2 `:feature:library:presentation`

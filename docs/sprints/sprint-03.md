@@ -13,7 +13,7 @@ Orden de trabajo: HU-6 → HU-2. HU-6 va primero para que los textos nuevos de H
 | Historia | Puntos | Estado |
 | --- | --- | --- |
 | HU-6 · App en español e inglés | 2 | HECHA: PR #14 fusionado en `sprint/03` el 2026-12-08 (revisión sin bloqueantes, QA (a) 4/4) |
-| HU-2 · Pantalla de inicio | 2 | EN CURSO: spec aprobada (2026-12-08), compilación local y prueba en el móvil OK; PR en revisión |
+| HU-2 · Pantalla de inicio | 2 | EN CURSO: spec aprobada (2026-12-08), PR #15 revisado y QA (a) aprobado; falta la fusión |
 | **Total** | **4** | |
 
 - Flujo por historia (`AGENTS.md`, regla 1b): rama desde `sprint/03` → `spec.md` aprobado por Toms → slices → compilación local en verde (`./gradlew testDebugUnitTest lintDebug assembleDebug`, Toms) → PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-n.md` → fusión aprobada por Toms.
@@ -36,6 +36,7 @@ HU-6 y HU-2 encabezan «Listo (DOR)» en el orden de trabajo, con el comentario 
 
 2026-12-08: planning hecha, rama `sprint/03` creada. Empieza HU-6 (Desarrollador): `spec.md` en `docs/specs/HU-6-idiomas/` a la espera de la aprobación de Toms. Sin bloqueos.
 2026-12-08: HU-6 hecha (PR #14 en `sprint/03`). Empieza HU-2 en la rama `HU-2-pantalla-de-inicio`: `spec.md` a la espera de la aprobación de Toms.
+2026-12-08: spec de HU-2 aprobada (sin chips ni botones; módulo `:feature:library:presentation`), compilación local y prueba en el móvil OK; PR #15 revisado sin bloqueantes y QA (a) aprobado. Falta la fusión en `sprint/03` y después el QA del sprint.
 
 ## Cierre
 

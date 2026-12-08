@@ -25,3 +25,9 @@
 - [x] **Verify (nube)**: pruebas de política 5/5 en verde con kotlinc + JUnit (Gradle no disponible en la nube).
 - [x] **Verify (local, Toms, 2026-12-08)**: `./gradlew testDebugUnitTest lintDebug assembleDebug` en verde en `HU-2-pantalla-de-inicio`.
 - [x] **Manual (Toms, 2026-12-08, móvil: «todo perfecto»)**: claro/oscuro, español/inglés, giro y cambio de modo con la app abierta.
+
+## Slice 4: revisión y QA
+- [x] PR #15 contra `sprint/03`.
+- [x] Reviewer (2026-12-08): SIN BLOQUEANTES (`review.md`); 4 mejoras de documentación aplicadas.
+- [x] QA (a) en `docs/pruebas/HU-2.md`.
+- [ ] Fusión en `sprint/03` aprobada por Toms.
