@@ -15,7 +15,7 @@ Orden de trabajo: revisión del framework → paquete `navigation` → HU-7 → 
 | Tarea · Revisar y actualizar el General Framework IA | 2 | `chore-actualizar-framework-android` | HECHA: PR #17 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA 4/4 en `docs/framework/review-pr17.md`) |
 | Tarea · Navegación de la biblioteca en el paquete `navigation` | 1 | `chore-paquete-navegacion-biblioteca` | HECHA: PR #18 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA 3/3) |
 | HU-7 · Accesibilidad base | 2 | `HU-7-accesibilidad-base` | HECHA: PR #19 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA (a) 4/4) |
-| HU-4 · Medir la estabilidad sin enviar datos a terceros | 1 | `HU-4-medir-estabilidad` | EN QA: PR #20, compilación local en verde, revisión sin bloqueantes, QA (a) 2/3 con TC-2 pendiente hasta INI-6 (decisión de Toms) |
+| HU-4 · Medir la estabilidad sin enviar datos a terceros | 1 | `HU-4-medir-estabilidad` | HECHA: PR #20 fusionado en `sprint/04` el 2026-12-08 (revisión sin bloqueantes, QA (a) 2/3; TC-2 pendiente hasta INI-6 por decisión de Toms) |
 | **Total** | **6** | | |
 
 - Flujo por historia (`AGENTS.md`, regla 1b): rama desde `sprint/04` → `spec.md` aprobado por Toms → slices → compilación local en verde (`./gradlew testDebugUnitTest lintDebug assembleDebug`, Toms) → PR contra `sprint/04` → Reviewer → QA (a) en `docs/pruebas/HU-n.md` → fusión aprobada por Toms. Las tareas técnicas siguen el mismo flujo sin `docs/pruebas/` propio (sus criterios de «hecho» están en la tarjeta de Trello).
@@ -40,12 +40,13 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 2026-12-08: HU-7 fusionada (PR #19, d09dcc6). Empieza HU-4 en `HU-4-medir-estabilidad`: `spec.md` a la espera de la aprobación de Toms.
 2026-12-08: spec de HU-4 aprobada; implementada con TDD (`ThirdPartySdkPolicyTest` RED → GREEN en la nube) y README «Estabilidad». Falta la compilación local.
 2026-12-08: compilación local en verde; PR #20 revisado sin bloqueantes (mejoras aplicadas: más SDK vigilados, `build-logic` incluido, README más preciso). A la espera de la fusión.
+2026-12-08: HU-4 fusionada (PR #20, 2b6d966). Alcance del sprint completo; PR `sprint/04 → develop` (#21) abierto para la CI del QA del sprint.
 
 ## Cierre
 
-- Review:
-- Objetivo del sprint:
-- Velocidad: · Horas reales:
+- Review (2026-12-08): hechas según el DOD la revisión del framework (PR #17), el paquete `navigation` (PR #18), HU-7 (PR #19) y HU-4 (PR #20), todas con revisión sin bloqueantes, QA registrado y compilación local en verde de Toms. HU-4 cuenta como hecha con TC-2 (Android vitals) pendiente hasta INI-6, por decisión de Toms. No terminado: nada.
+- Objetivo del sprint: cumplido (framework v1.2.1, biblioteca con la estructura de paquetes acordada, app usable con letra grande y TalkBack, README con la medición de estabilidad).
+- Velocidad: 6 puntos, hechos el mismo día de inicio · Horas reales: sin apuntar.
 
 ## QA del sprint (momento b)
 
@@ -57,8 +58,8 @@ Pendiente.
 
 ## Checklist de cierre
 
-- [ ] Review hecha con lo terminado según el DOD
-- [ ] QA de cada historia registrado: `docs/pruebas/HU-7.md` y `HU-4.md`
+- [x] Review hecha con lo terminado según el DOD (2026-12-08)
+- [x] QA de cada historia registrado: `docs/pruebas/HU-7.md` y `HU-4.md` (y el de las tareas en sus `review.md`)
 - [ ] QA del sprint sobre sprint/04 (regresión ligera con CI en verde)
 - [ ] PR sprint/04 → develop aprobado y fusionado
 - [ ] Retrospectiva registrada
