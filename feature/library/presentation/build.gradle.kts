@@ -6,5 +6,8 @@ android {
     namespace = "com.applications.toms.misdocsseguros.feature.library.presentation"
 }
 
-// HU-2: only the empty library screen. :feature:library:domain and :data arrive with INI-3
-// (docs/architecture.md, D1), together with the ViewModel and its UseCases.
+dependencies {
+    implementation(projects.feature.library.domain)
+    implementation(libs.androidx.activity.compose) // photo picker launcher (HU-10)
+    implementation(libs.coil.compose)
+}

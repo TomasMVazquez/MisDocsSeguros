@@ -23,6 +23,8 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.ui)
     implementation(projects.core.security)
+    implementation(projects.feature.library.domain)
+    implementation(projects.feature.library.data)
     implementation(projects.feature.library.presentation)
 
     // Kover: every module with code joins the global coverage report of :app.
@@ -30,5 +32,7 @@ dependencies {
     kover(projects.core.data)
     kover(projects.core.ui)
     kover(projects.core.security)
+    kover(projects.feature.library.domain)
+    kover(projects.feature.library.data)
     kover(projects.feature.library.presentation)
 }

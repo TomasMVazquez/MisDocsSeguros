@@ -1,0 +1,96 @@
+package com.applications.toms.misdocsseguros.feature.library.presentation.fake
+
+import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
+import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MainDispatcherRule : TestWatcher() {
+    override fun starting(description: Description) = Dispatchers.setMain(UnconfinedTestDispatcher())
+    override fun finished(description: Description) = Dispatchers.resetMain()
+}
+
+val predefinedCategories: List<Category> = PredefinedCategory.entries.mapIndexed { index, type ->
+    Category.Predefined(CategoryId(index + 1L), type)
+}
+
+fun document(id: String, name: String, categoryId: Long, createdAtMillis: Long) = Document(
+    id = DocumentId(id),
+    name = name,
+    categoryId = CategoryId(categoryId),
+    type = DocumentType.IMAGE,
+    filePath = "documents/$id.jpg",
+    createdAt = Instant.fromEpochMilliseconds(createdAtMillis),
+)
+
+/** Documents arrive only when the test emits them, to observe the loading state. */
+class FakeDocumentRepository : DocumentRepository {
+    val documents = MutableSharedFlow<List<Document>>(replay = 1)
+    var importResult: Result<Document, DataError.Local>? = null
+    var importGate: CompletableDeferred<Unit>? = null
+    val importCalls = mutableListOf<Triple<ImportSource, String, CategoryId>>()
+    var inspectResult: Result<SourceInfo, InspectSourceError> = Result.Success(SourceInfo(DocumentType.IMAGE, null))
+
+    override fun observeDocuments(): Flow<List<Document>> = documents
+
+    override suspend fun importDocument(
+        source: ImportSource,
+        name: String,
+        categoryId: CategoryId,
+    ): Result<Document, DataError.Local> {
+        importCalls += Triple(source, name, categoryId)
+        importGate?.await()
+        return importResult ?: Result.Success(document("new", name, categoryId.value, 0))
+    }
+
+    val inspectCalls = mutableListOf<ImportSource>()
+
+    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> {
+        inspectCalls += source
+        return inspectResult
+    }
+
+    var openResult: Result<DocumentFile, DataError.Local> = Result.Failure(DataError.Local.NOT_FOUND)
+    var openGate: CompletableDeferred<Unit>? = null
+    val openCalls = mutableListOf<DocumentId>()
+
+    override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> {
+        openCalls += id
+        openGate?.await()
+        return openResult
+    }
+}
+
+class FakeDocumentFileLocator : DocumentFileLocator {
+    override fun localPathOf(relativePath: String): String? =
+        if (relativePath.startsWith("..")) null else "/data/files/$relativePath"
+}
+
+class FakeCategoryRepository(categories: List<Category> = predefinedCategories) : CategoryRepository {
+    val categories = MutableStateFlow(categories)
+    override fun observeCategories(): Flow<List<Category>> = categories
+}

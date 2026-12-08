@@ -1,0 +1,27 @@
+package com.applications.toms.misdocsseguros.core.ui.designsystem.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** Component sizes from the approved mockups (docs/design/mockups/HU-10.html). */
+@Immutable
+data class AppSizes(
+    val documentThumbnailWidth: Dp = 44.dp,
+    val documentThumbnailHeight: Dp = 56.dp,
+    val documentPreviewHeight: Dp = 160.dp,
+    /** Bottom space of a list so the floating action button never covers its last item. */
+    val fabClearance: Dp = 88.dp,
+)
+
+internal val LocalAppSizes = staticCompositionLocalOf { AppSizes() }
+
+/** Size tokens read as `MaterialTheme.sizes.documentThumbnailWidth`. */
+val MaterialTheme.sizes: AppSizes
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalAppSizes.current

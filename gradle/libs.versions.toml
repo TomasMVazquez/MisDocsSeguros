@@ -21,6 +21,7 @@ serialization = "1.13.0"
 junit = "4.13.2"
 turbine = "1.2.1"
 kover = "0.9.11" # Framework v1.2.1 coverage gates; approved by Toms 2026-12-08
+coil = "3.7.0" # HU-10: local images only (no coil-network-*); approved by Toms 2026-12-08
 
 [libraries]
 # Build-logic classpath
@@ -57,6 +58,9 @@ androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graph
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+
+# Images (local files only, ADR-0002)
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 
 # Koin
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koinBom" }
