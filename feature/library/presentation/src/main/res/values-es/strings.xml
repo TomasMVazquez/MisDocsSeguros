@@ -2,4 +2,27 @@
 <resources>
     <string name="library_empty_title">Aún no tienes documentos</string>
     <string name="library_empty_message">Escanea o importa tu DNI, pasaporte o cualquier documento. Todo se guarda solo en este móvil.</string>
+    <string name="library_add_document">Añadir documento</string>
+    <string name="library_add_sheet_title">Añadir</string>
+    <string name="library_import_from_gallery">Importar de la galería</string>
+    <string name="document_card_thumbnail_description">Miniatura de %1$s</string>
+    <string name="document_card_subtitle">%1$s · %2$s</string>
+    <string name="document_details_title">Datos del documento</string>
+    <string name="document_details_name">Nombre</string>
+    <string name="document_details_category">Categoría</string>
+    <string name="document_details_save">Guardar</string>
+    <string name="document_details_cancel">Cancelar</string>
+    <string name="document_details_close">Cerrar</string>
+    <string name="document_details_preview_description">Foto elegida</string>
+    <string name="document_details_saving">Guardando el documento…</string>
+    <string name="document_name_required">Escribe un nombre</string>
+    <string name="document_default_name">Documento %1$s</string>
+    <string name="import_error_no_space">No hay espacio suficiente en el móvil</string>
+    <string name="import_error_unreadable">No se puede leer la foto. Vuelve a elegirla.</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="category_identity">Identidad</string>
+    <string name="category_work">Trabajo</string>
+    <string name="category_vehicle">Vehículo</string>
+    <string name="category_health">Salud</string>
+    <string name="category_other">Otros</string>
 </resources>
