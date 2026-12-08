@@ -5,5 +5,5 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Ca
 import kotlinx.coroutines.flow.Flow
 
 class ObserveCategoriesUseCase(private val repository: CategoryRepository) {
-    operator fun invoke(): Flow<List<Category>> = TODO("TDD RED")
+    operator fun invoke(): Flow<List<Category>> = repository.observeCategories()
 }
