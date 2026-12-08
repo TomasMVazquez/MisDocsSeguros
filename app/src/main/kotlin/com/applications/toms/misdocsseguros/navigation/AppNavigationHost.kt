@@ -7,7 +7,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentDetailsKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
 
@@ -24,7 +23,7 @@ fun AppNavigationHost(modifier: Modifier = Modifier) {
         ),
         entryProvider = entryProvider {
             libraryEntries(
-                onOpenDocumentDetails = { sourceUri -> backStack.add(DocumentDetailsKey(sourceUri)) },
+                onOpenDocumentDetails = { key -> backStack.add(key) },
                 onBack = { backStack.removeLastOrNull() },
             )
         },

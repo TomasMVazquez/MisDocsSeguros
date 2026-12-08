@@ -3,9 +3,14 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.librar
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
+import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.core.ui.UiText
+import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
@@ -56,8 +61,20 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
             is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it, null)) }
-            LibraryUiAction.OnImportFromFilesClick -> TODO("TDD RED")
-            is LibraryUiAction.OnFilePicked -> TODO("TDD RED")
+            LibraryUiAction.OnImportFromFilesClick -> {
+                screenState.update { it.copy(isAddSheetVisible = false) }
+                send(LibraryUiEffect.LaunchFilePicker)
+            }
+            is LibraryUiAction.OnFilePicked -> action.uri?.let(::inspectPickedFile)
+        }
+    }
+
+    private fun inspectPickedFile(uri: String) {
+        viewModelScope.launch {
+            when (val result = inspectImportSource(ImportSource(uri))) {
+                is Result.Success -> _effects.send(LibraryUiEffect.NavigateToDocumentDetails(uri, result.data.suggestedName))
+                is Result.Failure -> _effects.send(LibraryUiEffect.ShowError(result.error.toUiText()))
+            }
         }
     }
 
@@ -80,3 +97,8 @@ private fun Document.toCardUi(categoriesById: Map<CategoryId, Category>): Docume
             filePath = filePath,
         )
     }
+
+private fun InspectSourceError.toUiText(): UiText = when (this) {
+    InspectSourceError.UnreadablePdf -> UiText.StringResource(R.string.import_error_pdf)
+    is InspectSourceError.Storage -> UiText.StringResource(R.string.import_error_unreadable_file)
+}

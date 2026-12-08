@@ -22,12 +22,18 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -42,29 +48,47 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.LocalDocumentImageLoader
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentDetailsKey
 import kotlin.time.Instant
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import org.koin.androidx.compose.koinViewModel
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 fun LibraryRoute(
-    onOpenDocumentDetails: (sourceUri: String) -> Unit,
+    onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onAction(LibraryUiAction.OnPhotoPicked(uri?.toString()))
+    }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        viewModel.onAction(LibraryUiAction.OnFilePicked(uri?.toString()))
     }
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
             LibraryUiEffect.LaunchPhotoPicker ->
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-            is LibraryUiEffect.NavigateToDocumentDetails -> onOpenDocumentDetails(effect.sourceUri)
-            LibraryUiEffect.LaunchFilePicker, is LibraryUiEffect.ShowError -> TODO("TDD RED")
+            LibraryUiEffect.LaunchFilePicker -> filePicker.launch(IMPORTABLE_MIME_TYPES)
+            is LibraryUiEffect.NavigateToDocumentDetails ->
+                onOpenDocumentDetails(DocumentDetailsKey(effect.sourceUri, effect.suggestedName))
+            is LibraryUiEffect.ShowError -> scope.launch {
+                snackbarHostState.showSnackbar(effect.message.asString(context))
+            }
         }
     }
-    LibraryScreen(state = state, onAction = viewModel::onAction)
+    CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
+        LibraryScreen(state = state, onAction = viewModel::onAction, snackbarHostState = snackbarHostState)
+    }
 }
+
+private val IMPORTABLE_MIME_TYPES = arrayOf("image/*", "application/pdf")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,9 +96,11 @@ fun LibraryScreen(
     state: LibraryUiState,
     onAction: (LibraryUiAction) -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -121,6 +147,7 @@ fun LibraryScreen(
     if (state.isAddSheetVisible) {
         AddDocumentSheet(
             onImportFromGallery = { onAction(LibraryUiAction.OnImportFromGalleryClick) },
+            onImportFromFiles = { onAction(LibraryUiAction.OnImportFromFilesClick) },
             onDismiss = { onAction(LibraryUiAction.OnAddSheetDismiss) },
         )
     }

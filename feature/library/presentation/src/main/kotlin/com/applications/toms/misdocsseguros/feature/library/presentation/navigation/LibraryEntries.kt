@@ -6,9 +6,9 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.details
 import com.applications.toms.misdocsseguros.feature.library.presentation.library.LibraryRoute
 
 fun EntryProviderScope<NavKey>.libraryEntries(
-    onOpenDocumentDetails: (sourceUri: String) -> Unit,
+    onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     onBack: () -> Unit,
 ) {
     entry<LibraryKey> { LibraryRoute(onOpenDocumentDetails = onOpenDocumentDetails) }
-    entry<DocumentDetailsKey> { key -> DocumentDetailsRoute(sourceUri = key.sourceUri, onBack = onBack) }
+    entry<DocumentDetailsKey> { key -> DocumentDetailsRoute(sourceUri = key.sourceUri, suggestedName = key.suggestedName, onBack = onBack) }
 }
