@@ -7,24 +7,30 @@
 
 ---
 
-## 1. Core Directive: Pragmatic Spec-Driven Development (SDD) & Branch-Per-Demand
+## 1. Core Directive: Pragmatic Spec-Driven Development (SDD), Iterative TDD & Branch-Per-Demand
 
 1. **Branch-First & Cold-Start Context**: For **every user demand**, immediately create and switch from the active sprint branch (`sprint/NN`, see rule 1b) to a dedicated local git branch **without asking for approval**, named per rule 1c, then read `docs/context/PROJECT_STATE.md` and any active feature spec or ADR affecting the target modules. Perform all needed atomic local `git commit`s on that branch **without asking for approval**; always ask explicit approval before `git push`, `git merge`, or `git rebase` (story branches integrate into the active `sprint/NN` branch; `main` is reserved exclusively for `develop → main` release PRs and `v*.*.*` tags).
 1a. **Sprint-Scoped Work Only** (Toms, 2026-12-07): every task belongs to the active sprint in `docs/sprints/`. No work happens between sprints: once a sprint is closed, resuming work means first starting the next sprint (new `sprint-NN.md` with scope and dates). If the demand is not in the active sprint's scope, or no sprint is active, stop and ask before branching.
 1b. **Sprint Branches** (Toms, 2026-12-07): each sprint has its own branch `sprint/NN` (e.g. `sprint/02`), created from `develop` when the sprint starts. Every story in the sprint branches off `sprint/NN` and, when finished, opens its PR into `sprint/NN`. When the sprint closes (after review), one PR `sprint/NN → develop` integrates the whole sprint. Keep `sprint/NN` up to date by merging `develop` into it (no rebase).
-   - **Local build before every story PR**: CI only runs on the `sprint/NN → develop` PR, so before opening any story PR run `./gradlew testDebugUnitTest lintDebug assembleDebug` locally; it must be green.
+   - **Local build before every story PR**: CI only runs on the `sprint/NN → develop` PR, so before opening any story PR run `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` locally; it must be green.
    - **QA (a), per story**: after the Reviewer's review of the story PR and before merging it into `sprint/NN`, QA records one case per acceptance criterion with its result in `docs/pruebas/HU-n.md`. No story merges into `sprint/NN` without it.
    - **QA (b), per sprint**: a light regression on `sprint/NN`, with CI green, before opening the `sprint/NN → develop` PR, recorded in `docs/sprints/sprint-NN.md`. No sprint merges into `develop` without it, nor without the sprint close-out checklist complete.
    - Definition of Done: `docs/dod.md`.
 1c. **Branch Names** (Toms, 2026-12-08): a story branch is named with the story number plus a summary of at most 4 words, in lowercase and joined by hyphens, with no type prefix: `HU-<n>-<resumen>` (e.g. `HU-6-espanol-e-ingles`, `HU-2-pantalla-de-inicio`). Defects use `DEF-<n>-<resumen>`. Technical work with no story or defect uses `chore-<resumen>` (or `refactor-<resumen>`), also at most 4 words. Sprint branches stay `sprint/NN`.
-2. **Standard Path (Mandatory for Features, Refactors, Schema/Sync/Nav Changes)**:
+2. **Mandatory Iterative TDD Cycle (`RED → GREEN → REFACTOR`)**:
+   - Every behavioral change across `:domain`, `:data`, and `:presentation` MUST follow strict **Test-Driven Development**:
+     1. **`RED` (Initial Failing Tests First)**: Define minimal compile-ready contracts/stubs (`TODO("TDD RED")`) and create initial unit tests structured strictly in **`GIVEN - WHEN - THEN`** (`// Given`, `// When`, `// Then` blocks + `given/when/then` naming) for the task's acceptance criteria and invariants. Run the module test suite and **verify those initial tests FAIL for the expected behavioral reason** before writing production logic.
+     2. **`GREEN` (Minimal Code to Pass)**: Develop **only** the minimum production logic needed to make those initial tests pass (strict YAGNI/KISS). Run module tests to confirm **100% GREEN**.
+     3. **`REFACTOR` (Incremental Evolution to Objective)**: Refactor and iterate step-by-step (cleaning structure/SOLID boundaries and running incremental `RED → GREEN → REFACTOR` micro-cycles for remaining edge cases) until the full initiative/task objective is achieved while keeping tests **100% GREEN** at every step.
+   - **Where RED/GREEN run in this project** (Toms, 2026-12-08): cloud sessions cannot run Gradle, so pure-JVM tests are run there with `kotlinc` + JUnit when possible; otherwise the RED failure and the GREEN pass are confirmed in Toms's local build. Tests are committed before the production code that makes them pass, so the order is visible in the history.
+3. **Standard Path (Mandatory for Features, Refactors, Schema/Sync/Nav Changes)**:
    - Draft `docs/specs/<feature-slug>/spec.md` using `docs/specs/_SPEC_TEMPLATE.md` on the new working branch.
-   - **PAUSE for human approval** of `spec.md` before writing production code.
+   - **PAUSE for human approval** of `spec.md` before writing production or test code.
    - Generate `docs/specs/<feature-slug>/tasks.md` ordered strictly bottom-up: `:domain` → `:data` → `:presentation` → `:app` wiring.
-   - Implement slice-by-slice, run verification checks after each slice, check off `tasks.md`, commit each verified slice locally, and update `docs/context/PROJECT_STATE.md` upon completion.
-3. **Lightweight Fast-Path (Bugfixes & Trivial Tweaks Only)**:
+   - Execute each slice via **`RED → GREEN → REFACTOR`**, run slice verification checks, check off `tasks.md`, commit each verified slice locally, and update `docs/context/PROJECT_STATE.md` upon completion.
+4. **Lightweight Fast-Path (Bugfixes & Trivial Tweaks Only)**:
    - Permitted **only** when isolated to 1 module, `< 30 LOC` changed, and **zero** changes to `:domain` contracts, Room schemas, dependencies, or navigation routes.
-   - Flow: Create a `DEF-<n>-<resumen>` branch (rule 1c) → Reproduce with a failing unit test → Implement minimal fix → Run module tests → Commit locally → Summarize.
+   - Flow: Create a `DEF-<n>-<resumen>` branch (rule 1c) → **`RED`**: write failing regression test & confirm failure → **`GREEN`**: apply minimal fix to pass → **`REFACTOR`**: clean up while keeping module tests green → Commit locally → Summarize.
 
 ---
 
@@ -33,9 +39,9 @@
 ### GREEN — Autonomous (No Approval Required)
 - Create and switch to a new local git branch (`git switch -c <type>/<slug>`) for every user demand, and execute all needed atomic local `git commit`s on that branch.
 - Read any non-secret source file, Gradle script, spec, or ADR.
-- Create/edit Kotlin production and test files within the scope of an approved `spec.md` (or eligible Fast-Path fix).
+- Create/edit Kotlin test and production files within the scope of an approved `spec.md` (or eligible Fast-Path fix) following `RED → GREEN → REFACTOR`.
 - Update `tasks.md` progress checkboxes and `docs/context/PROJECT_STATE.md`.
-- Run local read-only commands, unit tests (`./gradlew testDebugUnitTest`), static analysis, and Koin graph verification tests.
+- Run local read-only commands, TDD module test loops (`RED` failure verification + `GREEN`/`REFACTOR` passes), coverage checks (`./gradlew testDebugUnitTest koverVerify` — enforcing **>= 80% in `:domain`** and **>= 70% global**), static analysis, and Koin graph verification tests.
 
 ### YELLOW — Ask Explicit Developer Approval First
 - Running `git push`, `git merge`, `git rebase`, or deleting branches/modules outside the active working branch.
@@ -84,8 +90,8 @@ Agents collaborate exclusively via versioned files (`spec.md`, `tasks.md`, `PROJ
 - **Concurrency & Testability**:
   - Default to `val` and immutable state. Never use `GlobalScope`.
   - Inject `AppDispatchers` (`io`, `default`, `main`); never hardcode `Dispatchers.IO` inside business or data classes.
-  - Prefer deterministic **Fakes over Mocks** in unit tests.
-  - **Test names follow GIVEN-WHEN-THEN** (Toms, retro sprint 3, 2026-12-08): `` fun `GIVEN <context> WHEN <action> THEN <expected result>`() ``. New and modified tests use it; existing tests are renamed when touched.
+  - Prefer deterministic **Fakes over Mocks** in unit tests, and structure **every** test strictly as **`GIVEN - WHEN - THEN`** (`// Given`, `// When`, `// Then` body blocks + `given ..., when ..., then ...` JVM names / `given..._when..._then...` `androidTest` names).
+  - Test naming (Toms, 2026-12-08, replaces the sprint 3 retro format `GIVEN … WHEN … THEN …`): new and modified tests use the framework format; existing tests are renamed when touched.
 - **Comments explain the why, not the what** (Toms, retro sprint 3, 2026-12-08): only comment code whose reason is not self-explanatory (a decision, a constraint, a workaround). No KDoc that repeats the name, the signature or what a `@Preview` already shows.
 
 ---
@@ -104,12 +110,22 @@ Agents collaborate exclusively via versioned files (`spec.md`, `tasks.md`, `PROJ
 
 ---
 
-## 6. Progressive Context Routing Map
+## 6. Mandatory Skill & Context Activation Index
 
-Load deeper instructions on demand based on your active task:
-- **Workflow, CI/CD & Governance**: `.agents/skills/spec-driven-development/SKILL.md`, `.agents/skills/multi-agent-workflow/SKILL.md`, `.agents/skills/android-ci-cd-github-actions/SKILL.md`, `build-logic/AGENTS.md`, `.agents/skills/dependency-management/SKILL.md`
-- **DI, Errors, Sync & Testing**: `.agents/skills/android-di-koin/SKILL.md`, `.agents/skills/android-error-handling/SKILL.md`, `.agents/skills/local-first-sync/SKILL.md`, `.agents/skills/android-testing/SKILL.md`
-- **MVI, Navigation, Compose UI & a11y**: `.agents/skills/android-presentation-mvi/SKILL.md`, `.agents/skills/android-navigation/SKILL.md`, `.agents/skills/android-compose-ui/SKILL.md`, `.agents/skills/compose-accessibility/SKILL.md`
-- **Tech Radar (Explicit Prompt Only — Never Auto-Run)**: `.agents/skills/android-tech-radar/SKILL.md` (invoked via `TECH_RADAR_PROMPT.md`)
-- **Module Layer Rules**: Copy/read `docs/templates/module-rules/{domain,data,presentation}.AGENTS.md` inside the target module's `AGENTS.md`
-- **Templates & Memory**: `docs/context/PROJECT_STATE.md`, `docs/specs/`, `docs/adr/`
+> **Mandatory Pre-Action Rule**: Before planning, writing, refactoring, or reviewing code for **any** scenario below, you **MUST** read the listed `SKILL.md` / rule file(s) first. When a task spans multiple rows (e.g., a new screen requires MVI + Compose UI + Accessibility + Navigation + Koin + Testing), load **all** matching skills before editing files.
+
+| When Your Task Involves... (Trigger Condition) | MUST Read First |
+| :--- | :--- |
+| Starting any feature, refactor, schema/nav change, or triaging a `< 30 LOC` bugfix | `.agents/skills/spec-driven-development/SKILL.md` & `docs/context/PROJECT_STATE.md` |
+| Orchestrating Planner, Implementer, or 9-Gate Reviewer subagents | `.agents/skills/multi-agent-workflow/SKILL.md` |
+| Adding/updating libraries, SDKs, `gradle/libs.versions.toml`, or `build-logic` plugins | `build-logic/AGENTS.md` & `.agents/skills/dependency-management/SKILL.md` |
+| Creating/editing `.github/workflows/`, Kover CI gates, release signing, or `v*.*.*` tag releases | `.agents/skills/android-ci-cd-github-actions/SKILL.md` |
+| Defining `Result<D, E>`, `DataError`, domain validation errors, `safeApiCall`/`safeLocalCall`, or `.toUiText()` | `.agents/skills/android-error-handling/SKILL.md` |
+| Wiring Koin modules (`singleOf`, `factoryOf` UseCases, `viewModelOf`, `workerOf`), `startKoin`, or `verify()` | `.agents/skills/android-di-koin/SKILL.md` |
+| Implementing Room SSOT `Flow`s, `SyncOutboxEntity` transactions, `WorkManager` syncers, or `409` conflicts | `.agents/skills/local-first-sync/SKILL.md` |
+| Building/editing `ViewModel`s, `UiState`/`UiAction`/`UiEffect`, `*Route`/`*Screen`, `ObserveAsEvents`, or `SavedStateHandle` | `.agents/skills/android-presentation-mvi/SKILL.md` |
+| Defining `@Serializable` `*NavKey` routes, `EntryProviderScope.<feature>Entries`, or `:app` `NavDisplay` | `.agents/skills/android-navigation/SKILL.md` |
+| Writing/reviewing **any** `@Composable`, `core.ui.designsystem`, `MaterialTheme` UI, `LazyColumn`, animation, or preview | `.agents/skills/android-compose-ui/SKILL.md` **AND** `.agents/skills/compose-accessibility/SKILL.md` |
+| Executing TDD (`RED → GREEN → REFACTOR`) or writing/updating **any** `GIVEN-WHEN-THEN` test (`UseCase`, `ViewModel` Turbine, Fake repo, Room/Retrofit, Kover, or Compose Robot UI) | `.agents/skills/android-testing/SKILL.md` |
+| Editing files inside `:domain`, `:data`, or `:presentation` / `:core:ui` modules | Target module's `AGENTS.md` (from `docs/templates/module-rules/{domain,data,presentation}.AGENTS.md`) |
+| Scanning for new Android/Compose/Kotlin updates (**Explicit Developer Prompt Only — NEVER auto-run**) | `.agents/skills/android-tech-radar/SKILL.md` (via `TECH_RADAR_PROMPT.md`) |

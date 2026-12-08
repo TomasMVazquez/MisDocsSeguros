@@ -28,7 +28,7 @@ Subagents start with fresh context windows. **Never** assume a subagent remember
 - **Forbidden**: Writing `:data` repositories, Room migrations, Retrofit services, or Compose UI screens.
 
 ### Role B: Implementer Agent (Scoped per Slice or Layer)
-- **Mission**: Implement assigned tasks from an approved `tasks.md` plus deterministic unit tests, verifying all checks pass before reporting back.
+- **Mission**: Implement assigned tasks from an approved `tasks.md` strictly via **Iterative TDD (`RED → GREEN → REFACTOR`)** — creating initial failing tests and verifying `RED` first, writing only the minimal code to reach `GREEN`, and refactoring incrementally to the full slice objective — verifying all checks pass before reporting back.
 - **Sequencing Rule**:
   - **Slice 1 (`:domain`) MUST complete and compile first.**
   - Once `:feature:<name>:domain` contracts and `UseCase`s are merged/written, **Slice 2 (`:data`)** and **Slice 3 (`:presentation`)** have zero dependency on each other and MAY run in **parallel isolated workspaces/subagents**!
@@ -47,17 +47,19 @@ Subagents start with fresh context windows. **Never** assume a subagent remember
 ```text
 Role: Android <Layer> Implementer
 Context Files to Read First:
-1. AGENTS.md
+1. AGENTS.md (including Section 6 Mandatory Skill Activation Index)
 2. feature/<name>/<layer>/AGENTS.md
 3. docs/specs/<feature-slug>/spec.md
 4. docs/specs/<feature-slug>/tasks.md
+5. All mandatory .agents/skills/*/SKILL.md files listed in Slice <N> of tasks.md
 
 Task:
-Complete Slice <N> (<Layer>) in docs/specs/<feature-slug>/tasks.md.
+Complete Slice <N> (<Layer>) in docs/specs/<feature-slug>/tasks.md strictly via Iterative TDD (RED -> GREEN -> REFACTOR):
 - Follow every contract in spec.md and every constraint in feature/<name>/<layer>/AGENTS.md.
+- Execute RED first (define minimal stubs, write initial failing `GIVEN - WHEN - THEN` unit tests with explicit `// Given`, `// When`, `// Then` blocks, and run Gradle to confirm expected failure), then GREEN (minimal implementation to pass), then REFACTOR (incremental evolution + micro-cycles until the full slice goal passes 100%).
 - Do not modify files outside feature/<name>/<layer>/ and docs/specs/<feature-slug>/tasks.md.
 - Run `./gradlew :feature:<name>:<layer>:testDebugUnitTest` (or `:test` for domain) until green.
-- Return a concise summary of files created/modified, test results, and any spec ambiguities.
+- Return a concise summary of files created/modified, RED -> GREEN -> REFACTOR test progression, and any spec ambiguities.
 ```
 
 ---
@@ -72,5 +74,5 @@ The Reviewer agent verifies all 9 gates before approving a feature:
 5. **Bulletproof Error Handling**: `CancellationException` is preserved; zero raw exceptions or server strings reach `:presentation`; all errors map to `UiText` resources.
 6. **Compose, `MaterialTheme` & Accessibility Compliance**: `collectAsStateWithLifecycle()` + `ObserveAsEvents` used; stateless `*Screen` separated from `*Route`; zero hardcoded `Color(...)`, `sp`, or string literals; zero `maxLines = 1` / `Ellipsis` text truncation; `>= 48.dp` touch targets & `AccessibilityExtensions` applied; `@PreviewLightDark` + `@FontScalePreviews` included.
 7. **Koin Graph Integrity**: Constructor DSL (`singleOf` / `factoryOf` / `viewModelOf` / `workerOf`) used and `:app` Koin `verify()` test passes.
-8. **Test Quality**: Fakes used over fragile mocks; happy-path and failure/offline edge cases covered.
+8. **TDD Discipline, `GIVEN-WHEN-THEN`, Coverage & Test Quality**: Built via `RED → GREEN → REFACTOR` with handwritten Fakes over fragile mocks; every `@Test` follows `GIVEN - WHEN - THEN` naming (`src/test` backticks vs. `src/androidTest` DEX-safe underscores) and explicit `// Given`, `// When`, `// Then` body blocks; happy-path, validation invariants, and failure/offline edge cases covered; Kotlinx Kover thresholds (`>= 80%` `:domain` and `>= 70%` global) satisfied.
 9. **Android Security & Manifest Hygiene**: Components default to `android:exported="false"` unless explicitly required and input-validated; `PendingIntent`s use `FLAG_IMMUTABLE`; sensitive stores are excluded in `data_extraction_rules.xml`; `File`/`Uri` resolution blocks path traversal; zero cleartext traffic, release `HttpLoggingInterceptor` body logs, or leaked tokens/PII.

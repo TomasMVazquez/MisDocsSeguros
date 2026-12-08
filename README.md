@@ -38,7 +38,7 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 En cada pull request hacia `develop` o `main` y en cada push a esas ramas, GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) ejecuta las pruebas unitarias, el lint y la compilación debug. Para lanzar las mismas comprobaciones en local antes de abrir un PR:
 
 ```bash
-./gradlew testDebugUnitTest lintDebug assembleDebug
+./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug
 ```
 
 Si falta el JDK 21, Gradle lo descarga solo (plugin `foojay-resolver-convention`).

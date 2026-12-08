@@ -161,7 +161,10 @@ val tasksDataModule = module {
 
 ---
 
-## 6. Data Testing & Verification Gate
+## 6. Data TDD & Verification Gate (`RED → GREEN → REFACTOR`)
 
-- Test mappers, `safeApiCall` error mappings (via `MockWebServer` or fake Retrofit services), Outbox transactions, and conflict resolvers with deterministic unit/DAO tests.
+- Develop mappers, `safeApiCall`/`safeLocalCall` error boundaries (via `MockWebServer` or fake Retrofit services), Outbox coalescing transactions, `OfflineFirst*Repository` logic, and `409 Conflict` resolvers strictly via **Iterative TDD** (`.agents/skills/android-testing/SKILL.md`):
+  1. **`RED`**: Create minimal mapper/repository/worker stubs, write initial failing **`GIVEN - WHEN - THEN`** unit/DAO tests (`// Given`, `// When`, `// Then` + `` `given ..., when ..., then ...` `` names), and run `./gradlew :feature:<name>:data:testDebugUnitTest` to confirm expected failure.
+  2. **`GREEN`**: Implement only the minimal persistence, mapping, or sync code required to pass those initial tests.
+  3. **`REFACTOR`**: Refactor incrementally (iterating `RED → GREEN → REFACTOR` for remaining offline/conflict/error edge cases) while keeping all tests green.
 - **Definition of Done**: Run `./gradlew :feature:<name>:data:testDebugUnitTest` and verify zero leaked internal types or raw exceptions.

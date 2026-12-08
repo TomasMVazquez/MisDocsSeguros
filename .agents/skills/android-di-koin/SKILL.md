@@ -265,16 +265,18 @@ class KoinGraphVerificationTest {
 
     @OptIn(KoinExperimentalAPI::class)
     @Test
-    fun verifyKoinAppGraph() {
+    fun `given appModules, when koin graph is verified, then all bindings resolve without missing dependencies`() {
+        // Given
         val rootModule = module { includes(appModules) }
-        rootModule.verify(
-            extraTypes = listOf(
-                Context::class,
-                SavedStateHandle::class,
-                WorkerParameters::class,
-                String::class // For Navigation 3 primitive ID parametersOf(...)
-            )
+        val allowedRuntimeParameters = listOf(
+            Context::class,
+            SavedStateHandle::class,
+            WorkerParameters::class,
+            String::class // For Navigation 3 primitive ID parametersOf(...)
         )
+
+        // When / Then (verify throws MissingKoinDefinitionException if any binding is unresolved)
+        rootModule.verify(extraTypes = allowedRuntimeParameters)
     }
 }
 ```

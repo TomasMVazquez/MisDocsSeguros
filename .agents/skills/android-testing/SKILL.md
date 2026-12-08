@@ -1,32 +1,123 @@
 ---
 name: android-testing
 description: >-
-  Testing patterns across Onion Architecture modules — pure UseCase tests, ViewModel
-  MVI tests with Turbine & UnconfinedTestDispatcher, reactive Local-First Fake
-  repositories, Navigation 3 parameters & SavedStateHandle testing, Room/Retrofit
-  data tests, Koin verify(), and Compose UI Robot Pattern tests. Trigger on phrases
-  like "write a test", "unit test ViewModel", "test UseCase", "test repository",
-  "Turbine", "Fake repository", "UnconfinedTestDispatcher", "runTest", "ComposeTestRule",
-  or "Robot pattern".
+  Iterative Test-Driven Development (TDD: RED -> GREEN -> REFACTOR), strict
+  GIVEN-WHEN-THEN test structure & naming, and testing patterns across Onion
+  Architecture modules — failing-first UseCase tests, ViewModel MVI tests with
+  Turbine & UnconfinedTestDispatcher, reactive Local-First Fake repositories,
+  Navigation 3 parameters & SavedStateHandle testing, Room/Retrofit data tests,
+  Koin verify(), Kotlinx Kover gates, and Compose UI Robot Pattern tests.
+  Trigger on phrases like "TDD", "Red Green Refactor", "Given When Then",
+  "failing test", "write a test", "unit test ViewModel", "test UseCase",
+  "test repository", "Turbine", "Fake repository", "UnconfinedTestDispatcher",
+  "runTest", "ComposeTestRule", or "Robot pattern".
 ---
 
-# Native Android Testing Standards
+# Native Android TDD & Testing Standards
 
 ## 1. Testing Stack & Philosophy
 
 | Concern | Standard Tooling |
 | :--- | :--- |
+| Methodology | **Mandatory Iterative TDD (`RED → GREEN → REFACTOR`)** |
+| Test structure & naming | **Mandatory `GIVEN - WHEN - THEN`** (`// Given`, `// When`, `// Then` blocks + `given/when/then` naming) |
 | Unit test runner | JUnit4 / JUnit5 (`testDebugUnitTest` / `:test`) |
 | Assertions | `AssertK` (`assertThat(...)`) or `kotlin.test` |
 | `Flow` / `StateFlow` / `Channel` effects | `Turbine` (`.test { awaitItem() }`) |
 | Coroutines | `kotlinx-coroutines-test` (`runTest`, `UnconfinedTestDispatcher`) |
 | Test doubles | **Handwritten Fakes over Mocks** (in-memory `MutableStateFlow` fakes) |
 | DI graph check | `koin-test` (`verify()`) |
+| Coverage gates | **JetBrains Kotlinx Kover** (`./gradlew koverVerify` — **>= 80% in `:domain`**, **>= 70% global**) |
 | Compose UI & E2E | `ComposeContentTestRule` + **Robot Pattern** |
 
 ---
 
-## 2. Reactive Local-First Fake Repositories
+## 2. Mandatory Iterative TDD Workflow (`RED → GREEN → REFACTOR`)
+
+Every feature slice, refactor, and bugfix across `:domain`, `:data`, and `:presentation` **MUST** be developed incrementally through `RED → GREEN → REFACTOR` cycles — **never** write full production implementations first and retrofit tests afterward.
+
+### The 4-Step Operational Loop
+
+1. **Step 0 — Compile-Ready Contract Skeleton**:
+   - Declare only the minimal public types/signatures from the approved `spec.md` (domain models, `Error` types, `Repository` interface, `Fake*Repository`, and a minimal production stub returning an unimplemented initial state or `TODO("TDD RED")`) so the test source set compiles cleanly.
+2. **Phase 1 — `RED` (Create Initial Failing Tests in `GIVEN - WHEN - THEN`)**:
+   - Write the initial unit tests encoding the core requirement or defect reproduction strictly following the **`GIVEN - WHEN - THEN`** naming and body structure (Section 2.5).
+   - **Execute the module test task immediately** and **confirm the new tests FAIL for the expected behavioral assertion or `NotImplementedError`** (a syntax/compilation error does **not** count as `RED`, and a test that passes immediately without production changes means the test is vacuous and must be fixed).
+3. **Phase 2 — `GREEN` (Develop Only Enough to Pass Initial Tests)**:
+   - Write **strictly the minimum production logic** needed to make those initial failing tests pass (YAGNI / KISS — do not implement extra branches, speculative abstractions, or future tasks ahead of tests).
+   - Re-run the module test task and confirm **100% GREEN**.
+4. **Phase 3 — `REFACTOR` (Incremental Evolution to Target Goal)**:
+   - Clean up duplication (respecting the Rule of Three), naming, immutability, and SOLID boundaries while keeping tests **100% GREEN** after each edit.
+   - Add the next incremental failing test (`RED` → `GREEN` → `REFACTOR` micro-cycle) for remaining acceptance criteria, validation invariants, offline/conflict edge cases, and error mappings, progressing step-by-step until the full objective of the initiative/task is met.
+
+### Canonical Kotlin TDD Micro-Cycle Walkthrough (`:domain`)
+
+```kotlin
+// 1. Skeleton + RED: Stub compiles, initial tests fail with NotImplementedError / assertion mismatch
+class CreateNoteUseCase(private val repository: NoteRepository) {
+    suspend operator fun invoke(rawTitle: String): EmptyResult<CreateNoteError> =
+        TODO("TDD RED: CreateNoteUseCase")
+}
+
+// Run `./gradlew :feature:notes:domain:test` -> FAILS (RED confirmed)
+
+// 2. GREEN: Minimal implementation solely to satisfy initial blank-title & persist tests
+class CreateNoteUseCase(private val repository: NoteRepository) {
+    suspend operator fun invoke(rawTitle: String): EmptyResult<CreateNoteError> {
+        if (rawTitle.isBlank()) return Result.Failure(CreateNoteError.BlankTitle)
+        return repository.createNote(rawTitle)
+            .mapError { CreateNoteError.Persistence(it) }
+    }
+}
+
+// Run `./gradlew :feature:notes:domain:test` -> PASSES (GREEN confirmed)
+
+// 3. REFACTOR (+ next RED -> GREEN micro-cycle for whitespace trimming & max-length invariant):
+class CreateNoteUseCase(private val repository: NoteRepository) {
+    suspend operator fun invoke(rawTitle: String): EmptyResult<CreateNoteError> {
+        val normalized = rawTitle.trim()
+        if (normalized.isEmpty()) return Result.Failure(CreateNoteError.BlankTitle)
+        if (normalized.length > MAX_TITLE_LENGTH) return Result.Failure(CreateNoteError.TitleTooLong)
+        return repository.createNote(normalized)
+            .mapError(CreateNoteError::Persistence)
+    }
+
+    private companion object {
+        const val MAX_TITLE_LENGTH = 120
+    }
+}
+// Run `./gradlew :feature:notes:domain:test` -> PASSES (100% GREEN after refactor)
+```
+
+### Layer-by-Layer TDD Application Matrix
+
+| Layer / Scope | Initial `RED` Failing Tests Target | Fast Inner-Loop Command (`RED`/`GREEN`/`REFACTOR`) | Slice Completion Gate |
+| :--- | :--- | :--- | :--- |
+| **`:domain`** | `UseCase` business rules, validation `Error`s, `Result<D, E>` transformations against `Fake*Repository` | `./gradlew :feature:<name>:domain:test` | `./gradlew :feature:<name>:domain:test koverVerify` (`>= 80%`) |
+| **`:data`** | `*Dto`/`*Entity`/Domain mappers, `safeApiCall`/`safeLocalCall` error mappings, Room `@Transaction` `SyncOutboxEntity` coalescing, `409 Conflict` resolvers | `./gradlew :feature:<name>:data:testDebugUnitTest` | `./gradlew :feature:<name>:data:testDebugUnitTest` |
+| **`:presentation`** | `<Feature>Error.toUiText()` mappings, `ViewModel` `uiState` & `effects` transitions (`Turbine` + `Fake*Repository`-backed `UseCase`s), interactive `*Screen` Robot tests | `./gradlew :feature:<name>:presentation:testDebugUnitTest` | `./gradlew :feature:<name>:presentation:testDebugUnitTest` |
+| **`:app`** | `KoinGraphVerificationTest` (`verify()`) failing before module registration and passing once wired | `./gradlew :app:testDebugUnitTest` | `./gradlew testDebugUnitTest koverVerify` (`>= 70%` global) |
+| **Fast-Path Bugfix** | Single regression unit test reproducing the exact reported bug | `./gradlew :<module>:testDebugUnitTest` (or `:test`) | Module tests + `koverVerify` |
+
+> **Note on Declarative Boilerplate**: Pure declarative configuration (`build.gradle.kts`, Koin `module { ... }` declarations verified by `KoinGraphVerificationTest`, `@Serializable` `NavKey` keys, and static `MaterialTheme` color/typography tokens excluded from Kover) supports the behavioral slices above rather than artificial getter tests.
+
+### 2.5 Mandatory `GIVEN - WHEN - THEN` Test Structure & Naming
+
+Every `@Test` method across all modules **MUST** follow `GIVEN - WHEN - THEN` in **both** its method name and its body sections:
+
+1. **Explicit Body Blocks (`// Given`, `// When`, `// Then`)**:
+   - **`// Given`**: Establish preconditions, input arguments, `Fake*Repository` state, `SavedStateHandle`, or initial `Turbine` / Compose `Screen` setup. *(Always include `// Given` explicitly, even when declaring a single input variable or confirming baseline state from `setUp()`.)*
+   - **`// When`**: Trigger **one** focal action under test (`useCase(...)`, `viewModel.onAction(...)`, `fakeRepository.emit*(...)`, `safeApiCall(...)`, `robot.click*(...)`). Avoid mixing multiple unrelated `When` actions in a single test.
+   - **`// Then`**: Assert the expected `Result<D, E>`, emitted `UiState` / `UiEffect`, persistence state, or Compose UI semantics.
+2. **Naming Convention (`minSdk = 26` DEX-Safe Rule)**:
+   - **JVM Unit Tests (`src/test/` in `:domain`, `:data`, `:presentation`, `:app`)**: Use backtick natural-language names:
+     - ``fun `given <precondition>, when <action>, then <expected outcome>`()``
+   - **Android Instrumented / Compose UI Tests (`src/androidTest/`)**: Because `minSdk = 26` (Android 8.0–9.0 ART/DEX rejects spaces inside method names prior to API 30), **NEVER** use spaces in `src/androidTest/` function names; use underscore-delimited camelCase:
+     - `fun given<Precondition>_when<Action>_then<ExpectedOutcome>()`
+
+---
+
+## 3. Reactive Local-First Fake Repositories
 
 Always prefer **in-memory Fakes** over mocking frameworks. Because our Local-First architecture streams reads from Room SSOT as `Flow<T>`, back Fake repositories with a `MutableStateFlow`:
 
@@ -57,7 +148,7 @@ class FakeNoteRepository : NoteRepository {
 
 ---
 
-## 3. Domain `UseCase` Unit Tests (`:feature:*:domain`)
+## 4. Domain `UseCase` Unit Tests (`:feature:*:domain`)
 
 Test business invariants, validation errors, and repository orchestration in pure JVM tests (`./gradlew :feature:<name>:domain:test`):
 
@@ -68,16 +159,29 @@ class CreateNoteUseCaseTest {
     private val useCase = CreateNoteUseCase(fakeRepository)
 
     @Test
-    fun `blank title returns BlankTitle failure without touching repository`() = runTest {
-        val result = useCase("   ")
+    fun `given blank title, when invoke is called, then returns BlankTitle failure without touching repository`() = runTest {
+        // Given
+        val blankTitle = "   "
 
+        // When
+        val result = useCase(blankTitle)
+
+        // Then
         assertThat(result).isEqualTo(Result.Failure(CreateNoteError.BlankTitle))
+        fakeRepository.observeNotes().test {
+            assertThat(awaitItem()).isEmpty()
+        }
     }
 
     @Test
-    fun `valid trimmed title persists to repository`() = runTest {
-        val result = useCase("  Buy milk  ")
+    fun `given valid padded title, when invoke is called, then trims title and persists to repository`() = runTest {
+        // Given
+        val rawTitle = "  Buy milk  "
 
+        // When
+        val result = useCase(rawTitle)
+
+        // Then
         assertThat(result).isEqualTo(Result.Success(Unit))
         fakeRepository.observeNotes().test {
             assertThat(awaitItem().single().title).isEqualTo("Buy milk")
@@ -88,7 +192,7 @@ class CreateNoteUseCaseTest {
 
 ---
 
-## 4. Presentation `ViewModel` Tests (`:feature:*:presentation`)
+## 5. Presentation `ViewModel` Tests (`:feature:*:presentation`)
 
 > **Architecture Rule**: ViewModels inject **real `UseCase`s backed by `Fake*Repository`**—never pass a `Repository` directly into a `ViewModel`, and never mock `UseCase`s when a Fake repository suffices.
 
@@ -119,16 +223,22 @@ class NoteListViewModelTest {
 }
 ```
 
-### Testing `uiState` & One-Time `effects` with Turbine
+### Testing `uiState` & One-Time `effects` with Turbine (`GIVEN - WHEN - THEN`)
+
+Inside `Turbine`'s `.test { ... }` block, consume initial subscription state under `// Given`, trigger the emission/action under `// When`, and assert emitted items under `// Then`:
 
 ```kotlin
 @Test
-fun `emitting notes from local SSOT updates uiState items`() = runTest {
+fun `given active uiState subscription, when local SSOT emits notes, then updates uiState items`() = runTest {
     viewModel.uiState.test {
+        // Given
         assertThat(awaitItem().notes).isEmpty()
+        val storedNotes = listOf(Note(id = "1", title = "Offline First"))
 
-        fakeRepository.emitNotes(listOf(Note(id = "1", title = "Offline First")))
+        // When
+        fakeRepository.emitNotes(storedNotes)
 
+        // Then
         val updated = awaitItem()
         assertThat(updated.notes).hasSize(1)
         assertThat(updated.notes.first().title).isEqualTo("Offline First")
@@ -136,10 +246,15 @@ fun `emitting notes from local SSOT updates uiState items`() = runTest {
 }
 
 @Test
-fun `clicking note emits NavigateToDetail effect`() = runTest {
+fun `given note list screen, when note is clicked, then emits NavigateToDetail effect`() = runTest {
     viewModel.effects.test {
-        viewModel.onAction(NoteListUiAction.OnNoteClick("123"))
+        // Given
+        val action = NoteListUiAction.OnNoteClick("123")
 
+        // When
+        viewModel.onAction(action)
+
+        // Then
         assertThat(awaitItem()).isEqualTo(NoteListUiEffect.NavigateToDetail("123"))
     }
 }
@@ -165,14 +280,14 @@ val editorVm = NoteEditorViewModel(
 
 ---
 
-## 5. Coroutine Dispatcher Injection Rules
+## 6. Coroutine Dispatcher Injection Rules
 
 1. **`ViewModel`s**: Do **not** inject `AppDispatchers` when only launching on `viewModelScope`—control execution via `Dispatchers.setMain(UnconfinedTestDispatcher())`.
 2. **`:data` / Helper Classes Doing Disk, File, or CPU Work**: Inject `AppDispatchers` (`io`, `default`, `main`) and pass `TestAppDispatchers(UnconfinedTestDispatcher())` in unit tests so file/IO tests run deterministically without thread sleeps.
 
 ---
 
-## 6. Data Layer & Koin Graph Tests
+## 7. Data Layer & Koin Graph Tests
 
 - **Mappers & Conflict Resolvers**: Pure unit tests asserting `*Dto` ↔ `*Entity` ↔ Domain conversions and `409 Conflict` merge edge cases (especially ensuring unsynced `PENDING_*` rows are never overwritten by pull refreshes).
 - **Room DAOs & Outbox Coalescing**: Test `@Transaction` outbox coalescing (`CREATE` + `UPDATE` → `CREATE`; `CREATE` + `DELETE` → removed) using `Room.inMemoryDatabaseBuilder`.
@@ -181,7 +296,7 @@ val editorVm = NoteEditorViewModel(
 
 ---
 
-## 7. Stateless Compose UI Tests & Robot Pattern
+## 8. Stateless Compose UI Tests & Robot Pattern
 
 Test stateless `*Screen` composables wrapped in `AppTheme` (`:core:ui`). Whenever a screen has **3+ UI test cases** or multi-step flows, encapsulate selectors and actions in a **Screen Robot** where every method returns `this`:
 
@@ -219,17 +334,33 @@ class NoteListScreenTest {
     private val robot by lazy { NoteListRobot(composeTestRule) }
 
     @Test
-    fun clickingNote_dispatchesOnNoteClickAction() {
+    fun givenNotesRendered_whenNoteClicked_thenDispatchesOnNoteClickAction() {
+        // Given
         var dispatchedAction: NoteListUiAction? = null
+        val initialState = NoteListUiState(
+            notes = listOf(NoteUi("1", "Sprint Planning", "Nov 29"))
+        )
         robot
             .setContent(
-                state = NoteListUiState(notes = listOf(NoteUi("1", "Sprint Planning", "Nov 29"))),
+                state = initialState,
                 onAction = { dispatchedAction = it }
             )
             .assertNoteVisible("Sprint Planning")
-            .clickNote("Sprint Planning")
 
+        // When
+        robot.clickNote("Sprint Planning")
+
+        // Then
         assertThat(dispatchedAction).isEqualTo(NoteListUiAction.OnNoteClick("1"))
     }
 }
 ```
+
+---
+
+## 9. Mandatory Code Coverage Gates (`Kotlinx Kover`)
+
+Every Pull Request and release pipeline enforces minimum coverage via **JetBrains Kover** (`./gradlew testDebugUnitTest koverVerify`):
+- **`:domain` modules (`:core:domain`, `:feature:*:domain`)**: **`>= 80%`** line coverage (configured in `convention.kotlin.domain`, alongside `tasks.register("testDebugUnitTest") { dependsOn("test") }` so pure JVM `:domain` tests always execute).
+- **Global aggregated project coverage**: **`>= 70%`** line coverage across `:domain`, `:data`, and `:presentation` ViewModels (excluding autogenerated Room `*_Impl*`, `*ComposableSingletons*`, `*BuildConfig*`, `*.di.*`, `*.navigation.*`, `*.designsystem.*`, and `@Composable` / `@Preview` UI functions).
+

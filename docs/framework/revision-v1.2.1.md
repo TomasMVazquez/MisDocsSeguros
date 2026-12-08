@@ -3,6 +3,8 @@
 Fecha: 2026-12-08 · Fuente: `C:\Users\tomiv\Documents\Android\General Framework IA` (commit 591cc92, **v1.2.1**).
 El proyecto usa el framework **v1.0.2** (bootstrap de HU-1 + `chore/update-ai-framework`, PR #2).
 
+**Decisión de Toms (2026-12-08): «ok a todo»** — se adoptan las 8 propuestas, incluido el formato de pruebas del framework.
+
 ## Qué cambió en el framework (v1.1.0 → v1.2.1)
 
 | Versión | Cambio | Archivos del framework |

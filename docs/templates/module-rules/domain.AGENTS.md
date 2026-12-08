@@ -143,7 +143,10 @@ class CreateTaskUseCase(
 
 ---
 
-## 4. Domain Testing & Verification Gate
+## 4. Domain TDD & Verification Gate (`RED → GREEN → REFACTOR`)
 
-- Write deterministic unit tests for every `UseCase` and domain invariant using handwritten **Fake** `Repository` implementations and `kotlinx-coroutines-test` (`runTest`).
-- **Definition of Done**: Run `./gradlew :core:domain:test` and `./gradlew :feature:<name>:domain:test`—zero warnings, 100% pass rate before moving to `:data`.
+- Develop every `UseCase` and domain invariant strictly via **Iterative TDD** (`.agents/skills/android-testing/SKILL.md`):
+  1. **`RED`**: Define minimal `UseCase` stubs (`TODO("TDD RED")`), write initial failing **`GIVEN - WHEN - THEN`** unit tests (`// Given`, `// When`, `// Then` + `` `given ..., when ..., then ...` `` names) using handwritten **Fake** `Repository` implementations and `kotlinx-coroutines-test` (`runTest`), and run Gradle to confirm expected failure.
+  2. **`GREEN`**: Write only the minimal domain/validation logic required to make those initial tests pass.
+  3. **`REFACTOR`**: Refactor incrementally (repeating `RED → GREEN → REFACTOR` micro-cycles for remaining invariants and edge cases) while keeping tests 100% green.
+- **Definition of Done**: Run `./gradlew :core:domain:test` and `./gradlew :feature:<name>:domain:test` (enforcing **>= 80% Kover coverage**)—zero warnings, 100% pass rate before moving to `:data`.
