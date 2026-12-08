@@ -128,8 +128,38 @@ class FileStorageTest {
         // Given
         val storage = storage(usableSpace = 100)
 
-        // When / Then
-        assertTrue(storage.hasSpaceFor(100))
-        assertFalse(storage.hasSpaceFor(101))
+        // When
+        val fitsExactly = storage.hasSpaceFor(100)
+        val fitsOneMore = storage.hasSpaceFor(101)
+
+        // Then
+        assertTrue(fitsExactly)
+        assertFalse(fitsOneMore)
+    }
+
+    @Test
+    fun `given a source whose permission was revoked, when copying it, then PERMISSION_DENIED and no file`() = runTest {
+        // Given
+        val storage = storage()
+
+        // When
+        val result = storage.copyFrom("documents/a.jpg") { throw SecurityException("Permission revoked") }
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
+        assertFalse(storage.exists("documents/a.jpg"))
+    }
+
+    @Test
+    fun `given a path outside the root, when copying to it, then PERMISSION_DENIED and nothing is written`() = runTest {
+        // Given
+        val storage = storage()
+
+        // When
+        val result = storage.copyFrom("../escape.jpg") { ByteArrayInputStream(byteArrayOf(1)) }
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
+        assertFalse(java.io.File(tempFolder.root.parentFile, "escape.jpg").exists())
     }
 }

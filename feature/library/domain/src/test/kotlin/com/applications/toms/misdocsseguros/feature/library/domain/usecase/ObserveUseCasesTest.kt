@@ -14,7 +14,7 @@ import org.junit.Test
 class ObserveUseCasesTest {
 
     @Test
-    fun `given two imported documents, when observing documents, then the newest comes first`() = runTest {
+    fun `given the repository has documents, when observing documents, then they come unchanged and in the same order`() = runTest {
         // Given
         val repository = FakeDocumentRepository()
         repository.importDocument(ImportSource("content://a"), "First", CategoryId(1))
@@ -24,7 +24,7 @@ class ObserveUseCasesTest {
         val documents = ObserveDocumentsUseCase(repository)().first()
 
         // Then
-        assertEquals(listOf("Second", "First"), documents.map { it.name })
+        assertEquals(repository.documents.value, documents)
     }
 
     @Test

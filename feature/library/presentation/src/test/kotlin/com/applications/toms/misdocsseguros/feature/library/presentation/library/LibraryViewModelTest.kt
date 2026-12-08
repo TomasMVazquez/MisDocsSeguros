@@ -34,9 +34,11 @@ class LibraryViewModelTest {
         // Given
         val viewModel = viewModel()
 
-        // When / Then
         viewModel.uiState.test {
+            // When
             val state = awaitItem()
+
+            // Then
             assertTrue(state.isLoading)
             assertTrue(state.documents.isEmpty())
         }

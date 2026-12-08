@@ -31,8 +31,11 @@ class LibraryMappersTest {
         // Given
         val entity = CategoryEntity(id = 9, predefinedKey = null, name = "Mascotas", position = 5)
 
-        // When / Then
-        assertNull(entity.toDomainOrNull())
+        // When
+        val category = entity.toDomainOrNull()
+
+        // Then
+        assertNull(category)
     }
 
     @Test

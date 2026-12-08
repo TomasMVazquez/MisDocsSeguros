@@ -194,4 +194,19 @@ class RoomDocumentRepositoryTest {
         // Then
         assertEquals(emptyList<String>(), storedFiles())
     }
+
+    @Test
+    fun `given the photo permission was revoked, when importing, then PERMISSION_DENIED and nothing is written`() = runTest {
+        // Given
+        reader.openFailure = SecurityException("Permission revoked")
+        val repository = repository()
+
+        // When
+        val result = repository.importDocument(source, "DNI", CategoryId(1))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
+        assertEquals(emptyList<String>(), storedFiles())
+        assertTrue(dao.rows.value.isEmpty())
+    }
 }
