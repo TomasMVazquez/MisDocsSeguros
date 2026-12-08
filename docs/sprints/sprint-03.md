@@ -1,0 +1,58 @@
+# Sprint 03 · 2026-12-08 → 2026-12-14
+
+- Estado: EN CURSO desde el 2026-12-08. Empieza un día antes de lo previsto (14 dic) porque el sprint 2 se cerró antes; las fechas del plan se desplazan (regla «no hay trabajo entre sprints», ver `sprint-02.md`).
+- Objetivo del sprint: la app se muestra en el idioma del móvil (español o inglés, con inglés por defecto) y al abrirla se ve la pantalla de inicio aprobada con el estado vacío de la biblioteca.
+- Capacidad: 4 h por semana · Compromiso: HU-6 (2), HU-2 (2) = 4 puntos
+- Velocidad de referencia: sprint 1 = 3 puntos, sprint 2 = 8 puntos (5 el mismo día de inicio). Se mantiene el compromiso de 4 puntos del plan.
+- Rama del sprint: `sprint/03`, creada desde `develop` (4e79662) el 2026-12-08.
+
+## Historias comprometidas
+
+Orden de trabajo: HU-6 → HU-2. HU-6 va primero para que los textos nuevos de HU-2 nazcan ya en español e inglés y con las comprobaciones de idioma activas.
+
+| Historia | Puntos | Estado |
+| --- | --- | --- |
+| HU-6 · App en español e inglés | 2 | EN CURSO: `spec.md` pendiente de aprobación de Toms |
+| HU-2 · Pantalla de inicio | 2 | LISTO |
+| **Total** | **4** | |
+
+- Flujo por historia (`AGENTS.md`, regla 1b): rama desde `sprint/03` → `spec.md` aprobado por Toms → slices → compilación local en verde (`./gradlew testDebugUnitTest lintDebug assembleDebug`, Toms) → PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-n.md` → fusión aprobada por Toms.
+- Cambios en Gradle o en el manifiesto (zona YELLOW) se señalan en el `spec.md` y se aprueban con él.
+- Sprints 3 y 4 coinciden con las fiestas: si la capacidad baja, HU-2 pasa al sprint 4 sin cambiar el orden.
+- Apuntar las horas reales dedicadas para recalibrar la velocidad.
+
+## Plan de los siguientes sprints (orientativo)
+
+| Sprint | Fechas | Historias | Puntos |
+| --- | --- | --- | --- |
+| Sprint 4 | 15–21 dic | HU-7 Accesibilidad base, HU-4 Medir la estabilidad | 3 |
+
+## Tablero (Trello «MisDocsSeguros»)
+
+HU-6 y HU-2 encabezan «Listo (DOR)» en el orden de trabajo, con el comentario «Sprint 3». Con el PR abierto pasan a «En revisión (PR)»; al fusionar, a «Hecho».
+
+## Estado
+
+2026-12-08: planning hecha, rama `sprint/03` creada. Empieza HU-6 (Desarrollador): `spec.md` en `docs/specs/HU-6-idiomas/` a la espera de la aprobación de Toms. Sin bloqueos.
+
+## Cierre
+
+- Hecho según DOD: — · No terminado: —
+- Velocidad: — · Horas reales: —
+
+## QA del sprint (momento b)
+
+Pendiente: regresión ligera sobre `sprint/03` con la CI en verde, antes del PR `sprint/03 → develop`.
+
+## Retrospectiva
+
+- Bien: — · Mejorar: — · Acciones: —
+
+## Checklist de cierre
+
+- [ ] Review hecha con lo terminado según el DOD
+- [ ] QA de cada historia registrado (docs/pruebas/HU-n.md)
+- [ ] QA del sprint sobre sprint/03 (regresión ligera con CI en verde)
+- [ ] PR sprint/03 → develop aprobado y fusionado
+- [ ] Retrospectiva registrada
+- [ ] Trello y PROJECT_STATE.md al día
