@@ -16,6 +16,8 @@ class ContentResolverSourceReader(private val contentResolver: ContentResolver) 
 
     override fun mimeType(uri: String): String? = contentResolver.getType(Uri.parse(uri))
 
+    override fun displayName(uri: String): String? = TODO("TDD RED")
+
     override fun open(uri: String): InputStream =
         contentResolver.openInputStream(Uri.parse(uri)) ?: throw FileNotFoundException()
 }

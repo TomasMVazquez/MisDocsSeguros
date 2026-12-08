@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.mapper.extensio
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toDomain
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toEntity
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
+import com.applications.toms.misdocsseguros.feature.library.data.source.PdfInspector
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
@@ -30,6 +31,7 @@ class RoomDocumentRepository(
     private val documentDao: DocumentDao,
     private val fileStorage: FileStorage,
     private val sourceReader: DocumentSourceReader,
+    private val pdfInspector: PdfInspector,
     private val idGenerator: DocumentIdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,

@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.local.entity.Ca
 import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -41,13 +42,25 @@ class LibraryMappersTest {
     @Test
     fun `given common image MIME types, when choosing the extension, then the usual one is used`() {
         // Given
-        val mimeTypes = listOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/gif", "image/bmp", null)
+        val mimeTypes = listOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/gif", "application/pdf", "image/bmp", null)
 
         // When
         val extensions = mimeTypes.map { extensionForMimeType(it) }
 
         // Then
-        assertEquals(listOf("jpg", "png", "webp", "heic", "heif", "gif", "img", "img"), extensions)
+        assertEquals(listOf("jpg", "png", "webp", "heic", "heif", "gif", "pdf", "img", "img"), extensions)
+    }
+
+    @Test
+    fun `given MIME types, when choosing the document type, then only PDF is a PDF and the rest are images`() {
+        // Given
+        val mimeTypes = listOf("application/pdf", "image/jpeg", "image/png", null)
+
+        // When
+        val types = mimeTypes.map { documentTypeForMimeType(it) }
+
+        // Then
+        assertEquals(listOf(DocumentType.PDF, DocumentType.IMAGE, DocumentType.IMAGE, DocumentType.IMAGE), types)
     }
 
     @Test

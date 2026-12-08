@@ -34,6 +34,8 @@ fun CategoryEntity.toDomainOrNull(): Category? =
         ?.let { key -> PredefinedCategory.entries.firstOrNull { it.name == key } }
         ?.let { Category.Predefined(CategoryId(id), it) }
 
+fun documentTypeForMimeType(mimeType: String?): DocumentType = TODO("TDD RED")
+
 /** File extension for the copied file, from the MIME type the picker reports. */
 fun extensionForMimeType(mimeType: String?): String = when (mimeType) {
     "image/jpeg" -> "jpg"

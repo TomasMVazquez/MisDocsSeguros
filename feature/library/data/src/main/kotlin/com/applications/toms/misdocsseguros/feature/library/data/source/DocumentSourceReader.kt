@@ -8,5 +8,7 @@ interface DocumentSourceReader {
 
     fun mimeType(uri: String): String?
 
+    fun displayName(uri: String): String?
+
     fun open(uri: String): InputStream
 }
