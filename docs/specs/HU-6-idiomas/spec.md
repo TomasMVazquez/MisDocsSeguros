@@ -1,6 +1,6 @@
 # Feature Spec: HU-6 · App en español e inglés
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `IN_PROGRESS` (aprobado por Toms el 2026-12-08, incluidos `localeFilters` en `:app` y la aclaración del criterio 3)
 - **Slug**: `HU-6-idiomas`
 - **Historia**: HU-6 (épica EP-3, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:app` (build y pruebas de política), `:core:ui` (recursos existentes, sin cambios de código)

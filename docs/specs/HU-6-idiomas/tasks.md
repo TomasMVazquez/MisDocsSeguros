@@ -1,0 +1,25 @@
+# Implementation Tasks: HU-6 · App en español e inglés
+
+- **Spec**: `docs/specs/HU-6-idiomas/spec.md`
+- **Execution Order**: pruebas de política (`:app`, JVM) → build de `:app` → documentación
+
+---
+
+## Pre-Flight Gate
+- [x] `spec.md` aprobado por Toms (2026-12-08).
+- [x] YELLOW aprobado: `androidResources.localeFilters = en, es` en `app/build.gradle.kts` (sin cambios en `build-logic/`, archivos raíz ni manifiesto).
+
+## Slice 1: pruebas de política (`app/src/test/.../i18n/`)
+- [x] `TranslationsPolicyTest`: cada `<string>`, `<plurals>` y `<string-array>` traducible de `values/` está en `values-es/` y viceversa; las `translatable="false"` no están en `values-es`.
+- [x] `HardcodedTextPolicyTest`: sin literales en `Text(…)`, `text =`, `contentDescription =`, `label =`, `placeholder =`, `title =`, `stateDescription =` en `src/main`; se saltan las funciones `@Preview` y las cadenas vacías. Incluye una prueba del propio detector.
+- [x] **Verify (nube, sin Gradle)**: las dos clases compiladas con `kotlinc` y ejecutadas con JUnit 4 desde `app/`: 3/3 en verde. Prueba de mutación: una cadena solo en `values/` de `:core:ui` hace fallar `TranslationsPolicyTest`.
+
+## Slice 2: build de `:app`
+- [x] `androidResources { localeFilters += setOf("en", "es") }` en `app/build.gradle.kts`.
+- [ ] **Verify (local, Toms)**: `./gradlew testDebugUnitTest lintDebug assembleDebug` en verde. Si AGP 9.5.3 no reconoce `localeFilters`, avisar y usar la alternativa equivalente.
+
+## Slice 3: documentación y cierre
+- [x] README: apartado «Idiomas».
+- [x] `PROJECT_STATE.md` actualizado.
+- [ ] **Manual (Toms)**: abrir la app con el móvil en español, en inglés y en un tercer idioma (por ejemplo francés): el idioma de los textos visibles es el esperado (español, inglés, inglés).
+- [ ] PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-6.md` → fusión aprobada por Toms.
