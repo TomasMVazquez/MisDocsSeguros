@@ -1,6 +1,6 @@
 # Sprint 03 · 2026-12-08 → 2026-12-14
 
-- Estado: EN CURSO desde el 2026-12-08. Empieza un día antes de lo previsto (14 dic) porque el sprint 2 se cerró antes; las fechas del plan se desplazan (regla «no hay trabajo entre sprints», ver `sprint-02.md`).
+- Estado: CERRADO el 2026-12-08 (PR #16 `sprint/03 → develop` fusionado, 57b9402). Empezó un día antes de lo previsto (14 dic) porque el sprint 2 se cerró antes; las fechas del plan se desplazan (regla «no hay trabajo entre sprints», ver `sprint-02.md`).
 - Objetivo del sprint: la app se muestra en el idioma del móvil (español o inglés, con inglés por defecto) y al abrirla se ve la pantalla de inicio aprobada con el estado vacío de la biblioteca.
 - Capacidad: 4 h por semana · Compromiso: HU-6 (2), HU-2 (2) = 4 puntos
 - Velocidad de referencia: sprint 1 = 3 puntos, sprint 2 = 8 puntos (5 el mismo día de inicio). Se mantiene el compromiso de 4 puntos del plan.
@@ -38,6 +38,7 @@ HU-6 y HU-2 encabezan «Listo (DOR)» en el orden de trabajo, con el comentario 
 2026-12-08: HU-6 hecha (PR #14 en `sprint/03`). Empieza HU-2 en la rama `HU-2-pantalla-de-inicio`: `spec.md` a la espera de la aprobación de Toms.
 2026-12-08: spec de HU-2 aprobada (sin chips ni botones; módulo `:feature:library:presentation`), compilación local y prueba en el móvil OK; PR #15 revisado sin bloqueantes y QA (a) aprobado. Falta la fusión en `sprint/03` y después el QA del sprint.
 2026-12-08: HU-2 fusionada (PR #15). Alcance del sprint completo; PR `sprint/03 → develop` (#16) abierto para la CI del QA del sprint.
+2026-12-08: QA del sprint aprobado, retro hecha y PR #16 fusionado en `develop` (57b9402). Sprint 3 CERRADO.
 
 ## Cierre
 
@@ -74,6 +75,6 @@ Defectos: ninguno (sin DEF-n). Opcional no ejecutado: HU-6 con varios idiomas en
 - [x] Review hecha con lo terminado según el DOD (2026-12-08)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-6.md` y `HU-2.md`
 - [x] QA del sprint sobre sprint/03 (regresión ligera con CI en verde): aprobado el 2026-12-08
-- [ ] PR sprint/03 → develop aprobado y fusionado
+- [x] PR sprint/03 → develop aprobado y fusionado (PR #16, 2026-12-08, 57b9402)
 - [x] Retrospectiva registrada (2026-12-08)
 - [x] Trello y PROJECT_STATE.md al día (2026-12-08)
