@@ -16,4 +16,4 @@ Ninguno.
 
 ## Resultado
 
-PENDIENTE: compilación local de Toms. TC-2 queda abierto hasta INI-6.
+PENDIENTE: compilación local de Toms. Decisión de Toms (2026-12-08): HU-4 cuenta como hecha en el sprint 4 con TC-2 PENDIENTE; se ejecuta tras la primera subida a prueba interna (INI-6).

@@ -23,7 +23,7 @@
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08); revisión del framework v1.2.1 fusionada en `sprint/04` (PR #17, 2026-12-08); paquete `navigation` de la biblioteca fusionado (PR #18, 2026-12-08); HU-7 fusionada con QA (a) 4/4 (PR #19, 2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: compilación local de HU-4 (`HU-4-medir-estabilidad`) y decisión de Toms sobre dar HU-4 por hecha con TC-2 pendiente hasta INI-6.
+  - Pendiente: compilación local de HU-4 (`HU-4-medir-estabilidad`). Toms decidió (2026-12-08) dar HU-4 por hecha en el sprint 4 con TC-2 (Android vitals) pendiente hasta INI-6.
 
 ---
 
@@ -83,6 +83,7 @@
 - **Library package layout** (retro sprint 3): `LibraryKey` and `libraryEntries()` moved to `feature.library.presentation.navigation` (sprint 4); `LibraryRoute`/`LibraryViewModel` + stateless `LibraryScreen(state, onAction)` arrive with the first INI-3 story. Keep logic out of `navigation` packages: Kover excludes `*.navigation.*` from the global gate.
 - **Test names** (retro sprint 3, format updated to the framework's on 2026-12-08): `given …, when …, then …` + `// Given/When/Then` blocks; existing tests are renamed when touched.
 - **Kover follow-ups** (review of PR #17): extract the exclusion list into a shared `configureKoverExclusions()` when feature modules gain logic; make `LogErrorReporter`'s log text a pure function and test that the exception message (PII) is never logged; `koverVerify` on Android modules also runs release unit tests (accepted).
+- **HU-4 TC-2** (Android vitals shows the crash rate): run after the first internal-testing upload (INI-6), record in `docs/pruebas/HU-4.md`.
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.
