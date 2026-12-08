@@ -1,6 +1,6 @@
 # Feature Spec: HU-10 · Importar una foto de la galería
 
-- **Status**: `DRAFT` (pendiente de la aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-08: «apruebo», con los 4 puntos YELLOW de §2)
 - **Slug**: `HU-10-importar-galeria`
 - **Historia**: HU-10 (épica EP-6, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Target Modules**: `:feature:library:domain` (nuevo), `:feature:library:data` (nuevo), `:feature:library:presentation`, `:app` (cableado)
@@ -35,10 +35,10 @@ La biblioteca está vacía y no hay forma de añadir nada. HU-10 crea la primera
 
 ## 2. Aprobaciones YELLOW necesarias
 
-- [ ] **Módulos nuevos**: `:feature:library:domain` (plugin `convention.kotlin.domain`) y `:feature:library:data` (`convention.android.feature.data` + `convention.android.room`). Cambios en `settings.gradle.kts`, `app/build.gradle.kts` (dependencias y agregación de Kover) y `feature/library/presentation/build.gradle.kts` (dependencia de su `domain` y `androidx-activity-compose`, que ya está en el catálogo).
-- [ ] **Dependencia nueva**: Coil 3 (`io.coil-kt.coil3:coil-compose` 3.7.0, la última estable en Maven Central el 2026-12-08), solo para mostrar imágenes locales: tamaño reducido para la miniatura, orientación EXIF correcta y caché en memoria. **Sin** su módulo de red (`coil-network-*`), así que no añade nada contra ADR-0002 y `ThirdPartySdkPolicyTest` sigue en verde. HU-18 lo reutiliza en el visor. Alternativa sin dependencia: generar miniaturas propias con `BitmapFactory` + `ExifInterface` (otra dependencia, `androidx.exifinterface`) y cargarlas a mano; más código y más riesgo de imágenes giradas o de falta de memoria.
-- [ ] **Room**: primera base de datos, `LibraryDatabase` versión 1, con el esquema exportado a `feature/library/data/schemas/` (se versiona). Room 2.8.5 ya está aprobado en el catálogo (HU-1).
-- [ ] **Manifiesto**: ninguno. El selector de fotos (`PickVisualMedia`) no necesita permisos; en Android 10 o anterior abre el selector de documentos del sistema.
+- [x] **Módulos nuevos**: `:feature:library:domain` (plugin `convention.kotlin.domain`) y `:feature:library:data` (`convention.android.feature.data` + `convention.android.room`). Cambios en `settings.gradle.kts`, `app/build.gradle.kts` (dependencias y agregación de Kover) y `feature/library/presentation/build.gradle.kts` (dependencia de su `domain` y `androidx-activity-compose`, que ya está en el catálogo).
+- [x] **Dependencia nueva**: Coil 3 (`io.coil-kt.coil3:coil-compose` 3.7.0, la última estable en Maven Central el 2026-12-08), solo para mostrar imágenes locales: tamaño reducido para la miniatura, orientación EXIF correcta y caché en memoria. **Sin** su módulo de red (`coil-network-*`), así que no añade nada contra ADR-0002 y `ThirdPartySdkPolicyTest` sigue en verde. HU-18 lo reutiliza en el visor. Alternativa sin dependencia: generar miniaturas propias con `BitmapFactory` + `ExifInterface` (otra dependencia, `androidx.exifinterface`) y cargarlas a mano; más código y más riesgo de imágenes giradas o de falta de memoria.
+- [x] **Room**: primera base de datos, `LibraryDatabase` versión 1, con el esquema exportado a `feature/library/data/schemas/` (se versiona). Room 2.8.5 ya está aprobado en el catálogo (HU-1).
+- [x] **Manifiesto**: ninguno. El selector de fotos (`PickVisualMedia`) no necesita permisos; en Android 10 o anterior abre el selector de documentos del sistema.
 
 ---
 
