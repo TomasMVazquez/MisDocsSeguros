@@ -11,11 +11,13 @@ import com.applications.toms.misdocsseguros.feature.library.data.mapper.extensio
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toDomain
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toEntity
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Clock
 import kotlin.coroutines.cancellation.CancellationException
@@ -36,6 +38,9 @@ class RoomDocumentRepository(
 
     override fun observeDocuments(): Flow<List<Document>> =
         documentDao.observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> =
+        TODO("TDD RED")
 
     override suspend fun importDocument(
         source: ImportSource,

@@ -2,6 +2,7 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.fake
 
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
@@ -9,6 +10,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Instant
@@ -49,6 +51,7 @@ class FakeDocumentRepository : DocumentRepository {
     var importResult: Result<Document, DataError.Local>? = null
     var importGate: CompletableDeferred<Unit>? = null
     val importCalls = mutableListOf<Triple<ImportSource, String, CategoryId>>()
+    var inspectResult: Result<SourceInfo, InspectSourceError> = Result.Success(SourceInfo(DocumentType.IMAGE, null))
 
     override fun observeDocuments(): Flow<List<Document>> = documents
 
@@ -61,6 +64,8 @@ class FakeDocumentRepository : DocumentRepository {
         importGate?.await()
         return importResult ?: Result.Success(document("new", name, categoryId.value, 0))
     }
+
+    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> = inspectResult
 }
 
 class FakeCategoryRepository(categories: List<Category> = predefinedCategories) : CategoryRepository {
