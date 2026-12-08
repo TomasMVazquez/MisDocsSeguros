@@ -47,7 +47,16 @@ HU-6 y HU-2 encabezan «Listo (DOR)» en el orden de trabajo, con el comentario 
 
 ## QA del sprint (momento b)
 
-Pendiente: regresión ligera sobre `sprint/03` con la CI en verde, antes del PR `sprint/03 → develop`.
+Regresión ligera sobre `sprint/03` (e164e55), 2026-12-08:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Cada historia tiene su `docs/pruebas/HU-n.md` | PASA (HU-6 4/4, HU-2 2/2) |
+| CI «Test, Lint & Assemble Debug» en el PR #16 (`sprint/03 → develop`) | PASA (`success` en e164e55, 13:54 UTC): compila el módulo nuevo `:feature:library:presentation` y ejecuta las pruebas de política de HU-6 (`TranslationsPolicyTest`, `HardcodedTextPolicyTest`) sobre los textos de HU-2 |
+| Casos clave repetidos: HU-6 TC-4 (sin textos a mano, traducciones completas) y HU-2 TC-1 (arranca en la biblioteca vacía) | PASA (pruebas de política en la CI; HU-2 en el móvil de Toms en español e inglés, que también cubre HU-6 TC-1/TC-2 con textos traducibles visibles) |
+| Regresión de sprints anteriores: `ThemeTokensPolicyTest`, `ManifestPolicyTest`, `ColorSchemesTest`, `KoinGraphVerificationTest` | PASA (en la misma CI) |
+
+Defectos: ninguno (sin DEF-n). Opcional no ejecutado: HU-6 con varios idiomas en la lista del móvil («inglés, español» / «francés, español»). Resultado: APROBADO el 2026-12-08.
 
 ## Retrospectiva
 
@@ -55,9 +64,9 @@ Pendiente: regresión ligera sobre `sprint/03` con la CI en verde, antes del PR 
 
 ## Checklist de cierre
 
-- [ ] Review hecha con lo terminado según el DOD
-- [ ] QA de cada historia registrado (docs/pruebas/HU-n.md)
-- [ ] QA del sprint sobre sprint/03 (regresión ligera con CI en verde)
+- [x] Review hecha con lo terminado según el DOD (2026-12-08)
+- [x] QA de cada historia registrado: `docs/pruebas/HU-6.md` y `HU-2.md`
+- [x] QA del sprint sobre sprint/03 (regresión ligera con CI en verde): aprobado el 2026-12-08
 - [ ] PR sprint/03 → develop aprobado y fusionado
 - [ ] Retrospectiva registrada
 - [ ] Trello y PROJECT_STATE.md al día
