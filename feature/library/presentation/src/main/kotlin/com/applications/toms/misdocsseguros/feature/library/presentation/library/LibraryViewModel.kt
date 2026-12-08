@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.model.l
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import kotlinx.coroutines.channels.Channel
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class LibraryViewModel(
     observeDocuments: ObserveDocumentsUseCase,
     observeCategories: ObserveCategoriesUseCase,
+    private val inspectImportSource: InspectImportSourceUseCase,
 ) : ViewModel() {
 
     private val screenState = MutableStateFlow(LibraryUiState())
@@ -53,7 +55,9 @@ class LibraryViewModel(
                 screenState.update { it.copy(isAddSheetVisible = false) }
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
-            is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it)) }
+            is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it, null)) }
+            LibraryUiAction.OnImportFromFilesClick -> TODO("TDD RED")
+            is LibraryUiAction.OnFilePicked -> TODO("TDD RED")
         }
     }
 

@@ -65,7 +65,12 @@ class FakeDocumentRepository : DocumentRepository {
         return importResult ?: Result.Success(document("new", name, categoryId.value, 0))
     }
 
-    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> = inspectResult
+    val inspectCalls = mutableListOf<ImportSource>()
+
+    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> {
+        inspectCalls += source
+        return inspectResult
+    }
 }
 
 class FakeCategoryRepository(categories: List<Category> = predefinedCategories) : CategoryRepository {

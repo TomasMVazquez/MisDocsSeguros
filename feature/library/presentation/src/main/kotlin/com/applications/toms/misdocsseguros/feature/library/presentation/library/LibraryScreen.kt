@@ -60,6 +60,7 @@ fun LibraryRoute(
             LibraryUiEffect.LaunchPhotoPicker ->
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             is LibraryUiEffect.NavigateToDocumentDetails -> onOpenDocumentDetails(effect.sourceUri)
+            LibraryUiEffect.LaunchFilePicker, is LibraryUiEffect.ShowError -> TODO("TDD RED")
         }
     }
     LibraryScreen(state = state, onAction = viewModel::onAction)

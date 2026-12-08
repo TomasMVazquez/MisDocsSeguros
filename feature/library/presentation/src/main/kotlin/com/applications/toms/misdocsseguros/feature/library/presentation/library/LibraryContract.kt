@@ -27,9 +27,17 @@ sealed interface LibraryUiAction {
 
     /** Result of the system photo picker; null when the user closed it without choosing. */
     data class OnPhotoPicked(val uri: String?) : LibraryUiAction
+    data object OnImportFromFilesClick : LibraryUiAction
+
+    /** Result of the system file picker; null when the user closed it without choosing. */
+    data class OnFilePicked(val uri: String?) : LibraryUiAction
 }
 
 sealed interface LibraryUiEffect {
     data object LaunchPhotoPicker : LibraryUiEffect
-    data class NavigateToDocumentDetails(val sourceUri: String) : LibraryUiEffect
+    data object LaunchFilePicker : LibraryUiEffect
+
+    /** [suggestedName] is null when the screen should propose its default name. */
+    data class NavigateToDocumentDetails(val sourceUri: String, val suggestedName: String?) : LibraryUiEffect
+    data class ShowError(val message: UiText) : LibraryUiEffect
 }

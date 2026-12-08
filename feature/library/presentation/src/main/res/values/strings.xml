@@ -5,6 +5,7 @@
     <string name="library_add_document">Add document</string>
     <string name="library_add_sheet_title">Add</string>
     <string name="library_import_from_gallery">Import from gallery</string>
+    <string name="library_import_from_files">Import from files</string>
     <string name="document_card_thumbnail_description">Thumbnail of %1$s</string>
     <string name="document_card_subtitle">%1$s · %2$s</string>
     <string name="document_details_title">Document details</string>
@@ -18,6 +19,8 @@
     <string name="document_name_required">Enter a name</string>
     <string name="document_default_name">Document %1$s</string>
     <string name="import_error_no_space">Not enough space on this phone</string>
+    <string name="import_error_pdf">This PDF can\'t be opened</string>
+    <string name="import_error_unreadable_file">This file can\'t be read</string>
     <string name="import_error_unreadable">The photo can\'t be read. Pick it again.</string>
     <string name="action_retry">Retry</string>
     <string name="category_identity">Identity</string>
