@@ -12,7 +12,7 @@ Orden de trabajo: revisión del framework → paquete `navigation` → HU-7 → 
 
 | Trabajo | Puntos | Rama | Estado |
 | --- | --- | --- | --- |
-| Tarea · Revisar y actualizar el General Framework IA | 2 | `chore-actualizar-framework-android` | PENDIENTE |
+| Tarea · Revisar y actualizar el General Framework IA | 2 | `chore-actualizar-framework-android` | EN QA: PR #17, compilación local en verde, revisión sin bloqueantes (`docs/framework/review-pr17.md`) |
 | Tarea · Navegación de la biblioteca en el paquete `navigation` | 1 | `chore-paquete-navegacion-biblioteca` | PENDIENTE |
 | HU-7 · Accesibilidad base | 2 | `HU-7-accesibilidad-base` | PENDIENTE |
 | HU-4 · Medir la estabilidad sin enviar datos a terceros | 1 | `HU-4-medir-estabilidad` | PENDIENTE |
@@ -31,6 +31,7 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 ## Estado
 
 2026-12-08: planning hecha con Toms (6 puntos, incluida la revisión del framework), rama `sprint/04` creada. Empieza la revisión del General Framework IA.
+2026-12-08: Toms aprueba las 8 propuestas («ok a todo»). Framework v1.2.1 aplicado; primera compilación con Kover al 61,96 % global, ajustado y en verde. PR #17 revisado sin bloqueantes, a la espera de la fusión en `sprint/04`.
 
 ## Cierre
 

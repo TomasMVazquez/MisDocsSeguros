@@ -37,7 +37,7 @@
 ## 2. Autonomy & Permission Matrix (Balanced Sandbox)
 
 ### GREEN — Autonomous (No Approval Required)
-- Create and switch to a new local git branch (`git switch -c <type>/<slug>`) for every user demand, and execute all needed atomic local `git commit`s on that branch.
+- Create and switch to a new local git branch named per rule 1c (`HU-<n>-…`, `DEF-<n>-…`, `chore-…`) for every user demand, and execute all needed atomic local `git commit`s on that branch.
 - Read any non-secret source file, Gradle script, spec, or ADR.
 - Create/edit Kotlin test and production files within the scope of an approved `spec.md` (or eligible Fast-Path fix) following `RED → GREEN → REFACTOR`.
 - Update `tasks.md` progress checkboxes and `docs/context/PROJECT_STATE.md`.
@@ -65,8 +65,8 @@
 
 Agents collaborate exclusively via versioned files (`spec.md`, `tasks.md`, `PROJECT_STATE.md`), never hidden chat state:
 - **Planner / Architect**: Authors `spec.md`, `tasks.md`, ADRs, and `:domain` contracts. Never writes `:data` or `:presentation` implementation code.
-- **Implementer**: Executes assigned slices in `tasks.md` inside target modules and passes local unit tests. Escalates to Planner/Human if spec changes are needed.
-- **Reviewer / QA**: Audits diffs in fresh context against `spec.md`, SOLID/YAGNI/KISS/DRY rules, Onion boundaries, error safety, theming rules, and test coverage.
+- **Implementer**: Executes assigned slices in `tasks.md` inside target modules strictly via **`RED → GREEN → REFACTOR` TDD** and passes local unit tests. Escalates to Planner/Human if spec changes are needed.
+- **Reviewer / QA**: Audits diffs in fresh context against `spec.md`, SOLID/YAGNI/KISS/DRY rules, Onion boundaries, error safety, theming rules, TDD discipline, and test coverage.
 
 ---
 

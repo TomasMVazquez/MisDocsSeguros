@@ -81,6 +81,7 @@
 - **Provisional start screen**: replaced by the library screen in HU-2 (`StartKey`/`StartScreen` removed).
 - **Library package layout** (retro sprint 3): move `LibraryKey` and `libraryEntries()` to `feature.library.presentation.navigation`; `LibraryRoute`/`LibraryViewModel` + stateless `LibraryScreen(state, onAction)` arrive with the first INI-3 story.
 - **Test names** (retro sprint 3, format updated to the framework's on 2026-12-08): `given …, when …, then …` + `// Given/When/Then` blocks; existing tests are renamed when touched.
+- **Kover follow-ups** (review of PR #17): extract the exclusion list into a shared `configureKoverExclusions()` when feature modules gain logic; make `LogErrorReporter`'s log text a pure function and test that the exception message (PII) is never logged; `koverVerify` on Android modules also runs release unit tests (accepted).
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.

@@ -149,4 +149,4 @@ class CreateTaskUseCase(
   1. **`RED`**: Define minimal `UseCase` stubs (`TODO("TDD RED")`), write initial failing **`GIVEN - WHEN - THEN`** unit tests (`// Given`, `// When`, `// Then` + `` `given ..., when ..., then ...` `` names) using handwritten **Fake** `Repository` implementations and `kotlinx-coroutines-test` (`runTest`), and run Gradle to confirm expected failure.
   2. **`GREEN`**: Write only the minimal domain/validation logic required to make those initial tests pass.
   3. **`REFACTOR`**: Refactor incrementally (repeating `RED → GREEN → REFACTOR` micro-cycles for remaining invariants and edge cases) while keeping tests 100% green.
-- **Definition of Done**: Run `./gradlew :core:domain:test` and `./gradlew :feature:<name>:domain:test` (enforcing **>= 80% Kover coverage**)—zero warnings, 100% pass rate before moving to `:data`.
+- **Definition of Done**: Run `./gradlew :core:domain:koverVerify` and `./gradlew :feature:<name>:domain:koverVerify` (tests + **>= 80% Kover coverage**)—zero warnings, 100% pass rate before moving to `:data`.
