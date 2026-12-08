@@ -10,7 +10,7 @@
 
 | Historia | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- |
-| HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | Pendiente |
+| HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | HECHA: PR #22 fusionado en `sprint/05`; QA (a) 7/8 (TC-7 opcional pendiente) |
 | HU-11 · Importar una imagen o un PDF desde Archivos | 2 | `HU-11-importar-desde-archivos` | En paralelo con HU-18, cuando HU-10 esté fusionada | Pendiente |
 | HU-18 · Ver una imagen a pantalla completa | 2 | `HU-18-visor-de-imagen` | En paralelo con HU-11, cuando HU-10 esté fusionada | Pendiente |
 | **Total** | **9** | | | |
@@ -28,6 +28,7 @@ Planning confirmada: se crean las tarjetas de INI-3 en «Backlog», y las de HU-
 
 2026-12-08: sprint 4 cerrado (PR #21). Historias de INI-3 escritas (`docs/historias/INI-3.md`, 10 historias, 25 puntos), mockups de las historias del sprint y planning propuesta.
 2026-12-08: Toms aprueba todo («ok a todo»): historias, decisiones (cifrado en INI-2, HU-17 incluida, sin límite de tamaño), mockups y planning de 9 puntos. Rama `sprint/05` subida y tarjetas en Trello. Empieza HU-10.
+2026-12-08: HU-10 en curso: `spec.md` en `docs/specs/HU-10-importar-galeria/`, a la espera de la aprobación de Toms (incluye módulos nuevos, Coil y la primera base Room).
 
 ## Cierre
 
@@ -49,3 +50,6 @@ Pendiente.
 - [ ] PR sprint/05 → develop aprobado y fusionado
 - [ ] Retrospectiva registrada
 - [ ] Trello y PROJECT_STATE.md al día
+2026-12-08: Toms aprueba el `spec.md` de HU-10 («apruebo»). Código por capas con TDD; compilación local en verde en b4ca8e5 y prueba en el móvil OK. PR #22 hacia `sprint/05`.
+2026-12-08: revisión de HU-10 en contexto limpio: 1 bloqueante (archivos huérfanos si se cancela la importación) corregido con TDD, y mejoras aplicadas. QA (a) registrado; quedan casos PENDIENTE para la próxima prueba en el móvil.
+2026-12-08: QA (a) de HU-10 aprobado en el móvil de Toms («todo ok») y PR #22 fusionado en `sprint/05` (Toms: «si»). Empiezan HU-11 y HU-18 en paralelo.

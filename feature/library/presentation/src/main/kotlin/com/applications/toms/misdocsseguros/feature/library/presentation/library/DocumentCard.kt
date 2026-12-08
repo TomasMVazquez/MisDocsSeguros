@@ -1,0 +1,69 @@
+package com.applications.toms.misdocsseguros.feature.library.presentation.library
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import coil3.compose.AsyncImage
+import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
+import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
+import java.io.File
+
+@Composable
+fun DocumentCard(document: DocumentCardUi, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val date = remember(document.createdAt, locale) { formatDocumentDate(document.createdAt, locale) }
+    val file = remember(document.filePath) { File(context.filesDir, document.filePath) }
+    Surface(
+        modifier = modifier.fillMaxWidth().accessibilityBlock(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Row(
+            modifier = Modifier.padding(MaterialTheme.spacing.mediumSmall),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AsyncImage(
+                model = file,
+                contentDescription = stringResource(R.string.document_card_thumbnail_description, document.name),
+                contentScale = ContentScale.Crop,
+                error = painterResource(R.drawable.ic_document),
+                modifier = Modifier
+                    .size(width = MaterialTheme.sizes.documentThumbnailWidth, height = MaterialTheme.sizes.documentThumbnailHeight)
+                    .clip(MaterialTheme.shapes.small),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = document.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.document_card_subtitle, document.categoryLabel.asString(), date),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
