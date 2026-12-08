@@ -38,6 +38,7 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 2026-12-08: spec de HU-7 aprobada; implementada con TDD (`AccessibilityPolicyTest` RED → GREEN en la nube). Falta la compilación local y la QA manual en el móvil.
 2026-12-08: compilación local en verde; PR #19 revisado sin bloqueantes; QA (a) 4/4 en el emulador de Toms (letra máxima en vertical y horizontal, TalkBack). A la espera de la fusión.
 2026-12-08: HU-7 fusionada (PR #19, d09dcc6). Empieza HU-4 en `HU-4-medir-estabilidad`: `spec.md` a la espera de la aprobación de Toms.
+2026-12-08: spec de HU-4 aprobada; implementada con TDD (`ThirdPartySdkPolicyTest` RED → GREEN en la nube) y README «Estabilidad». Falta la compilación local.
 
 ## Cierre
 
