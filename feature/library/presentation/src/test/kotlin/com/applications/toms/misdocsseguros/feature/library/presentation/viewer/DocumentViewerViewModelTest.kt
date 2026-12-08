@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
@@ -39,7 +40,7 @@ class DocumentViewerViewModelTest {
     }
 
     @Test
-    fun `given a saved image, when the viewer opens, then it shows the image fitted with its name and the bar`() = runTest {
+    fun `given a saved image, when the viewer opens, then it reads that document and shows the image with its name and the bar`() = runTest {
         // Given
         repository.openResult = Result.Success(dni)
 
@@ -47,6 +48,7 @@ class DocumentViewerViewModelTest {
         val viewModel = viewModel()
 
         // Then
+        assertEquals(listOf(DocumentId("abc")), repository.openCalls)
         assertEquals(
             DocumentViewerUiState(name = "DNI", content = ViewerContent.Image("/data/files/documents/abc.jpg"), areBarsVisible = true),
             viewModel.uiState.value,

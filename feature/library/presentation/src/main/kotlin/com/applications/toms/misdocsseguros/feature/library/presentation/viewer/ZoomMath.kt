@@ -20,13 +20,16 @@ data class Viewport(
 )
 
 /** The same viewport with an image of [imageWidth] × [imageHeight] fitted inside it. */
-fun Viewport.withFittedImage(imageWidth: Float, imageHeight: Float): Viewport = TODO("TDD RED")
+fun Viewport.withFittedImage(imageWidth: Float, imageHeight: Float): Viewport {
+    val fit = minOf(width / imageWidth, height / imageHeight)
+    return copy(contentWidth = imageWidth * fit, contentHeight = imageHeight * fit)
+}
 
 const val MIN_SCALE = 1f
 const val MAX_SCALE = 5f
 const val DOUBLE_TAP_SCALE = 2.5f
 
-/** Pinch around ([centroidX], [centroidY]) and drag by ([panX], [panY]), kept inside the image. */
+/** Pinch around ([centroidX], [centroidY]) and drag by ([panX], [panY]); the image never leaves the screen. */
 fun ZoomState.transformed(
     viewport: Viewport,
     centroidX: Float,
@@ -42,26 +45,28 @@ fun ZoomState.transformed(
     return ZoomState(
         scale = newScale,
         offsetX = ((centroidX - viewport.width / 2) * (1 - ratio) + offsetX * ratio + panX)
-            .clampToEdge(newScale, viewport.width),
+            .clampToEdge(newScale, viewport.contentWidth, viewport.width),
         offsetY = ((centroidY - viewport.height / 2) * (1 - ratio) + offsetY * ratio + panY)
-            .clampToEdge(newScale, viewport.height),
+            .clampToEdge(newScale, viewport.contentHeight, viewport.height),
     )
 }
 
-/** Zooms in on the tapped point, or back to the fitted image when already zoomed. */
 fun ZoomState.doubleTapped(viewport: Viewport, tapX: Float, tapY: Float): ZoomState =
     if (isZoomed) {
         ZoomState()
     } else {
         ZoomState(
             scale = DOUBLE_TAP_SCALE,
-            offsetX = ((viewport.width / 2 - tapX) * (DOUBLE_TAP_SCALE - 1)).clampToEdge(DOUBLE_TAP_SCALE, viewport.width),
-            offsetY = ((viewport.height / 2 - tapY) * (DOUBLE_TAP_SCALE - 1)).clampToEdge(DOUBLE_TAP_SCALE, viewport.height),
+            offsetX = ((viewport.width / 2 - tapX) * (DOUBLE_TAP_SCALE - 1)).clampToEdge(DOUBLE_TAP_SCALE, viewport.contentWidth, viewport.width),
+            offsetY = ((viewport.height / 2 - tapY) * (DOUBLE_TAP_SCALE - 1)).clampToEdge(DOUBLE_TAP_SCALE, viewport.contentHeight, viewport.height),
         )
     }
 
-/** The scaled image may move until its edge reaches the viewport edge, never beyond. */
-private fun Float.clampToEdge(scale: Float, length: Float): Float {
-    val max = (scale - 1) * length / 2
+/**
+ * The scaled image may move until its own edge reaches the screen edge; while it is still
+ * smaller than the screen on that axis it stays centred.
+ */
+private fun Float.clampToEdge(scale: Float, contentLength: Float, viewportLength: Float): Float {
+    val max = maxOf(0f, (scale * contentLength - viewportLength) / 2)
     return coerceIn(-max, max)
 }

@@ -39,5 +39,5 @@
 - B1: corregido con TDD. RED en 39a71e1 (las 2 pruebas de cancelación fallan dejando `.part` y el archivo definitivo); GREEN en el commit siguiente, con la limpieza en `NonCancellable` y `BackHandler(enabled = isSaving)`. 31/31 pruebas de `:data` en la nube.
 - Aplicadas: M2 (spec §5 actualizado y aprobado por Toms el 2026-12-08), M5, M6, M7, M8 y M9.
 - M1: esquema `1.json` añadido por Toms (b9b3862).
-- Para después: M3 (antes o dentro de HU-18) y M4 (backlog).
+- Para después: M3 (antes o dentro de HU-18; resuelta en HU-18: la ruta legible la calcula `FileStorage.pathOf` en `:data`) y M4 (backlog).
 - Sin bloqueantes abiertos: pasa a QA (a).

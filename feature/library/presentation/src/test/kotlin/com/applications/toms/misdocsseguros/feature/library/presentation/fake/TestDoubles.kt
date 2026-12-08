@@ -66,8 +66,10 @@ class FakeDocumentRepository : DocumentRepository {
 
     var openResult: Result<DocumentFile, DataError.Local> = Result.Failure(DataError.Local.NOT_FOUND)
     var openGate: CompletableDeferred<Unit>? = null
+    val openCalls = mutableListOf<DocumentId>()
 
     override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> {
+        openCalls += id
         openGate?.await()
         return openResult
     }

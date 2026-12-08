@@ -10,7 +10,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -29,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -38,6 +44,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -113,7 +120,7 @@ private fun ViewerBar(name: String?, onBack: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .background(Brush.verticalGradient(listOf(colors.barScrim, Color.Transparent)))
-            .statusBarsPadding()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(
                 start = MaterialTheme.spacing.extraSmall,
                 end = MaterialTheme.spacing.medium,
@@ -149,19 +156,27 @@ private fun ZoomableImage(
 ) {
     // Plain remember on purpose: after a rotation the image is fitted again (spec, AC3).
     var zoom by remember { mutableStateOf(ZoomState()) }
-    var viewport by remember { mutableStateOf(Viewport(0f, 0f)) }
-    var isDecoding by remember { mutableStateOf(true) }
+    var viewportSize by remember { mutableStateOf(Viewport(0f, 0f)) }
+    var imageSize by remember { mutableStateOf<Size?>(null) }
+    val viewport = imageSize
+        ?.takeIf { it.isSpecified && it.width > 0f && it.height > 0f }
+        ?.let { viewportSize.withFittedImage(it.width, it.height) }
+        ?: viewportSize
+    val isDecoding = imageSize == null
+    val toggleBarLabel = stringResource(R.string.viewer_toggle_bar)
     val file = remember(path) { File(path) }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AsyncImage(
             model = file,
             contentDescription = stringResource(R.string.viewer_image_description, name),
             contentScale = ContentScale.Fit,
-            onSuccess = { isDecoding = false },
+            onSuccess = { success -> imageSize = success.painter.intrinsicSize },
             onError = { onLoadFailed() },
             modifier = Modifier
                 .fillMaxSize()
-                .onSizeChanged { viewport = Viewport(it.width.toFloat(), it.height.toFloat()) }
+                .onSizeChanged { viewportSize = Viewport(it.width.toFloat(), it.height.toFloat()) }
+                // TalkBack cannot use the tap gesture, so the same toggle is offered as its click action.
+                .semantics { onClick(label = toggleBarLabel) { onTap(); true } }
                 // Gestures read untransformed coordinates, so they go before graphicsLayer.
                 .pointerInput(Unit) {
                     detectTapGestures(

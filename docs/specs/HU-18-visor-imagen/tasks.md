@@ -9,21 +9,27 @@
 - [x] Sin YELLOW (sin dependencias, esquema, manifiesto ni Gradle).
 
 ## Slice 1: `:feature:library:domain`
-- [ ] Esqueleto: `DocumentFile`, `DocumentRepository.openDocument`, `DocumentFileLocator`, `OpenDocumentUseCase` y `ResolveDocumentPathUseCase` con `TODO("TDD RED")`; dobles en `src/test`.
-- [ ] RED: pruebas de los 2 UseCases (commit aparte).
-- [ ] GREEN + REFACTOR.
+- [x] Esqueleto: `DocumentFile`, `DocumentRepository.openDocument`, `DocumentFileLocator`, `OpenDocumentUseCase` y `ResolveDocumentPathUseCase` con `TODO("TDD RED")`; dobles en `src/test`.
+- [x] RED: pruebas de los 2 UseCases (commit aparte).
+- [x] GREEN + REFACTOR.
 
 ## Slice 2: `:core:data` + `:feature:library:data`
-- [ ] Esqueleto: `FileStorage.pathOf`/`readablePath`, `DocumentDao.findById`, `RoomDocumentRepository.openDocument`, `FileStorageDocumentLocator` con `TODO("TDD RED")`.
-- [ ] RED: pruebas de `FileStorage` y del repositorio (commit aparte).
-- [ ] GREEN + REFACTOR; `libraryDataModule`.
+- [x] Esqueleto: `FileStorage.pathOf`/`readablePath`, `DocumentDao.findById`, `RoomDocumentRepository.openDocument`, `FileStorageDocumentLocator` con `TODO("TDD RED")`.
+- [x] RED: pruebas de `FileStorage` y del repositorio (commit aparte).
+- [x] GREEN + REFACTOR; `libraryDataModule`.
 
 ## Slice 3: `:core:ui` + `:feature:library:presentation`
-- [ ] Esqueleto: contrato del visor, `DocumentViewerViewModel`, `ZoomMath`, cambios del contrato de la biblioteca, con `TODO("TDD RED")`.
-- [ ] RED: pruebas del visor, de la biblioteca y de `ZoomMath` (commit aparte).
-- [ ] GREEN: ViewModels, `ZoomMath`, `MaterialTheme.viewerColors`, `DocumentViewerRoute`/`Screen` con zoom, tarjeta tocable con la ruta resuelta (M3), textos en/es, `DocumentViewerKey` y entradas, `libraryPresentationModule`.
+- [x] Esqueleto: contrato del visor, `DocumentViewerViewModel`, `ZoomMath`, cambios del contrato de la biblioteca, con `TODO("TDD RED")`.
+- [x] RED: pruebas del visor, de la biblioteca y de `ZoomMath` (commit aparte).
+- [x] GREEN: ViewModels, `ZoomMath`, `MaterialTheme.viewerColors`, `DocumentViewerRoute`/`Screen` con zoom, tarjeta tocable con la ruta resuelta (M3), textos en/es, `DocumentViewerKey` y entradas, `libraryPresentationModule`.
 
 ## Slice 4: `:app`
-- [ ] Navegación: `libraryEntries(onOpenDocument)` → `DocumentViewerKey`.
+- [x] Navegación: `libraryEntries(onOpenDocument)` → `DocumentViewerKey`.
 - [ ] Compilación local de Toms: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (confirma RED/GREEN de los ViewModels).
-- [ ] `PROJECT_STATE.md` actualizado.
+- [x] `PROJECT_STATE.md` actualizado.
+
+## Correcciones de la revisión (`review.md`)
+- [x] B1 RED: pruebas de `ZoomMath` con imagen con bandas negras (5 de 13 fallan).
+- [x] B1 GREEN: límites con el tamaño de la imagen ajustada (13/13).
+- [x] M1, M2, M4, M6, M7 (RED → GREEN), M8, M9, M10.
+- [ ] M3 y M5: backlog si Toms lo aprueba.

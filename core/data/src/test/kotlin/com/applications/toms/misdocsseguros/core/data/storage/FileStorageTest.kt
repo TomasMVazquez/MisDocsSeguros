@@ -230,4 +230,16 @@ class FileStorageTest {
         // Then
         assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
     }
+
+    @Test
+    fun `given a path the file system cannot represent, when asking for its path, then there is none instead of a crash`() = runTest {
+        // Given
+        val storage = storage()
+
+        // When
+        val path = storage.pathOf("documents/a\u0000.jpg")
+
+        // Then
+        assertEquals(null, path)
+    }
 }

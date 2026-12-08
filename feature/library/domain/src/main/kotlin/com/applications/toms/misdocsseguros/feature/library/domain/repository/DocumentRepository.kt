@@ -20,6 +20,6 @@ interface DocumentRepository {
         categoryId: CategoryId,
     ): Result<Document, DataError.Local>
 
-    /** NOT_FOUND when the row or its file is missing or unreadable. */
+    /** NOT_FOUND when the row or its file is missing or unreadable; PERMISSION_DENIED if its path escapes storage. */
     suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local>
 }

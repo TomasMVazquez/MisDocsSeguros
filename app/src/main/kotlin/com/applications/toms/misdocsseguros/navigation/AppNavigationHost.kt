@@ -26,7 +26,11 @@ fun AppNavigationHost(modifier: Modifier = Modifier) {
         entryProvider = entryProvider {
             libraryEntries(
                 onOpenDocumentDetails = { sourceUri -> backStack.add(DocumentDetailsKey(sourceUri)) },
-                onOpenDocument = { documentId -> backStack.add(DocumentViewerKey(documentId)) },
+                onOpenDocument = { documentId ->
+                    // A quick double tap on a card must not stack the same viewer twice.
+                    val key = DocumentViewerKey(documentId)
+                    if (backStack.lastOrNull() != key) backStack.add(key)
+                },
                 onBack = { backStack.removeLastOrNull() },
             )
         },
