@@ -2,4 +2,27 @@
 <resources>
     <string name="library_empty_title">You don\'t have any documents yet</string>
     <string name="library_empty_message">Scan or import your ID card, passport or any other document. Everything is stored only on this phone.</string>
+    <string name="library_add_document">Add document</string>
+    <string name="library_add_sheet_title">Add</string>
+    <string name="library_import_from_gallery">Import from gallery</string>
+    <string name="document_card_thumbnail_description">Thumbnail of %1$s</string>
+    <string name="document_card_subtitle">%1$s · %2$s</string>
+    <string name="document_details_title">Document details</string>
+    <string name="document_details_name">Name</string>
+    <string name="document_details_category">Category</string>
+    <string name="document_details_save">Save</string>
+    <string name="document_details_cancel">Cancel</string>
+    <string name="document_details_close">Close</string>
+    <string name="document_details_preview_description">Photo you picked</string>
+    <string name="document_details_saving">Saving the document…</string>
+    <string name="document_name_required">Enter a name</string>
+    <string name="document_default_name">Document %1$s</string>
+    <string name="import_error_no_space">Not enough space on this phone</string>
+    <string name="import_error_unreadable">The photo can\'t be read. Pick it again.</string>
+    <string name="action_retry">Retry</string>
+    <string name="category_identity">Identity</string>
+    <string name="category_work">Work</string>
+    <string name="category_vehicle">Vehicle</string>
+    <string name="category_health">Health</string>
+    <string name="category_other">Other</string>
 </resources>

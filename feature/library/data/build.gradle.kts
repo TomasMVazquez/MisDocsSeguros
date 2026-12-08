@@ -1,0 +1,13 @@
+plugins {
+    alias(libs.plugins.convention.android.feature.data)
+    alias(libs.plugins.convention.android.room)
+}
+
+android {
+    namespace = "com.applications.toms.misdocsseguros.feature.library.data"
+}
+
+dependencies {
+    implementation(projects.feature.library.domain)
+    implementation(libs.kotlinx.coroutines.android)
+}

@@ -7,6 +7,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import java.io.File
+import java.io.InputStream
 import kotlinx.coroutines.withContext
 
 /**
@@ -17,7 +18,37 @@ class FileStorage(
     private val rootDir: File,
     private val dispatchers: AppDispatchers,
     private val errorReporter: ErrorReporter,
+    private val usableSpace: () -> Long = { rootDir.usableSpace },
 ) {
+    fun hasSpaceFor(bytes: Long): Boolean = usableSpace() >= bytes
+
+    /** Streams [openInput] into [relativePath]; on failure the partial file is removed. */
+    suspend fun copyFrom(relativePath: String, openInput: () -> InputStream): EmptyResult<DataError.Local> =
+        withContext(dispatchers.io) {
+            val result = safeLocalCall(errorReporter) {
+                val file = resolve(relativePath)
+                file.parentFile?.mkdirs()
+                openInput().use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+                Unit
+            }
+            // A rejected path never created a file, and resolving it again would throw.
+            if (result is Result.Failure && result.error != DataError.Local.PERMISSION_DENIED) {
+                resolve(relativePath).delete()
+            }
+            result
+        }
+
+    suspend fun move(fromRelativePath: String, toRelativePath: String): EmptyResult<DataError.Local> =
+        withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val target = resolve(toRelativePath)
+                target.parentFile?.mkdirs()
+                if (!resolve(fromRelativePath).renameTo(target)) throw java.io.IOException("Rename failed")
+            }
+        }
+
+    fun exists(relativePath: String): Boolean = resolve(relativePath).exists()
+
     suspend fun write(relativePath: String, bytes: ByteArray): EmptyResult<DataError.Local> =
         withContext(dispatchers.io) {
             safeLocalCall(errorReporter) {

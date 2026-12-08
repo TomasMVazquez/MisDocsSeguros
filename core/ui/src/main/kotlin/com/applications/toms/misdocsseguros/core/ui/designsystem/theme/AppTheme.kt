@@ -13,7 +13,7 @@ fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalAppSpacing provides AppSpacing()) {
+    CompositionLocalProvider(LocalAppSpacing provides AppSpacing(), LocalAppSizes provides AppSizes()) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             typography = AppTypography,

@@ -10,6 +10,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import java.io.ByteArrayInputStream
+import java.io.IOException
+import java.io.InputStream
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -19,14 +24,14 @@ class FileStorageTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private fun TestScope.storage(): FileStorage {
+    private fun TestScope.storage(usableSpace: Long = Long.MAX_VALUE): FileStorage {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val dispatchers = object : AppDispatchers {
             override val io: CoroutineDispatcher = dispatcher
             override val default: CoroutineDispatcher = dispatcher
             override val main: CoroutineDispatcher = dispatcher
         }
-        return FileStorage(tempFolder.root, dispatchers, FakeErrorReporter())
+        return FileStorage(tempFolder.root, dispatchers, FakeErrorReporter()) { usableSpace }
     }
 
     @Test
@@ -57,5 +62,104 @@ class FileStorageTest {
             Result.Failure(DataError.Local.PERMISSION_DENIED),
             storage().write("../outside.bin", byteArrayOf(1)),
         )
+    }
+
+    @Test
+    fun `given an input stream, when copying it, then the file is written in nested folders`() = runTest {
+        // Given
+        val storage = storage()
+        val bytes = ByteArray(10_000) { it.toByte() }
+
+        // When
+        val result = storage.copyFrom("documents/a.jpg") { ByteArrayInputStream(bytes) }
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertArrayEquals(bytes, (storage.read("documents/a.jpg") as Result.Success).data)
+    }
+
+    @Test
+    fun `given a stream that fails midway, when copying it, then no partial file is left`() = runTest {
+        // Given
+        val storage = storage()
+        val failing = object : InputStream() {
+            private var count = 0
+            override fun read(): Int = if (count++ < 100) 1 else throw IOException("broken")
+        }
+
+        // When
+        val result = storage.copyFrom("documents/a.jpg") { failing }
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.UNKNOWN), result)
+        assertFalse(storage.exists("documents/a.jpg"))
+    }
+
+    @Test
+    fun `given a source that cannot be opened, when copying it, then NOT_FOUND is returned`() = runTest {
+        // Given
+        val storage = storage()
+
+        // When
+        val result = storage.copyFrom("documents/a.jpg") { throw java.io.FileNotFoundException() }
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertFalse(storage.exists("documents/a.jpg"))
+    }
+
+    @Test
+    fun `given a file, when moving it, then it only exists at the new path`() = runTest {
+        // Given
+        val storage = storage()
+        storage.write("documents/a.jpg.part", byteArrayOf(7))
+
+        // When
+        val result = storage.move("documents/a.jpg.part", "documents/a.jpg")
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertFalse(storage.exists("documents/a.jpg.part"))
+        assertTrue(storage.exists("documents/a.jpg"))
+    }
+
+    @Test
+    fun `given 100 free bytes, when asking for space, then only up to 100 bytes fit`() = runTest {
+        // Given
+        val storage = storage(usableSpace = 100)
+
+        // When
+        val fitsExactly = storage.hasSpaceFor(100)
+        val fitsOneMore = storage.hasSpaceFor(101)
+
+        // Then
+        assertTrue(fitsExactly)
+        assertFalse(fitsOneMore)
+    }
+
+    @Test
+    fun `given a source whose permission was revoked, when copying it, then PERMISSION_DENIED and no file`() = runTest {
+        // Given
+        val storage = storage()
+
+        // When
+        val result = storage.copyFrom("documents/a.jpg") { throw SecurityException("Permission revoked") }
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
+        assertFalse(storage.exists("documents/a.jpg"))
+    }
+
+    @Test
+    fun `given a path outside the root, when copying to it, then PERMISSION_DENIED and nothing is written`() = runTest {
+        // Given
+        val storage = storage()
+
+        // When
+        val result = storage.copyFrom("../escape.jpg") { ByteArrayInputStream(byteArrayOf(1)) }
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
+        assertFalse(java.io.File(tempFolder.root.parentFile, "escape.jpg").exists())
     }
 }
