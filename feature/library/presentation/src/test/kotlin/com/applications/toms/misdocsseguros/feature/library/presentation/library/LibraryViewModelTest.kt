@@ -90,15 +90,15 @@ class LibraryViewModelTest {
         documents.documents.emit(emptyList())
 
         viewModel.uiState.test {
-            assertFalse(awaitItem().isAddSheetVisible)
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
 
             // When
             viewModel.onAction(LibraryUiAction.OnAddClick)
 
             // Then
-            assertTrue(awaitItem().isAddSheetVisible)
+            assertTrue(expectMostRecentItem().isAddSheetVisible)
             viewModel.onAction(LibraryUiAction.OnAddSheetDismiss)
-            assertFalse(awaitItem().isAddSheetVisible)
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
         }
     }
 

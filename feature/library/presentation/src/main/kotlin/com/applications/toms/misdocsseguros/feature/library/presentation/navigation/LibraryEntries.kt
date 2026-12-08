@@ -2,8 +2,13 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.naviga
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.applications.toms.misdocsseguros.feature.library.presentation.LibraryScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.details.DocumentDetailsRoute
+import com.applications.toms.misdocsseguros.feature.library.presentation.library.LibraryRoute
 
-fun EntryProviderScope<NavKey>.libraryEntries() {
-    entry<LibraryKey> { LibraryScreen() }
+fun EntryProviderScope<NavKey>.libraryEntries(
+    onOpenDocumentDetails: (sourceUri: String) -> Unit,
+    onBack: () -> Unit,
+) {
+    entry<LibraryKey> { LibraryRoute(onOpenDocumentDetails = onOpenDocumentDetails) }
+    entry<DocumentDetailsKey> { key -> DocumentDetailsRoute(sourceUri = key.sourceUri, onBack = onBack) }
 }

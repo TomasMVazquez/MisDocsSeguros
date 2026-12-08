@@ -23,7 +23,7 @@
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08); revisión del framework v1.2.1 fusionada en `sprint/04` (PR #17, 2026-12-08); paquete `navigation` de la biblioteca fusionado (PR #18, 2026-12-08); HU-7 fusionada con QA (a) 4/4 (PR #19, 2026-12-08); HU-4 fusionada con QA (a) 2/3, TC-2 pendiente hasta INI-6 (PR #20, 2026-12-08); QA del sprint 4 aprobado (CI del PR #21 en verde, primera con `koverVerify`) y retrospectiva hecha (2026-12-08); PR #21 fusionado y sprint 4 cerrado (2026-12-08). Historias de INI-3, mockups de HU-10/HU-18 y sprint 5 confirmados por Toms (2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: `spec.md` de HU-10 (incluye añadir Room, zona YELLOW). HU-4 TC-2 (Android vitals) tras la primera subida a prueba interna (INI-6). Decisión INI-3 (Toms, 2026-12-08): base de datos y archivos sin cifrar hasta INI-2, que añade SQLCipher y el cifrado de archivos (sin migración: la app no está publicada).
+  - Pendiente: compilación local de Toms de la rama `HU-10-importar-foto-galeria` y PR contra `sprint/05`. HU-4 TC-2 (Android vitals) tras la primera subida a prueba interna (INI-6). Decisión INI-3 (Toms, 2026-12-08): base de datos y archivos sin cifrar hasta INI-2, que añade SQLCipher y el cifrado de archivos (sin migración: la app no está publicada).
 
 ---
 
@@ -37,7 +37,9 @@
 | `:core:data` | Android Lib | `safeLocalCall`, `ErrorReporter` (Logcat only, no PII), `DefaultAppDispatchers`, `FileStorage` (relative paths under `filesDir`), Preferences DataStore, `coreDataModule` | Active (HU-1) |
 | `:core:ui` | Compose Lib | `designsystem` (`color` with the approved palette since HU-5, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `designsystem/components/EmptyState` (HU-2), `UiText`, `DataError.toUiText()` (en + es), `app_name` (brand, not translatable), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews`; strings: `values` = English (default), `values-es` = Spanish (HU-6) | Active (HU-1) |
 | `:core:security` | Android Lib | Keystore, cipher, DB key, `BiometricPrompt` (ADR-0003). HU-8: empty module + `coreSecurityModule`; `:core:data` and `:app` depend on it (D1) | Created (HU-8); implementation in INI-2 |
-| `:feature:library:presentation` | Compose Lib | `LibraryScreen` (empty library, stateless, no ViewModel yet); `navigation/` subpackage with `LibraryKey` and `libraryEntries()` (sprint 4); strings en + es. `:feature:library:domain`/`:data` come with INI-3 | Active (HU-2) |
+| `:feature:library:domain` | Kotlin JVM | Library models (`Document`, `Category`), `ImportDocumentError`, repositories, UseCases (HU-10) | Active (HU-10) |
+| `:feature:library:data` | Android Lib + Room | `LibraryDatabase` v1 (categories seeded, documents; not encrypted until INI-2), `RoomDocumentRepository` (copy to `.part` → move → insert, cleans up on failure), `ContentResolverSourceReader` (HU-10) | Active (HU-10) |
+| `:feature:library:presentation` | Compose Lib | `library/` (`LibraryRoute`/`LibraryScreen`, `LibraryViewModel`, add sheet, document card with Coil), `details/` («Datos del documento»), `navigation/` (`LibraryKey`, `DocumentDetailsKey`, `libraryEntries`), `di/`; strings en + es | Active (HU-2, HU-10) |
 
 *(Add `:feature:<name>:{domain,data,presentation}` rows as features are created.)*
 
@@ -47,7 +49,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| — | — | — | — | No feature in flight (sprint 4 closed) |
+| HU-10-importar-galeria | `docs/specs/HU-10-importar-galeria/spec.md` | `docs/specs/HU-10-importar-galeria/tasks.md` | Slices 0–4 coded | Domain and data tests green in the cloud (kotlinc); waiting for Toms's local build |
 
 ---
 

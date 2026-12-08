@@ -9,27 +9,27 @@
 - [x] YELLOW aprobado: módulos nuevos, Coil 3.7.0, Room v1, sin cambios en el manifiesto.
 
 ## Slice 0: Gradle (YELLOW aprobado)
-- [ ] `settings.gradle.kts`: `:feature:library:domain` y `:feature:library:data`.
-- [ ] `gradle/libs.versions.toml`: `coil = "3.7.0"` y `coil-compose`.
-- [ ] Build de los módulos nuevos; `presentation` depende de su `domain`, `activity-compose` y Coil; `:app` depende de `data` y agrega Kover de los dos módulos.
+- [x] `settings.gradle.kts`: `:feature:library:domain` y `:feature:library:data`.
+- [x] `gradle/libs.versions.toml`: `coil = "3.7.0"` y `coil-compose`.
+- [x] Build de los módulos nuevos; `presentation` depende de su `domain`, `activity-compose` y Coil; `:app` depende de `data` y agrega Kover de los dos módulos.
 
 ## Slice 1: `:feature:library:domain`
-- [ ] Esqueleto: modelos, `ImportDocumentError`, repositorios, UseCases con `TODO("TDD RED")`, repositorios falsos en `src/test`.
-- [ ] RED: pruebas de los 3 UseCases (commit aparte).
-- [ ] GREEN + REFACTOR.
+- [x] Esqueleto: modelos, `ImportDocumentError`, repositorios, UseCases con `TODO("TDD RED")`, repositorios falsos en `src/test`.
+- [x] RED: pruebas de los 3 UseCases (commit aparte).
+- [x] GREEN + REFACTOR.
 
 ## Slice 2: `:feature:library:data`
-- [ ] Esqueleto: entidades, DAO, `LibraryDatabase` (siembra de categorías), mappers, `DocumentSourceReader`, `RoomDocumentRepository`, `RoomCategoryRepository`, `FileStorage.copyFrom`/`move`/espacio libre.
-- [ ] RED: pruebas del repositorio (espacio, archivos a medias, inserción, orden) y de los mappers (commit aparte).
-- [ ] GREEN + REFACTOR; `libraryDataModule`.
+- [x] Esqueleto: entidades, DAO, `LibraryDatabase` (siembra de categorías), mappers, `DocumentSourceReader`, `RoomDocumentRepository`, `RoomCategoryRepository`, `FileStorage.copyFrom`/`move`/espacio libre.
+- [x] RED: pruebas del repositorio (espacio, archivos a medias, inserción, orden) y de los mappers (commit aparte).
+- [x] GREEN + REFACTOR; `libraryDataModule`.
 
 ## Slice 3: `:feature:library:presentation`
-- [ ] Esqueleto: contratos MVI de la biblioteca y de «Datos del documento», ViewModels con `TODO("TDD RED")`.
-- [ ] RED: pruebas de los 2 ViewModels con Turbine (commit aparte).
-- [ ] GREEN: ViewModels, `LibraryRoute`/`LibraryScreen`, hoja «Añadir», tarjeta, `DocumentDetailsRoute`/`Screen`, textos en/es, `DocumentDetailsKey` y entradas de navegación, `libraryPresentationModule`.
+- [x] Esqueleto: contratos MVI de la biblioteca y de «Datos del documento», ViewModels con `TODO("TDD RED")`.
+- [x] RED: pruebas de los 2 ViewModels con Turbine (commit aparte).
+- [x] GREEN: ViewModels, `LibraryRoute`/`LibraryScreen`, hoja «Añadir», tarjeta, `DocumentDetailsRoute`/`Screen`, textos en/es, `DocumentDetailsKey` y entradas de navegación, `libraryPresentationModule`.
 
 ## Slice 4: `:app`
-- [ ] Koin: módulos de la biblioteca en `appModules` (cubiertos por `KoinGraphVerificationTest`).
-- [ ] Navegación: `libraryEntries` con los callbacks de abrir «Datos del documento» y volver.
-- [ ] Compilación local de Toms: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`.
-- [ ] `PROJECT_STATE.md` actualizado.
+- [x] Koin: módulos de la biblioteca en `appModules` (cubiertos por `KoinGraphVerificationTest`).
+- [x] Navegación: `libraryEntries` con los callbacks de abrir «Datos del documento» y volver.
+- [ ] Compilación local de Toms: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (también confirma RED/GREEN de `:data` en Gradle y de `:presentation`).
+- [x] `PROJECT_STATE.md` actualizado.

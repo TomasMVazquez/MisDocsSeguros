@@ -1,6 +1,6 @@
 # Feature Spec: HU-10 · Importar una foto de la galería
 
-- **Status**: `APPROVED` (Toms, 2026-12-08: «apruebo», con los 4 puntos YELLOW de §2)
+- **Status**: `IN_PROGRESS` (aprobada por Toms el 2026-12-08: «apruebo», con los 4 puntos YELLOW de §2; código completo, falta la compilación local)
 - **Slug**: `HU-10-importar-galeria`
 - **Historia**: HU-10 (épica EP-6, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Target Modules**: `:feature:library:domain` (nuevo), `:feature:library:data` (nuevo), `:feature:library:presentation`, `:app` (cableado)

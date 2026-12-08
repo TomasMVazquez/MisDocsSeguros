@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.di
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import java.io.File
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -13,8 +14,9 @@ class KoinGraphVerificationTest {
     @Test
     fun verifyKoinAppGraph() {
         module { includes(appModules) }.verify(
-            // Provided by the platform: Context by androidContext(), File by Context.filesDir.
-            extraTypes = listOf(Context::class, File::class),
+            // Provided by the platform: Context by androidContext(), File by Context.filesDir,
+            // SavedStateHandle by the ViewModel store; String is the NavKey argument (parametersOf).
+            extraTypes = listOf(Context::class, File::class, SavedStateHandle::class, String::class),
         )
     }
 }
