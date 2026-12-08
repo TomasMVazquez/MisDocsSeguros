@@ -1,6 +1,6 @@
 # Feature Spec: HU-2 · Pantalla de inicio
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-08). Pendiente de confirmar: sin chips ni botones (§1) y módulo nuevo (§2, YELLOW)
 - **Slug**: `HU-2-pantalla-inicio`
 - **Historia**: HU-2 (épica EP-1, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:feature:library:presentation` (nuevo), `:core:ui` (componente de estado vacío y recursos), `:app` (navegación)
