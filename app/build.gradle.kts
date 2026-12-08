@@ -10,6 +10,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+
+    // HU-6: only English (default) and Spanish; library translations to other languages are
+    // left out so the app never mixes languages (an unsupported language shows English).
+    androidResources {
+        localeFilters += setOf("en", "es")
+    }
 }
 
 dependencies {
