@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.applications.toms.misdocsseguros.core.ui.R
+import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
@@ -36,10 +37,12 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     illustration: Painter = painterResource(R.drawable.ic_empty_folder),
 ) {
+    // One TalkBack stop for title and message: they only make sense read together.
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.large),
+            .padding(horizontal = MaterialTheme.spacing.large)
+            .accessibilityBlock(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall),
     ) {

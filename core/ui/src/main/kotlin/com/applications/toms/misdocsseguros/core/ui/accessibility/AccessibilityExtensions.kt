@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.core.ui.accessibility
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -15,7 +16,7 @@ fun Modifier.accessibilityClick(
     label: String,
     role: Role = Role.Button,
     onClick: () -> Unit,
-): Modifier = clickable(
+): Modifier = minimumInteractiveComponentSize().clickable(
     role = role,
     onClickLabel = label,
     onClick = onClick,
