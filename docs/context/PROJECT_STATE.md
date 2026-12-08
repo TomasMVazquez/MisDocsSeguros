@@ -55,6 +55,7 @@
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-10-importar-galeria** (2026-12-08): `docs/specs/HU-10-importar-galeria/` — new `:feature:library:domain`/`:data` modules, `LibraryDatabase` v1 (Room, predefined categories), `FileStorage` copy `.part` → move → insert with cleanup (also on cancel), gallery import via Photo Picker, «Datos del documento», document card with Coil (PR #22, via `sprint/05`).
 - **HU-4-estabilidad** (2026-12-08): `docs/specs/HU-4-estabilidad/` — `ThirdPartySdkPolicyTest` (no crash/analytics/ads SDKs), README «Estabilidad» explains Android vitals (PR #20, via `sprint/04`).
 - **HU-7-accesibilidad** (2026-12-08): `docs/specs/HU-7-accesibilidad/` — `AccessibilityPolicyTest`, empty state as one TalkBack stop, `accessibilityClick` with 48 dp minimum (PR #19, via `sprint/04`).
 - **HU-2-pantalla-inicio** (2026-12-08): `docs/specs/HU-2-pantalla-inicio/` — home screen = empty library (`:feature:library:presentation`, `EmptyState` in `:core:ui`), no chips/buttons until they have a function (PR #15, via `sprint/03`).
