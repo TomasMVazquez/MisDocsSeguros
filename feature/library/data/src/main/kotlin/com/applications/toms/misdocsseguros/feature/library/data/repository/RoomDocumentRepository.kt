@@ -1,18 +1,26 @@
 package com.applications.toms.misdocsseguros.feature.library.data.repository
 
 import com.applications.toms.misdocsseguros.core.data.error.ErrorReporter
+import com.applications.toms.misdocsseguros.core.data.error.safeLocalCall
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
+import com.applications.toms.misdocsseguros.feature.library.data.mapper.extensionForMimeType
+import com.applications.toms.misdocsseguros.feature.library.data.mapper.toDomain
+import com.applications.toms.misdocsseguros.feature.library.data.mapper.toEntity
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 class RoomDocumentRepository(
     private val documentDao: DocumentDao,
@@ -24,11 +32,57 @@ class RoomDocumentRepository(
     private val errorReporter: ErrorReporter,
 ) : DocumentRepository {
 
-    override fun observeDocuments(): Flow<List<Document>> = TODO("TDD RED")
+    override fun observeDocuments(): Flow<List<Document>> =
+        documentDao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun importDocument(
         source: ImportSource,
         name: String,
         categoryId: CategoryId,
-    ): Result<Document, DataError.Local> = TODO("TDD RED")
+    ): Result<Document, DataError.Local> {
+        val metadata = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) { sourceReader.sizeInBytes(source.uri) to sourceReader.mimeType(source.uri) }
+        }
+        if (metadata is Result.Failure) return Result.Failure(metadata.error)
+        val (size, mimeType) = (metadata as Result.Success).data
+        if (size != null && !fileStorage.hasSpaceFor(size + size / SPACE_MARGIN_DIVISOR)) {
+            return Result.Failure(DataError.Local.DISK_FULL)
+        }
+
+        val id = idGenerator.next()
+        val filePath = "$DOCUMENTS_DIR/$id.${extensionForMimeType(mimeType)}"
+        // Copy to a temporary name first so an interrupted copy never looks like a saved document.
+        val partialPath = "$filePath.part"
+        val copied = fileStorage.copyFrom(partialPath) { sourceReader.open(source.uri) }
+        if (copied is Result.Failure) return Result.Failure(copied.error)
+        val moved = fileStorage.move(partialPath, filePath)
+        if (moved is Result.Failure) {
+            fileStorage.delete(partialPath)
+            return Result.Failure(moved.error)
+        }
+
+        val document = Document(
+            id = DocumentId(id),
+            name = name,
+            categoryId = categoryId,
+            type = DocumentType.IMAGE,
+            filePath = filePath,
+            createdAt = clock.now(),
+        )
+        val inserted = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) { documentDao.insert(document.toEntity()) }
+        }
+        if (inserted is Result.Failure) {
+            fileStorage.delete(filePath)
+            return Result.Failure(inserted.error)
+        }
+        return Result.Success(document)
+    }
+
+    private companion object {
+        const val DOCUMENTS_DIR = "documents"
+
+        /** Free space must cover the file plus 10 %, so the phone is not left completely full. */
+        const val SPACE_MARGIN_DIVISOR = 10
+    }
 }

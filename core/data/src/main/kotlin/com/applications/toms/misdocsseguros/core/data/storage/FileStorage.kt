@@ -20,16 +20,31 @@ class FileStorage(
     private val errorReporter: ErrorReporter,
     private val usableSpace: () -> Long = { rootDir.usableSpace },
 ) {
-    fun hasSpaceFor(bytes: Long): Boolean = TODO("TDD RED")
+    fun hasSpaceFor(bytes: Long): Boolean = usableSpace() >= bytes
 
     /** Streams [openInput] into [relativePath]; on failure the partial file is removed. */
     suspend fun copyFrom(relativePath: String, openInput: () -> InputStream): EmptyResult<DataError.Local> =
-        TODO("TDD RED")
+        withContext(dispatchers.io) {
+            val result = safeLocalCall(errorReporter) {
+                val file = resolve(relativePath)
+                file.parentFile?.mkdirs()
+                openInput().use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+                Unit
+            }
+            if (result is Result.Failure) runCatching { resolve(relativePath).delete() }
+            result
+        }
 
     suspend fun move(fromRelativePath: String, toRelativePath: String): EmptyResult<DataError.Local> =
-        TODO("TDD RED")
+        withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val target = resolve(toRelativePath)
+                target.parentFile?.mkdirs()
+                if (!resolve(fromRelativePath).renameTo(target)) throw java.io.IOException("Rename failed")
+            }
+        }
 
-    fun exists(relativePath: String): Boolean = TODO("TDD RED")
+    fun exists(relativePath: String): Boolean = resolve(relativePath).exists()
 
     suspend fun write(relativePath: String, bytes: ByteArray): EmptyResult<DataError.Local> =
         withContext(dispatchers.io) {
