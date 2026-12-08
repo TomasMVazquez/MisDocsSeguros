@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.core.domain.result.map
 import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.extensionForMimeType
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toDomain
@@ -97,7 +98,12 @@ class RoomDocumentRepository(
         }
     }
 
-    override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> = TODO("TDD RED")
+    override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> {
+        val row = withContext(dispatchers.io) { safeLocalCall(errorReporter) { documentDao.findById(id.value) } }
+        if (row is Result.Failure) return Result.Failure(row.error)
+        val document = (row as Result.Success).data?.toDomain() ?: return Result.Failure(DataError.Local.NOT_FOUND)
+        return fileStorage.readablePath(document.filePath).map { path -> DocumentFile(document, path) }
+    }
 
     private companion object {
         const val DOCUMENTS_DIR = "documents"

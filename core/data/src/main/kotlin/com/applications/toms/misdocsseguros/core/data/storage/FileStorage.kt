@@ -7,6 +7,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.InputStream
 import kotlinx.coroutines.withContext
 
@@ -48,10 +49,21 @@ class FileStorage(
         }
 
     /** Absolute path without touching the disk, so callers on the main thread can use it; null outside the root. */
-    fun pathOf(relativePath: String): String? = TODO("TDD RED")
+    fun pathOf(relativePath: String): String? {
+        val root = rootDir.absoluteFile.toPath().normalize()
+        val path = root.resolve(relativePath).normalize()
+        return path.takeIf { it.startsWith(root) && it != root }?.toString()
+    }
 
     /** The absolute path when the file exists and can be read; NOT_FOUND otherwise. */
-    suspend fun readablePath(relativePath: String): Result<String, DataError.Local> = TODO("TDD RED")
+    suspend fun readablePath(relativePath: String): Result<String, DataError.Local> =
+        withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val file = resolve(relativePath)
+                if (!file.isFile || !file.canRead()) throw FileNotFoundException(relativePath)
+                file.path
+            }
+        }
 
     fun exists(relativePath: String): Boolean = resolve(relativePath).exists()
 

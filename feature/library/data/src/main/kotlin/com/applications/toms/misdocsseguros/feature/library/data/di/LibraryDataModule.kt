@@ -2,12 +2,14 @@ package com.applications.toms.misdocsseguros.feature.library.data.di
 
 import com.applications.toms.misdocsseguros.feature.library.data.local.LibraryDatabase
 import com.applications.toms.misdocsseguros.feature.library.data.repository.DocumentIdGenerator
+import com.applications.toms.misdocsseguros.feature.library.data.repository.FileStorageDocumentLocator
 import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.data.repository.UuidDocumentIdGenerator
 import com.applications.toms.misdocsseguros.feature.library.data.source.ContentResolverSourceReader
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Clock
 import org.koin.android.ext.koin.androidContext
@@ -25,4 +27,5 @@ val libraryDataModule = module {
     singleOf(::UuidDocumentIdGenerator) { bind<DocumentIdGenerator>() }
     singleOf(::RoomDocumentRepository) { bind<DocumentRepository>() }
     singleOf(::RoomCategoryRepository) { bind<CategoryRepository>() }
+    singleOf(::FileStorageDocumentLocator) { bind<DocumentFileLocator>() }
 }
