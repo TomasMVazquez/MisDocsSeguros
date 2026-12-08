@@ -40,5 +40,5 @@
 - [x] M5, M6, M7, M9: pruebas de permiso revocado y ruta fuera de la raíz, bloques Given/When/Then separados, prueba del UseCase simplificada, chips como grupo.
 - [x] M2, M8: spec §5 con el contrato real (aprobado por Toms el 2026-12-08) y documentos al día.
 - [x] M1 (Toms, b9b3862): añadir `feature/library/data/schemas/…/1.json` que genera la compilación local de Toms.
-- [ ] Nueva compilación local de Toms y prueba en el móvil de los casos PENDIENTE de `docs/pruebas/HU-10.md`.
+- [x] Nueva compilación local de Toms en verde en b9b3862 (2026-12-08). [ ] Prueba en el móvil de los casos PENDIENTE de `docs/pruebas/HU-10.md`.
 - Para después: M3 (la tarjeta conoce la raíz de los archivos) antes o dentro de HU-18; M4 (disco lleno con tamaño desconocido) al backlog.
