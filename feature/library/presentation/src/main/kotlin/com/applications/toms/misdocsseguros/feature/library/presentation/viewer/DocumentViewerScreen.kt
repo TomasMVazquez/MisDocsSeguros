@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,7 +59,10 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.LocalDocumentImageLoader
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import java.io.File
+import org.koin.compose.koinInject
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -74,7 +78,9 @@ fun DocumentViewerRoute(
             DocumentViewerUiEffect.NavigateBack -> onBack()
         }
     }
-    DocumentViewerScreen(state = state, onAction = viewModel::onAction)
+    CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
+        DocumentViewerScreen(state = state, onAction = viewModel::onAction)
+    }
 }
 
 @Composable
@@ -173,6 +179,7 @@ private fun ZoomableImage(
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AsyncImage(
             model = file,
+            imageLoader = currentDocumentImageLoader(),
             contentDescription = stringResource(R.string.viewer_image_description, name),
             contentScale = ContentScale.Fit,
             onSuccess = { success -> imageSize = success.painter.intrinsicSize },

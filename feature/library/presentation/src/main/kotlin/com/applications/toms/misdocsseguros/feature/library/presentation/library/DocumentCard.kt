@@ -29,7 +29,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.model.f
 import java.io.File
 
 @Composable
-fun DocumentCard(document: DocumentCardUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DocumentCard(document: DocumentCardUi, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(document.createdAt, locale) { formatDocumentDate(document.createdAt, locale) }
     val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }
@@ -37,7 +37,13 @@ fun DocumentCard(document: DocumentCardUi, onClick: () -> Unit, modifier: Modifi
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .accessibilityClick(label = stringResource(R.string.document_card_open), onClick = onClick)
+            .then(
+                if (onClick != null) {
+                    Modifier.accessibilityClick(label = stringResource(R.string.document_card_open), onClick = onClick)
+                } else {
+                    Modifier
+                },
+            )
             .accessibilityBlock(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant,

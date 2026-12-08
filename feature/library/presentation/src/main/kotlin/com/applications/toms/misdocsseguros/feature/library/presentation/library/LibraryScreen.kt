@@ -143,7 +143,14 @@ fun LibraryScreen(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall),
             ) {
                 items(state.documents, key = { it.id }) { document ->
-                    DocumentCard(document, onClick = { onAction(LibraryUiAction.OnDocumentClick(document.id)) })
+                    DocumentCard(
+                        document,
+                        onClick = if (document.isViewable) {
+                            { onAction(LibraryUiAction.OnDocumentClick(document.id)) }
+                        } else {
+                            null
+                        },
+                    )
                 }
             }
         }

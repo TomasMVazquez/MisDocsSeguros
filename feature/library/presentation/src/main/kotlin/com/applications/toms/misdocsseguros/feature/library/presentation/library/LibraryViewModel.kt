@@ -10,6 +10,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.error.Inspect
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
@@ -101,7 +102,10 @@ private fun Document.toCardUi(
             categoryLabel = category.label(),
             createdAt = createdAt,
             thumbnailPath = resolveDocumentPath(filePath),
-            isViewable = true,
+            isViewable = when (type) {
+                DocumentType.IMAGE -> true
+                DocumentType.PDF -> false
+            },
         )
     }
 
