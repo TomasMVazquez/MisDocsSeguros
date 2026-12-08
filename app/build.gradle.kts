@@ -23,4 +23,5 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.ui)
     implementation(projects.core.security)
+    implementation(projects.feature.library.presentation)
 }
