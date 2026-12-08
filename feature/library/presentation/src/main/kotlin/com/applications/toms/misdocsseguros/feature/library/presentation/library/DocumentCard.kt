@@ -24,6 +24,7 @@ import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityB
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
 import java.io.File
 
@@ -45,6 +46,7 @@ fun DocumentCard(document: DocumentCardUi, modifier: Modifier = Modifier) {
         ) {
             AsyncImage(
                 model = file,
+                imageLoader = currentDocumentImageLoader(),
                 contentDescription = stringResource(R.string.document_card_thumbnail_description, document.name),
                 contentScale = ContentScale.Crop,
                 error = painterResource(R.drawable.ic_document),

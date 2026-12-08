@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -56,15 +57,19 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.LocalDocumentImageLoader
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
 import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 
 @Composable
 fun DocumentDetailsRoute(
     sourceUri: String,
+    suggestedName: String?,
     onBack: () -> Unit,
     viewModel: DocumentDetailsViewModel = koinViewModel { parametersOf(sourceUri) },
 ) {
@@ -74,10 +79,10 @@ fun DocumentDetailsRoute(
     val context = LocalContext.current
     val retryLabel = stringResource(R.string.action_retry)
 
-    // The suggested name needs string resources and today's date, so the screen provides it once.
+    // The default name needs string resources and today's date, so the screen provides it once.
     val locale = LocalConfiguration.current.locales[0]
-    val suggestedName = stringResource(R.string.document_default_name, formatDocumentDate(Clock.System.now(), locale))
-    LaunchedEffect(Unit) { viewModel.onAction(DocumentDetailsUiAction.OnNameSuggested(suggestedName)) }
+    val defaultName = stringResource(R.string.document_default_name, formatDocumentDate(Clock.System.now(), locale))
+    LaunchedEffect(Unit) { viewModel.onAction(DocumentDetailsUiAction.OnNameSuggested(suggestedName ?: defaultName)) }
 
     // Leaving mid-save would cancel the copy; system back is held like the Close button until it ends.
     BackHandler(enabled = state.isSaving) {}
@@ -94,7 +99,9 @@ fun DocumentDetailsRoute(
             }
         }
     }
-    DocumentDetailsScreen(state = state, onAction = viewModel::onAction, snackbarHostState = snackbarHostState)
+    CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
+        DocumentDetailsScreen(state = state, onAction = viewModel::onAction, snackbarHostState = snackbarHostState)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,6 +158,7 @@ private fun DocumentDetailsForm(
     ) {
         AsyncImage(
             model = state.sourceUri,
+            imageLoader = currentDocumentImageLoader(),
             contentDescription = stringResource(R.string.document_details_preview_description),
             contentScale = ContentScale.Fit,
             error = painterResource(R.drawable.ic_document),

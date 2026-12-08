@@ -7,6 +7,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.local.dao.Docum
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.CategoryEntity
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
+import com.applications.toms.misdocsseguros.feature.library.data.source.PdfInspector
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,9 +40,15 @@ class FakeSourceReader(
     var size: Long? = 1_000,
     var openFailure: Exception? = null,
     var onOpen: () -> Unit = {},
+    var displayName: String? = "DNI.jpg",
+    var metadataFailure: Exception? = null,
 ) : DocumentSourceReader {
     override fun sizeInBytes(uri: String): Long? = size
-    override fun mimeType(uri: String): String? = mimeType
+    override fun mimeType(uri: String): String? {
+        metadataFailure?.let { throw it }
+        return mimeType
+    }
+    override fun displayName(uri: String): String? = displayName
     override fun open(uri: String): InputStream {
         openFailure?.let { throw it }
         onOpen()
@@ -57,4 +64,14 @@ class TestAppDispatchers(dispatcher: CoroutineDispatcher) : AppDispatchers {
     override val io: CoroutineDispatcher = dispatcher
     override val default: CoroutineDispatcher = dispatcher
     override val main: CoroutineDispatcher = dispatcher
+}
+
+class FakePdfInspector(var readable: Boolean = true, var failure: Exception? = null) : PdfInspector {
+    val checkedUris = mutableListOf<String>()
+
+    override fun isReadable(uri: String): Boolean {
+        checkedUris += uri
+        failure?.let { throw it }
+        return readable
+    }
 }

@@ -7,15 +7,19 @@ import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatche
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
+import com.applications.toms.misdocsseguros.feature.library.data.mapper.documentTypeForMimeType
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.extensionForMimeType
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toDomain
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toEntity
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
+import com.applications.toms.misdocsseguros.feature.library.data.source.PdfInspector
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Clock
 import kotlin.coroutines.cancellation.CancellationException
@@ -28,6 +32,7 @@ class RoomDocumentRepository(
     private val documentDao: DocumentDao,
     private val fileStorage: FileStorage,
     private val sourceReader: DocumentSourceReader,
+    private val pdfInspector: PdfInspector,
     private val idGenerator: DocumentIdGenerator,
     private val clock: Clock,
     private val dispatchers: AppDispatchers,
@@ -36,6 +41,20 @@ class RoomDocumentRepository(
 
     override fun observeDocuments(): Flow<List<Document>> =
         documentDao.observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> {
+        val inspected = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val type = documentTypeForMimeType(sourceReader.mimeType(source.uri))
+                val readable = type != DocumentType.PDF || pdfInspector.isReadable(source.uri)
+                Triple(type, sourceReader.displayName(source.uri), readable)
+            }
+        }
+        if (inspected is Result.Failure) return Result.Failure(InspectSourceError.Storage(inspected.error))
+        val (type, displayName, readable) = (inspected as Result.Success).data
+        if (!readable) return Result.Failure(InspectSourceError.UnreadablePdf)
+        return Result.Success(SourceInfo(type, displayName))
+    }
 
     override suspend fun importDocument(
         source: ImportSource,
@@ -69,7 +88,7 @@ class RoomDocumentRepository(
                 id = DocumentId(id),
                 name = name,
                 categoryId = categoryId,
-                type = DocumentType.IMAGE,
+                type = documentTypeForMimeType(mimeType),
                 filePath = filePath,
                 createdAt = clock.now(),
             )

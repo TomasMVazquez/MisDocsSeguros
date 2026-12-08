@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeDocumentDao
 import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeErrorReporter
+import com.applications.toms.misdocsseguros.feature.library.data.fake.FakePdfInspector
 import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeSourceReader
 import com.applications.toms.misdocsseguros.feature.library.data.fake.TestAppDispatchers
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
@@ -12,7 +13,9 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import java.io.File
 import java.io.FileNotFoundException
 import kotlin.time.Clock
@@ -41,6 +44,7 @@ class RoomDocumentRepositoryTest {
     private val source = ImportSource("content://media/picker/0/42")
     private val dao = FakeDocumentDao()
     private val reader = FakeSourceReader()
+    private val pdfInspector = FakePdfInspector()
 
     private fun TestScope.repository(usableSpace: Long = Long.MAX_VALUE): RoomDocumentRepository {
         val dispatchers = TestAppDispatchers(StandardTestDispatcher(testScheduler))
@@ -48,6 +52,7 @@ class RoomDocumentRepositoryTest {
             documentDao = dao,
             fileStorage = FileStorage(tempFolder.root, dispatchers, FakeErrorReporter()) { usableSpace },
             sourceReader = reader,
+            pdfInspector = pdfInspector,
             idGenerator = { "abc" },
             clock = object : Clock {
                 override fun now(): Instant = now
@@ -208,5 +213,92 @@ class RoomDocumentRepositoryTest {
         assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
         assertEquals(emptyList<String>(), storedFiles())
         assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given a PDF, when importing it, then it is saved as a PDF with its extension`() = runTest {
+        // Given
+        reader.mimeType = "application/pdf"
+        val repository = repository()
+
+        // When
+        val result = repository.importDocument(source, "Contrato", CategoryId(5))
+
+        // Then
+        val document = (result as Result.Success).data
+        assertEquals(DocumentType.PDF, document.type)
+        assertEquals("documents/abc.pdf", document.filePath)
+        assertEquals("PDF", dao.rows.value.single().type)
+    }
+
+    @Test
+    fun `given a readable PDF, when inspecting it, then it is a PDF with its file name`() = runTest {
+        // Given
+        reader.mimeType = "application/pdf"
+        reader.displayName = "Contrato alquiler.pdf"
+        val repository = repository()
+
+        // When
+        val result = repository.inspectSource(source)
+
+        // Then
+        assertEquals(Result.Success(SourceInfo(DocumentType.PDF, "Contrato alquiler.pdf")), result)
+        assertEquals(listOf(source.uri), pdfInspector.checkedUris)
+    }
+
+    @Test
+    fun `given a protected or damaged PDF, when inspecting it, then UnreadablePdf`() = runTest {
+        // Given
+        reader.mimeType = "application/pdf"
+        pdfInspector.readable = false
+        val repository = repository()
+
+        // When
+        val result = repository.inspectSource(source)
+
+        // Then
+        assertEquals(Result.Failure(InspectSourceError.UnreadablePdf), result)
+    }
+
+    @Test
+    fun `given an image, when inspecting it, then it is an image and the PDF check is skipped`() = runTest {
+        // Given
+        reader.mimeType = "image/png"
+        reader.displayName = "DNI.png"
+        val repository = repository()
+
+        // When
+        val result = repository.inspectSource(source)
+
+        // Then
+        assertEquals(Result.Success(SourceInfo(DocumentType.IMAGE, "DNI.png")), result)
+        assertTrue(pdfInspector.checkedUris.isEmpty())
+    }
+
+    @Test
+    fun `given the permission to the file was lost, when inspecting it, then a PERMISSION_DENIED storage error`() = runTest {
+        // Given
+        reader.metadataFailure = SecurityException("Permission revoked")
+        val repository = repository()
+
+        // When
+        val result = repository.inspectSource(source)
+
+        // Then
+        assertEquals(Result.Failure(InspectSourceError.Storage(DataError.Local.PERMISSION_DENIED)), result)
+    }
+
+    @Test
+    fun `given the PDF can no longer be found, when inspecting it, then a NOT_FOUND storage error`() = runTest {
+        // Given
+        reader.mimeType = "application/pdf"
+        pdfInspector.failure = FileNotFoundException()
+        val repository = repository()
+
+        // When
+        val result = repository.inspectSource(source)
+
+        // Then
+        assertEquals(Result.Failure(InspectSourceError.Storage(DataError.Local.NOT_FOUND)), result)
     }
 }

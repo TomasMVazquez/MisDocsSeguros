@@ -16,6 +16,12 @@ class ContentResolverSourceReader(private val contentResolver: ContentResolver) 
 
     override fun mimeType(uri: String): String? = contentResolver.getType(Uri.parse(uri))
 
+    override fun displayName(uri: String): String? =
+        contentResolver.query(Uri.parse(uri), arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            val column = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (column >= 0 && cursor.moveToFirst() && !cursor.isNull(column)) cursor.getString(column) else null
+        }
+
     override fun open(uri: String): InputStream =
         contentResolver.openInputStream(Uri.parse(uri)) ?: throw FileNotFoundException()
 }

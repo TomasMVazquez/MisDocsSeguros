@@ -5,7 +5,7 @@ import kotlin.time.Instant
 @JvmInline
 value class DocumentId(val value: String)
 
-enum class DocumentType { IMAGE }
+enum class DocumentType { IMAGE, PDF }
 
 data class Document(
     val id: DocumentId,

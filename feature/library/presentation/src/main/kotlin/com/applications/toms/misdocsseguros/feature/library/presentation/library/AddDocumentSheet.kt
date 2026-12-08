@@ -20,11 +20,12 @@ import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityC
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
-/** Only options that already work: «Import from files» arrives with HU-11 and «Scan» with INI-4. */
+/** Only options that already work: «Scan» arrives with INI-4. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddDocumentSheet(
     onImportFromGallery: () -> Unit,
+    onImportFromFiles: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -39,6 +40,11 @@ fun AddDocumentSheet(
             label = stringResource(R.string.library_import_from_gallery),
             iconRes = R.drawable.ic_photo,
             onClick = onImportFromGallery,
+        )
+        AddOption(
+            label = stringResource(R.string.library_import_from_files),
+            iconRes = R.drawable.ic_file,
+            onClick = onImportFromFiles,
             modifier = Modifier.padding(bottom = MaterialTheme.spacing.large),
         )
     }

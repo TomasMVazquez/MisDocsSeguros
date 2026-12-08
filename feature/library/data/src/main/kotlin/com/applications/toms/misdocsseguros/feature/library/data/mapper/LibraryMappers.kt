@@ -34,6 +34,9 @@ fun CategoryEntity.toDomainOrNull(): Category? =
         ?.let { key -> PredefinedCategory.entries.firstOrNull { it.name == key } }
         ?.let { Category.Predefined(CategoryId(id), it) }
 
+fun documentTypeForMimeType(mimeType: String?): DocumentType =
+    if (mimeType == PDF_MIME_TYPE) DocumentType.PDF else DocumentType.IMAGE
+
 /** File extension for the copied file, from the MIME type the picker reports. */
 fun extensionForMimeType(mimeType: String?): String = when (mimeType) {
     "image/jpeg" -> "jpg"
@@ -42,5 +45,8 @@ fun extensionForMimeType(mimeType: String?): String = when (mimeType) {
     "image/heic" -> "heic"
     "image/heif" -> "heif"
     "image/gif" -> "gif"
+    PDF_MIME_TYPE -> "pdf"
     else -> "img"
 }
+
+private const val PDF_MIME_TYPE = "application/pdf"
