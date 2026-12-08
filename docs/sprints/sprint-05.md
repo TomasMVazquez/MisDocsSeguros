@@ -47,7 +47,12 @@ Pendiente.
 
 ## Retrospectiva
 
-Pendiente.
+2026-12-08 con Toms.
+
+- Bien: las historias en paralelo (HU-11 ∥ HU-18) funcionaron perfectamente. Cada una tuvo su hilo y su rama, y la segunda en fusionarse integró la primera sin problemas.
+- Mejorar: hacer las pruebas manuales y la compilación local en cada rama es laborioso para Toms. Además, una vez probó un build sin la última historia fusionada (HU-18).
+- Acciones:
+  1. Las pruebas manuales y la compilación local se hacen juntas en `sprint/NN`, cuando todas las historias de la tanda ya están fusionadas. Por rama quedan la revisión y el QA (a) automático, con los casos manuales en PENDIENTE. La lista incluye el commit que Toms debe ver en `git log -1`. Excepción: los cambios de Gradle, del manifiesto o de Room siguen pidiendo la compilación local antes de fusionar. Regla añadida en `AGENTS.md` (1b), `ORCHESTRATOR.md` y `docs/dod.md` (hecho en el cierre).
 
 ## Checklist de cierre
 
@@ -55,5 +60,5 @@ Pendiente.
 - [x] QA de cada historia registrado: `docs/pruebas/HU-10.md`, `HU-11.md` y `HU-18.md`
 - [ ] QA del sprint sobre sprint/05 (regresión ligera con CI en verde)
 - [ ] PR sprint/05 → develop aprobado y fusionado
-- [ ] Retrospectiva registrada
+- [x] Retrospectiva registrada
 - [ ] Trello y PROJECT_STATE.md al día
