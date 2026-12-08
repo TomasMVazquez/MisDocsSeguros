@@ -1,0 +1,50 @@
+# Sprint 05 · 2026-12-08 → 2026-12-14
+
+- Estado: PROPUESTO el 2026-12-08, pendiente de la confirmación de Toms. Empieza el mismo día en que se cerró el sprint 4 (regla «no hay trabajo entre sprints»).
+- Objetivo del sprint: el usuario puede guardar en la app una foto de la galería o un PDF o imagen de Archivos con nombre y categoría, verlo en la biblioteca y abrir las imágenes a pantalla completa con zoom.
+- Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 9 puntos (HU-10 5, HU-11 2, HU-18 2)
+- Velocidad de referencia: sprints 1 a 4 = 3, 8, 4 y 6 puntos (media 5,25). El compromiso está por encima de la media; si la semana se queda corta, HU-11 pasa al sprint 6.
+- Rama del sprint: `sprint/05`, creada desde `develop` (0ae8988) el 2026-12-08.
+
+## Historias comprometidas
+
+| Historia | Puntos | Rama | Paralelo | Estado |
+| --- | --- | --- | --- | --- |
+| HU-10 · Importar una foto de la galería | 5 | `HU-10-importar-foto-galeria` | Primero, sola: crea la base de datos, el almacén de archivos y la tarjeta | Propuesta |
+| HU-11 · Importar una imagen o un PDF desde Archivos | 2 | `HU-11-importar-desde-archivos` | En paralelo con HU-18, cuando HU-10 esté fusionada | Propuesta |
+| HU-18 · Ver una imagen a pantalla completa | 2 | `HU-18-visor-de-imagen` | En paralelo con HU-11, cuando HU-10 esté fusionada | Propuesta |
+| **Total** | **9** | | | |
+
+- Paralelo: HU-11 ∥ HU-18 (independientes: HU-11 toca el flujo de importar y HU-18 el visor nuevo) · En secuencia: HU-11 y HU-18 después de HU-10 (las dos usan su base de datos y su tarjeta).
+- Flujo por historia (`AGENTS.md`, regla 1b, y `ORCHESTRATOR.md`): rama desde `sprint/05` → `spec.md` aprobado por Toms → slices con TDD → compilación local en verde (`./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`, Toms) → PR contra `sprint/05` → Reviewer → QA (a) en `docs/pruebas/HU-n.md` → fusión aprobada por Toms. HU-11 y HU-18 van en hilos separados, uno por historia.
+- Zona YELLOW prevista en HU-10: añadir Room (y su procesador KSP) a `gradle/libs.versions.toml` y crear el primer `@Database`. Se pide la aprobación en el `spec.md`.
+- Mockups: `docs/design/mockups/HU-10.html` (HU-10 y HU-11) y `docs/design/mockups/HU-18.html`, pendientes de aprobación.
+
+## Tablero (Trello «MisDocsSeguros»)
+
+Al confirmar la planning: se crean las tarjetas de INI-3 en «Backlog», y las de HU-10, HU-11 y HU-18 encabezan «Listo (DOR)» en el orden de trabajo con el comentario «Sprint 5».
+
+## Estado
+
+2026-12-08: sprint 4 cerrado (PR #21). Historias de INI-3 escritas (`docs/historias/INI-3.md`, 10 historias, 25 puntos), mockups de las historias del sprint y planning propuesta, a la espera de Toms.
+
+## Cierre
+
+Pendiente.
+
+## QA del sprint (momento b)
+
+Pendiente.
+
+## Retrospectiva
+
+Pendiente.
+
+## Checklist de cierre
+
+- [ ] Review hecha con lo terminado según el DOD
+- [ ] QA de cada historia registrado (docs/pruebas/HU-n.md)
+- [ ] QA del sprint sobre sprint/05 (regresión ligera con CI en verde)
+- [ ] PR sprint/05 → develop aprobado y fusionado
+- [ ] Retrospectiva registrada
+- [ ] Trello y PROJECT_STATE.md al día
