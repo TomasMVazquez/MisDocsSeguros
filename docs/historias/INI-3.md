@@ -1,7 +1,7 @@
 # Historias de INI-3: Biblioteca de documentos
 
 - Iniciativa: docs/iniciativas/INI-3.md
-- Estado: PROPUESTAS el 2026-12-08, pendientes de la aprobación de Toms. Las historias del sprint 5 cumplen el DOR cuando Toms aprueba sus mockups; el resto completa el diseño en su refinamiento.
+- Estado: APROBADAS por Toms el 2026-12-08 («ok a todo»), con las tres propuestas de «Decisiones». HU-10, HU-11 y HU-18 cumplen el DOR (mockups aprobados); el resto completa el diseño en su refinamiento. En Trello: https://trello.com/b/O61iJlFP/misdocsseguros
 - Estimación total: 25 puntos (HU-10 5 + HU-11 2 + HU-12 2 + HU-13 2 + HU-14 2 + HU-15 2 + HU-16 3 + HU-17 2 + HU-18 2 + HU-19 3)
 - Módulos: `:feature:library:domain`, `:data` y `:presentation`, y `:core:data` (Room y archivos) (`docs/architecture.md`). Patrón MVI-Lite (ADR-0008). Visor con `PdfRenderer` (ADR-0006).
 - Reglas comunes a todas las historias:
@@ -21,9 +21,9 @@ Criterios de aceptación:
 - Dado que cierro el selector sin elegir o salgo de «Datos del documento», cuando vuelvo a la biblioteca, entonces no se guarda nada.
 - Dado que no hay espacio suficiente o la foto no se puede leer, cuando toco «Guardar», entonces veo un mensaje de error, no queda ningún archivo a medias y puedo volver a intentarlo.
 - Dado que guardé documentos, cuando cierro la app y la abro de nuevo, entonces siguen en la biblioteca, ordenados del más reciente al más antiguo.
-Estimación: 5 puntos · Diseño: docs/design/mockups/HU-10.html (pendiente de aprobación) y «Biblioteca con documentos» de docs/design/preview.html (aprobado) · Datos de prueba: 3 fotos de documentos de ejemplo (sin datos reales) y un móvil casi lleno para el error de espacio
+Estimación: 5 puntos · Diseño: docs/design/mockups/HU-10.html (aprobado) y «Biblioteca con documentos» de docs/design/preview.html (aprobado) · Datos de prueba: 3 fotos de documentos de ejemplo (sin datos reales) y un móvil casi lleno para el error de espacio
 Notas: crea la base de datos local (Room) con las categorías predefinidas y el almacén de archivos. La opción «Escanear» de la hoja «Añadir» llega con INI-4: no se muestra antes (regla de HU-2: nada sin función).
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño [x] datos
 
 ### HU-11: Importar una imagen o un PDF desde Archivos (épica EP-6)
 Como usuario, quiero guardar en la app un PDF o una imagen que tengo en las descargas o en otra carpeta, para tener juntos todos mis documentos.
@@ -33,9 +33,9 @@ Criterios de aceptación:
 - Dado que guardo el PDF, cuando vuelvo a la biblioteca, entonces su tarjeta muestra la miniatura de la primera página.
 - Dado un PDF protegido con contraseña o dañado, cuando lo elijo, entonces veo el mensaje «No se puede abrir este PDF» y no se guarda nada.
 - Dado que elijo una imagen, cuando continúo, entonces el flujo es el mismo que en HU-10.
-Estimación: 2 puntos · Diseño: docs/design/mockups/HU-10.html (estado «Importar de archivos»; pendiente de aprobación) · Datos de prueba: un PDF de varias páginas, un PDF con contraseña y un archivo dañado
+Estimación: 2 puntos · Diseño: docs/design/mockups/HU-10.html (estado «Importar de archivos»; aprobado) · Datos de prueba: un PDF de varias páginas, un PDF con contraseña y un archivo dañado
 Dependencias: HU-10.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño [x] datos
 
 ## EP-7 · Organizar y buscar
 
@@ -111,9 +111,9 @@ Criterios de aceptación:
 - Dado el visor, cuando pellizco o toco dos veces, entonces la imagen se amplía y puedo moverme por ella; al tocar dos veces de nuevo vuelve al tamaño inicial.
 - Dado el visor, cuando giro el móvil o vuelvo atrás, entonces la imagen se recoloca sin errores o vuelvo a la biblioteca.
 - Dado que el archivo falta o no se puede leer, cuando abro el documento, entonces veo «No se puede abrir este documento» y puedo volver a la biblioteca.
-Estimación: 2 puntos · Diseño: docs/design/mockups/HU-18.html (pendiente de aprobación) · Datos de prueba: una foto de documento con texto pequeño
+Estimación: 2 puntos · Diseño: docs/design/mockups/HU-18.html (aprobado) · Datos de prueba: una foto de documento con texto pequeño
 Dependencias: HU-10.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño [x] datos
 
 ### HU-19: Ver un PDF con sus páginas (épica EP-8)
 Como usuario, quiero abrir un PDF guardado y pasar sus páginas, para consultarlo sin salir de la app.
@@ -132,8 +132,8 @@ DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] d
 - Después de HU-10 son independientes entre sí: HU-11 (importar), HU-18 (visor), HU-12 (filtro), HU-14 y HU-15 (menú del documento; tocan el mismo menú, mejor en secuencia) y HU-16 (categorías).
 - En secuencia: HU-13 después de HU-12; HU-17 después de HU-16; HU-19 después de HU-11 y HU-18.
 
-## Dudas abiertas
+## Decisiones (Toms, 2026-12-08)
 
-1. **Cifrado (ADR-0003):** propuesta: en INI-3 la base de datos es Room sin cifrar y los archivos se guardan sin cifrar en el almacenamiento interno privado; INI-2 añade SQLCipher y el cifrado de archivos. Como la app no está publicada, no hay datos reales que migrar (la base se puede recrear). La alternativa es meter SQLCipher ya en HU-10 (+2 puntos y dependencia nueva en zona YELLOW).
-2. **Categorías propias:** el alcance dice «crear, ver, renombrar y eliminar». Propuesta: renombrar y eliminar aplican a documentos (HU-14, HU-15) y también a las categorías propias (HU-17, con los documentos pasando a «Otros»). Si HU-17 queda fuera, son 23 puntos.
-3. **Tamaño máximo:** propuesta: sin límite propio; solo se controla que haya espacio libre (HU-10).
+1. **Cifrado (ADR-0003):** en INI-3 la base de datos es Room sin cifrar y los archivos se guardan sin cifrar en el almacenamiento interno privado; INI-2 añade SQLCipher y el cifrado de archivos. Como la app no está publicada, no hay datos reales que migrar (la base se puede recrear). Descartado meter SQLCipher ya en HU-10.
+2. **Categorías propias:** renombrar y eliminar aplican a documentos (HU-14, HU-15) y también a las categorías propias (HU-17, con los documentos pasando a «Otros»).
+3. **Tamaño máximo:** sin límite propio; solo se controla que haya espacio libre (HU-10).
