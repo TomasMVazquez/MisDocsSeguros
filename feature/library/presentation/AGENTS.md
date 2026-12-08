@@ -231,7 +231,10 @@ val tasksPresentationModule = module {
 
 ---
 
-## 6. Presentation Testing & Verification Gate
+## 6. Presentation TDD & Verification Gate (`RED → GREEN → REFACTOR`)
 
-- Test `ViewModel` state transitions and one-off `effects` with fake `Repository`-backed `UseCase`s, `MainDispatcherRule`, and `kotlinx-coroutines-test` / `Turbine`.
-- **Definition of Done**: Run `./gradlew :feature:<name>:presentation:testDebugUnitTest` and verify `@PreviewLightDark` functions compile cleanly.
+- Develop `.toUiText()` error mappers, `ViewModel` state transitions, one-off `effects`, and interactive `*Screen` UI flows strictly via **Iterative TDD** (`.agents/skills/android-testing/SKILL.md`):
+  1. **`RED`**: Define `UiState`/`UiAction`/`UiEffect` + minimal `ViewModel`/mapper stubs, write initial failing **`GIVEN - WHEN - THEN`** unit tests (`// Given`, `// When`, `// Then` + `` `given ..., when ..., then ...` `` names; `given..._when..._then...` in `androidTest`) using fake `Repository`-backed `UseCase`s, `UnconfinedTestDispatcher`, and `Turbine`, and run `./gradlew :feature:<name>:presentation:testDebugUnitTest` to confirm expected failure.
+  2. **`GREEN`**: Implement only the minimal `UseCase`-mediated `ViewModel` and `.toUiText()` logic needed to pass those initial tests.
+  3. **`REFACTOR`**: Refactor incrementally (iterating `RED → GREEN → REFACTOR` for remaining UI actions, `SavedStateHandle` recovery, and stateless `*Screen` Robot tests) while keeping tests 100% green.
+- **Definition of Done**: Run `./gradlew :feature:<name>:presentation:testDebugUnitTest` and verify `@PreviewLightDark` and `@FontScalePreviews` functions compile cleanly.

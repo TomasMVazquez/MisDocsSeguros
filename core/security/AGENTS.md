@@ -22,4 +22,5 @@
 
 - Expose a single `coreSecurityModule` (Koin); keep concrete classes `internal`.
 - Hide the Keystore behind small interfaces so JVM unit tests use deterministic **Fakes**; Keystore itself is verified with instrumented tests.
+- Build behavior via `RED → GREEN → REFACTOR` with `GIVEN - WHEN - THEN` tests (`.agents/skills/android-testing/SKILL.md`).
 - **Definition of Done**: `./gradlew :core:security:testDebugUnitTest` and `:app:testDebugUnitTest` (Koin graph) pass.

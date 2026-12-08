@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.ApplicationExtension
+import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -9,6 +10,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply(libs.pluginId("android-application"))
         pluginManager.apply(libs.pluginId("kotlin-compose"))
         pluginManager.apply(libs.pluginId("kotlin-serialization"))
+        pluginManager.apply(libs.pluginId("kover"))
         extensions.configure<ApplicationExtension> {
             configureKotlinAndroid(this)
             defaultConfig.targetSdk = libs.version("targetSdk").toInt()
@@ -36,6 +38,40 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             add("testImplementation", platform(libs.library("koin-bom")))
             add("testImplementation", libs.library("koin-test"))
             add("testImplementation", libs.library("koin-test-junit4"))
+        }
+        // The global gate measures logic only: declarative UI, DI wiring, navigation and generated code are excluded.
+        extensions.configure<KoverProjectExtension> {
+            reports {
+                filters {
+                    excludes {
+                        annotatedBy(
+                            "androidx.compose.runtime.Composable",
+                            "androidx.compose.ui.tooling.preview.Preview",
+                        )
+                        classes(
+                            "*ComposableSingletons*",
+                            "*_Impl*",
+                            "*BuildConfig*",
+                            "*.R",
+                            "*.R$*",
+                            "*.di.*",
+                            "*.navigation.*",
+                            "*.designsystem.*",
+                            // Android entry points and platform factories: only instrumented tests can run them.
+                            "*.MainActivity",
+                            "*.MisDocsSegurosApp",
+                            "*.DataStoreFactory",
+                        )
+                    }
+                }
+                total {
+                    verify {
+                        rule("Global 70% Minimum Coverage") {
+                            minBound(70)
+                        }
+                    }
+                }
+            }
         }
     }
 }

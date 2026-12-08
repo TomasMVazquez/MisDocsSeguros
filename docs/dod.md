@@ -5,12 +5,13 @@ Una historia solo pasa a «Hecho» si cumple todo lo siguiente.
 ## DOD general
 
 - [ ] Código revisado en el pull request por el Reviewer, sin bloqueantes
-- [ ] Pruebas unitarias escritas y pasando, con nombres GIVEN-WHEN-THEN
+- [ ] Pruebas unitarias escritas antes del código (TDD `RED → GREEN → REFACTOR`) y pasando, con formato GIVEN-WHEN-THEN del framework: nombre `` `given …, when …, then …` `` (en `androidTest`, `given…_when…_then…`) y bloques `// Given`, `// When`, `// Then`
+- [ ] Cobertura Kover en verde: ≥ 80 % en `:domain` y ≥ 70 % global (`./gradlew koverVerify`)
 - [ ] Comentarios solo donde explican el porqué de código no autoexplicativo
 - [ ] Integración continua en verde en el PR `sprint/NN → develop` (en los PR de historia la sustituye la compilación local)
 - [ ] Criterios de aceptación verificados
 - [ ] Casos de QA registrados en `docs/pruebas/HU-n.md`, con un caso por criterio de aceptación y el resultado (QA momento a, antes de fusionar en `sprint/NN`)
-- [ ] Compilación local en verde antes de abrir el PR: `./gradlew testDebugUnitTest lintDebug assembleDebug`
+- [ ] Compilación local en verde antes de abrir el PR: `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`
 - [ ] APK de depuración instalado y probado en un emulador o dispositivo
 - [ ] Documentación técnica o de usuario actualizada, incluido el README si la historia cambia cómo se instala, se ejecuta o se usa la app
 - [ ] Sin defectos críticos ni bloqueantes abiertos

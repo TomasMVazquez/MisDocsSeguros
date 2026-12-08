@@ -11,7 +11,7 @@
 
 Briefly describe what user problem this feature solves and why it exists.
 
-### Acceptance Criteria
+### Acceptance Criteria *(Directly Seed Initial TDD `RED` Failing Tests)*
 - [ ] Criterion 1 (offline behavior included)
 - [ ] Criterion 2
 - [ ] Criterion 3

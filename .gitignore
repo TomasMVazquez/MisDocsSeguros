@@ -31,3 +31,9 @@ Thumbs.db
 !build-logic/
 !gradle/wrapper/
 !**/schemas/
+
+# Editor & OS extras (framework v1.2.1)
+Desktop.ini
+.vscode/
+*.swp
+*~
