@@ -101,6 +101,7 @@ private fun Document.toCardUi(
             categoryLabel = category.label(),
             createdAt = createdAt,
             thumbnailPath = resolveDocumentPath(filePath),
+            isViewable = true,
         )
     }
 

@@ -19,6 +19,8 @@ data class DocumentCardUi(
     val createdAt: Instant,
     /** Absolute path resolved by :data; null shows the generic document icon. */
     val thumbnailPath: String?,
+    /** False for PDFs until their viewer exists (HU-19): the card is not tappable. */
+    val isViewable: Boolean,
 )
 
 sealed interface LibraryUiAction {

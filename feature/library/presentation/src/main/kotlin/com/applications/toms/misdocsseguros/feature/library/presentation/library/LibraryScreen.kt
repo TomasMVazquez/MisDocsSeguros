@@ -197,8 +197,8 @@ private fun LibraryScreenContentPreview() {
             state = LibraryUiState(
                 isLoading = false,
                 documents = listOf(
-                    DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null),
-                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null),
+                    DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null, isViewable = true),
+                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null, isViewable = true),
                 ),
             ),
             onAction = {},

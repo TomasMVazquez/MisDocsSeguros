@@ -273,4 +273,21 @@ class LibraryViewModelTest {
             assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.import_error_unreadable_file)), awaitItem())
         }
     }
+
+    @Test
+    fun `given an image and a PDF, when they load, then only the image card opens the viewer until HU-19`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        val pdf = document("p", "Contrato", categoryId = 2, createdAtMillis = 1_000).copy(type = DocumentType.PDF)
+
+        viewModel.uiState.test {
+            skipItems(1)
+
+            // When
+            documents.documents.emit(listOf(document("i", "DNI", categoryId = 1, createdAtMillis = 2_000), pdf))
+
+            // Then
+            assertEquals(listOf(true, false), awaitItem().documents.map { it.isViewable })
+        }
+    }
 }
