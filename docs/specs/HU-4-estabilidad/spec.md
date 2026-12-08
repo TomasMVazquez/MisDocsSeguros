@@ -1,6 +1,6 @@
 # Feature Spec: HU-4 · Medir la estabilidad sin enviar datos a terceros
 
-- **Status**: `IN_PROGRESS` (aprobada por Toms el 2026-12-08; implementada, pendiente de la compilación local)
+- **Status**: `IMPLEMENTED` (aprobada por Toms el 2026-12-08; PR #20, revisión sin bloqueantes; TC-2 pendiente hasta INI-6 por decisión de Toms)
 - **Slug**: `HU-4-estabilidad`
 - **Historia**: HU-4 (épica EP-2, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:app` (prueba de política), `README.md`

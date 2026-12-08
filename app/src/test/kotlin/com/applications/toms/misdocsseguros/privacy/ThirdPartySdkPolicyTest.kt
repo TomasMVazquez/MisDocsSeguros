@@ -7,7 +7,8 @@ import org.junit.Test
 
 /**
  * HU-4 / ADR-0002: stability is measured with Android vitals, so no analytics, crash reporting or
- * advertising SDK may enter the build. Scans the version catalog and every Gradle script.
+ * advertising SDK may enter the build. Scans the version catalog, every Gradle script and the
+ * convention plugins of build-logic.
  */
 class ThirdPartySdkPolicyTest {
 
@@ -17,7 +18,7 @@ class ThirdPartySdkPolicyTest {
         val root = File("..").canonicalFile
         val buildFiles = root.walkTopDown()
             .onEnter { it.name !in setOf("build", ".git", ".gradle") }
-            .filter { it.isFile && (it.name.endsWith(".gradle.kts") || it.name == "libs.versions.toml") }
+            .filter { it.isFile && (it.name.endsWith(".gradle.kts") || it.name == "libs.versions.toml" || it.isConventionPlugin()) }
             .toList()
         assertTrue("No build files found: wrong working directory?", buildFiles.any { it.name == "libs.versions.toml" })
 
@@ -39,13 +40,16 @@ class ThirdPartySdkPolicyTest {
             """sentry = { group = "io.sentry", name = "sentry-android", version = "8.0.0" }""",
             """google-services = { id = "com.google.gms.google-services", version = "4.4.0" }""",
             """implementation("com.mixpanel.android:mixpanel-android:8.0.0")""",
+            """firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version = "34.0.0" }""",
+            """add("implementation", "ch.acra:acra-core:5.12.0")""",
+            """implementation("io.appmetrica.analytics:analytics:7.0.0")""",
         )
 
         // When
         val flagged = forbiddenSdkLines(lines)
 
         // Then
-        assertEquals(listOf(0, 1, 2, 3), flagged)
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6), flagged)
     }
 
     @Test
@@ -54,13 +58,16 @@ class ThirdPartySdkPolicyTest {
         val lines = listOf(
             """ads = { group = "com.google.android.gms", name = "play-services-ads", version = "24.0.0" }""",
             """implementation("com.applovin:applovin-sdk:13.0.0")""",
+            """implementation("com.google.android.gms:play-services-ads-lite:24.0.0")""",
+            """implementation("com.google.ads.mediation:facebook:6.0.0")""",
+            """implementation("com.google.android.ump:user-messaging-platform:3.0.0")""",
         )
 
         // When
         val flagged = forbiddenSdkLines(lines)
 
         // Then
-        assertEquals(listOf(0, 1), flagged)
+        assertEquals(listOf(0, 1, 2, 3, 4), flagged)
     }
 
     @Test
@@ -71,6 +78,8 @@ class ThirdPartySdkPolicyTest {
             """koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koinBom" }""",
             """kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }""",
             """implementation(projects.core.data)""",
+            "# Never add com.google.firebase or any other analytics SDK (ADR-0002)",
+            "// io.sentry is forbidden too",
         )
 
         // When
@@ -84,13 +93,24 @@ class ThirdPartySdkPolicyTest {
         // Crash reporting and monitoring
         "com.google.firebase", "com.google.gms.google-services", "io.sentry", "com.bugsnag",
         "com.instabug", "com.microsoft.appcenter", "com.datadoghq", "com.newrelic", "io.embrace",
+        "ch.acra",
         // Analytics and attribution
         "play-services-analytics", "play-services-measurement", "com.appsflyer", "com.adjust",
         "io.branch", "com.mixpanel", "com.amplitude", "com.segment", "com.facebook.android",
-        // Advertising
-        "play-services-ads", "com.unity3d.ads", "com.applovin", "com.ironsource",
+        "io.appmetrica", "com.yandex", "com.flurry", "com.clevertap", "com.onesignal",
+        // Advertising and ad consent
+        "play-services-ads", "com.google.ads.mediation", "com.google.android.ump", "com.unity3d.ads",
+        "com.applovin", "com.ironsource", "com.inmobi", "com.vungle", "com.chartboost", "com.pangle",
+        "com.bytedance.sdk",
     )
 
+    private fun File.isConventionPlugin(): Boolean =
+        extension == "kt" && "/build-logic/" in path.replace(File.separatorChar, '/')
+
+    // Comments may name a forbidden SDK to warn against it; only declarations count.
     private fun forbiddenSdkLines(lines: List<String>): List<Int> =
-        lines.indices.filter { index -> forbiddenCoordinates.any { it in lines[index] } }
+        lines.indices.filter { index ->
+            val line = lines[index].trim()
+            !line.startsWith("#") && !line.startsWith("//") && forbiddenCoordinates.any { it in line }
+        }
 }

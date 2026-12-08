@@ -19,11 +19,11 @@
 - **Active sprint**: Sprint 4 (`docs/sprints/sprint-04.md`), 2026-12-08 → 2026-12-14, branch `sprint/04` (from develop 57b9402). Scope (6 points): General Framework IA review (2) → library `navigation` package (1) → HU-7 (2) → HU-4 (1). Sprint 3 CLOSED on 2026-12-08 (PR #16). Rule: no work between sprints. Branching: stories branch off and PR into `sprint/04`; one `sprint/04 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · sprint 4 en curso (confirmado por Toms el 2026-12-08). Framework v1.2.1 adoptado (PR #17). Framework y paquete `navigation` hechos (PR #17, #18). HU-7 hecha (PR #19). HU-4: spec aprobada e implementada; falta la compilación local de Toms.
+  - Fase actual: Fase 3 · sprint 4 en curso (confirmado por Toms el 2026-12-08). Framework v1.2.1 adoptado (PR #17). Framework y paquete `navigation` hechos (PR #17, #18). HU-7 hecha (PR #19). HU-4: PR #20 con compilación en verde, revisión sin bloqueantes y QA 2/3 (TC-2 hasta INI-6); falta la fusión. Después, QA del sprint (momento b).
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08); revisión del framework v1.2.1 fusionada en `sprint/04` (PR #17, 2026-12-08); paquete `navigation` de la biblioteca fusionado (PR #18, 2026-12-08); HU-7 fusionada con QA (a) 4/4 (PR #19, 2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: compilación local de HU-4 (`HU-4-medir-estabilidad`). Toms decidió (2026-12-08) dar HU-4 por hecha en el sprint 4 con TC-2 (Android vitals) pendiente hasta INI-6.
+  - Pendiente: aprobación de Toms para fusionar el PR #20 en `sprint/04`. Toms decidió (2026-12-08) dar HU-4 por hecha en el sprint 4 con TC-2 (Android vitals) pendiente hasta INI-6.
 
 ---
 
@@ -32,7 +32,7 @@
 | Module | Type | Responsibility | Status |
 | :--- | :--- | :--- | :--- |
 | `build-logic` | Included build | 7 convention plugins (`convention.kotlin.domain`, `.android.library`, `.android.compose`, `.android.room`, `.android.feature.data` without network, `.android.feature.presentation`, `.android.application`) | Active (HU-1) |
-| `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` starting on `LibraryKey` (HU-2), `KoinGraphVerificationTest`; JVM policy tests `ThemeTokensPolicyTest`, `ManifestPolicyTest`, `TranslationsPolicyTest`, `HardcodedTextPolicyTest`, `AccessibilityPolicyTest` (HU-7), `ThirdPartySdkPolicyTest` (HU-4); APK resources limited to en/es (`localeFilters`, HU-6) | Active (HU-1) |
+| `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` starting on `LibraryKey` (HU-2), `KoinGraphVerificationTest`; JVM policy tests `ThemeTokensPolicyTest`, `ManifestPolicyTest`, `TranslationsPolicyTest`, `HardcodedTextPolicyTest`, `AccessibilityPolicyTest` (HU-7), `ThirdPartySdkPolicyTest` (HU-4, also scans `build-logic`); APK resources limited to en/es (`localeFilters`, HU-6) | Active (HU-1) |
 | `:core:domain` | Pure Kotlin | `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local` (no `Network`, ADR-0002), `AppDispatchers` | Active (HU-1) |
 | `:core:data` | Android Lib | `safeLocalCall`, `ErrorReporter` (Logcat only, no PII), `DefaultAppDispatchers`, `FileStorage` (relative paths under `filesDir`), Preferences DataStore, `coreDataModule` | Active (HU-1) |
 | `:core:ui` | Compose Lib | `designsystem` (`color` with the approved palette since HU-5, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `designsystem/components/EmptyState` (HU-2), `UiText`, `DataError.toUiText()` (en + es), `app_name` (brand, not translatable), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews`; strings: `values` = English (default), `values-es` = Spanish (HU-6) | Active (HU-1) |
@@ -47,7 +47,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-4-estabilidad | `docs/specs/HU-4-estabilidad/spec.md` | — | Done locally | Waiting for Toms's local build; TC-2 (Android vitals) open until INI-6 |
+| HU-4-estabilidad | `docs/specs/HU-4-estabilidad/spec.md` | — | PR #20 | Local build green, review without blockers, QA 2/3 (TC-2 open until INI-6); waiting for merge |
 
 ---
 
