@@ -18,11 +18,11 @@
 - **Active sprint**: Sprint 3 (`docs/sprints/sprint-03.md`), 2026-12-08 → 2026-12-14, branch `sprint/03` (from develop 4e79662). Scope: HU-6 → HU-2 (4 points). Sprint 2 CLOSED on 2026-12-07. Rule: no work between sprints. Branching: stories branch off and PR into `sprint/03`; one `sprint/03 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 en curso (Desarrollador): spec aprobada el 2026-12-08, código hecho; falta la compilación local de Toms y abrir el PR contra `sprint/03`.
+  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 en curso (Desarrollador): spec aprobada el 2026-12-08, código hecho, compilación local y prueba en el móvil (es/en/fr) OK de Toms (2026-12-08); PR contra `sprint/03` → Reviewer → QA (a).
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: compilación local y prueba manual de HU-6 (Toms), PR → Reviewer → QA (a); después HU-2.
+  - Pendiente: revisión (Reviewer) y QA (a) del PR de HU-6, fusión en `sprint/03` aprobada por Toms; después HU-2 (rama `HU-2-pantalla-de-inicio`).
 
 ---
 
@@ -45,7 +45,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-6-idiomas | `docs/specs/HU-6-idiomas/spec.md` | `docs/specs/HU-6-idiomas/tasks.md` | Slices 1–3 coded; local build pending | Sprint 3. Next: HU-2 |
+| HU-6-idiomas | `docs/specs/HU-6-idiomas/spec.md` | `docs/specs/HU-6-idiomas/tasks.md` | Slices 1–3 done; local build + device check OK (Toms); PR into sprint/03 | Sprint 3. Next: HU-2 |
 
 ---
 

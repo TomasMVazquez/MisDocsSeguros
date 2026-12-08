@@ -12,7 +12,7 @@ Orden de trabajo: HU-6 → HU-2. HU-6 va primero para que los textos nuevos de H
 
 | Historia | Puntos | Estado |
 | --- | --- | --- |
-| HU-6 · App en español e inglés | 2 | EN CURSO: spec aprobada (2026-12-08), código listo; falta la compilación local |
+| HU-6 · App en español e inglés | 2 | EN CURSO: spec aprobada (2026-12-08), compilación local y prueba en el móvil OK; PR en revisión |
 | HU-2 · Pantalla de inicio | 2 | LISTO |
 | **Total** | **4** | |
 

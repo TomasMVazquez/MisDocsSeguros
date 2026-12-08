@@ -16,10 +16,10 @@
 
 ## Slice 2: build de `:app`
 - [x] `androidResources { localeFilters += setOf("en", "es") }` en `app/build.gradle.kts`.
-- [ ] **Verify (local, Toms)**: `./gradlew testDebugUnitTest lintDebug assembleDebug` en verde. Si AGP 9.5.3 no reconoce `localeFilters`, avisar y usar la alternativa equivalente.
+- [x] **Verify (local, Toms, 2026-12-08)**: `./gradlew testDebugUnitTest lintDebug assembleDebug` en verde en `HU-6-espanol-e-ingles` (AGP 9.5.3 acepta `localeFilters`).
 
 ## Slice 3: documentación y cierre
 - [x] README: apartado «Idiomas».
 - [x] `PROJECT_STATE.md` actualizado.
-- [ ] **Manual (Toms)**: abrir la app con el móvil en español, en inglés y en un tercer idioma (por ejemplo francés): el idioma de los textos visibles es el esperado (español, inglés, inglés).
+- [x] **Manual (Toms, 2026-12-08, móvil: «todo ok»)**: abrir la app con el móvil en español, en inglés y en un tercer idioma (por ejemplo francés): el idioma de los textos visibles es el esperado (español, inglés, inglés).
 - [ ] PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-6.md` → fusión aprobada por Toms.
