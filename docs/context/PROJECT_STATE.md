@@ -18,11 +18,11 @@
 - **Active sprint**: Sprint 3 (`docs/sprints/sprint-03.md`), 2026-12-08 → 2026-12-14, branch `sprint/03` (from develop 4e79662). Scope: HU-6 → HU-2 (4 points). Sprint 2 CLOSED on 2026-12-07. Rule: no work between sprints. Branching: stories branch off and PR into `sprint/03`; one `sprint/03 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 en curso (Desarrollador): spec aprobada el 2026-12-08, código hecho, compilación local y prueba en el móvil (es/en/fr) OK de Toms (2026-12-08); PR #14 revisado sin bloqueantes y QA (a) aprobado (2026-12-08); falta la aprobación de Toms para fusionar en `sprint/03`.
-  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08).
+  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 hecha; HU-2 en curso (Desarrollador): spec aprobada y código hecho; compilación local y prueba en el móvil OK de Toms (2026-12-08); PR #15 revisado sin bloqueantes y QA (a) aprobado (2026-12-08); falta la fusión.
+  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 fusionada en `sprint/03` con revisión y QA (a) (PR #14, 2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: aprobación de Toms para fusionar el PR #14 (HU-6) en `sprint/03`; después HU-2 (rama `HU-2-pantalla-de-inicio`).
+  - Pendiente: aprobación de Toms para fusionar el PR #15 (HU-2) en `sprint/03`; después QA del sprint (momento b) y cierre.
 
 ---
 
@@ -31,11 +31,12 @@
 | Module | Type | Responsibility | Status |
 | :--- | :--- | :--- | :--- |
 | `build-logic` | Included build | 7 convention plugins (`convention.kotlin.domain`, `.android.library`, `.android.compose`, `.android.room`, `.android.feature.data` without network, `.android.feature.presentation`, `.android.application`) | Active (HU-1) |
-| `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` with provisional `StartKey`, `KoinGraphVerificationTest`; JVM policy tests `ThemeTokensPolicyTest`, `ManifestPolicyTest`, `TranslationsPolicyTest`, `HardcodedTextPolicyTest`; APK resources limited to en/es (`localeFilters`, HU-6) | Active (HU-1) |
+| `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` starting on `LibraryKey` (HU-2), `KoinGraphVerificationTest`; JVM policy tests `ThemeTokensPolicyTest`, `ManifestPolicyTest`, `TranslationsPolicyTest`, `HardcodedTextPolicyTest`; APK resources limited to en/es (`localeFilters`, HU-6) | Active (HU-1) |
 | `:core:domain` | Pure Kotlin | `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local` (no `Network`, ADR-0002), `AppDispatchers` | Active (HU-1) |
 | `:core:data` | Android Lib | `safeLocalCall`, `ErrorReporter` (Logcat only, no PII), `DefaultAppDispatchers`, `FileStorage` (relative paths under `filesDir`), Preferences DataStore, `coreDataModule` | Active (HU-1) |
-| `:core:ui` | Compose Lib | `designsystem` (`color` with the approved palette since HU-5, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `UiText`, `DataError.toUiText()` (en + es), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews`; strings: `values` = English (default), `values-es` = Spanish (HU-6) | Active (HU-1) |
+| `:core:ui` | Compose Lib | `designsystem` (`color` with the approved palette since HU-5, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `designsystem/components/EmptyState` (HU-2), `UiText`, `DataError.toUiText()` (en + es), `app_name` (brand, not translatable), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews`; strings: `values` = English (default), `values-es` = Spanish (HU-6) | Active (HU-1) |
 | `:core:security` | Android Lib | Keystore, cipher, DB key, `BiometricPrompt` (ADR-0003). HU-8: empty module + `coreSecurityModule`; `:core:data` and `:app` depend on it (D1) | Created (HU-8); implementation in INI-2 |
+| `:feature:library:presentation` | Compose Lib | `LibraryKey`, `LibraryScreen` (empty library, stateless, no ViewModel yet), `libraryEntries()`; strings en + es. `:feature:library:domain`/`:data` come with INI-3 | Active (HU-2) |
 
 *(Add `:feature:<name>:{domain,data,presentation}` rows as features are created.)*
 
@@ -45,13 +46,14 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-6-idiomas | `docs/specs/HU-6-idiomas/spec.md` | `docs/specs/HU-6-idiomas/tasks.md` | Slices 1–3 done; local build + device check OK (Toms); PR into sprint/03 | Sprint 3. Next: HU-2 |
+| HU-2-pantalla-inicio | `docs/specs/HU-2-pantalla-inicio/spec.md` | `docs/specs/HU-2-pantalla-inicio/tasks.md` | Slices 1–3 done; local build + phone check OK (Toms); PR into sprint/03 | Sprint 3 |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-6-idiomas** (2026-12-08): `docs/specs/HU-6-idiomas/` — English default + Spanish, APK limited to en/es (`localeFilters`), `TranslationsPolicyTest` and `HardcodedTextPolicyTest` (PR #14, via `sprint/03`).
 - **HU-9-daemon-jvm** (2026-12-07): `docs/specs/HU-9-daemon-jvm/` — `gradle/gradle-daemon-jvm.properties` pins the Gradle daemon to JDK 21 (PR #10, via `sprint/02`).
 - **HU-5-tema** (2026-12-07): `docs/specs/HU-5-tema/` — light/dark theme with the approved palette, no startup flash (PR #9, via `sprint/02`).
 - **HU-8-ajustes-arquitectura** (2026-12-07): `docs/specs/HU-8-ajustes-arquitectura/` — `:core:security` module, `allowBackup="false"`, data extraction rules, D1 dependencies (PR #6).
@@ -74,7 +76,7 @@
 
 - **JDK toolchain repositories**: fixed in HU-3 with `foojay-resolver-convention` 1.0.0 in both `settings.gradle.kts` files (CI green on PR #5).
 - **Window theme / design system**: fixed in HU-5 (`Theme.MisDocsSeguros` in `values`/`values-night`, approved palette and shapes). Component shapes (FAB 16 dp = `shapes.medium`, bottom sheet 24 dp = `shapes.large`) are applied with their stories.
-- **Provisional start screen** (`StartKey` / `StartScreen` in `:app`): replaced by HU-2.
+- **Provisional start screen**: replaced by the library screen in HU-2 (`StartKey`/`StartScreen` removed).
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.
