@@ -22,4 +22,7 @@
 - [x] README: apartado «Idiomas».
 - [x] `PROJECT_STATE.md` actualizado.
 - [x] **Manual (Toms, 2026-12-08, móvil: «todo ok»)**: abrir la app con el móvil en español, en inglés y en un tercer idioma (por ejemplo francés): el idioma de los textos visibles es el esperado (español, inglés, inglés).
-- [ ] PR contra `sprint/03` → Reviewer → QA (a) en `docs/pruebas/HU-6.md` → fusión aprobada por Toms.
+- [x] PR #14 contra `sprint/03`.
+- [x] Reviewer (2026-12-08): SIN BLOQUEANTES (`review.md`). Mejoras aplicadas: detector de previews por llaves, `BasicText`/`onClickLabel`, `label` de animaciones excluido, prueba propia de `translationProblems`, docs. **Verify (nube)**: kotlinc + JUnit 4, 4/4 en verde.
+- [x] QA (a) en `docs/pruebas/HU-6.md`.
+- [ ] Fusión en `sprint/03` aprobada por Toms.

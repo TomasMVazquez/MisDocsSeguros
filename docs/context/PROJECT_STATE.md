@@ -18,11 +18,11 @@
 - **Active sprint**: Sprint 3 (`docs/sprints/sprint-03.md`), 2026-12-08 → 2026-12-14, branch `sprint/03` (from develop 4e79662). Scope: HU-6 → HU-2 (4 points). Sprint 2 CLOSED on 2026-12-07. Rule: no work between sprints. Branching: stories branch off and PR into `sprint/03`; one `sprint/03 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 en curso (Desarrollador): spec aprobada el 2026-12-08, código hecho, compilación local y prueba en el móvil (es/en/fr) OK de Toms (2026-12-08); PR contra `sprint/03` → Reviewer → QA (a).
+  - Fase actual: Fase 3 · Desarrollo, sprint 3 en curso; HU-6 en curso (Desarrollador): spec aprobada el 2026-12-08, código hecho, compilación local y prueba en el móvil (es/en/fr) OK de Toms (2026-12-08); PR #14 revisado sin bloqueantes y QA (a) aprobado (2026-12-08); falta la aprobación de Toms para fusionar en `sprint/03`.
   - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: revisión (Reviewer) y QA (a) del PR de HU-6, fusión en `sprint/03` aprobada por Toms; después HU-2 (rama `HU-2-pantalla-de-inicio`).
+  - Pendiente: aprobación de Toms para fusionar el PR #14 (HU-6) en `sprint/03`; después HU-2 (rama `HU-2-pantalla-de-inicio`).
 
 ---
 
@@ -31,10 +31,10 @@
 | Module | Type | Responsibility | Status |
 | :--- | :--- | :--- | :--- |
 | `build-logic` | Included build | 7 convention plugins (`convention.kotlin.domain`, `.android.library`, `.android.compose`, `.android.room`, `.android.feature.data` without network, `.android.feature.presentation`, `.android.application`) | Active (HU-1) |
-| `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` with provisional `StartKey`, `KoinGraphVerificationTest` | Active (HU-1) |
+| `:app` | Application | `MisDocsSegurosApp` (`startKoin`, no WorkManager), `MainActivity`, Navigation 3 `AppNavigationHost` with provisional `StartKey`, `KoinGraphVerificationTest`; JVM policy tests `ThemeTokensPolicyTest`, `ManifestPolicyTest`, `TranslationsPolicyTest`, `HardcodedTextPolicyTest`; APK resources limited to en/es (`localeFilters`, HU-6) | Active (HU-1) |
 | `:core:domain` | Pure Kotlin | `Error`, `Result<D, E>` + helpers, `EmptyResult`, `DataError.Local` (no `Network`, ADR-0002), `AppDispatchers` | Active (HU-1) |
 | `:core:data` | Android Lib | `safeLocalCall`, `ErrorReporter` (Logcat only, no PII), `DefaultAppDispatchers`, `FileStorage` (relative paths under `filesDir`), Preferences DataStore, `coreDataModule` | Active (HU-1) |
-| `:core:ui` | Compose Lib | `designsystem` (`values` = English default, `values-es` = Spanish, HU-6; `color` with the approved palette since HU-5, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `UiText`, `DataError.toUiText()` (en + es), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews` | Active (HU-1) |
+| `:core:ui` | Compose Lib | `designsystem` (`color` with the approved palette since HU-5, `typography`, `theme` with `AppTheme` + `MaterialTheme.spacing`), `UiText`, `DataError.toUiText()` (en + es), `ObserveAsEvents`, `AccessibilityExtensions`, `@FontScalePreviews`; strings: `values` = English (default), `values-es` = Spanish (HU-6) | Active (HU-1) |
 | `:core:security` | Android Lib | Keystore, cipher, DB key, `BiometricPrompt` (ADR-0003). HU-8: empty module + `coreSecurityModule`; `:core:data` and `:app` depend on it (D1) | Created (HU-8); implementation in INI-2 |
 
 *(Add `:feature:<name>:{domain,data,presentation}` rows as features are created.)*

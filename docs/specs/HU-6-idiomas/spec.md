@@ -22,11 +22,11 @@ La app ya guarda sus textos en recursos: `:core:ui` tiene `values/` (inglés, po
 - [ ] Dado el móvil en otro idioma, cuando abro la app, entonces se muestra en inglés, el idioma por defecto (decisión de Toms, 2026-12-05).
 - [ ] Dado el código, cuando se revisan las pantallas, entonces no hay textos escritos a mano: todos están en recursos.
 
-**Aclaración a confirmar con esta spec (criterio 3):** Android (7+) recorre la lista de idiomas del móvil por orden de preferencia. Si el móvil tiene solo francés, la app sale en inglés. Si tiene «francés, español», la app sale en **español**, porque es el primer idioma de la lista que la app soporta. Propuesta: aceptar este comportamiento (respeta lo que el usuario configuró) y probar el criterio 3 con un único idioma no soportado. Cualquier variante regional de español (`es-ES`, `es-AR`, `es-MX`, `es-419`…) usa `values-es`.
+**Aclaración del criterio 3 (confirmada por Toms con la spec, 2026-12-08):** Android (7+) recorre la lista de idiomas del móvil por orden de preferencia. Si el móvil tiene solo francés, la app sale en inglés. Si tiene «francés, español», la app sale en **español**, porque es el primer idioma de la lista que la app soporta. Se acepta este comportamiento (respeta lo que el usuario configuró) y se prueba el criterio 3 con un único idioma no soportado. Cualquier variante regional de español (`es-ES`, `es-AR`, `es-MX`, `es-419`…) usa `values-es`.
 
 ### Verificación
-- `TranslationsPolicyTest` (`:app`, JVM): en cada módulo con `src/main/res/values/strings.xml`, todo `<string>` y `<plurals>` traducible tiene su entrada en `values-es/strings.xml` y viceversa (sin claves huérfanas). Las cadenas `translatable="false"` no pueden aparecer en `values-es`. Hoy pasa con `:core:ui` y `:app`.
-- `HardcodedTextPolicyTest` (`:app`, JVM): ningún `.kt` de `src/main` contiene un literal de texto pasado a la UI: `Text("…")`, `Text(text = "…")`, `contentDescription = "…"`, `label = "…"`, `placeholder = "…"`, `title = "…"`. Se excluyen las funciones de `@Preview` (no van en el APK de usuario como pantalla) y las cadenas vacías.
+- `TranslationsPolicyTest` (`:app`, JVM): en cada módulo con `src/main/res/values/`, todo `<string>`, `<plurals>` y `<string-array>` traducible de sus XML tiene su entrada en `values-es/` y viceversa (sin claves huérfanas). Las cadenas `translatable="false"` no pueden aparecer en `values-es`. Hoy pasa con `:core:ui` y `:app`.
+- `HardcodedTextPolicyTest` (`:app`, JVM): ningún `.kt` de `src/main` contiene un literal de texto pasado a la UI: `Text("…")`, `BasicText("…")`, `text = "…"`, `contentDescription = "…"`, `onClickLabel = "…"`, `stateDescription = "…"`, `label = "…"`, `placeholder = "…"`, `title = "…"`. Se excluyen las funciones de `@Preview` (no van en el APK de usuario como pantalla), las cadenas vacías y el `label` de las APIs de animación de Compose (`animate…AsState`, `updateTransition`, `Crossfade`, `AnimatedContent`), que es solo un nombre de depuración (ajuste tras la revisión del PR #14). Límite conocido: no detecta un literal en una línea distinta de su `Text(`.
 - Configuración de build: `androidResources.localeFilters` = `en`, `es` en `:app` (ver sección 2).
 - Manual (Toms, emulador o móvil), registrado en `docs/pruebas/HU-6.md`: abrir la app con el móvil en español, en inglés y en un tercer idioma (por ejemplo francés), y comprobar el idioma de los textos visibles. Hoy la única pantalla muestra la marca, así que la prueba manual completa (con textos traducibles) se repite al terminar HU-2 dentro del QA del sprint.
 - `./gradlew testDebugUnitTest lintDebug assembleDebug` en verde en local antes del PR. `MissingTranslation` ya es error en el lint de Android por defecto; no se cambia su configuración.
@@ -44,7 +44,7 @@ La app ya guarda sus textos en recursos: `:core:ui` tiene `values/` (inglés, po
 ## 2. YELLOW-Zone Approvals Required
 
 - [ ] Dependencies in `gradle/libs.versions.toml`: `None`
-- [ ] **Gradle del módulo `:app`** (`app/build.gradle.kts`): añadir
+- [x] **Gradle del módulo `:app`** (aprobado con la spec) (`app/build.gradle.kts`): añadir
   ```kotlin
   android {
       androidResources {

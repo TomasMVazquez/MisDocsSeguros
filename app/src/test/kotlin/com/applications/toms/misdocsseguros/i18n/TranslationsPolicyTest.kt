@@ -2,6 +2,7 @@ package com.applications.toms.misdocsseguros.i18n
 
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -25,16 +26,37 @@ class TranslationsPolicyTest {
         assertTrue("No res folders found: wrong working directory?", resDirs.isNotEmpty())
 
         val problems = resDirs.flatMap { res ->
-            val english = readTexts(File(res, "values"))
-            val spanish = readTexts(File(res, "values-es"))
-            val translatable = english.filterValues { it }.keys
-            val notTranslatable = english.filterValues { !it }.keys
-            val module = res.relativeTo(root).invariantPath()
-            (translatable - spanish.keys).map { "$module: '$it' missing in values-es" } +
-                (spanish.keys - english.keys).map { "$module: '$it' only in values-es (missing in English values)" } +
-                (spanish.keys intersect notTranslatable).map { "$module: '$it' is translatable=\"false\" but is in values-es" }
+            translationProblems(
+                module = res.relativeTo(root).invariantPath(),
+                english = readTexts(File(res, "values")),
+                spanish = readTexts(File(res, "values-es")),
+            )
         }
         assertTrue("Fix the translations:\n${problems.joinToString("\n")}", problems.isEmpty())
+    }
+
+    @Test
+    fun `comparison reports missing, orphan and wrongly translated keys`() {
+        val english = mapOf("ok" to true, "missing" to true, "brand" to false)
+        val spanish = mapOf("ok" to true, "orphan" to true, "brand" to true)
+        assertEquals(
+            listOf(
+                "m: 'missing' missing in values-es",
+                "m: 'orphan' only in values-es (missing in English values)",
+                "m: 'brand' is translatable=\"false\" but is in values-es",
+            ),
+            translationProblems("m", english, spanish),
+        )
+        assertEquals(emptyList<String>(), translationProblems("m", mapOf("ok" to true, "brand" to false), mapOf("ok" to true)))
+    }
+
+    /** Problems between the English (default) and Spanish texts of one module; names map to `translatable`. */
+    private fun translationProblems(module: String, english: Map<String, Boolean>, spanish: Map<String, Boolean>): List<String> {
+        val translatable = english.filterValues { it }.keys
+        val notTranslatable = english.filterValues { !it }.keys
+        return (translatable - spanish.keys).map { "$module: '$it' missing in values-es" } +
+            (spanish.keys - english.keys).map { "$module: '$it' only in values-es (missing in English values)" } +
+            (spanish.keys intersect notTranslatable).map { "$module: '$it' is translatable=\"false\" but is in values-es" }
     }
 
     /** Name → translatable, for `<string>`, `<plurals>` and `<string-array>` in the folder's XML files. */
