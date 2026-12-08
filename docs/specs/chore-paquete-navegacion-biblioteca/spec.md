@@ -1,6 +1,6 @@
 # Feature Spec: Tarea · Navegación de la biblioteca en el paquete `navigation`
 
-- **Status**: `APPROVED` (Toms, 2026-12-08) · implementada, pendiente de la compilación local
+- **Status**: `APPROVED` (Toms, 2026-12-08) · implementada y verificada (PR #18; revisión y QA en `review.md`)
 - **Slug**: `chore-paquete-navegacion-biblioteca`
 - **Origen**: retrospectiva del sprint 3, acción 3 (Toms, 2026-12-08) · Trello vx4FTRJS · 1 punto
 - **Target Modules**: `:feature:library:presentation`, `:app` (solo imports)
@@ -14,9 +14,9 @@
 `LibraryKey` y `libraryEntries()` están en la raíz de `feature.library.presentation`. El framework (`docs/templates/module-rules/presentation.AGENTS.md`, `.agents/skills/android-navigation/SKILL.md`) pide que las claves de Navigation 3 y las extensiones `EntryProviderScope` vivan en el subpaquete `navigation`.
 
 ### Criterios de «hecho» (de la tarjeta)
-- [ ] `LibraryKey.kt` y `LibraryEntries.kt` están en `com.applications.toms.misdocsseguros.feature.library.presentation.navigation`.
-- [ ] `AppNavigationHost` de `:app` los importa desde ahí; la app compila y arranca en la biblioteca vacía.
-- [ ] `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` en verde en la máquina de Toms.
+- [x] `LibraryKey.kt` y `LibraryEntries.kt` están en `com.applications.toms.misdocsseguros.feature.library.presentation.navigation`.
+- [x] `AppNavigationHost` de `:app` los importa desde ahí; la app compila y arranca en la biblioteca vacía.
+- [x] `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` en verde en la máquina de Toms.
 
 ## 2. Cambios
 

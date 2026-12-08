@@ -3,6 +3,6 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.naviga
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-/** Home screen of the app: the document library (HU-2; documents arrive with INI-3). */
+/** Start destination of the back stack. */
 @Serializable
 data object LibraryKey : NavKey
