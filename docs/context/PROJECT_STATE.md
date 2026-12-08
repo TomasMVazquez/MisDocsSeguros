@@ -16,14 +16,14 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
-- **Active sprint**: Sprint 4 (`docs/sprints/sprint-04.md`), 2026-12-08 → 2026-12-14, branch `sprint/04` (from develop 57b9402). Scope (6 points): General Framework IA review (2) → library `navigation` package (1) → HU-7 (2) → HU-4 (1). Sprint 3 CLOSED on 2026-12-08 (PR #16). Rule: no work between sprints. Branching: stories branch off and PR into `sprint/04`; one `sprint/04 → develop` PR at sprint close.
+- **Active sprint**: none. Sprint 4 CLOSED on 2026-12-08 (PR #21, `develop` 0ae8988): framework v1.2.1, library `navigation` package, HU-7, HU-4 (6 points). Rule: no work between sprints, so sprint 5 starts with its planning. Branching: stories branch off and PR into `sprint/NN`; one `sprint/NN → develop` PR at sprint close. Independent stories may run in parallel (one thread and branch each; see `ORCHESTRATOR.md`).
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · sprint 4 en curso (confirmado por Toms el 2026-12-08). Framework v1.2.1 adoptado (PR #17). Framework y paquete `navigation` hechos (PR #17, #18). HU-7 hecha (PR #19). HU-4: PR #20 con compilación en verde, revisión sin bloqueantes y QA 2/3 (TC-2 hasta INI-6); falta la fusión. Después, QA del sprint (momento b).
-  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08); revisión del framework v1.2.1 fusionada en `sprint/04` (PR #17, 2026-12-08); paquete `navigation` de la biblioteca fusionado (PR #18, 2026-12-08); HU-7 fusionada con QA (a) 4/4 (PR #19, 2026-12-08).
+  - Fase actual: Fase 3 · sprint 4 cerrado el 2026-12-08. Toca la planning del sprint 5 (Scrum Master), marcando qué historias pueden ir en paralelo.
+  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08); revisión del framework v1.2.1 fusionada en `sprint/04` (PR #17, 2026-12-08); paquete `navigation` de la biblioteca fusionado (PR #18, 2026-12-08); HU-7 fusionada con QA (a) 4/4 (PR #19, 2026-12-08); HU-4 fusionada con QA (a) 2/3, TC-2 pendiente hasta INI-6 (PR #20, 2026-12-08); QA del sprint 4 aprobado (CI del PR #21 en verde, primera con `koverVerify`) y retrospectiva hecha (2026-12-08); PR #21 fusionado y sprint 4 cerrado (2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: aprobación de Toms para fusionar el PR #20 en `sprint/04`. Toms decidió (2026-12-08) dar HU-4 por hecha en el sprint 4 con TC-2 (Android vitals) pendiente hasta INI-6.
+  - Pendiente: planning del sprint 5. HU-4 TC-2 (Android vitals) se comprueba tras la primera subida a prueba interna (INI-6).
 
 ---
 
@@ -47,13 +47,14 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| HU-4-estabilidad | `docs/specs/HU-4-estabilidad/spec.md` | — | PR #20 | Local build green, review without blockers, QA 2/3 (TC-2 open until INI-6); waiting for merge |
+| — | — | — | — | No feature in flight (sprint 4 closed) |
 
 ---
 
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-4-estabilidad** (2026-12-08): `docs/specs/HU-4-estabilidad/` — `ThirdPartySdkPolicyTest` (no crash/analytics/ads SDKs), README «Estabilidad» explains Android vitals (PR #20, via `sprint/04`).
 - **HU-7-accesibilidad** (2026-12-08): `docs/specs/HU-7-accesibilidad/` — `AccessibilityPolicyTest`, empty state as one TalkBack stop, `accessibilityClick` with 48 dp minimum (PR #19, via `sprint/04`).
 - **HU-2-pantalla-inicio** (2026-12-08): `docs/specs/HU-2-pantalla-inicio/` — home screen = empty library (`:feature:library:presentation`, `EmptyState` in `:core:ui`), no chips/buttons until they have a function (PR #15, via `sprint/03`).
 - **HU-6-idiomas** (2026-12-08): `docs/specs/HU-6-idiomas/` — English default + Spanish, APK limited to en/es (`localeFilters`), `TranslationsPolicyTest` and `HardcodedTextPolicyTest` (PR #14, via `sprint/03`).

@@ -1,6 +1,6 @@
 # Sprint 04 · 2026-12-08 → 2026-12-14
 
-- Estado: EN CURSO desde el 2026-12-08. Empieza el mismo día en que se cerró el sprint 3 (regla «no hay trabajo entre sprints», ver `sprint-02.md`); el plan lo situaba del 15 al 21 dic.
+- Estado: CERRADO el 2026-12-08 (PR #21 fusionado en `develop`, 0ae8988). Empezó el mismo día en que se cerró el sprint 3 (regla «no hay trabajo entre sprints», ver `sprint-02.md`); el plan lo situaba del 15 al 21 dic.
 - Objetivo del sprint: el proyecto está al día con el General Framework IA, la biblioteca sigue la estructura de paquetes acordada, la app es usable con letra grande y TalkBack, y el README explica cómo medir la estabilidad sin SDK de terceros.
 - Capacidad: 4 h por semana + horas extra de Toms · Compromiso: 6 puntos (Toms, 2026-12-08: «agrega al sprint la revisión. Haré horas extras»)
 - Velocidad de referencia: sprint 1 = 3, sprint 2 = 8, sprint 3 = 4 puntos (los sprints 2 y 3 se terminaron el día de inicio). Semanas de fiestas: si la capacidad baja, HU-4 pasa al sprint 5.
@@ -42,6 +42,8 @@ Las cuatro tarjetas encabezan «Listo (DOR)» en el orden de trabajo, con el com
 2026-12-08: compilación local en verde; PR #20 revisado sin bloqueantes (mejoras aplicadas: más SDK vigilados, `build-logic` incluido, README más preciso). A la espera de la fusión.
 2026-12-08: HU-4 fusionada (PR #20, 2b6d966). Alcance del sprint completo; PR `sprint/04 → develop` (#21) abierto para la CI del QA del sprint.
 
+2026-12-08: QA del sprint aprobado (CI en verde en el PR #21) y retro hecha con Toms. PR #21 fusionado en `develop` (0ae8988) con la aprobación de Toms. Sprint cerrado.
+
 ## Cierre
 
 - Review (2026-12-08): hechas según el DOD la revisión del framework (PR #17), el paquete `navigation` (PR #18), HU-7 (PR #19) y HU-4 (PR #20), todas con revisión sin bloqueantes, QA registrado y compilación local en verde de Toms. HU-4 cuenta como hecha con TC-2 (Android vitals) pendiente hasta INI-6, por decisión de Toms. No terminado: nada.
@@ -76,6 +78,6 @@ Defectos: ninguno (sin DEF-n). Pendiente conocido: HU-4 TC-2 (Android vitals) ha
 - [x] Review hecha con lo terminado según el DOD (2026-12-08)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-7.md` y `HU-4.md` (y el de las tareas en sus `review.md`)
 - [x] QA del sprint sobre sprint/04 (regresión ligera con CI en verde)
-- [ ] PR sprint/04 → develop aprobado y fusionado
+- [x] PR sprint/04 → develop aprobado y fusionado
 - [x] Retrospectiva registrada
-- [ ] Trello y PROJECT_STATE.md al día
+- [x] Trello y PROJECT_STATE.md al día
