@@ -17,7 +17,8 @@ data class DocumentCardUi(
     val name: String,
     val categoryLabel: UiText,
     val createdAt: Instant,
-    val filePath: String,
+    /** Absolute path resolved by :data; null shows the generic document icon. */
+    val thumbnailPath: String?,
 )
 
 sealed interface LibraryUiAction {
@@ -27,9 +28,11 @@ sealed interface LibraryUiAction {
 
     /** Result of the system photo picker; null when the user closed it without choosing. */
     data class OnPhotoPicked(val uri: String?) : LibraryUiAction
+    data class OnDocumentClick(val id: String) : LibraryUiAction
 }
 
 sealed interface LibraryUiEffect {
     data object LaunchPhotoPicker : LibraryUiEffect
     data class NavigateToDocumentDetails(val sourceUri: String) : LibraryUiEffect
+    data class NavigateToDocumentViewer(val documentId: String) : LibraryUiEffect
 }

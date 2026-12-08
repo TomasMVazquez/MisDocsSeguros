@@ -4,11 +4,13 @@ import app.cash.turbine.test
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -27,6 +29,7 @@ class LibraryViewModelTest {
     private fun viewModel() = LibraryViewModel(
         ObserveDocumentsUseCase(documents),
         ObserveCategoriesUseCase(FakeCategoryRepository()),
+        ResolveDocumentPathUseCase(FakeDocumentFileLocator()),
     )
 
     @Test
@@ -81,7 +84,36 @@ class LibraryViewModelTest {
             assertEquals(UiText.StringResource(R.string.category_identity), cards[0].categoryLabel)
             assertEquals(UiText.StringResource(R.string.category_work), cards[1].categoryLabel)
             assertEquals(Instant.fromEpochMilliseconds(2_000), cards[0].createdAt)
-            assertEquals("documents/b.jpg", cards[0].filePath)
+        }
+    }
+
+    @Test
+    fun `given saved documents, when they load, then each card gets the readable path resolved by data`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            skipItems(1)
+
+            // When
+            documents.documents.emit(listOf(document("b", "DNI", categoryId = 1, createdAtMillis = 2_000)))
+
+            // Then
+            assertEquals("/data/files/documents/b.jpg", awaitItem().documents.single().thumbnailPath)
+        }
+    }
+
+    @Test
+    fun `given a document card, when tapping it, then the viewer opens with its id`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("b"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentViewer("b"), awaitItem())
         }
     }
 

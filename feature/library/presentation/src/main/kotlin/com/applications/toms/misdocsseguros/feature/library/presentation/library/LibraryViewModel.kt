@@ -8,6 +8,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class LibraryViewModel(
     observeDocuments: ObserveDocumentsUseCase,
     observeCategories: ObserveCategoriesUseCase,
+    private val resolveDocumentPath: ResolveDocumentPathUseCase,
 ) : ViewModel() {
 
     private val screenState = MutableStateFlow(LibraryUiState())
@@ -54,6 +56,7 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
             is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it)) }
+            is LibraryUiAction.OnDocumentClick -> TODO("TDD RED")
         }
     }
 
@@ -73,6 +76,6 @@ private fun Document.toCardUi(categoriesById: Map<CategoryId, Category>): Docume
             name = name,
             categoryLabel = category.label(),
             createdAt = createdAt,
-            filePath = filePath,
+            thumbnailPath = null,
         )
     }
