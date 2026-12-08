@@ -35,3 +35,7 @@ Se conservan sin tocar las reglas propias del proyecto: regla de proceso de `ORC
 ## Después de la aprobación
 
 Rama `chore-actualizar-framework-android` desde `sprint/04`: copiar las skills y plantillas aprobadas, adaptar `AGENTS.md` y `docs/dod.md`, y añadir Kover si se aprueba. Luego compilación local tuya (`./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`), PR contra `sprint/04` y revisión.
+
+## Ajuste tras la primera compilación (2026-12-08)
+
+`koverVerify` dio 61,96 % de cobertura global (mínimo 70 %). Se añaden pruebas para `DefaultAppDispatchers` y `LogErrorReporter`, y se excluyen del informe global `MainActivity`, `MisDocsSegurosApp` y `DataStoreFactory`: son puntos de entrada de Android y fábricas de plataforma que solo se pueden ejecutar con pruebas instrumentadas, igual que el framework ya excluye DI, navegación y sistema de diseño.

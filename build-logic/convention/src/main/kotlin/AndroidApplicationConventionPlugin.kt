@@ -57,6 +57,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                             "*.di.*",
                             "*.navigation.*",
                             "*.designsystem.*",
+                            // Android entry points and platform factories: only instrumented tests can run them.
+                            "*.MainActivity",
+                            "*.MisDocsSegurosApp",
+                            "*.DataStoreFactory",
                         )
                     }
                 }
