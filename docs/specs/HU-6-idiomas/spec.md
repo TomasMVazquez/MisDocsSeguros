@@ -4,7 +4,7 @@
 - **Slug**: `HU-6-idiomas`
 - **Historia**: HU-6 (épica EP-3, iniciativa INI-1) — `docs/historias/INI-1.md`
 - **Target Modules**: `:app` (build y pruebas de política), `:core:ui` (recursos existentes, sin cambios de código)
-- **Rama**: `claude/project-thread-7l2rzf` (sale de `sprint/03`, PR hacia `sprint/03`)
+- **Rama**: `HU-6-espanol-e-ingles` (sale de `sprint/03`, PR hacia `sprint/03`)
 - **Last Updated**: `2026-12-08`
 
 ---
