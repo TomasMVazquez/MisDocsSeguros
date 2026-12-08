@@ -80,5 +80,17 @@ class ThirdPartySdkPolicyTest {
         assertEquals(emptyList<Int>(), flagged)
     }
 
-    private fun forbiddenSdkLines(lines: List<String>): List<Int> = TODO("TDD RED")
+    private val forbiddenCoordinates = listOf(
+        // Crash reporting and monitoring
+        "com.google.firebase", "com.google.gms.google-services", "io.sentry", "com.bugsnag",
+        "com.instabug", "com.microsoft.appcenter", "com.datadoghq", "com.newrelic", "io.embrace",
+        // Analytics and attribution
+        "play-services-analytics", "play-services-measurement", "com.appsflyer", "com.adjust",
+        "io.branch", "com.mixpanel", "com.amplitude", "com.segment", "com.facebook.android",
+        // Advertising
+        "play-services-ads", "com.unity3d.ads", "com.applovin", "com.ironsource",
+    )
+
+    private fun forbiddenSdkLines(lines: List<String>): List<Int> =
+        lines.indices.filter { index -> forbiddenCoordinates.any { it in lines[index] } }
 }
