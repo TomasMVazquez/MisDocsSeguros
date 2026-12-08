@@ -1,0 +1,40 @@
+package com.applications.toms.misdocsseguros.feature.library.domain.fake
+
+import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+class FakeDocumentRepository : DocumentRepository {
+    val documents = MutableStateFlow<List<Document>>(emptyList())
+    var importError: DataError.Local? = null
+    val importCalls = mutableListOf<Triple<ImportSource, String, CategoryId>>()
+
+    override fun observeDocuments(): Flow<List<Document>> = documents
+
+    override suspend fun importDocument(
+        source: ImportSource,
+        name: String,
+        categoryId: CategoryId,
+    ): Result<Document, DataError.Local> {
+        importCalls += Triple(source, name, categoryId)
+        importError?.let { return Result.Failure(it) }
+        val document = Document(
+            id = DocumentId("doc-${importCalls.size}"),
+            name = name,
+            categoryId = categoryId,
+            type = DocumentType.IMAGE,
+            filePath = "documents/doc-${importCalls.size}.jpg",
+            createdAt = Instant.fromEpochMilliseconds(0),
+        )
+        documents.value = listOf(document) + documents.value
+        return Result.Success(document)
+    }
+}
