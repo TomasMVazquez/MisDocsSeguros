@@ -7,10 +7,12 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.applications.toms.misdocsseguros.feature.library.presentation.LibraryKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.libraryEntries
 
 @Composable
 fun AppNavigationHost(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(StartKey)
+    val backStack = rememberNavBackStack(LibraryKey)
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -20,7 +22,7 @@ fun AppNavigationHost(modifier: Modifier = Modifier) {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
-            entry<StartKey> { StartScreen() }
+            libraryEntries()
         },
     )
 }

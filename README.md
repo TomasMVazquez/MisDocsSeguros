@@ -51,25 +51,30 @@ El proyecto fija el JDK con el que corre el daemon de Gradle (*Daemon JVM criter
 - **Cambiar de versión**: no edites el archivo a mano. Ejecuta `./gradlew updateDaemonJvm --jvm-version=<N>`, comprueba el build y versiona el archivo generado.
 - **Comprobar**: `./gradlew --status` debe mostrar un solo daemon activo tras sincronizar el IDE y compilar desde la terminal.
 
+### Idiomas
+
+La app está en inglés (`values/strings.xml`, idioma por defecto) y español (`values-es/strings.xml`) y sigue el idioma del móvil; con cualquier otro idioma se muestra en inglés. Cada texto nuevo se añade a la vez en los dos archivos de su módulo y llega a la pantalla con `stringResource` o `UiText`, nunca escrito en Kotlin. `TranslationsPolicyTest` y `HardcodedTextPolicyTest` (en `:app`, dentro de `testDebugUnitTest`) fallan si falta una traducción o hay un texto escrito a mano. El APK solo incluye recursos en inglés y español (`localeFilters` en `app/build.gradle.kts`).
+
 ## Estructura
 
-Módulos que ya existen (HU-1):
+Módulos que ya existen:
 
 ```
 build-logic/         Plugins de convención de Gradle
-app/                 Raíz de composición (Koin), navegación (Navigation 3) y pantalla de inicio provisional
+app/                 Raíz de composición (Koin) y navegación (Navigation 3)
 core/domain          Result, errores y dispatchers comunes (Kotlin puro)
 core/data            Llamadas locales seguras, DataStore y almacenamiento de archivos
-core/ui              Tema base, UiText y utilidades de accesibilidad
+core/ui              Sistema de diseño (tema, estado vacío), UiText, textos comunes y accesibilidad
+core/security        Keystore, cifrado y desbloqueo biométrico (creado en HU-8; implementación en INI-2)
+feature/library/presentation  Pantalla de inicio: biblioteca vacía (HU-2); domain y data llegan en INI-3
 docs/                Documentación del producto y del proceso
 ```
 
 Módulos planificados:
 
 ```
-core/security        Keystore, cifrado y desbloqueo biométrico (módulo creado en HU-8; implementación en INI-2)
 feature/lock         Bienvenida y bloqueo
-feature/library      Biblioteca, categorías, importar y visor
+feature/library      Biblioteca (domain, data), categorías, importar y visor
 feature/scanner      Escaneo a PDF
 feature/share        Compartir con marca de agua
 ```

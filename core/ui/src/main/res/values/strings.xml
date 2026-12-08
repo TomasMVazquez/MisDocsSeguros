@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand name: not translated (HU-6). Used by the :app manifest and the library top bar. -->
+    <string name="app_name" translatable="false">MisDocsSeguros</string>
     <string name="error_disk_full">There is not enough storage space on your phone.</string>
     <string name="error_corrupted">The saved data could not be read.</string>
     <string name="error_not_found">The document could not be found.</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_empty_title">You don\'t have any documents yet</string>
+    <string name="library_empty_message">Scan or import your ID card, passport or any other document. Everything is stored only on this phone.</string>
+</resources>
