@@ -7,6 +7,7 @@ import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatche
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
+import com.applications.toms.misdocsseguros.feature.library.data.mapper.documentTypeForMimeType
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.extensionForMimeType
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toDomain
 import com.applications.toms.misdocsseguros.feature.library.data.mapper.toEntity
@@ -41,8 +42,19 @@ class RoomDocumentRepository(
     override fun observeDocuments(): Flow<List<Document>> =
         documentDao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
-    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> =
-        TODO("TDD RED")
+    override suspend fun inspectSource(source: ImportSource): Result<SourceInfo, InspectSourceError> {
+        val inspected = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val type = documentTypeForMimeType(sourceReader.mimeType(source.uri))
+                val readable = type != DocumentType.PDF || pdfInspector.isReadable(source.uri)
+                Triple(type, sourceReader.displayName(source.uri), readable)
+            }
+        }
+        if (inspected is Result.Failure) return Result.Failure(InspectSourceError.Storage(inspected.error))
+        val (type, displayName, readable) = (inspected as Result.Success).data
+        if (!readable) return Result.Failure(InspectSourceError.UnreadablePdf)
+        return Result.Success(SourceInfo(type, displayName))
+    }
 
     override suspend fun importDocument(
         source: ImportSource,
@@ -76,7 +88,7 @@ class RoomDocumentRepository(
                 id = DocumentId(id),
                 name = name,
                 categoryId = categoryId,
-                type = DocumentType.IMAGE,
+                type = documentTypeForMimeType(mimeType),
                 filePath = filePath,
                 createdAt = clock.now(),
             )

@@ -7,6 +7,8 @@ import com.applications.toms.misdocsseguros.feature.library.data.repository.Room
 import com.applications.toms.misdocsseguros.feature.library.data.repository.UuidDocumentIdGenerator
 import com.applications.toms.misdocsseguros.feature.library.data.source.ContentResolverSourceReader
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
+import com.applications.toms.misdocsseguros.feature.library.data.source.PdfInspector
+import com.applications.toms.misdocsseguros.feature.library.data.source.PdfRendererInspector
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import kotlin.time.Clock
@@ -21,6 +23,7 @@ val libraryDataModule = module {
     single { get<LibraryDatabase>().documentDao() }
     single { get<LibraryDatabase>().categoryDao() }
     single<DocumentSourceReader> { ContentResolverSourceReader(androidContext().contentResolver) }
+    single<PdfInspector> { PdfRendererInspector(androidContext().contentResolver) }
     single<Clock> { Clock.System }
     singleOf(::UuidDocumentIdGenerator) { bind<DocumentIdGenerator>() }
     singleOf(::RoomDocumentRepository) { bind<DocumentRepository>() }
