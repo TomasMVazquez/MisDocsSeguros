@@ -7,5 +7,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 
 class OpenDocumentUseCase(private val repository: DocumentRepository) {
-    suspend operator fun invoke(id: DocumentId): Result<DocumentFile, DataError.Local> = TODO("TDD RED")
+    suspend operator fun invoke(id: DocumentId): Result<DocumentFile, DataError.Local> =
+        repository.openDocument(id)
 }
