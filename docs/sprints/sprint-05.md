@@ -1,6 +1,6 @@
 # Sprint 05 · 2026-12-08 → 2026-12-14
 
-- Estado: EN CURSO desde el 2026-12-08 (planning confirmada por Toms: «ok a todo»). Empieza el mismo día en que se cerró el sprint 4 (regla «no hay trabajo entre sprints»).
+- Estado: CERRADO el 2026-12-08 (PR #25 fusionado en `develop`, e9178a1). Planning confirmada por Toms: «ok a todo». Empieza el mismo día en que se cerró el sprint 4 (regla «no hay trabajo entre sprints»).
 - Objetivo del sprint: el usuario puede guardar en la app una foto de la galería o un PDF o imagen de Archivos con nombre y categoría, verlo en la biblioteca y abrir las imágenes a pantalla completa con zoom.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 9 puntos (HU-10 5, HU-11 2, HU-18 2)
 - Velocidad de referencia: sprints 1 a 4 = 3, 8, 4 y 6 puntos (media 5,25). El compromiso está por encima de la media; si la semana se queda corta, HU-11 pasa al sprint 6.
@@ -68,6 +68,6 @@ Defectos: ninguno (sin DEF-n). Pendientes conocidos: HU-10 TC-7, HU-18 TC-4 y TC
 - [x] Review hecha con lo terminado según el DOD (2026-12-08)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-10.md`, `HU-11.md` y `HU-18.md`
 - [x] QA del sprint sobre sprint/05 (regresión ligera con CI en verde)
-- [ ] PR sprint/05 → develop aprobado y fusionado
+- [x] PR sprint/05 → develop aprobado y fusionado (PR #25, Toms: «te doy el ok»)
 - [x] Retrospectiva registrada
-- [ ] Trello y PROJECT_STATE.md al día
+- [x] Trello y PROJECT_STATE.md al día
