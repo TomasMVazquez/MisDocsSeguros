@@ -2,9 +2,7 @@
 
 App Android gratuita para guardar tus documentos personales (DNI, pasaporte, carnet de conducir, nóminas, contratos) en un solo lugar, ordenados por categorías, protegidos con huella y cifrados en el propio móvil, y compartirlos de forma segura con una marca de agua opcional.
 
-> **Estado (diciembre 2026):** sprint 1 cerrado; sprint 2 con el alcance completo. La base técnica (HU-1) está hecha y fusionada en `develop`: proyecto creado con el General Framework IA, módulos `core` y la app compilando, con QA 6/6. Todavía no hay funcionalidades para el usuario: la app muestra una pantalla de inicio provisional.
->
-> **Sprint 2 (7–13 dic), alcance completo:** HU-3 Integración continua, HU-8 Ajustes de arquitectura, HU-9 JDK del daemon de Gradle y HU-5 Tema claro y oscuro ([sprint](docs/sprints/sprint-02.md)). Siguiente: planning del sprint 3 (HU-6, HU-2). El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
+> **Estado (diciembre 2026):** sprint 4 en curso ([sprint](docs/sprints/sprint-04.md)). Hechos: la base técnica con el General Framework IA v1.2.1, la CI, el tema claro y oscuro, inglés y español, la pantalla de inicio (biblioteca vacía) y la accesibilidad base; HU-4 (medir la estabilidad) en revisión. Todavía no se pueden guardar documentos: llegan con INI-3. El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
 
 ## Características del MVP
 
@@ -90,7 +88,13 @@ feature/share        Compartir con marca de agua
 
 ## Estabilidad
 
-Objetivo: al menos el 99,5 % de sesiones sin crashes. Se mide en Android vitals (Play Console → Calidad → Android vitals), sin SDK de analítica de terceros.
+**Objetivo (OBJ-1):** al menos el 99,5 % de sesiones sin crashes, es decir, como mucho un 0,5 % con un crash.
+
+**Dónde se mira:** Play Console → la app → *Supervisar y mejorar* → *Android vitals* → *Resumen*. El detalle de cada fallo está en *Fallos y ANR*. Los datos empiezan a llegar cuando la app se instala desde Google Play, desde la pista de prueba interna (INI-6). Llegan con unos días de retraso y solo cuando hay un mínimo de usuarios: con pocos testers el panel puede quedar vacío.
+
+**Qué mide Google:** la *tasa de crashes percibida por el usuario*, que es el porcentaje de usuarios activos diarios que sufrieron al menos un crash con la app en primer plano. Google considera mal comportamiento a partir del 1,09 % (8 % en un solo modelo de móvil). Android vitals cuenta usuarios y no sesiones, así que su tasa se usa como aproximación de OBJ-1: el objetivo es mantenerla por debajo del 0,5 %. Más información en la [documentación de Android vitals](https://developer.android.com/google/play/vitals/crash).
+
+**De dónde salen los datos:** de los usuarios que aceptan compartir datos de uso y diagnóstico con Google, y solo para instalaciones hechas desde Google Play. La app no envía nada: no tiene permiso de internet (ADR-0002) ni ningún SDK de analítica, de crash reporting o de publicidad. `ThirdPartySdkPolicyTest` (en `:app`, dentro de `testDebugUnitTest`) falla si alguien añade uno al catálogo de versiones o a un script de Gradle.
 
 ## Licencia
 
