@@ -60,7 +60,14 @@ Defectos: ninguno (sin DEF-n). Opcional no ejecutado: HU-6 con varios idiomas en
 
 ## Retrospectiva
 
-- Bien: — · Mejorar: — · Acciones: —
+2026-12-08 con Toms.
+
+- Bien: la gestión de ramas y los nombres nuevos (`HU-n-<resumen>`); el orquestador habla con Toms y es quien gestiona los subagentes.
+- Mejorar: (1) los nombres de las pruebas no siguen GIVEN-WHEN-THEN; (2) demasiados comentarios en el código: deben explicar el porqué cuando el código no es autoexplicativo (ejemplo: el KDoc de `EmptyState.kt`, innecesario con la preview); (3) `LibraryScreen` no sigue del todo la estructura de paquetes acordada.
+- Acciones:
+  1. GIVEN-WHEN-THEN y «comentarios solo para el porqué» como reglas en `AGENTS.md` (sección 4), `docs/dod.md`, `docs/prompts/desarrollador.md` y `reviewer.md` (hecho en el cierre). Las pruebas existentes se renombran cuando se toquen.
+  2. Quitados los comentarios innecesarios de `EmptyState.kt` (hecho en el cierre).
+  3. Estructura de `:feature:library:presentation`: `LibraryKey` y `libraryEntries()` deben ir en el subpaquete `navigation` (como indica el framework); el par `LibraryRoute`/`LibraryViewModel` + `LibraryScreen(state, onAction)` llega con la primera historia de INI-3, cuando la pantalla tenga datos. Se planifica en la planning del sprint 4.
 
 ## Checklist de cierre
 
@@ -68,5 +75,5 @@ Defectos: ninguno (sin DEF-n). Opcional no ejecutado: HU-6 con varios idiomas en
 - [x] QA de cada historia registrado: `docs/pruebas/HU-6.md` y `HU-2.md`
 - [x] QA del sprint sobre sprint/03 (regresión ligera con CI en verde): aprobado el 2026-12-08
 - [ ] PR sprint/03 → develop aprobado y fusionado
-- [ ] Retrospectiva registrada
-- [ ] Trello y PROJECT_STATE.md al día
+- [x] Retrospectiva registrada (2026-12-08)
+- [x] Trello y PROJECT_STATE.md al día (2026-12-08)

@@ -18,11 +18,11 @@
 - **Active sprint**: Sprint 3 (`docs/sprints/sprint-03.md`), 2026-12-08 → 2026-12-14, branch `sprint/03` (from develop 4e79662). Scope: HU-6 → HU-2 (4 points). Sprint 2 CLOSED on 2026-12-07. Rule: no work between sprints. Branching: stories branch off and PR into `sprint/03`; one `sprint/03 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · Desarrollo, sprint 3 con todas sus historias hechas (HU-6, HU-2); toca el QA del sprint (momento b) sobre `sprint/03` con la CI del PR #16, y después review, retro y cierre (Scrum Master).
-  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a) (2026-12-08).
+  - Fase actual: Fase 3 · sprint 3 con historias hechas, QA del sprint aprobado y retro hecha; falta fusionar el PR #16 `sprint/03 → develop` (aprobación de Toms) para cerrarlo. Después: planning del sprint 4 (HU-7, HU-4 y el ajuste de paquetes de la retro).
+  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: CI en verde en el PR #16 (`sprint/03 → develop`), QA del sprint, retrospectiva y aprobación de Toms para fusionar en develop.
+  - Pendiente: aprobación de Toms para fusionar el PR #16 (CI en verde, QA del sprint aprobado el 2026-12-08); al fusionar, sprint 3 CERRADO.
 
 ---
 
@@ -78,6 +78,8 @@
 - **JDK toolchain repositories**: fixed in HU-3 with `foojay-resolver-convention` 1.0.0 in both `settings.gradle.kts` files (CI green on PR #5).
 - **Window theme / design system**: fixed in HU-5 (`Theme.MisDocsSeguros` in `values`/`values-night`, approved palette and shapes). Component shapes (FAB 16 dp = `shapes.medium`, bottom sheet 24 dp = `shapes.large`) are applied with their stories.
 - **Provisional start screen**: replaced by the library screen in HU-2 (`StartKey`/`StartScreen` removed).
+- **Library package layout** (retro sprint 3): move `LibraryKey` and `libraryEntries()` to `feature.library.presentation.navigation`; `LibraryRoute`/`LibraryViewModel` + stateless `LibraryScreen(state, onAction)` arrive with the first INI-3 story.
+- **Test names** (retro sprint 3): new rule GIVEN-WHEN-THEN; existing tests are renamed when touched.
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - `FileStorage.delete` is idempotent (success when the file does not exist); revisit in INI-3.

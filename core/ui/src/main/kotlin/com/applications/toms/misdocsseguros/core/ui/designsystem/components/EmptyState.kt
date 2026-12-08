@@ -27,13 +27,8 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 
-/** Size of the empty-state illustration in the approved design (88 dp circle). */
 private val IllustrationSize = 88.dp
 
-/**
- * Empty state of the design system: a decorative sage-green illustration, a heading and a short
- * message, centred. The texts wrap freely (no forced single line) for large font scales.
- */
 @Composable
 fun EmptyState(
     title: String,

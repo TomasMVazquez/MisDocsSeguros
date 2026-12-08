@@ -5,7 +5,8 @@ Una historia solo pasa a «Hecho» si cumple todo lo siguiente.
 ## DOD general
 
 - [ ] Código revisado en el pull request por el Reviewer, sin bloqueantes
-- [ ] Pruebas unitarias escritas y pasando
+- [ ] Pruebas unitarias escritas y pasando, con nombres GIVEN-WHEN-THEN
+- [ ] Comentarios solo donde explican el porqué de código no autoexplicativo
 - [ ] Integración continua en verde en el PR `sprint/NN → develop` (en los PR de historia la sustituye la compilación local)
 - [ ] Criterios de aceptación verificados
 - [ ] Casos de QA registrados en `docs/pruebas/HU-n.md`, con un caso por criterio de aceptación y el resultado (QA momento a, antes de fusionar en `sprint/NN`)

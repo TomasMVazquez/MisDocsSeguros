@@ -85,6 +85,8 @@ Agents collaborate exclusively via versioned files (`spec.md`, `tasks.md`, `PROJ
   - Default to `val` and immutable state. Never use `GlobalScope`.
   - Inject `AppDispatchers` (`io`, `default`, `main`); never hardcode `Dispatchers.IO` inside business or data classes.
   - Prefer deterministic **Fakes over Mocks** in unit tests.
+  - **Test names follow GIVEN-WHEN-THEN** (Toms, retro sprint 3, 2026-12-08): `` fun `GIVEN <context> WHEN <action> THEN <expected result>`() ``. New and modified tests use it; existing tests are renamed when touched.
+- **Comments explain the why, not the what** (Toms, retro sprint 3, 2026-12-08): only comment code whose reason is not self-explanatory (a decision, a constraint, a workaround). No KDoc that repeats the name, the signature or what a `@Preview` already shows.
 
 ---
 
