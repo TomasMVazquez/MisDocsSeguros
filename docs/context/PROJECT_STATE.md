@@ -15,14 +15,14 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
-- **Active sprint**: Sprint 3 (`docs/sprints/sprint-03.md`), 2026-12-08 → 2026-12-14, branch `sprint/03` (from develop 4e79662). Scope: HU-6 → HU-2 (4 points). Sprint 2 CLOSED on 2026-12-07. Rule: no work between sprints. Branching: stories branch off and PR into `sprint/03`; one `sprint/03 → develop` PR at sprint close.
+- **Active sprint**: Sprint 4 (`docs/sprints/sprint-04.md`), 2026-12-08 → 2026-12-14, branch `sprint/04` (from develop 57b9402). Scope (6 points): General Framework IA review (2) → library `navigation` package (1) → HU-7 (2) → HU-4 (1). Sprint 3 CLOSED on 2026-12-08 (PR #16). Rule: no work between sprints. Branching: stories branch off and PR into `sprint/04`; one `sprint/04 → develop` PR at sprint close.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
-  - Fase actual: Fase 3 · sprint 3 con historias hechas, QA del sprint aprobado y retro hecha; falta fusionar el PR #16 `sprint/03 → develop` (aprobación de Toms) para cerrarlo. Después: planning del sprint 4 (HU-7, HU-4 y el ajuste de paquetes de la retro).
-  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08).
+  - Fase actual: Fase 3 · sprint 4 en curso (confirmado por Toms el 2026-12-08). Toca la revisión del General Framework IA (lista de diferencias para Toms).
+  - Puertas aprobadas: go de la visión (2026-12-05); prioridades del roadmap (2026-12-05); identidad y sistema de diseño (2026-12-05); arquitectura, ADR y README, sprint 0 (2026-12-05); sprint 1 cerrado; sprint 2: HU-3, HU-8, HU-5 y HU-9 fusionadas y con QA por historia registrado; QA del sprint aprobado, retrospectiva hecha y sprint 2 cerrado (2026-12-07); sprint 3 confirmado por Toms (2026-12-08); HU-6 (PR #14) y HU-2 (PR #15) fusionadas en `sprint/03` con revisión y QA (a); QA del sprint 3 aprobado (CI del PR #16 en verde) y retrospectiva hecha (2026-12-08); PR #16 fusionado y sprint 3 cerrado (2026-12-08); sprint 4 confirmado por Toms con 6 puntos (2026-12-08).
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: aprobación de Toms para fusionar el PR #16 (CI en verde, QA del sprint aprobado el 2026-12-08); al fusionar, sprint 3 CERRADO.
+  - Pendiente: lista de diferencias del General Framework IA y aprobación de Toms de qué se adopta.
 
 ---
 
@@ -46,7 +46,7 @@
 
 | Feature Slug | Spec Path | Tasks Path | Current Slice | Owner / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| *(None)* | — | — | — | Sprint 3 scope done; sprint QA pending |
+| *(None)* | — | — | — | Sprint 4 started; framework review first |
 
 ---
 
