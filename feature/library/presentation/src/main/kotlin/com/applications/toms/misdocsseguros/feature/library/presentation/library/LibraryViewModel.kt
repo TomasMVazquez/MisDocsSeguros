@@ -39,7 +39,7 @@ class LibraryViewModel(
         val categoriesById = categories.associateBy { it.id }
         current.copy(
             isLoading = false,
-            documents = documents.mapNotNull { it.toCardUi(categoriesById) },
+            documents = documents.mapNotNull { it.toCardUi(categoriesById, resolveDocumentPath) },
         )
     }.stateIn(
         scope = viewModelScope,
@@ -56,7 +56,7 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
             is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it)) }
-            is LibraryUiAction.OnDocumentClick -> TODO("TDD RED")
+            is LibraryUiAction.OnDocumentClick -> send(LibraryUiEffect.NavigateToDocumentViewer(action.id))
         }
     }
 
@@ -69,13 +69,16 @@ class LibraryViewModel(
     }
 }
 
-private fun Document.toCardUi(categoriesById: Map<CategoryId, Category>): DocumentCardUi? =
+private fun Document.toCardUi(
+    categoriesById: Map<CategoryId, Category>,
+    resolveDocumentPath: ResolveDocumentPathUseCase,
+): DocumentCardUi? =
     categoriesById[categoryId]?.let { category ->
         DocumentCardUi(
             id = id.value,
             name = name,
             categoryLabel = category.label(),
             createdAt = createdAt,
-            thumbnailPath = null,
+            thumbnailPath = resolveDocumentPath(filePath),
         )
     }

@@ -16,11 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
+import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityClick
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
@@ -28,13 +28,16 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.model.f
 import java.io.File
 
 @Composable
-fun DocumentCard(document: DocumentCardUi, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+fun DocumentCard(document: DocumentCardUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(document.createdAt, locale) { formatDocumentDate(document.createdAt, locale) }
-    val file = remember(document.filePath) { File(context.filesDir, document.filePath) }
+    val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }
     Surface(
-        modifier = modifier.fillMaxWidth().accessibilityBlock(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .accessibilityClick(label = stringResource(R.string.document_card_open), onClick = onClick)
+            .accessibilityBlock(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
@@ -48,6 +51,7 @@ fun DocumentCard(document: DocumentCardUi, modifier: Modifier = Modifier) {
                 contentDescription = stringResource(R.string.document_card_thumbnail_description, document.name),
                 contentScale = ContentScale.Crop,
                 error = painterResource(R.drawable.ic_document),
+                fallback = painterResource(R.drawable.ic_document),
                 modifier = Modifier
                     .size(width = MaterialTheme.sizes.documentThumbnailWidth, height = MaterialTheme.sizes.documentThumbnailHeight)
                     .clip(MaterialTheme.shapes.small),

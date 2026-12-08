@@ -22,7 +22,34 @@ fun ZoomState.transformed(
     panX: Float,
     panY: Float,
     zoomChange: Float,
-): ZoomState = TODO("TDD RED")
+): ZoomState {
+    val newScale = (scale * zoomChange).coerceIn(MIN_SCALE, MAX_SCALE)
+    if (newScale == MIN_SCALE) return ZoomState()
+    // Keeps the content point under the centroid fixed while the scale changes.
+    val ratio = newScale / scale
+    return ZoomState(
+        scale = newScale,
+        offsetX = ((centroidX - viewport.width / 2) * (1 - ratio) + offsetX * ratio + panX)
+            .clampToEdge(newScale, viewport.width),
+        offsetY = ((centroidY - viewport.height / 2) * (1 - ratio) + offsetY * ratio + panY)
+            .clampToEdge(newScale, viewport.height),
+    )
+}
 
 /** Zooms in on the tapped point, or back to the fitted image when already zoomed. */
-fun ZoomState.doubleTapped(viewport: Viewport, tapX: Float, tapY: Float): ZoomState = TODO("TDD RED")
+fun ZoomState.doubleTapped(viewport: Viewport, tapX: Float, tapY: Float): ZoomState =
+    if (isZoomed) {
+        ZoomState()
+    } else {
+        ZoomState(
+            scale = DOUBLE_TAP_SCALE,
+            offsetX = ((viewport.width / 2 - tapX) * (DOUBLE_TAP_SCALE - 1)).clampToEdge(DOUBLE_TAP_SCALE, viewport.width),
+            offsetY = ((viewport.height / 2 - tapY) * (DOUBLE_TAP_SCALE - 1)).clampToEdge(DOUBLE_TAP_SCALE, viewport.height),
+        )
+    }
+
+/** The scaled image may move until its edge reaches the viewport edge, never beyond. */
+private fun Float.clampToEdge(scale: Float, length: Float): Float {
+    val max = (scale - 1) * length / 2
+    return coerceIn(-max, max)
+}

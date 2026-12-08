@@ -1,6 +1,9 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.viewer
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -8,9 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class DocumentViewerViewModel(
-    private val documentId: String,
+    documentId: String,
     private val openDocument: OpenDocumentUseCase,
 ) : ViewModel() {
 
@@ -20,7 +25,27 @@ class DocumentViewerViewModel(
     private val _effects = Channel<DocumentViewerUiEffect>(Channel.BUFFERED)
     val effects: Flow<DocumentViewerUiEffect> = _effects.receiveAsFlow()
 
+    init {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                when (val result = openDocument(DocumentId(documentId))) {
+                    is Result.Success -> state.copy(
+                        name = result.data.document.name,
+                        content = ViewerContent.Image(result.data.localPath),
+                    )
+                    is Result.Failure -> state.copy(content = ViewerContent.Error)
+                }
+            }
+        }
+    }
+
     fun onAction(action: DocumentViewerUiAction) {
-        TODO("TDD RED")
+        when (action) {
+            DocumentViewerUiAction.OnImageTap -> _uiState.update { it.copy(areBarsVisible = !it.areBarsVisible) }
+            // The error screen always shows its bar, so a hidden bar must not carry over.
+            DocumentViewerUiAction.OnImageLoadFailed ->
+                _uiState.update { it.copy(content = ViewerContent.Error, areBarsVisible = true) }
+            DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
+        }
     }
 }
