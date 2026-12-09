@@ -666,4 +666,26 @@ class LibraryViewModelTest {
             assertEquals(null, awaitItem().pendingDeletion)
         }
     }
+
+    @Test
+    fun `given the menu of a document, when choosing edit, then the menu closes and the edit screen opens for that document`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.effects.test {
+            viewModel.uiState.test {
+                skipItems(1)
+                documents.documents.emit(listOf(dni, payslip))
+                skipItems(1)
+                viewModel.onAction(LibraryUiAction.OnDocumentMenuClick("a"))
+                skipItems(1)
+
+                // When
+                viewModel.onAction(LibraryUiAction.OnEditDocumentClick("a"))
+
+                // Then
+                assertEquals(null, expectMostRecentItem().menuDocumentId)
+            }
+            assertEquals(LibraryUiEffect.NavigateToEditDocument("a"), awaitItem())
+        }
+    }
 }

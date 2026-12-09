@@ -19,6 +19,7 @@ sealed interface LibraryUiAction {
     /** ⋮ button or long press on a card. */
     data class OnDocumentMenuClick(val id: String) : LibraryUiAction
     data object OnDocumentMenuDismiss : LibraryUiAction
+    data class OnEditDocumentClick(val id: String) : LibraryUiAction
     data class OnDeleteDocumentClick(val id: String) : LibraryUiAction
     data object OnDeleteConfirm : LibraryUiAction
     data object OnDeleteCancel : LibraryUiAction

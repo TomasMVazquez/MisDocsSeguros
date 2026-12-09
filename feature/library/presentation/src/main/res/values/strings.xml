@@ -47,4 +47,5 @@
     <string name="delete_document_message">It will be removed from this phone and can\'t be undone.</string>
     <string name="action_cancel">Cancel</string>
     <string name="delete_document_error">The document couldn\'t be deleted</string>
+    <string name="edit_document_error">The change couldn't be saved</string>
 </resources>
