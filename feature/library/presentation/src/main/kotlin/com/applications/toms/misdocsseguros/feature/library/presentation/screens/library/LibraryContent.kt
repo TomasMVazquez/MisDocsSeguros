@@ -98,12 +98,9 @@ fun LibraryContent(
                 } else {
                     DocumentList(
                         documents = state.documents,
-                        onDocumentClick = { onAction(LibraryUiAction.OnDocumentClick(it)) },
                         menuDocumentId = state.menuDocumentId,
-                        onMoreClick = { onAction(LibraryUiAction.OnDocumentMenuClick(it)) },
-                        onMenuDismiss = { onAction(LibraryUiAction.OnDocumentMenuDismiss) },
-                        onDeleteClick = { onAction(LibraryUiAction.OnDeleteDocumentClick(it)) },
                         bottomPadding = innerPadding.calculateBottomPadding(),
+                        onAction = onAction,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -111,11 +108,7 @@ fun LibraryContent(
         }
     }
     if (state.isAddSheetVisible) {
-        AddDocumentSheet(
-            onImportFromGallery = { onAction(LibraryUiAction.OnImportFromGalleryClick) },
-            onImportFromFiles = { onAction(LibraryUiAction.OnImportFromFilesClick) },
-            onDismiss = { onAction(LibraryUiAction.OnAddSheetDismiss) },
-        )
+        AddDocumentSheet(onAction = onAction)
     }
     state.pendingDeletion?.let { pending ->
         DeleteDocumentDialog(

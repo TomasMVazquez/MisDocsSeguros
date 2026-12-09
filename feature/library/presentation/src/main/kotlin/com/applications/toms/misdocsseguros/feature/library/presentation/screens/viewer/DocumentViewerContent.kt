@@ -45,9 +45,7 @@ fun DocumentViewerContent(
                     name = state.name.orEmpty(),
                     renderer = pdfRenderer,
                     listState = pagesListState,
-                    onTap = onTap,
-                    onZoomChange = { isZoomed -> onAction(DocumentViewerUiAction.OnPageZoomChanged(isZoomed)) },
-                    onRenderFailed = onLoadFailed,
+                    onAction = onAction,
                 )
                 if (state.areBarsVisible) PageIndicator(currentPage = content.currentPage, pageCount = content.pageCount)
             }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -26,6 +25,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageRenderer
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.Viewport
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.ZoomState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiAction
 
 /** The zoom applies to the whole list, so any point of the screen can be zoomed and moved (review B3). */
 @Composable
@@ -33,18 +33,15 @@ internal fun PdfPages(
     name: String,
     renderer: PdfPageRenderer,
     listState: LazyListState,
-    onTap: () -> Unit,
-    onZoomChange: (isZoomed: Boolean) -> Unit,
-    onRenderFailed: () -> Unit,
+    onAction: (DocumentViewerUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Plain remember on purpose: after a rotation the pages are fitted again, as in HU-18.
     var zoom by remember { mutableStateOf(ZoomState()) }
     var viewport by remember { mutableStateOf(Viewport(0f, 0f)) }
-    val currentOnTap by rememberUpdatedState(onTap)
-    val currentOnZoomChange by rememberUpdatedState(onZoomChange)
+    val currentOnAction by rememberUpdatedState(onAction)
     // Leaving while zoomed (rotation) must give the bars back.
-    DisposableEffect(Unit) { onDispose { if (zoom.isZoomed) currentOnZoomChange(false) } }
+    DisposableEffect(Unit) { onDispose { if (zoom.isZoomed) currentOnAction(DocumentViewerUiAction.OnPageZoomChanged(false)) } }
     // Disabling user scroll does not stop a fling already running; an empty scroll with a higher priority cancels it.
     LaunchedEffect(zoom.isZoomed) { if (zoom.isZoomed) listState.scroll(MutatePriority.UserInput) {} }
 
@@ -59,9 +56,9 @@ internal fun PdfPages(
                 onZoomChange = { newZoom ->
                     val wasZoomed = zoom.isZoomed
                     zoom = newZoom
-                    if (newZoom.isZoomed != wasZoomed) currentOnZoomChange(newZoom.isZoomed)
+                    if (newZoom.isZoomed != wasZoomed) currentOnAction(DocumentViewerUiAction.OnPageZoomChanged(newZoom.isZoomed))
                 },
-                onTap = { currentOnTap() },
+                onTap = { currentOnAction(DocumentViewerUiAction.OnContentTap) },
             )
             .graphicsLayer {
                 scaleX = zoom.scale
@@ -78,15 +75,13 @@ internal fun PdfPages(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
             modifier = Modifier.fillMaxSize(),
         ) {
-            itemsIndexed(renderer.pageSizes) { index, pageSize ->
+            items(renderer.pageSizes.size) { index ->
                 PdfPage(
                     index = index,
-                    pageCount = renderer.pageSizes.size,
-                    pageSize = pageSize,
                     name = name,
                     renderer = renderer,
-                    onTap = onTap,
-                    onRenderFailed = onRenderFailed,
+                    onTap = { onAction(DocumentViewerUiAction.OnContentTap) },
+                    onRenderFailed = { onAction(DocumentViewerUiAction.OnContentLoadFailed) },
                 )
             }
         }

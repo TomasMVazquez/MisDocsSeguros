@@ -25,15 +25,12 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
-import com.applications.toms.misdocsseguros.feature.library.presentation.image.PageSize
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageRenderer
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.pdfCallOrNull
 
 @Composable
 internal fun PdfPage(
     index: Int,
-    pageCount: Int,
-    pageSize: PageSize,
     name: String,
     renderer: PdfPageRenderer,
     onTap: () -> Unit,
@@ -50,7 +47,8 @@ internal fun PdfPage(
         value = pdfCallOrNull(onFailed = { currentOnRenderFailed() }) { renderer.render(index, widthPx).asImageBitmap() }
     }
 
-    val description = stringResource(R.string.viewer_page_description, index + 1, pageCount, name)
+    val pageSize = renderer.pageSizes[index]
+    val description = stringResource(R.string.viewer_page_description, index + 1, renderer.pageSizes.size, name)
     val toggleBarLabel = stringResource(R.string.viewer_toggle_bar)
     Box(
         modifier = modifier
