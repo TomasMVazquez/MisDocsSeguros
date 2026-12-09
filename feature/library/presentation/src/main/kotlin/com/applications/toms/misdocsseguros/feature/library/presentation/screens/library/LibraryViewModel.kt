@@ -48,6 +48,11 @@ class LibraryViewModel(
         localState,
     ) { documents, categories, selectedId, current ->
         val categoriesById = categories.associateBy { it.id.value }
+        // A filter the user can no longer see (library emptied, category gone) falls back to «All»,
+        // so it never reappears later or travels to «Datos del documento» unnoticed.
+        if (selectedId != null && (documents.isEmpty() || selectedId !in categoriesById)) {
+            savedStateHandle[KEY_CATEGORY_ID] = null
+        }
         val visible = documents.filter { selectedId == null || it.categoryId.value == selectedId }
         current.copy(
             isLoading = false,
