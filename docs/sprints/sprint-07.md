@@ -1,6 +1,6 @@
 # Sprint 07 · 2026-12-09 → 2026-12-15
 
-- Estado: EN CURSO. Planning y mockups confirmados por Toms el 2026-12-09 («todo ok»).
+- Estado: EN CIERRE. Planning y mockups confirmados por Toms el 2026-12-09 («todo ok»). Prueba manual conjunta sobre de23a82: «todo ok» (2026-12-09).
 - Objetivo del sprint: el proyecto sigue la última versión del framework, y el usuario puede buscar un documento por nombre, editarlo y organizar la biblioteca con categorías propias.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 9 puntos más la tarea del framework (HU-13 2, HU-14 2, HU-16 3, HU-17 2)
 - Velocidad de referencia: sprints 1 a 6 = 3, 8, 4, 6, 9 y 7 puntos (media 6,2). Es un compromiso alto: si la revisión del framework trae mucho que adoptar, HU-17 pasa al sprint 8.
@@ -10,11 +10,11 @@
 
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Revisar el framework Android actualizado (General Framework IA, desde v1.3.4) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-2` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | En revisión (v1.3.5 aprobada) |
-| 2 | HU-13 · Buscar un documento por nombre | 2 | `HU-13-buscar-por-nombre` | En paralelo con HU-14 y HU-16 | Pendiente |
-| 2 | HU-14 · Renombrar un documento o cambiarlo de categoría | 2 | `HU-14-editar-documento` | En paralelo con HU-13 y HU-16 | Pendiente |
-| 2 | HU-16 · Crear una categoría propia | 3 | `HU-16-crear-categoria-propia` | En paralelo con HU-13 y HU-14 | Pendiente |
-| 3 | HU-17 · Renombrar y eliminar categorías propias | 2 | `HU-17-editar-categorias-propias` | Después de HU-16 (usa su pantalla «Categorías») | Pendiente |
+| 1 | Revisar el framework Android actualizado (General Framework IA, desde v1.3.4) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-2` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | Hecha (PR #32) |
+| 2 | HU-13 · Buscar un documento por nombre | 2 | `HU-13-buscar-por-nombre` | En paralelo con HU-14 y HU-16 | Hecha (PR #33 + DEF-3 PR #37) |
+| 2 | HU-14 · Renombrar un documento o cambiarlo de categoría | 2 | `HU-14-editar-documento` | En paralelo con HU-13 y HU-16 | Hecha (PR #34 + DEF-2 PR #36) |
+| 2 | HU-16 · Crear una categoría propia | 3 | `HU-16-crear-categoria-propia` | En paralelo con HU-13 y HU-14 | Hecha (PR #35, con build local por Room 1→2) |
+| 3 | HU-17 · Renombrar y eliminar categorías propias | 2 | `HU-17-renombrar-eliminar-categorias` | Después de HU-16 (usa su pantalla «Categorías») | Hecha (PR #38) |
 | | **Total** | **9** | | | |
 
 - En secuencia: primero la tarea del framework; después HU-13 ∥ HU-14 ∥ HU-16; HU-17 cuando HU-16 esté fusionada.
@@ -38,3 +38,38 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 2026-12-09: Toms aprueba planning y mockups («todo ok»). Rama `sprint/07` subida y tarjetas en Trello. Empieza la revisión del framework.
 2026-12-09: revisión del framework (v1.3.4 → v1.3.5) propuesta y aprobada por Toms («Aprobar todo y migrar ahora»). Aplicada en `chore-revisar-framework-2`: límites de firma de los `@Composable`, 5 componentes migrados y regla nueva en Konsist. Sin cambios de Gradle, manifiesto ni Room.
 2026-12-09: Toms decide que la «ñ» cuenta como letra propia también en la búsqueda («aprobado»). HU-13 la trataba como «n»: corregido en DEF-3 (`DEF-3-busqueda-con-enie`), que reutiliza la clave de nombres de HU-16.
+2026-12-09: framework (PR #32), HU-13 (PR #33), HU-14 (PR #34), DEF-2 (PR #36), HU-16 (PR #35), DEF-3 (PR #37) y HU-17 (PR #38) fusionadas en `sprint/07`. Build local de Toms y pruebas manuales conjuntas sobre de23a82 (`pruebas-manuales-sprint-07.md`): «todo ok».
+
+## Cierre
+
+- Review (2026-12-09): hechas según el DOD la tarea del framework v1.3.5 (PR #32), HU-13 (PR #33, con DEF-3 en PR #37), HU-14 (PR #34, con DEF-2 en PR #36), HU-16 (PR #35) y HU-17 (PR #38). Todas con revisión en contexto limpio, QA (a) registrado y pruebas manuales de Toms juntas en `sprint/07` (de23a82, «todo ok»). No terminado: nada.
+- Objetivo del sprint: cumplido (framework v1.3.5, búsqueda por nombre, editar documento, crear, renombrar y eliminar categorías propias).
+- Velocidad: 9 puntos más la tarea del framework, hechos el día de inicio · Horas reales: sin apuntar.
+- Defectos:
+  - DEF-2 (PR #36): smart cast imposible entre módulos en `EditDocumentViewModel`. Solo lo vio la compilación local, porque la nube compila todos los módulos juntos.
+  - DEF-3 (PR #37): no es un fallo de código sino una decisión de Toms. La «ñ» cuenta como letra propia también en la búsqueda.
+
+## QA del sprint (momento b)
+
+Regresión ligera sobre `sprint/07`, 2026-12-09:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Cada historia tiene su registro de QA (a) | PASA (`docs/pruebas/HU-13.md`, `HU-14.md`, `HU-16.md` y `HU-17.md`, todas APROBADAS) |
+| Compilación local de Toms sobre de23a82 (`testDebugUnitTest koverVerify lintDebug assembleDebug`, con Konsist y Kover 80/70) | PASA (Toms, 2026-12-09) |
+| Migración de Room 1→2 instalando encima de la versión anterior | PASA (Toms, HU-16 TC-7) |
+| CI «Test, Lint & Assemble Debug» en el PR `sprint/07 → develop` | PENDIENTE |
+| La app desde `sprint/07`: biblioteca, búsqueda, editar, categorías, visor de imagen y PDF | PASA (Toms en su móvil, 2026-12-09: «todo ok») |
+
+## Retrospectiva
+
+PENDIENTE: propuesta enviada a Toms el 2026-12-09.
+
+## Checklist de cierre
+
+- [x] Review hecha con lo terminado según el DOD (2026-12-09)
+- [x] QA de cada historia registrado: `docs/pruebas/HU-13.md`, `HU-14.md`, `HU-16.md` y `HU-17.md`
+- [ ] QA del sprint sobre sprint/07 (falta el CI en verde del PR a develop)
+- [ ] PR sprint/07 → develop aprobado y fusionado
+- [ ] Retrospectiva registrada
+- [x] Trello y PROJECT_STATE.md al día
