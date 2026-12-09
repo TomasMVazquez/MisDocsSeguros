@@ -1,6 +1,6 @@
 # Feature Spec: HU-19 · Ver un PDF con sus páginas
 
-- **Status**: `APPROVED` (Toms, 2026-12-09)
+- **Status**: `APPROVED` (Toms, 2026-12-09). Cambios tras la revisión (`review.md`) anotados abajo con «Revisión:».
 - **Slug**: `HU-19-visor-pdf`
 - **Historia**: HU-19 (épica EP-8, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Rama**: `HU-19-visor-de-pdf` (sale de `sprint/06` en 2b2965e, PR hacia `sprint/06`). En paralelo con HU-12 y HU-15.
@@ -66,17 +66,17 @@ sealed interface DocumentViewerUiAction {
     data object OnContentLoadFailed     // antes OnImageLoadFailed: imagen o PDF que no se puede leer → Error
     data class OnPdfOpened(val pageCount: Int)
     data class OnCurrentPageChanged(val index: Int)
-    data class OnPageZoomChanged(val isZoomed: Boolean)  // con zoom se ocultan las barras (mockup)
+    data class OnPageZoomChanged(val isZoomed: Boolean)  // con zoom se ocultan las barras (mockup); Revisión: es el zoom de la lista
     data object OnBackClick
 }
 ```
 - `DocumentViewerViewModel`: `DocumentType.PDF` → `ViewerContent.Pdf(path)`; `IMAGE` → `Image(path)` como hoy. `OnPdfOpened(0)` (PDF sin páginas) → `Error`. El texto del indicador sale de `Pdf.currentPage + 1` y `pageCount`.
 - `DocumentViewerState` nuevo (`rememberDocumentViewerState()`, en `DocumentViewerScreen` como `screenState`, regla de Toms: los controladores de UI van en el `State`): guarda el `LazyListState` de las páginas y el `PdfPageRenderer` del archivo abierto, y calcula la página actual con `derivedStateOf`.
-- `PdfPageRenderer` (`image/`, junto a `PdfPageDecoder`): envuelve `PdfRenderer` + `ParcelFileDescriptor`. Al abrirse lee el tamaño de cada página (para reservar el hueco de cada una sin saltos); `render(index, widthPx)` dibuja una página en un `Bitmap` blanco, en `AppDispatchers.io` y con un `Mutex` (`PdfRenderer` solo admite una página abierta a la vez). Se cierra al salir de la pantalla (`DisposableEffect`). Si no se puede abrir (archivo dañado, sin permisos) → `OnContentLoadFailed` (AC4).
-- **Páginas** (`components/PdfPages.kt` + `components/PdfPage.kt`): `LazyColumn` con las páginas ajustadas al ancho y un pequeño espacio entre ellas, fondo negro del visor. Cada página se dibuja cuando entra en la lista y su `Bitmap` se suelta cuando sale (AC3): solo están en memoria las visibles y las que `LazyColumn` precarga. Tamaño del dibujo: ancho de la pantalla, con un tope de 2048 px por lado (el mismo que `PdfPageDecoder`).
+- `PdfPageRenderer` (`image/`, junto a `PdfPageDecoder`): envuelve `PdfRenderer` + `ParcelFileDescriptor`. Al abrirse lee el tamaño de cada página (para reservar el hueco de cada una sin saltos); `render(index, widthPx)` dibuja una página en un `Bitmap` blanco, en `AppDispatchers.io` y con un `Mutex` (`PdfRenderer` solo admite una página abierta a la vez); una página que sale de la lista mientras espera el `Mutex` no se dibuja. Se cierra al salir de la pantalla (el efecto que lo abrió se cancela; el cierre no se puede cancelar y espera a la página en curso). Si no se puede abrir o dibujar (archivo dañado, sin permisos, cualquier excepción de `PdfRenderer`) → `OnContentLoadFailed` (AC4); una cancelación no es un error (`pdfCallOrNull`, revisión B1/M3).
+- **Páginas** (`components/PdfPages.kt` + `components/PdfPage.kt`): `LazyColumn` con las páginas ajustadas al ancho y un pequeño espacio entre ellas, fondo negro del visor. Cada página se dibuja cuando entra en la lista y su `Bitmap` se suelta cuando sale (AC3): solo están en memoria las visibles y las que `LazyColumn` precarga. Tamaño del dibujo: ancho de la pantalla, con un tope de 2048 px por lado (constante `MAX_PAGE_SIDE_PX` compartida con `PdfPageDecoder`; `pdfRenderSize` y `PageSize` viven en `image/PdfPageMath.kt`).
 - **Indicador** (`components/PageIndicator.kt`): abajo y centrado, «Página 2 de 24»; se oculta con la barra al tocar.
-- **Zoom** (AC2): por página, reutilizando `ZoomMath` (×1…×5, doble toque ×2,5 ↔ ×1, sin salir del borde). Para no romper el desplazamiento de la lista, la página solo consume el gesto si hay dos dedos o ya está ampliada; con zoom, la lista deja de desplazarse y se arrastra la página en las dos direcciones; la página ampliada se dibuja por encima de las vecinas (`zIndex`). Se extrae de `ZoomableImage` un `Modifier.zoomable(...)` común para no duplicar los gestos.
-- **Página actual**: función pura `currentPageIndex(visiblePages, viewportHeight)` en `screens/viewer/PageMath.kt` (la página que cruza el centro de la pantalla; si ninguna, la primera visible), y `pdfRenderSize(pageWidth, pageHeight, targetWidth, maxSide)`.
+- **Zoom** (AC2), reutilizando `ZoomMath` (×1…×5, doble toque ×2,5 ↔ ×1, sin salir del borde). **Revisión B3 (pendiente del OK de Toms):** el zoom se aplica a toda la lista, no a cada página: con zoom por página, los toques fuera del hueco original de la página fallaban o ampliaban la vecina. Los gestos solo se toman con dos dedos o con zoom (en el pase `Initial`, antes que la lista) y, como `detectTransformGestures`, después del umbral de arrastre, para que el toque y el doble toque sigan funcionando (B2). Con zoom, la lista deja de desplazarse y se arrastra la vista en las dos direcciones. Gestos comunes con `ZoomableImage` en `Modifier.zoomGestures(...)`.
+- **Página actual**: función pura `currentPageIndex(visiblePages, viewportHeight, canScrollBackward, canScrollForward)` en `screens/viewer/PageMath.kt`: al principio de la lista, la primera visible; al final, la última (una última página corta nunca cruza el centro); en medio, la última página cuyo borde superior está por encima del centro de la pantalla.
 - **Accesibilidad**: cada página se anuncia «Página 2 de 24 de Contrato alquiler»; tocar la página como acción de TalkBack muestra u oculta la barra (igual que HU-18); el indicador no se repite para TalkBack (`clearAndSetSemantics`, la página ya lo dice).
 - **Textos nuevos** (en + es): `viewer_page_indicator` («Página %1$d de %2$d» / «Page %1$d of %2$d»), `viewer_page_description` («Página %1$d de %2$d de %3$s» / «Page %1$d of %2$d of %3$s»).
 

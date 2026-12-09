@@ -10,8 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageRenderer
-import java.io.IOException
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.pdfCallOrNull
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 @Composable
@@ -39,15 +41,10 @@ class DocumentViewerState(
 
     /** Keeps the PDF at [path] open until the calling effect leaves the composition. */
     suspend fun keepPdfOpen(path: String, onOpened: (pageCount: Int) -> Unit, onFailed: () -> Unit) {
-        val renderer = try {
-            PdfPageRenderer.open(path, dispatchers.io)
-        } catch (e: IOException) {
-            onFailed()
-            return
-        } catch (e: SecurityException) {
-            onFailed()
-            return
-        }
+        // Opening is not cancellable, so a screen closed mid-open still gets the file closed below.
+        val renderer = pdfCallOrNull(onFailed) {
+            withContext(NonCancellable) { PdfPageRenderer.open(path, dispatchers.io) }
+        } ?: return
         try {
             pdfRenderer = renderer
             onOpened(renderer.pageSizes.size)

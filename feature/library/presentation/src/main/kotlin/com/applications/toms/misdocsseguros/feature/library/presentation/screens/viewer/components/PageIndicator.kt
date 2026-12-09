@@ -17,7 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
+import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
@@ -41,5 +44,16 @@ internal fun PageIndicator(currentPage: Int, pageCount: Int, modifier: Modifier 
                 .background(MaterialTheme.viewerColors.barScrim)
                 .padding(horizontal = MaterialTheme.spacing.mediumSmall, vertical = MaterialTheme.spacing.extraSmall),
         )
+    }
+}
+
+@PreviewLightDark
+@FontScalePreviews
+@Composable
+private fun PageIndicatorPreview() {
+    AppTheme {
+        Box(modifier = Modifier.background(MaterialTheme.viewerColors.background)) {
+            PageIndicator(currentPage = 11, pageCount = 24)
+        }
     }
 }
