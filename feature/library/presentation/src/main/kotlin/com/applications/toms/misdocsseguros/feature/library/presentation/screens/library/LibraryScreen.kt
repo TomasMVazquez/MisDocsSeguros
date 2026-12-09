@@ -1,0 +1,50 @@
+package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.applications.toms.misdocsseguros.core.ui.ObserveAsEvents
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.LocalDocumentImageLoader
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.OnLibraryNavigation
+import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
+
+@Composable
+fun LibraryScreen(
+    onNavigation: (OnLibraryNavigation) -> Unit,
+    screenState: LibraryState = rememberLibraryState(),
+    viewModel: LibraryViewModel = koinViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        viewModel.onAction(LibraryUiAction.OnPhotoPicked(uri?.toString()))
+    }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        viewModel.onAction(LibraryUiAction.OnFilePicked(uri?.toString()))
+    }
+    ObserveAsEvents(viewModel.effects) { effect ->
+        when (effect) {
+            LibraryUiEffect.LaunchPhotoPicker ->
+                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            LibraryUiEffect.LaunchFilePicker -> filePicker.launch(IMPORTABLE_MIME_TYPES)
+            is LibraryUiEffect.NavigateToDocumentViewer ->
+                onNavigation(OnLibraryNavigation.OnOpenDocument(effect.documentId))
+            is LibraryUiEffect.NavigateToDocumentDetails ->
+                onNavigation(OnLibraryNavigation.OnOpenDocumentDetails(effect.sourceUri, effect.suggestedName))
+            is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message.asString(context))
+        }
+    }
+    CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
+        LibraryContent(state = state, onAction = viewModel::onAction, snackbarHostState = screenState.snackbarHostState)
+    }
+}
+
+private val IMPORTABLE_MIME_TYPES = arrayOf("image/*", "application/pdf")

@@ -1,0 +1,13 @@
+package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions
+
+import com.applications.toms.misdocsseguros.core.ui.UiText
+
+sealed interface LibraryUiEffect {
+    data object LaunchPhotoPicker : LibraryUiEffect
+    data object LaunchFilePicker : LibraryUiEffect
+
+    /** [suggestedName] is null when the screen should propose its default name. */
+    data class NavigateToDocumentDetails(val sourceUri: String, val suggestedName: String?) : LibraryUiEffect
+    data class ShowError(val message: UiText) : LibraryUiEffect
+    data class NavigateToDocumentViewer(val documentId: String) : LibraryUiEffect
+}

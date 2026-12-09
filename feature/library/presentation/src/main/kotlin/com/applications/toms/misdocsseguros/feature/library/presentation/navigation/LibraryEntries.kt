@@ -2,16 +2,48 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.naviga
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.applications.toms.misdocsseguros.feature.library.presentation.details.DocumentDetailsRoute
-import com.applications.toms.misdocsseguros.feature.library.presentation.library.LibraryRoute
-import com.applications.toms.misdocsseguros.feature.library.presentation.viewer.DocumentViewerRoute
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.OnDocumentDetailsNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.OnLibraryNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.OnDocumentViewerNavigation
 
 fun EntryProviderScope<NavKey>.libraryEntries(
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
     onBack: () -> Unit,
 ) {
-    entry<LibraryKey> { LibraryRoute(onOpenDocumentDetails = onOpenDocumentDetails, onOpenDocument = onOpenDocument) }
-    entry<DocumentDetailsKey> { key -> DocumentDetailsRoute(sourceUri = key.sourceUri, suggestedName = key.suggestedName, onBack = onBack) }
-    entry<DocumentViewerKey> { key -> DocumentViewerRoute(documentId = key.documentId, onBack = onBack) }
+    entry<LibraryKey> {
+        LibraryScreen(
+            onNavigation = { navigation ->
+                when (navigation) {
+                    is OnLibraryNavigation.OnOpenDocumentDetails ->
+                        onOpenDocumentDetails(DocumentDetailsKey(navigation.sourceUri, navigation.suggestedName))
+                    is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
+                }
+            },
+        )
+    }
+    entry<DocumentDetailsKey> { key ->
+        DocumentDetailsScreen(
+            sourceUri = key.sourceUri,
+            suggestedName = key.suggestedName,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnDocumentDetailsNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<DocumentViewerKey> { key ->
+        DocumentViewerScreen(
+            documentId = key.documentId,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnDocumentViewerNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
 }
