@@ -1,6 +1,6 @@
 # Sprint 06 · 2026-12-09 → 2026-12-15
 
-- Estado: EN CIERRE desde el 2026-12-09 (todo fusionado y probado; falta la retro y el PR `sprint/06 → develop`). Planning y mockups confirmados por Toms el 2026-12-09 («aprobado todo»).
+- Estado: CERRADO el 2026-12-09 (PR #31 `sprint/06 → develop`, revisado por Toms: «Review terminada todo ok»). Planning y mockups confirmados por Toms el 2026-12-09 («aprobado todo»).
 - Objetivo del sprint: el proyecto sigue la versión nueva del framework, y el usuario puede abrir sus PDF, filtrar la biblioteca por categoría y eliminar un documento.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 7 puntos más la tarea del framework (HU-19 3, HU-12 2, HU-15 2)
 - Velocidad de referencia: sprints 1 a 5 = 3, 8, 4, 6 y 9 puntos (media 6). Si la revisión del framework trae mucho que adoptar, HU-15 pasa al sprint 7.
@@ -70,6 +70,6 @@ Defectos: DEF-1 (cerrado, PR #30). Resultado: APROBADO el 2026-12-09.
 - [x] Review hecha con lo terminado según el DOD (2026-12-09)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-12.md`, `HU-15.md` y `HU-19.md`
 - [x] QA del sprint sobre sprint/06 (regresión ligera con CI en verde)
-- [ ] PR sprint/06 → develop aprobado y fusionado
+- [x] PR sprint/06 → develop aprobado y fusionado (PR #31, Toms: «Review terminada todo ok»)
 - [x] Retrospectiva registrada
 - [x] Trello y PROJECT_STATE.md al día
