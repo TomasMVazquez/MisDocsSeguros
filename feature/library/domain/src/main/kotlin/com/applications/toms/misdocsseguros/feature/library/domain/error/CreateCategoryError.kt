@@ -4,9 +4,12 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Error
 
 sealed interface CreateCategoryError : Error {
-    data object Blank : CreateCategoryError
+    /** The name itself is the problem, so the user can fix it. */
+    sealed interface Rejected : CreateCategoryError
 
-    data object Duplicate : CreateCategoryError
+    data object Blank : Rejected
+
+    data object Duplicate : Rejected
 
     data class Storage(val error: DataError.Local) : CreateCategoryError
 }

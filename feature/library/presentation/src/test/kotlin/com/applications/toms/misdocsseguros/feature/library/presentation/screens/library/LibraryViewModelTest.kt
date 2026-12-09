@@ -677,6 +677,8 @@ class LibraryViewModelTest {
         val viewModel = viewModel()
         viewModel.uiState.test {
             skipItems(1)
+            documents.documents.emit(emptyList())
+            skipItems(1)
 
             // When
             viewModel.onAction(LibraryUiAction.OnTopMenuClick)
