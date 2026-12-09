@@ -3,9 +3,11 @@ package com.applications.toms.misdocsseguros.feature.library.data.repository
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeCategoryDao
+import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeDocumentDao
 import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeErrorReporter
 import com.applications.toms.misdocsseguros.feature.library.data.fake.TestAppDispatchers
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.CategoryEntity
+import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
@@ -24,11 +26,14 @@ class RoomCategoryRepositoryTest {
     private val seeded = listOf(
         CategoryEntity(1, "IDENTITY", null, 0),
         CategoryEntity(2, "WORK", null, 1),
+        CategoryEntity(3, "OTHER", null, 2),
     )
     private val dao = FakeCategoryDao(seeded)
+    private val documentDao = FakeDocumentDao()
 
     private fun TestScope.repository() = RoomCategoryRepository(
         categoryDao = dao,
+        documentDao = documentDao,
         dispatchers = TestAppDispatchers(StandardTestDispatcher(testScheduler)),
         errorReporter = FakeErrorReporter(),
     )
@@ -41,7 +46,7 @@ class RoomCategoryRepositoryTest {
             CategoryEntity(2, "WORK", null, 1),
             CategoryEntity(9, null, "Mascotas", 5, iconKey = "PETS"),
         )
-        val repository = RoomCategoryRepository(FakeCategoryDao(rows), TestAppDispatchers(StandardTestDispatcher(testScheduler)), FakeErrorReporter())
+        val repository = RoomCategoryRepository(FakeCategoryDao(rows), FakeDocumentDao(), TestAppDispatchers(StandardTestDispatcher(testScheduler)), FakeErrorReporter())
 
         // When
         val categories = repository.observeCategories().first()
@@ -67,8 +72,8 @@ class RoomCategoryRepositoryTest {
 
         // Then
         val created = (result as Result.Success).data
-        assertEquals(Category.Custom(CategoryId(3), "Hogar", CategoryIcon.HOME), created)
-        assertEquals(CategoryEntity(3, null, "Hogar", 2, "HOME"), dao.observeAll().first().last())
+        assertEquals(Category.Custom(CategoryId(4), "Hogar", CategoryIcon.HOME), created)
+        assertEquals(CategoryEntity(4, null, "Hogar", 3, "HOME"), dao.observeAll().first().last())
     }
 
     @Test
@@ -81,7 +86,7 @@ class RoomCategoryRepositoryTest {
         repository.createCategory("Mascotas", CategoryIcon.PETS)
 
         // Then
-        assertEquals(listOf(0, 1, 2, 3), dao.observeAll().first().map { it.position })
+        assertEquals(listOf(0, 1, 2, 3, 4), dao.observeAll().first().map { it.position })
     }
 
     @Test
@@ -109,5 +114,127 @@ class RoomCategoryRepositoryTest {
 
         // Then
         assertTrue(result is Result.Failure)
+    }
+
+    private suspend fun TestScope.storeOwnCategoryWithDocuments(): Long {
+        val id = repository().createCategory("Hogar", CategoryIcon.HOME).let { (it as Result.Success).data.id.value }
+        documentDao.rows.value = listOf(document("a", id), document("b", id), document("c", 2))
+        return id
+    }
+
+    private fun document(id: String, categoryId: Long) =
+        DocumentEntity(id, "Doc $id", categoryId, "IMAGE", "documents/$id.jpg", 1L)
+
+    @Test
+    fun `given an own category, when renaming it, then name and icon change, its position stays and the updated category comes back`() = runTest {
+        // Given
+        val id = storeOwnCategoryWithDocuments()
+
+        // When
+        val result = repository().updateCategory(CategoryId(id), "Casa", CategoryIcon.KEY)
+
+        // Then
+        assertEquals(Category.Custom(CategoryId(id), "Casa", CategoryIcon.KEY), (result as Result.Success).data)
+        assertEquals(CategoryEntity(id, null, "Casa", 3, "KEY"), dao.observeAll().first().last())
+    }
+
+    @Test
+    fun `given a predefined category or a missing one, when renaming, then it fails as not found and nothing changes`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val onPredefined = repository.updateCategory(CategoryId(1), "Mío", CategoryIcon.HOME)
+        val onMissing = repository.updateCategory(CategoryId(99), "Mío", CategoryIcon.HOME)
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), onPredefined)
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), onMissing)
+        assertEquals(seeded, dao.observeAll().first())
+    }
+
+    @Test
+    fun `given the update fails, when renaming, then a local error comes back and the name stays`() = runTest {
+        // Given
+        val id = storeOwnCategoryWithDocuments()
+        dao.updateCustomFailure = IOException("disk")
+
+        // When
+        val result = repository().updateCategory(CategoryId(id), "Casa", CategoryIcon.KEY)
+
+        // Then
+        assertTrue(result is Result.Failure)
+        assertEquals("Hogar", dao.observeAll().first().last().name)
+    }
+
+    @Test
+    fun `given an own category with two documents, when deleting it, then its documents move to Otros and it disappears`() = runTest {
+        // Given
+        val id = storeOwnCategoryWithDocuments()
+
+        // When
+        val result = repository().deleteCategory(CategoryId(id))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(seeded, dao.observeAll().first())
+        assertEquals(mapOf("a" to 3L, "b" to 3L, "c" to 2L), documentDao.rows.value.associate { it.id to it.categoryId })
+    }
+
+    @Test
+    fun `given a predefined category with documents, when deleting it, then it fails as not found and nothing moves or goes`() = runTest {
+        // Given
+        documentDao.rows.value = listOf(document("a", 2))
+
+        // When
+        val result = repository().deleteCategory(CategoryId(2))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertEquals(seeded, dao.observeAll().first())
+        assertEquals(2L, documentDao.rows.value.single().categoryId)
+    }
+
+    @Test
+    fun `given a missing category, when deleting it, then it fails as not found`() = runTest {
+        // Given / When
+        val result = repository().deleteCategory(CategoryId(99))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+    }
+
+    @Test
+    fun `given moving the documents fails, when deleting, then a local error comes back and category and documents stay`() = runTest {
+        // Given
+        val id = storeOwnCategoryWithDocuments()
+        documentDao.moveFailure = IOException("disk")
+
+        // When
+        val result = repository().deleteCategory(CategoryId(id))
+
+        // Then
+        assertTrue(result is Result.Failure)
+        assertTrue(dao.observeAll().first().any { it.id == id })
+        assertEquals(listOf(id, id, 2L), documentDao.rows.value.map { it.categoryId })
+    }
+
+    @Test
+    fun `given the delete fails after moving, when retrying, then the documents are already in Otros and the retry finishes`() = runTest {
+        // Given
+        val id = storeOwnCategoryWithDocuments()
+        val repository = repository()
+        dao.deleteCustomFailure = IOException("disk")
+
+        // When
+        val first = repository.deleteCategory(CategoryId(id))
+        dao.deleteCustomFailure = null
+        val retry = repository.deleteCategory(CategoryId(id))
+
+        // Then
+        assertTrue(first is Result.Failure)
+        assertEquals(Result.Success(Unit), retry)
+        assertEquals(seeded, dao.observeAll().first())
+        assertEquals(listOf(3L, 3L, 2L), documentDao.rows.value.map { it.categoryId })
     }
 }
