@@ -35,6 +35,8 @@ fun LibraryScreen(
             LibraryUiEffect.LaunchFilePicker -> filePicker.launch(IMPORTABLE_MIME_TYPES)
             is LibraryUiEffect.NavigateToDocumentViewer ->
                 onNavigation(OnLibraryNavigation.OnOpenDocument(effect.documentId))
+            is LibraryUiEffect.NavigateToEditDocument ->
+                onNavigation(OnLibraryNavigation.OnEditDocument(effect.documentId))
             is LibraryUiEffect.NavigateToDocumentDetails ->
                 onNavigation(OnLibraryNavigation.OnOpenDocumentDetails(effect.sourceUri, effect.suggestedName, effect.categoryId))
             is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message)

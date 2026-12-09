@@ -42,7 +42,9 @@
     <string name="viewer_page_description">Page %1$d of %2$d of %3$s</string>
     <string name="document_card_more_options">More options for %1$s</string>
     <string name="document_card_more_options_action">More options</string>
+    <string name="document_menu_edit">Edit</string>
     <string name="document_menu_delete">Delete</string>
+    <string name="edit_document_title">Edit document</string>
     <string name="delete_document_title">Delete “%1$s”?</string>
     <string name="delete_document_message">It will be removed from this phone and can\'t be undone.</string>
     <string name="action_cancel">Cancel</string>

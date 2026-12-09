@@ -10,6 +10,8 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.documentImageLoader
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -24,9 +26,11 @@ val libraryPresentationModule = module {
     factoryOf(::ResolveDocumentPathUseCase)
     factoryOf(::InspectImportSourceUseCase)
     factoryOf(::DeleteDocumentUseCase)
+    factoryOf(::UpdateDocumentUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)
     viewModelOf(::LibraryViewModel)
     viewModelOf(::DocumentDetailsViewModel)
+    viewModelOf(::EditDocumentViewModel)
     viewModelOf(::DocumentViewerViewModel)
 }

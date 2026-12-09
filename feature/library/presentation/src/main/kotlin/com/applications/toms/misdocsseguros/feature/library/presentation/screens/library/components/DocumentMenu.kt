@@ -12,14 +12,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 
-/** Only «Eliminar» until «Editar» arrives with HU-14 (HU-2 rule: nothing without a function). */
 @Composable
-internal fun DocumentMenu(expanded: Boolean, onDismiss: () -> Unit, onDeleteClick: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+internal fun DocumentMenu(documentId: String, expanded: Boolean, onAction: (LibraryUiAction) -> Unit) {
+    DropdownMenu(expanded = expanded, onDismissRequest = { onAction(LibraryUiAction.OnDocumentMenuDismiss) }) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.document_menu_edit)) },
+            onClick = { onAction(LibraryUiAction.OnEditDocumentClick(documentId)) },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
+        )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.document_menu_delete)) },
-            onClick = onDeleteClick,
+            onClick = { onAction(LibraryUiAction.OnDeleteDocumentClick(documentId)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
             colors = MenuDefaults.itemColors(
                 textColor = MaterialTheme.colorScheme.error,
@@ -32,5 +37,5 @@ internal fun DocumentMenu(expanded: Boolean, onDismiss: () -> Unit, onDeleteClic
 @PreviewLightDark
 @Composable
 private fun DocumentMenuPreview() {
-    AppTheme { DocumentMenu(expanded = true, onDismiss = {}, onDeleteClick = {}) }
+    AppTheme { DocumentMenu(documentId = "a", expanded = true, onAction = {}) }
 }
