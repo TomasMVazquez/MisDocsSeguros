@@ -1,6 +1,6 @@
 # Sprint 07 · 2026-12-09 → 2026-12-15
 
-- Estado: planning propuesta el 2026-12-09, pendiente de que Toms la confirme junto con los mockups.
+- Estado: EN CURSO. Planning y mockups confirmados por Toms el 2026-12-09 («todo ok»).
 - Objetivo del sprint: el proyecto sigue la última versión del framework, y el usuario puede buscar un documento por nombre, editarlo y organizar la biblioteca con categorías propias.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 9 puntos más la tarea del framework (HU-13 2, HU-14 2, HU-16 3, HU-17 2)
 - Velocidad de referencia: sprints 1 a 6 = 3, 8, 4, 6, 9 y 7 puntos (media 6,2). Es un compromiso alto: si la revisión del framework trae mucho que adoptar, HU-17 pasa al sprint 8.
@@ -22,7 +22,7 @@
 - Zona YELLOW prevista: HU-16 añade el icono a la categoría, y `CategoryEntity` no tiene columna de icono. Hace falta una migración de Room 1 → 2 (más su esquema JSON, que solo sale del build local de Toms). Por eso HU-16 necesita su build local antes del merge (excepción de la retro del sprint 5). El resto, sin cambios de Gradle, manifiesto ni Room previstos.
 - Pruebas (retro del sprint 5): cada historia se fusiona con su revisión y el QA (a) automático. La compilación local y las pruebas manuales se hacen todas juntas en `sprint/07`, con una lista que indica el commit que debe salir en `git log -1`.
 - Reglas de la retro del sprint 6: cada API nueva de Compose o androidx se contrasta con el código fuente de androidx antes de fusionar, y solo se comenta el porqué no obvio (el Reviewer marca como MEJORA cada comentario innecesario).
-- Mockups (Diseñador): `docs/design/mockups/HU-13.html`, `HU-14.html`, `HU-16.html` y `HU-17.html`, pendientes de aprobación. Con ellos aprobados, las cuatro historias cumplen el DOR.
+- Mockups (Diseñador): `docs/design/mockups/HU-13.html`, `HU-14.html`, `HU-16.html` y `HU-17.html`, aprobados por Toms el 2026-12-09. Las cuatro historias cumplen el DOR.
   - HU-13: lupa en la barra de la biblioteca; el buscador filtra mientras se escribe (sin mayúsculas ni tildes) y se combina con el chip de categoría; mensaje si no hay resultados.
   - HU-14: el menú ⋮ del documento gana «Editar» encima de «Eliminar»; reutiliza «Datos del documento» con el nombre y la categoría actuales; el nombre vacío no se guarda.
   - HU-16: «Categorías» se abre desde un menú ⋮ de la barra de la biblioteca; muestra las predefinidas y «Mis categorías»; el diálogo pide nombre y uno de 12 iconos; un nombre repetido (sin mayúsculas ni tildes) no se crea.
@@ -35,3 +35,4 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 ## Estado
 
 2026-12-09: Toms abre el sprint 7 y pide de nuevo una primera tarea para revisar el framework Android actualizado. Planning y mockups propuestos.
+2026-12-09: Toms aprueba planning y mockups («todo ok»). Rama `sprint/07` subida y tarjetas en Trello. Empieza la revisión del framework.

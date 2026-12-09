@@ -59,7 +59,7 @@ Criterios de aceptación:
 - Dado que cierro la búsqueda, cuando vuelvo a la lista, entonces veo todos los documentos del filtro activo.
 Estimación: 2 puntos · Diseño: mockup en su refinamiento · Datos de prueba: nombres con tildes y mayúsculas
 Dependencias: HU-10 (y HU-12 para el criterio del filtro).
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-13.html`, aprobado el 2026-12-09) [x] datos
 
 ### HU-14: Renombrar un documento o cambiarlo de categoría (épica EP-7)
 Como usuario, quiero corregir el nombre o la categoría de un documento, para mantener la biblioteca ordenada.
@@ -69,7 +69,7 @@ Criterios de aceptación:
 - Dado que dejo el nombre vacío, cuando intento guardar, entonces no se guarda y se indica que el nombre es obligatorio.
 Estimación: 2 puntos · Diseño: reutiliza «Datos del documento» de HU-10 + menú del documento (mockup en su refinamiento) · Datos de prueba: no aplica
 Dependencias: HU-10.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-14.html`, aprobado el 2026-12-09) [x] datos
 
 ### HU-15: Eliminar un documento (épica EP-7)
 Como usuario, quiero borrar un documento que ya no necesito, para que no quede en el móvil.
@@ -90,7 +90,7 @@ Criterios de aceptación:
 - Dado que cambio el idioma del móvil, cuando vuelvo, entonces las predefinidas se ven en el idioma nuevo y las mías tal como las escribí.
 Estimación: 3 puntos · Diseño: pantalla «Categorías» (flujo F7; mockup en su refinamiento) · Datos de prueba: móvil en español e inglés
 Dependencias: HU-10.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-16.html`, aprobado el 2026-12-09) [x] datos
 
 ### HU-17: Renombrar y eliminar categorías propias (épica EP-7)
 Como usuario, quiero cambiar el nombre de una categoría mía o borrarla, para corregir errores sin perder documentos.
@@ -100,7 +100,7 @@ Criterios de aceptación:
 - Dado una categoría predefinida, cuando abro su menú, entonces no puedo renombrarla ni eliminarla.
 Estimación: 2 puntos · Diseño: pantalla «Categorías» (mockup en su refinamiento) · Datos de prueba: una categoría propia con 2 documentos
 Dependencias: HU-16.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-17.html`, aprobado el 2026-12-09) [x] datos
 
 ## EP-8 · Visor de documentos
 
