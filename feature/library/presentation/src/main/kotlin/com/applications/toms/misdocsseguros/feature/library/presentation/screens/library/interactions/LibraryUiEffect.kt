@@ -14,4 +14,5 @@ sealed interface LibraryUiEffect {
     data class ShowError(val message: UiText) : LibraryUiEffect
     data class NavigateToDocumentViewer(val documentId: String) : LibraryUiEffect
     data object NavigateToCategories : LibraryUiEffect
+    data class NavigateToEditDocument(val documentId: String) : LibraryUiEffect
 }

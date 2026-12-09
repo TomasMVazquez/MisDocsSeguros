@@ -12,6 +12,11 @@ data class LibraryUiState(
     val filters: List<CategoryFilterUi> = emptyList(),
     /** Label of the selected category when it has no documents, for its own empty state. */
     val emptyCategoryLabel: UiText? = null,
+    /** Null while the search is closed; empty while it is open without text. */
+    val searchQuery: String? = null,
+    val canSearch: Boolean = false,
+    /** The text matches no document of the selected category. */
+    val noSearchResults: Boolean = false,
     val isAddSheetVisible: Boolean = false,
     val isTopMenuVisible: Boolean = false,
     /** Card whose ⋮ menu is open. */

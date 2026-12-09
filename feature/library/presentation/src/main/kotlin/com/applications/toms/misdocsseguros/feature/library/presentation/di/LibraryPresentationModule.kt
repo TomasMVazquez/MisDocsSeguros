@@ -2,6 +2,7 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.di
 
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.CategoriesViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerViewModel
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
@@ -12,6 +13,8 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.documentImageLoader
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -21,16 +24,19 @@ import org.koin.dsl.module
 val libraryPresentationModule = module {
     factoryOf(::ObserveDocumentsUseCase)
     factoryOf(::ObserveCategoriesUseCase)
+    factoryOf(::SearchDocumentsByNameUseCase)
     factoryOf(::ImportDocumentUseCase)
     factoryOf(::OpenDocumentUseCase)
     factoryOf(::ResolveDocumentPathUseCase)
     factoryOf(::InspectImportSourceUseCase)
     factoryOf(::DeleteDocumentUseCase)
     factoryOf(::CreateCategoryUseCase)
+    factoryOf(::UpdateDocumentUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)
     viewModelOf(::LibraryViewModel)
     viewModelOf(::DocumentDetailsViewModel)
+    viewModelOf(::EditDocumentViewModel)
     viewModelOf(::DocumentViewerViewModel)
     viewModelOf(::CategoriesViewModel)
 }

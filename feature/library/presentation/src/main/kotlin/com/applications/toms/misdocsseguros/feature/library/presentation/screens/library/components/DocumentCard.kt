@@ -100,11 +100,7 @@ internal fun DocumentCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                DocumentMenu(
-                    expanded = isMenuOpen,
-                    onDismiss = { onAction(LibraryUiAction.OnDocumentMenuDismiss) },
-                    onDeleteClick = { onAction(LibraryUiAction.OnDeleteDocumentClick(document.id)) },
-                )
+                DocumentMenu(documentId = document.id, expanded = isMenuOpen, onAction = onAction)
             }
         }
     }

@@ -95,6 +95,16 @@ class FakeDocumentRepository : DocumentRepository {
         deleteGate?.await()
         return deleteResult
     }
+
+    var updateResult: EmptyResult<DataError.Local> = Result.Success(Unit)
+    var updateGate: CompletableDeferred<Unit>? = null
+    val updateCalls = mutableListOf<Triple<DocumentId, String, CategoryId>>()
+
+    override suspend fun updateDocument(id: DocumentId, name: String, categoryId: CategoryId): EmptyResult<DataError.Local> {
+        updateCalls += Triple(id, name, categoryId)
+        updateGate?.await()
+        return updateResult
+    }
 }
 
 class FakeDocumentFileLocator : DocumentFileLocator {

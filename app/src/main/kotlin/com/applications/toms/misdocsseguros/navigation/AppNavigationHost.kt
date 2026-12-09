@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.CategoriesKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentViewerKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.EditDocumentKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
 
@@ -33,6 +34,10 @@ fun AppNavigationHost(modifier: Modifier = Modifier) {
                 },
                 onOpenCategories = {
                     if (backStack.lastOrNull() != CategoriesKey) backStack.add(CategoriesKey)
+                },
+                onEditDocument = { documentId ->
+                    val key = EditDocumentKey(documentId)
+                    if (backStack.lastOrNull() != key) backStack.add(key)
                 },
                 onBack = { backStack.removeLastOrNull() },
             )

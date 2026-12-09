@@ -12,6 +12,7 @@ data class DocumentDetailsUiState(
     val categories: List<CategoryChipUi> = emptyList(),
     val selectedCategoryId: Long? = null,
     val isSaving: Boolean = false,
+    val isEditing: Boolean = false,
 ) {
     val canSave: Boolean get() = !name.isNullOrBlank() && selectedCategoryId != null && !isSaving
 }
