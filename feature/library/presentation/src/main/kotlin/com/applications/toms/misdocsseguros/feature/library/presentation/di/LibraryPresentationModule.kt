@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.documentImageLoader
 import org.koin.core.module.dsl.factoryOf
@@ -21,6 +22,7 @@ import org.koin.dsl.module
 val libraryPresentationModule = module {
     factoryOf(::ObserveDocumentsUseCase)
     factoryOf(::ObserveCategoriesUseCase)
+    factoryOf(::SearchDocumentsByNameUseCase)
     factoryOf(::ImportDocumentUseCase)
     factoryOf(::OpenDocumentUseCase)
     factoryOf(::ResolveDocumentPathUseCase)

@@ -50,4 +50,9 @@
     <string name="action_cancel">Cancel</string>
     <string name="delete_document_error">The document couldn\'t be deleted</string>
     <string name="edit_document_error">The change couldn\'t be saved</string>
+    <string name="library_search_open">Search documents</string>
+    <string name="library_search_field">Search by name</string>
+    <string name="library_search_close">Close search</string>
+    <string name="library_search_clear">Clear search</string>
+    <string name="library_search_no_results">No documents with that name</string>
 </resources>
