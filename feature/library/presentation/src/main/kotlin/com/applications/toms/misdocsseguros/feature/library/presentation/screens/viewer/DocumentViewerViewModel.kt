@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiEffect
@@ -35,7 +36,10 @@ class DocumentViewerViewModel(
                 when (val result = openDocument(DocumentId(documentId))) {
                     is Result.Success -> state.copy(
                         name = result.data.document.name,
-                        content = ViewerContent.Image(result.data.localPath),
+                        content = when (result.data.document.type) {
+                            DocumentType.IMAGE -> ViewerContent.Image(result.data.localPath)
+                            DocumentType.PDF -> ViewerContent.Pdf(result.data.localPath)
+                        },
                     )
                     is Result.Failure -> state.copy(content = ViewerContent.Error)
                 }
@@ -45,10 +49,21 @@ class DocumentViewerViewModel(
 
     fun onAction(action: DocumentViewerUiAction) {
         when (action) {
-            DocumentViewerUiAction.OnImageTap -> _uiState.update { it.copy(areBarsVisible = !it.areBarsVisible) }
+            DocumentViewerUiAction.OnContentTap -> _uiState.update { it.copy(areBarsVisible = !it.areBarsVisible) }
             // The error screen always shows its bar, so a hidden bar must not carry over.
-            DocumentViewerUiAction.OnImageLoadFailed ->
+            DocumentViewerUiAction.OnContentLoadFailed ->
                 _uiState.update { it.copy(content = ViewerContent.Error, areBarsVisible = true) }
+            is DocumentViewerUiAction.OnPdfOpened -> _uiState.update { state ->
+                when {
+                    state.content !is ViewerContent.Pdf -> state
+                    action.pageCount <= 0 -> state.copy(content = ViewerContent.Error, areBarsVisible = true)
+                    else -> state.copy(content = state.content.copy(pageCount = action.pageCount))
+                }
+            }
+            is DocumentViewerUiAction.OnCurrentPageChanged -> _uiState.update { state ->
+                if (state.content is ViewerContent.Pdf) state.copy(content = state.content.copy(currentPage = action.index)) else state
+            }
+            is DocumentViewerUiAction.OnPageZoomChanged -> _uiState.update { it.copy(areBarsVisible = !action.isZoomed) }
             DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
         }
     }

@@ -4,7 +4,6 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
-import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
@@ -17,10 +16,6 @@ internal fun Document.toCardUi(category: Category, thumbnailPath: String?): Docu
         categoryLabel = category.label(),
         createdAt = createdAt,
         thumbnailPath = thumbnailPath,
-        isViewable = when (type) {
-            DocumentType.IMAGE -> true
-            DocumentType.PDF -> false
-        },
     )
 
 internal fun InspectSourceError.toUiText(): UiText = when (this) {

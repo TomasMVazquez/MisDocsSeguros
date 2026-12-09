@@ -38,4 +38,6 @@
     <string name="viewer_back_to_library">Volver a la biblioteca</string>
     <string name="viewer_image_description">Imagen de %1$s</string>
     <string name="viewer_toggle_bar">Mostrar u ocultar la barra</string>
+    <string name="viewer_page_indicator">Página %1$d de %2$d</string>
+    <string name="viewer_page_description">Página %1$d de %2$d de %3$s</string>
 </resources>

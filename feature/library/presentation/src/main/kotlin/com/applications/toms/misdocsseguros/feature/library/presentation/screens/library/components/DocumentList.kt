@@ -32,11 +32,7 @@ internal fun DocumentList(
         items(documents, key = { it.id }) { document ->
             DocumentCard(
                 document,
-                onClick = if (document.isViewable) {
-                    { onDocumentClick(document.id) }
-                } else {
-                    null
-                },
+                onClick = { onDocumentClick(document.id) },
             )
         }
     }

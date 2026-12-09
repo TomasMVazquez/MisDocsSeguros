@@ -1,0 +1,93 @@
+package com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageRenderer
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.Viewport
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.ZoomState
+
+/** The zoom applies to the whole list, so any point of the screen can be zoomed and moved (review B3). */
+@Composable
+internal fun PdfPages(
+    name: String,
+    renderer: PdfPageRenderer,
+    listState: LazyListState,
+    onTap: () -> Unit,
+    onZoomChange: (isZoomed: Boolean) -> Unit,
+    onRenderFailed: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Plain remember on purpose: after a rotation the pages are fitted again, as in HU-18.
+    var zoom by remember { mutableStateOf(ZoomState()) }
+    var viewport by remember { mutableStateOf(Viewport(0f, 0f)) }
+    val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnZoomChange by rememberUpdatedState(onZoomChange)
+    // Leaving while zoomed (rotation) must give the bars back.
+    DisposableEffect(Unit) { onDispose { if (zoom.isZoomed) currentOnZoomChange(false) } }
+    // Disabling user scroll does not stop a fling already running under the zoomed view.
+    LaunchedEffect(zoom.isZoomed) { if (zoom.isZoomed) listState.stopScroll() }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .onSizeChanged { viewport = Viewport(it.width.toFloat(), it.height.toFloat()) }
+            // Gestures read untransformed coordinates, so they go before graphicsLayer.
+            .zoomGestures(
+                zoom = { zoom },
+                viewport = { viewport },
+                onZoomChange = { newZoom ->
+                    val wasZoomed = zoom.isZoomed
+                    zoom = newZoom
+                    if (newZoom.isZoomed != wasZoomed) currentOnZoomChange(newZoom.isZoomed)
+                },
+                onTap = { currentOnTap() },
+            )
+            .graphicsLayer {
+                scaleX = zoom.scale
+                scaleY = zoom.scale
+                translationX = zoom.offsetX
+                translationY = zoom.offsetY
+            },
+    ) {
+        LazyColumn(
+            state = listState,
+            // While zoomed a one-finger drag moves the zoomed view, not the list.
+            userScrollEnabled = !zoom.isZoomed,
+            contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            itemsIndexed(renderer.pageSizes) { index, pageSize ->
+                PdfPage(
+                    index = index,
+                    pageCount = renderer.pageSizes.size,
+                    pageSize = pageSize,
+                    name = name,
+                    renderer = renderer,
+                    onTap = onTap,
+                    onRenderFailed = onRenderFailed,
+                )
+            }
+        }
+    }
+}
