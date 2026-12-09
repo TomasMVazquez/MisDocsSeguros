@@ -1,16 +1,14 @@
 package com.applications.toms.misdocsseguros.feature.library.data.mapper
 
-import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeCategoryDao
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.CategoryEntity
-import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LibraryMappersTest {
@@ -28,15 +26,29 @@ class LibraryMappersTest {
     }
 
     @Test
-    fun `given a row without predefined key, when mapping it, then it is skipped until HU-16`() {
+    fun `given an own row with name and icon, when mapping it, then it becomes a custom category`() {
         // Given
-        val entity = CategoryEntity(id = 9, predefinedKey = null, name = "Mascotas", position = 5)
+        val entity = CategoryEntity(id = 9, predefinedKey = null, name = "Mascotas", position = 5, iconKey = "PETS")
 
         // When
         val category = entity.toDomainOrNull()
 
         // Then
-        assertNull(category)
+        assertEquals(Category.Custom(CategoryId(9), "Mascotas", CategoryIcon.PETS), category)
+    }
+
+    @Test
+    fun `given own rows without a name or with an unknown icon, when mapping them, then they are skipped`() {
+        // Given
+        val withoutName = CategoryEntity(id = 9, predefinedKey = null, name = null, position = 5, iconKey = "PETS")
+        val unknownIcon = CategoryEntity(id = 10, predefinedKey = null, name = "Casa", position = 6, iconKey = "ROCKET")
+        val withoutIcon = CategoryEntity(id = 11, predefinedKey = null, name = "Casa", position = 7, iconKey = null)
+
+        // When
+        val categories = listOf(withoutName, unknownIcon, withoutIcon).map { it.toDomainOrNull() }
+
+        // Then
+        assertEquals(listOf(null, null, null), categories)
     }
 
     @Test
@@ -61,29 +73,5 @@ class LibraryMappersTest {
 
         // Then
         assertEquals(listOf(DocumentType.PDF, DocumentType.IMAGE, DocumentType.IMAGE, DocumentType.IMAGE), types)
-    }
-
-    @Test
-    fun `given the category rows, when observing categories, then only predefined ones come in position order`() = runTest {
-        // Given
-        val dao = FakeCategoryDao(
-            listOf(
-                CategoryEntity(1, "IDENTITY", null, 0),
-                CategoryEntity(2, "WORK", null, 1),
-                CategoryEntity(9, null, "Mascotas", 5),
-            ),
-        )
-
-        // When
-        val categories = RoomCategoryRepository(dao).observeCategories().first()
-
-        // Then
-        assertEquals(
-            listOf(
-                Category.Predefined(CategoryId(1), PredefinedCategory.IDENTITY),
-                Category.Predefined(CategoryId(2), PredefinedCategory.WORK),
-            ),
-            categories,
-        )
     }
 }

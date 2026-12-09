@@ -454,4 +454,47 @@ class RoomDocumentRepositoryTest {
         assertEquals(Result.Success(Unit), result)
         assertTrue(storedFiles().isEmpty())
     }
+
+    @Test
+    fun `given a saved document, when updating its name and category, then only those change and the file stays`() = runTest {
+        // Given
+        val repository = repository()
+        repository.importDocument(source, "DNI", CategoryId(1))
+        val fileBefore = storedFiles()
+
+        // When
+        val result = repository.updateDocument(DocumentId("abc"), "Pasaporte", CategoryId(2))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(DocumentEntity("abc", "Pasaporte", 2, "IMAGE", "documents/abc.jpg", now.toEpochMilliseconds()), dao.rows.value.single())
+        assertEquals(fileBefore, storedFiles())
+    }
+
+    @Test
+    fun `given no saved document with that id, when updating it, then NOT_FOUND comes back`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.updateDocument(DocumentId("missing"), "Pasaporte", CategoryId(2))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+    }
+
+    @Test
+    fun `given the update fails, when updating the document, then the error comes back and the row is unchanged`() = runTest {
+        // Given
+        val repository = repository()
+        repository.importDocument(source, "DNI", CategoryId(1))
+        dao.updateFailure = IllegalStateException("db closed")
+
+        // When
+        val result = repository.updateDocument(DocumentId("abc"), "Pasaporte", CategoryId(2))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.UNKNOWN), result)
+        assertEquals("DNI", dao.rows.value.single().name)
+    }
 }

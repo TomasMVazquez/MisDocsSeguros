@@ -14,6 +14,7 @@ data class AppSizes(
     val documentThumbnailWidth: Dp = 44.dp,
     val documentThumbnailHeight: Dp = 56.dp,
     val documentPreviewHeight: Dp = 160.dp,
+    val categoryIconCell: Dp = 48.dp,
     /** Bottom space of a list so the floating action button never covers its last item. */
     val fabClearance: Dp = 88.dp,
 )

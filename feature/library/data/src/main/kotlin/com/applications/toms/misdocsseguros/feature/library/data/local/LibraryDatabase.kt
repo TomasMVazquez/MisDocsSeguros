@@ -11,9 +11,8 @@ import com.applications.toms.misdocsseguros.feature.library.data.local.entity.Ca
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 
-// Not encrypted yet: SQLCipher arrives with INI-2 (Toms, 2026-12-08). The app is unpublished,
-// so that change can recreate the database instead of migrating it.
-@Database(entities = [CategoryEntity::class, DocumentEntity::class], version = 1, exportSchema = true)
+// Not encrypted yet: SQLCipher arrives with INI-2 (Toms, 2026-12-08), which decides how to move existing data.
+@Database(entities = [CategoryEntity::class, DocumentEntity::class], version = 2, exportSchema = true)
 abstract class LibraryDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao
 
@@ -24,6 +23,7 @@ abstract class LibraryDatabase : RoomDatabase() {
 
         fun build(context: Context): LibraryDatabase =
             Room.databaseBuilder(context, LibraryDatabase::class.java, NAME)
+                .addMigrations(MIGRATION_1_2)
                 .addCallback(SeedPredefinedCategories)
                 .build()
     }

@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = state.searchQuery != null) { viewModel.onAction(LibraryUiAction.OnSearchClose) }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onAction(LibraryUiAction.OnPhotoPicked(uri?.toString()))
     }
@@ -35,8 +37,11 @@ fun LibraryScreen(
             LibraryUiEffect.LaunchFilePicker -> filePicker.launch(IMPORTABLE_MIME_TYPES)
             is LibraryUiEffect.NavigateToDocumentViewer ->
                 onNavigation(OnLibraryNavigation.OnOpenDocument(effect.documentId))
+            is LibraryUiEffect.NavigateToEditDocument ->
+                onNavigation(OnLibraryNavigation.OnEditDocument(effect.documentId))
             is LibraryUiEffect.NavigateToDocumentDetails ->
                 onNavigation(OnLibraryNavigation.OnOpenDocumentDetails(effect.sourceUri, effect.suggestedName, effect.categoryId))
+            LibraryUiEffect.NavigateToCategories -> onNavigation(OnLibraryNavigation.OnOpenCategories)
             is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message)
         }
     }

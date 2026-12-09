@@ -19,4 +19,10 @@ interface DocumentDao {
 
     @Query("DELETE FROM documents WHERE id = :id")
     suspend fun deleteById(id: String): Int
+
+    @Query("UPDATE documents SET name = :name, category_id = :categoryId WHERE id = :id")
+    suspend fun updateNameAndCategory(id: String, name: String, categoryId: Long): Int
+
+    @Query("UPDATE documents SET category_id = :toId WHERE category_id = :fromId")
+    suspend fun moveToCategory(fromId: Long, toId: Long): Int
 }

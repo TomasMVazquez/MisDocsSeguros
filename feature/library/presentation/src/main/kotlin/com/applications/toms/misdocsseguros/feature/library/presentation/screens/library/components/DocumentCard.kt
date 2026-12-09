@@ -32,17 +32,15 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import java.io.File
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun DocumentCard(
     document: DocumentCardUi,
-    onClick: () -> Unit,
     isMenuOpen: Boolean,
-    onMoreClick: () -> Unit,
-    onMenuDismiss: () -> Unit,
-    onDeleteClick: () -> Unit,
+    onAction: (LibraryUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -50,6 +48,7 @@ internal fun DocumentCard(
     val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }
     val openLabel = stringResource(R.string.document_card_open)
     val moreLabel = stringResource(R.string.document_card_more_options_action)
+    val onMoreClick = { onAction(LibraryUiAction.OnDocumentMenuClick(document.id)) }
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -57,7 +56,7 @@ internal fun DocumentCard(
             .combinedClickable(
                 role = Role.Button,
                 onClickLabel = openLabel,
-                onClick = onClick,
+                onClick = { onAction(LibraryUiAction.OnDocumentClick(document.id)) },
                 onLongClickLabel = moreLabel,
                 onLongClick = onMoreClick,
             )
@@ -101,7 +100,7 @@ internal fun DocumentCard(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                DocumentMenu(expanded = isMenuOpen, onDismiss = onMenuDismiss, onDeleteClick = onDeleteClick)
+                DocumentMenu(documentId = document.id, expanded = isMenuOpen, onAction = onAction)
             }
         }
     }

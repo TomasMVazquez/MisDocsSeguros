@@ -16,10 +16,20 @@ sealed interface LibraryUiAction {
     /** [categoryId] is null for «All». */
     data class OnCategoryFilterClick(val categoryId: Long?) : LibraryUiAction
 
+    data object OnSearchOpen : LibraryUiAction
+    data class OnSearchQueryChange(val query: String) : LibraryUiAction
+
+    /** «←» in the search bar or the system back. */
+    data object OnSearchClose : LibraryUiAction
+
     /** ⋮ button or long press on a card. */
     data class OnDocumentMenuClick(val id: String) : LibraryUiAction
     data object OnDocumentMenuDismiss : LibraryUiAction
+    data class OnEditDocumentClick(val id: String) : LibraryUiAction
     data class OnDeleteDocumentClick(val id: String) : LibraryUiAction
     data object OnDeleteConfirm : LibraryUiAction
     data object OnDeleteCancel : LibraryUiAction
+    data object OnTopMenuClick : LibraryUiAction
+    data object OnTopMenuDismiss : LibraryUiAction
+    data object OnCategoriesClick : LibraryUiAction
 }

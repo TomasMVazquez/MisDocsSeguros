@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
 import androidx.room.Query
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.CategoryEntity
 import kotlinx.coroutines.flow.Flow
@@ -9,4 +10,22 @@ import kotlinx.coroutines.flow.Flow
 interface CategoryDao {
     @Query("SELECT * FROM categories ORDER BY position ASC")
     fun observeAll(): Flow<List<CategoryEntity>>
+
+    @Insert
+    suspend fun insert(category: CategoryEntity): Long
+
+    @Query("SELECT COALESCE(MAX(position), -1) FROM categories")
+    suspend fun lastPosition(): Int
+
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun findById(id: Long): CategoryEntity?
+
+    @Query("SELECT id FROM categories WHERE predefined_key = :key")
+    suspend fun findPredefinedId(key: String): Long?
+
+    @Query("UPDATE categories SET name = :name, icon_key = :iconKey WHERE id = :id AND predefined_key IS NULL")
+    suspend fun updateCustom(id: Long, name: String, iconKey: String): Int
+
+    @Query("DELETE FROM categories WHERE id = :id AND predefined_key IS NULL")
+    suspend fun deleteCustom(id: Long): Int
 }

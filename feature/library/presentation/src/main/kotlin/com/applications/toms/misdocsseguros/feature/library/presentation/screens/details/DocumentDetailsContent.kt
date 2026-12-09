@@ -50,7 +50,7 @@ fun DocumentDetailsContent(
                 },
                 title = {
                     Text(
-                        text = stringResource(R.string.document_details_title),
+                        text = stringResource(if (state.isEditing) R.string.edit_document_title else R.string.document_details_title),
                         modifier = Modifier.semantics { heading() },
                     )
                 },
