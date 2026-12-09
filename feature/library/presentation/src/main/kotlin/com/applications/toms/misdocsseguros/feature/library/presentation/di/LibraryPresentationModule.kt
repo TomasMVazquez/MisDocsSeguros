@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.di
 
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerViewModel
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
@@ -11,7 +12,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateDocumentUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.documentImageLoader
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf

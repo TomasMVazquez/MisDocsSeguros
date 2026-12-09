@@ -24,6 +24,7 @@ fun EditDocumentScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Leaving mid-save would drop the result; system back is held like the Close button until it ends.
     BackHandler(enabled = state.isSaving) {}
 
     ObserveAsEvents(viewModel.effects) { effect ->
@@ -36,6 +37,10 @@ fun EditDocumentScreen(
         }
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
-        DocumentDetailsContent(state = state, onAction = viewModel::onAction, snackbarHostState = screenState.snackbarHostState)
+        DocumentDetailsContent(
+            state = state,
+            onAction = viewModel::onAction,
+            snackbarHostState = screenState.snackbarHostState,
+        )
     }
 }

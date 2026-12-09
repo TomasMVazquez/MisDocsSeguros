@@ -3,6 +3,7 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.error.UpdateDocumentError
@@ -43,6 +44,7 @@ class EditDocumentViewModel(
         DocumentDetailsUiState(
             sourceUri = "",
             name = savedStateHandle.get<String>(KEY_NAME),
+            nameError = savedStateHandle.get<String>(KEY_NAME)?.let(::nameErrorFor),
             selectedCategoryId = savedStateHandle.get<Long>(KEY_CATEGORY_ID),
             isEditing = true,
         ),
@@ -118,13 +120,20 @@ class EditDocumentViewModel(
                     formState.update { it.copy(isSaving = false) }
                     when (result.error) {
                         UpdateDocumentError.EmptyName -> formState.update { it.copy(nameError = nameErrorFor("")) }
-                        is UpdateDocumentError.Storage ->
-                            _effects.send(DocumentDetailsUiEffect.ShowError(UiText.StringResource(R.string.edit_document_error)))
+                        is UpdateDocumentError.Storage -> _effects.send(storageEffect(result.error.error))
                     }
                 }
             }
         }
     }
+
+    // A retry could never succeed once the document is gone, so the screen just closes.
+    private fun storageEffect(error: DataError.Local): DocumentDetailsUiEffect =
+        if (error == DataError.Local.NOT_FOUND) {
+            DocumentDetailsUiEffect.NavigateBack
+        } else {
+            DocumentDetailsUiEffect.ShowError(UiText.StringResource(R.string.edit_document_error))
+        }
 
     private fun send(effect: DocumentDetailsUiEffect) {
         viewModelScope.launch { _effects.send(effect) }

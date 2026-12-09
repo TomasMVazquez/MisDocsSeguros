@@ -1,6 +1,6 @@
 # Feature Spec: HU-14 · Renombrar un documento o cambiarlo de categoría
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobada por Toms el 2026-12-09)
 - **Slug**: `HU-14-editar-documento`
 - **Historia**: HU-14 (épica EP-7, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002)
@@ -77,14 +77,14 @@ La pantalla carga el documento con los casos de uso que ya existen (`ObserveDocu
 
 ### Pantalla de edición (`screens/edit/`)
 - `EditDocumentKey(documentId: String) : NavKey` (en `navigation/`).
-- `EditDocumentScreen(documentId, onNavigation, screenState, viewModel)` + `EditDocumentState` (`rememberEditDocumentState`: `Context`, `Locale`, `SnackbarHostState` y el aviso de error con «Reintentar» dentro del state holder, como pidió Toms) + `EditDocumentViewModel` + `OnEditDocumentNavigation.OnBack`.
+- `EditDocumentScreen(documentId, onNavigation, screenState, viewModel)` + `EditDocumentState` (`rememberEditDocumentState`: `Context`, `SnackbarHostState` y el aviso de error con «Reintentar» dentro del state holder, como pidió Toms) + `EditDocumentViewModel` + `OnEditDocumentNavigation.OnBack`.
 - **Reutiliza** `DocumentDetailsContent`, `DocumentDetailsForm`, `SavingIndicator`, `DocumentDetailsUiState`, `DocumentDetailsUiAction` y `DocumentDetailsUiEffect` (misma pantalla, «Datos del documento», sin duplicar la UI). Cambios mínimos en lo compartido:
   - `DocumentDetailsUiState.isEditing: Boolean = false`; el título pasa de «Datos del documento» a «Editar documento» cuando es `true` (mockup).
   - `sourceUri` lleva la vista previa: aquí la ruta del archivo guardado como `file://<ruta>` (`ResolveDocumentPathUseCase`); Coil ya la carga con el mismo `ImageLoader` que las tarjetas (también PDF).
 - `EditDocumentViewModel(documentId, savedStateHandle, observeDocuments, observeCategories, resolveDocumentPath, updateDocument)`:
   - Al crearse toma el documento actual (`observeDocuments().first()`); si ya no existe, emite `NavigateBack`. Con él rellena nombre, categoría y vista previa. Lo escrito se conserva en `SavedStateHandle` (giro de pantalla) igual que en `DocumentDetailsViewModel`.
   - `OnNameChange` / `OnCategoryClick` actualizan el formulario; nombre en blanco → `nameError` «El nombre es obligatorio» y «Guardar» desactivado (AC3, igual que HU-10).
-  - `OnSaveClick` → `isSaving = true`, `UpdateDocumentUseCase`; éxito → `NavigateBack` (la biblioteca ya muestra la tarjeta nueva porque Room emite la lista, AC2); `EmptyName` → `nameError`; fallo de almacenamiento → `isSaving = false` + `ShowError("No se pudo guardar el cambio")` con «Reintentar» (conserva lo escrito).
+  - `OnSaveClick` → `isSaving = true`, `UpdateDocumentUseCase`; éxito → `NavigateBack` (la biblioteca ya muestra la tarjeta nueva porque Room emite la lista, AC2); `EmptyName` → `nameError`; documento borrado entretanto (`NOT_FOUND`) → `NavigateBack` (un reintento nunca funcionaría); otro fallo de almacenamiento → `isSaving = false` + `ShowError("No se pudo guardar el cambio")` con «Reintentar» (conserva lo escrito).
   - `OnCloseClick` → `NavigateBack` sin guardar. Mientras guarda, atrás y ✕ quedan retenidos como en HU-10.
   - Decisión de diseño que pido aprobar: `DocumentDetailsUiAction` trae dos acciones que solo usa la importación (`OnNameSuggested`, `OnCategorySuggested`). `EditDocumentViewModel` las agrupa en una rama explícita que no hace nada, porque `EditDocumentScreen` nunca las envía. Alternativa descartada: un modo dual dentro de `DocumentDetailsViewModel` (parámetros de Koin ambiguos y una `save()` con dos caminos).
 
