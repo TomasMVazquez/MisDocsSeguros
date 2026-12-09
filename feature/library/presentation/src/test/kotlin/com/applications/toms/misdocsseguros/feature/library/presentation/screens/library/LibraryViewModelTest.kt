@@ -460,4 +460,45 @@ class LibraryViewModelTest {
             assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://downloads/7", "Contrato", 2L), awaitItem())
         }
     }
+
+    @Test
+    fun `given the Work filter, when the last document is deleted, then the filter goes back to All and the next import suggests no category`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            documents.documents.emit(emptyList())
+
+            // Then
+            assertTrue(expectMostRecentItem().filters.isEmpty())
+            documents.documents.emit(threeCategories)
+            assertNull(expectMostRecentItem().filters.single { it.isSelected }.categoryId)
+        }
+        viewModel.effects.test {
+            viewModel.onAction(LibraryUiAction.OnPhotoPicked("content://media/picker/0/42"))
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null, null), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given a saved filter for a category that no longer exists, when the library opens, then All is selected with every document`() = runTest {
+        // Given
+        val savedState = SavedStateHandle().apply { set("categoryId", 99L) }
+        documents.documents.emit(threeCategories)
+
+        // When
+        val viewModel = viewModel(savedState)
+
+        // Then
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+            assertNull(state.filters.single { it.isSelected }.categoryId)
+            assertEquals(4, state.documents.size)
+        }
+    }
 }
