@@ -56,12 +56,14 @@ Defectos: DEF-1 (cerrado, PR #30). Resultado: APROBADO el 2026-12-09.
 
 ## Retrospectiva
 
-2026-12-09 con Toms («con respecto a la retro concuerdo»).
+2026-12-09 con Toms («con respecto a la retro concuerdo», más un punto suyo sobre los comentarios).
 
 - Bien: la tarea del framework primero y las tres historias en paralelo, todo el mismo día, con una sola compilación local y una sola prueba manual conjunta en `sprint/06`.
+- Mejorar (Toms): sigue habiendo demasiados comentarios en el código. Antes de comentar hay que pensar si el código se explica solo y es correcto, y si lo es, si de verdad hace falta el comentario. No se arregla ahora.
 - Mejorar: DEF-1. Se usó una API de Compose que no existe (`LazyListState.stopScroll()`), porque la nube no compila Android y los stubs JVM no ven Compose; la compilación conjunta falló una vez.
 - Acciones:
   1. Cada API de Compose o androidx nueva en el proyecto se contrasta con el código fuente de androidx antes de fusionar. Regla añadida en `AGENTS.md` (regla 2) y `docs/dod.md` (hecho en el cierre).
+  2. Antes de escribir un comentario, comprobar que el código se entiende solo y es correcto; si no se entiende, reescribirlo hasta que se entienda, y comentar solo el porqué no obvio que quede. El Reviewer marca como MEJORA cada comentario innecesario. Añadido en `AGENTS.md` (sección 4), `docs/dod.md` y `docs/prompts/reviewer.md`. El código existente se limpia cuando se toque, no ahora.
 
 ## Checklist de cierre
 

@@ -96,6 +96,7 @@ Agents collaborate exclusively via versioned files (`spec.md`, `tasks.md`, `PROJ
   - Prefer deterministic **Fakes over Mocks** in unit tests, and structure **every** test strictly as **`GIVEN - WHEN - THEN`** (`// Given`, `// When`, `// Then` body blocks + `given ..., when ..., then ...` JVM names / `given..._when..._then...` `androidTest` names).
   - Test naming (Toms, 2026-12-08, replaces the sprint 3 retro format `GIVEN … WHEN … THEN …`): new and modified tests use the framework format; existing tests are renamed when touched.
 - **Comments explain the why, not the what** (Toms, retro sprint 3, 2026-12-08): only comment code whose reason is not self-explanatory (a decision, a constraint, a workaround). No KDoc that repeats the name, the signature or what a `@Preview` already shows.
+  - Before writing a comment (Toms, retro sprint 6, 2026-12-09): first check whether the code explains itself and is correct. If it does not read clearly, rewrite it (names, smaller functions, types) until it does. Only if a non-obvious why remains (a decision, a constraint, a platform workaround) add a short comment. The Reviewer flags every comment that the code already explains as a MEJORA.
 
 ---
 
