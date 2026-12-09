@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | Revisar el framework Android actualizado (General Framework IA) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-actualizado` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | En revisión (propuesta `docs/framework/revision-v1.3.4.md` aprobada) |
 | 2 | HU-19 · Ver un PDF con sus páginas | 3 | `HU-19-visor-de-pdf` | En paralelo con HU-12 y HU-15 | Pendiente |
-| 2 | HU-12 · Filtrar la biblioteca por categoría | 2 | `HU-12-filtrar-por-categoria` | En paralelo con HU-19 y HU-15 | Pendiente |
+| 2 | HU-12 · Filtrar la biblioteca por categoría | 2 | `HU-12-filtrar-por-categoria` | En paralelo con HU-19 y HU-15 | Revisada y con QA (a) automático; PR a `sprint/06` |
 | 2 | HU-15 · Eliminar un documento | 2 | `HU-15-eliminar-documento` | En paralelo con HU-19 y HU-12 | Pendiente |
 | | **Total** | **7** | | | |
 

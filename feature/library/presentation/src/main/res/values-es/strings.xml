@@ -3,6 +3,9 @@
     <string name="library_empty_title">Aún no tienes documentos</string>
     <string name="library_empty_message">Escanea o importa tu DNI, pasaporte o cualquier documento. Todo se guarda solo en este móvil.</string>
     <string name="library_add_document">Añadir documento</string>
+    <string name="library_filter_all">Todos</string>
+    <string name="library_category_empty_title">Aún no hay documentos en %1$s</string>
+    <string name="library_category_empty_message">Añade uno y aparecerá aquí.</string>
     <string name="library_add_sheet_title">Añadir</string>
     <string name="library_import_from_gallery">Importar de la galería</string>
     <string name="library_import_from_files">Importar de archivos</string>
