@@ -44,3 +44,43 @@
 - `DocumentCard`: el `LocalConfiguration.current.locales[0]` ya existía y no está en una `Screen`; no forma parte de este diff.
 
 - Recomendación: volver a «En curso». Corregir B1 con TDD (primero la prueba RED de la cancelación), B2 y B3 (para B3, elegir con Toms entre la opción A, que cambia el spec, y la B). En el mismo ciclo, M1, M2, M3 y M5. M4 desaparece con la opción A. M6 a M9 se pueden aplicar ahora o pasar al backlog con el OK de Toms. Después, QA (a) en `docs/pruebas/HU-19.md` con: un PDF de 1 página, uno de 20 o más deslizando rápido (B1), uno con páginas apaisadas ampliado (B3), doble toque para salir del zoom en la foto y en el PDF (B2), uno dañado, uno truncado y uno borrado del almacenamiento.
+
+## Segunda revisión (2026-12-09)
+
+- Cabeza revisada: 6aa6ce7 (diff `65c4140..HEAD`: 8016e8f RED, 35fc956 GREEN, 6aa6ce7 corrección). B3 con la opción A (zoom de toda la lista), pendiente del OK de Toms; para esta revisión se da por aceptada.
+- Pruebas JVM (`/tmp/jvm/run.sh`): `DocumentViewerViewModelTest`, `PageMathTest`, `ZoomMathTest`, `LibraryViewModelTest` y `PdfPageMathTest` (nueva), **55/55 en verde**. Los composables, `DocumentViewerState`, `PdfPageRenderer` y `ZoomGestures` no se compilan aquí: los he leído contra las API de Compose foundation/ui y kotlinx.coroutines 1.10. Reglas de `ThemeTokensPolicyTest`, `AccessibilityPolicyTest`, `HardcodedTextPolicyTest` y `ArchitectureBoundaryTest` aplicadas a mano a los archivos cambiados: sin infracciones.
+- TDD: el commit RED de B1 (8016e8f) va antes del GREEN (35fc956); las pruebas nuevas siguen `given …, when …, then …` con sus bloques.
+
+### Hallazgos de la primera revisión
+
+| Hallazgo | Estado | Comprobación |
+| --- | --- | --- |
+| B1 (cancelación tratada como error) | Resuelto | `image/PdfPageMath.kt:32-40`: `pdfCallOrNull` vuelve a lanzar `CancellationException` antes del `catch (e: Exception)`. Lo usan `PdfPage.kt:50` y `DocumentViewerState.kt:45`. El `CancellationException("PDF closed")` de `render` también se propaga sin error. Cubierto por `PdfPageMathTest` (cancelación no informa; `IOException`, `SecurityException`, `IllegalStateException` e `IllegalArgumentException` sí). |
+| B2 (sin umbral de arrastre) | Resuelto | `ZoomGestures.kt:39-63`: acumula zoom y desplazamiento y no consume hasta superar `touchSlop` (misma fórmula que `detectTransformGestures`, con `calculateCentroidSize(useCurrent = false)`, que es API pública de foundation). Por debajo del umbral, `detectTapGestures` (pase `Main`) ve el toque sin consumir: toque y doble toque funcionan con zoom, en la foto y en el PDF. |
+| B3 (zona táctil del zoom por página) | Resuelto (opción A) | `PdfPages.kt:47-89`: un solo `ZoomState`, gestos y `graphicsLayer` en un `Box` que envuelve la `LazyColumn`, con el tamaño de la lista como `Viewport`. Los gestos van antes de `graphicsLayer` (coordenadas sin transformar, como `ZoomMath` espera). El detector lee en `PointerEventPass.Initial`, así que un pellizco consumido no llega al `scrollable` de la lista; con zoom, `userScrollEnabled = false`. Desaparecen `zIndex` y el zoom por página. |
+| M1 (`synchronized`) | Resuelto | `PdfPageRenderer.kt:27-56`: `Mutex` + `ensureActive()` tras obtenerlo (una página cancelada mientras espera no se dibuja); `close()` en `NonCancellable`, toma el mismo `Mutex` (espera a la página en curso, sin bloquear el hilo principal) y es idempotente. |
+| M2 (renderer abierto sin cerrar) | Resuelto | `DocumentViewerState.kt:43-56`: la apertura va en `NonCancellable` y el `finally` cierra siempre. Comprobado: `withContext(NonCancellable)` mantiene el dispatcher, así que el resultado se entrega aunque el efecto ya esté cancelado, y `awaitCancellation()` salta al `finally` enseguida. En `open` (`PdfPageRenderer.kt:59-73`) se cierra el `PdfRenderer` si falla la lectura de tamaños (el doble `close` del descriptor es inocuo). |
+| M3 (excepciones sin capturar) | Resuelto | `pdfCallOrNull` captura cualquier `Exception` al abrir y al dibujar. |
+| M4 (límite con el hueco de la página) | Resuelto | Desaparece con la opción A (el `Viewport` es la lista). |
+| M5 (spec desactualizado) | Resuelto | Spec §4 actualizado: `Mutex`, cierre no cancelable, `pdfCallOrNull`, `MAX_PAGE_SIDE_PX`, `Modifier.zoomGestures`, firma de `currentPageIndex` y zoom de la lista (marcado «pendiente del OK de Toms»). |
+| M6 (`image/` dependía de `screens/viewer/`) | Resuelto | `pdfRenderSize`, `PageSize` y `MAX_PAGE_SIDE_PX` en `image/PdfPageMath.kt`; `PdfPageDecoder` usa la misma constante; ya no hay imports de `screens.viewer` en `image/`. |
+| M7 (pruebas) | Resuelto | Bloques `// Given` añadidos; pruebas nuevas del ViewModel (imagen + `OnPdfOpened`, conservar la página tras girar) y de B1. |
+| M8 (vista previa del indicador) | Resuelto | `PageIndicator.kt:50-59`: `@PreviewLightDark` + `@FontScalePreviews` sobre `viewerColors.background`. |
+| M9 (comentarios) | Resuelto | Los comentarios de `PdfPageRenderer` y `pdfCallOrNull` explican el porqué. |
+
+### Hallazgos nuevos
+
+| Tipo | Archivo:línea | Problema | Propuesta |
+| --- | --- | --- | --- |
+| MEJORA (M10) | `viewer/components/PdfPages.kt:69-73`; `viewer/components/ZoomGestures.kt:47-63` | Si se pellizca mientras la lista aún se desliza por inercia (o el primer dedo ya había empezado a desplazarla antes de que baje el segundo, lo que además lanza una inercia corta al consumir el gesto), `userScrollEnabled = false` corta los gestos nuevos pero no está garantizado que pare la inercia en curso: la lista seguiría moviéndose debajo de la vista ampliada. No rompe nada (el zoom sigue dentro del borde), pero se ve raro. | Al pasar a zoom, parar la lista: `LaunchedEffect(zoom.isZoomed) { if (zoom.isZoomed) listState.stopScroll() }` en `PdfPages`. Añadir a QA (a): «deslizar rápido y pellizcar antes de que pare». |
+| MEJORA (M11) | `viewer/components/PdfPages.kt:28`; `spec.md:78` | El KDoc dice «The zoom applies to the whole list (Toms, 2026-12-09)», como si Toms ya lo hubiera aprobado, mientras el spec dice «pendiente del OK de Toms». | Cuando Toms confirme, quitar «pendiente» del spec; si no, quitar «(Toms, 2026-12-09)» del comentario. El porqué del comentario (cualquier punto de la pantalla se puede ampliar y mover) se mantiene. |
+
+### Notas sin hallazgo
+
+- Compilación (lectura): `currentCoroutineContext().ensureActive()`, `Mutex.withLock` con `return@withLock` (lambda en línea, devuelve `Unit`), `withContext(NonCancellable)`, `awaitCancellation`, `calculateCentroidSize`, `awaitPointerEvent(PointerEventPass.Initial)` y `viewConfiguration.touchSlop` dentro de `pointerInput` son correctos. `awaitFirstDown` lee en `Main` y el bucle en `Initial` desde el evento siguiente: el `down` no tiene movimiento, así que no se pierde nada. Sin imports sobrantes en `PdfPage.kt` tras quitar los gestos.
+- Hilos de `PdfRenderer`: todo acceso (abrir página, dibujar, cerrar) va bajo el mismo `Mutex` y en `io`; el `Mutex` da la visibilidad entre hilos. `close()` no puede coincidir con una página abierta.
+- Gestos: sin zoom, un dedo desplaza la lista (el detector no lo toca), un toque muestra u oculta la barra y un arrastre de la lista cancela el toque (la lista consume en `Main` antes que el detector de toques, que es el modificador exterior). Con zoom, la lista está desactivada y el detector mueve la vista tras el umbral.
+- HU-18: `ZoomableImage` usa el mismo `Modifier.zoomGestures` con la firma nueva; sin lista padre, el comportamiento es el de antes más el umbral (corrige B2 también en la foto).
+- Rotación con zoom: el `DisposableEffect` de `PdfPages` devuelve las barras; el `LazyListState` conserva la posición y el zoom vuelve a ×1.
+
+- **Veredicto: SIN BLOQUEANTES.** Los 3 bloqueantes y las 9 mejoras de la primera revisión están resueltos. Quedan dos mejoras nuevas menores (M10, M11) que se pueden aplicar ahora o pasar al backlog. Recomendación: pasar a «En QA» con el OK de Toms a la opción A de B3, y hacer QA (a) en `docs/pruebas/HU-19.md` con los casos de la primera revisión más el de M10.
