@@ -3,7 +3,7 @@
 Fecha: 2026-12-09 · Fuente: `C:\Users\tomiv\Documents\Android\General Framework IA` (commit 9dcd7d3, **v1.3.4**).
 El proyecto usa el framework **v1.2.1** (revisión anterior: `docs/framework/revision-v1.2.1.md`).
 
-**Decisión de Toms:** PENDIENTE.
+**Decisión de Toms (2026-12-09): «aprobado»** a la tabla completa, y «Migrar ahora, antes de las historias» para el punto 6.
 
 ## Qué cambió en el framework (v1.2.1 → v1.3.4)
 
@@ -31,7 +31,7 @@ Archivos del framework que cambian: `AGENTS.md`, `build-logic/AGENTS.md`, planti
 | 3 | Arquetipo de datos y Feature Footprint en cada spec | **Adoptar** | La feature `library` es `FULL_STACK` + `LOCAL_ONLY`, coherente con ADR-0002. Solo añade dos líneas a la spec. |
 | 4 | TDD solo en código con comportamiento | **Adoptar** | Evita pruebas de ceremonia sobre `data class` y claves de navegación; la cobertura Kover no cambia. |
 | 5 | Konsist (`ArchitectureBoundaryTest` en `:app`) | **Adoptar** (YELLOW: dependencia nueva en `libs.versions.toml`, necesita tu compilación local) | Convierte en prueba automática reglas que hoy solo revisa el Reviewer (capas, repositorio en ViewModel, colores literales). |
-| 6 | Estructura `screens/<pantalla>/` + `Screen`/`Content` + un `@Composable` por archivo | **Decidir: migrar ahora o solo código nuevo** | Recomiendo migrar las 3 pantallas ahora, en esta rama y antes de HU-19, HU-12 y HU-15: las tres historias tocan esas pantallas y, si migramos después, habría conflictos y doble trabajo. Es un refactor sin cambio de comportamiento; las pruebas existentes deben seguir en verde. |
+| 6 | Estructura `screens/<pantalla>/` + `Screen`/`Content` + un `@Composable` por archivo | **Adoptar y migrar ahora** (decisión de Toms) | Se migran las 3 pantallas ahora, en esta rama y antes de HU-19, HU-12 y HU-15: las tres historias tocan esas pantallas y, si se migrara después, habría conflictos y doble trabajo. Es un refactor sin cambio de comportamiento; las pruebas existentes deben seguir en verde. |
 | 7 | Ramas `<tipo>/HU-<n>-…` | **Mantener la regla del proyecto** (`HU-<n>-…`, `DEF-<n>-…`, `chore-…`, desde `sprint/NN`) | La elegiste tú el 2026-12-08 y encaja con el flujo de sprints; el framework parte de `develop`, que aquí no aplica. |
 | 8 | `buildTypes` `debug` explícito (`.debug` / `-debug`) | **Adoptar, en un sprint posterior** (YELLOW) | El sufijo `.debug` cambia el id de la app de depuración: se instalaría como otra app en tu móvil y no vería los documentos guardados en la actual. Mejor hacerlo junto con INI-2 (cifrado), cuando se reinstale de todas formas. |
 | 9 | `.gitattributes` `* text=auto eol=lf` | **Adoptar** | Un cambio de una línea; normaliza el único archivo con CRLF. |
@@ -43,3 +43,11 @@ Se conservan las reglas propias del proyecto: `ORCHESTRATOR.md`, sprints y ramas
 ## Después de la aprobación
 
 En esta rama (`chore-revisar-framework-actualizado`, desde `sprint/06`): copiar skills y plantillas, adaptar `AGENTS.md`, `ORCHESTRATOR.md` y `docs/dod.md`, `.gitattributes`, Konsist y, si se aprueba el punto 6, la migración de las 3 pantallas. Como hay cambio de Gradle, necesita tu compilación local antes del merge (`./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`). Luego PR contra `sprint/06`, revisión y merge con tu OK; después arrancan HU-19, HU-12 y HU-15 en paralelo.
+
+## Cómo se aplicó (2026-12-09)
+
+- Skills y plantillas v1.3.4 copiadas tal cual (no tenían cambios locales). `AGENTS.md` adapta el triaje Tier S/M/L a las ramas de la regla 1c y deja Gradle, manifest, dependencias y Room en zona YELLOW en todos los niveles. `build-logic/AGENTS.md` toma la versión del framework y conserva la nota del proyecto sobre los filtros de Kover.
+- `.gitattributes` con `* text=auto eol=lf`; se normalizó `docs/pruebas/HU-1.md`, el único archivo con CRLF.
+- Konsist 0.18.1 (última estable; 1.0.0 sigue en beta) como `testImplementation` de `:app` desde `convention.android.application`. `ArchitectureBoundaryTest` con las 4 reglas del framework; probado en la nube con kotlinc: 4/4 en verde, y en rojo al introducir una violación.
+- Migración de las pantallas: `screens/library`, `screens/details` y `screens/viewer`. Los efectos del ViewModel no cambian; cada `<Pantalla>Screen` los traduce a su `On<Pantalla>Navigation` y `libraryEntries()` los conecta con la app, así que `:app` no cambia. Biblioteca y detalles agrupan snackbar y scope en `LibraryState` y `DocumentDetailsState`.
+- Verificación en la nube: las 44 pruebas de presentación (ViewModels, mappers y zoom) pasan compiladas con stubs JVM. La compilación de Compose y Gradle solo se comprueba en el build local de Toms.
