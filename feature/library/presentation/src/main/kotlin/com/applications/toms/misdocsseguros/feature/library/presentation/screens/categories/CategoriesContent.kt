@@ -22,11 +22,13 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components.CategoriesList
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components.CreateCategoryDialog
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components.CategoryDialog
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components.DeleteCategoryDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CreateCategoryDialogUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.PendingCategoryDeletionUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryDialogUi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,12 +68,13 @@ fun CategoriesContent(
         },
     ) { innerPadding ->
         CategoriesList(
-            predefined = state.predefined,
-            custom = state.custom,
+            state = state,
             contentPadding = innerPadding,
+            onAction = onAction,
         )
     }
-    state.createDialog?.let { dialog -> CreateCategoryDialog(dialog = dialog, onAction = onAction) }
+    state.dialog?.let { dialog -> CategoryDialog(dialog = dialog, onAction = onAction) }
+    state.pendingDeletion?.let { pending -> DeleteCategoryDialog(pending = pending, onAction = onAction) }
 }
 
 private val previewState = CategoriesUiState(
@@ -80,7 +83,10 @@ private val previewState = CategoriesUiState(
         CategoryRowUi(2, UiText.StringResource(R.string.category_work), R.drawable.ic_category_work),
         CategoryRowUi(5, UiText.StringResource(R.string.category_other), R.drawable.ic_category_other),
     ),
-    custom = listOf(CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home)),
+    custom = listOf(
+        CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home, isCustom = true),
+        CategoryRowUi(7, UiText.DynamicString("Mascotas"), R.drawable.ic_category_pets, isCustom = true),
+    ),
 )
 
 @PreviewLightDark
@@ -96,11 +102,22 @@ private fun CategoriesContentDialogPreview() {
     AppTheme {
         CategoriesContent(
             state = previewState.copy(
-                createDialog = CreateCategoryDialogUi(
+                dialog = CategoryDialogUi(
                     name = "salud",
                     error = UiText.StringResource(R.string.category_name_duplicate),
                 ),
             ),
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun CategoriesContentDeletePreview() {
+    AppTheme {
+        CategoriesContent(
+            state = previewState.copy(pendingDeletion = PendingCategoryDeletionUi(id = 6, name = "Hogar", documentCount = 2)),
             onAction = {},
         )
     }

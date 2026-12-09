@@ -17,13 +17,14 @@ import androidx.compose.ui.semantics.semantics
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiState
 
 @Composable
 internal fun CategoriesList(
-    predefined: List<CategoryRowUi>,
-    custom: List<CategoryRowUi>,
+    state: CategoriesUiState,
     contentPadding: PaddingValues,
+    onAction: (CategoriesUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -36,7 +37,7 @@ internal fun CategoriesList(
             bottom = contentPadding.calculateBottomPadding() + MaterialTheme.sizes.fabClearance,
         ),
     ) {
-        items(predefined, key = { it.id }) { category -> CategoryRow(category) }
+        items(state.predefined, key = { it.id }) { category -> CategoryRow(category, isMenuOpen = false, onAction = onAction) }
         item(key = MY_CATEGORIES_HEADER_KEY) {
             Text(
                 text = stringResource(R.string.categories_mine),
@@ -47,7 +48,7 @@ internal fun CategoriesList(
                     .semantics { heading() },
             )
         }
-        if (custom.isEmpty()) {
+        if (state.custom.isEmpty()) {
             item(key = NONE_YET_KEY) {
                 Text(
                     text = stringResource(R.string.categories_none_yet),
@@ -57,7 +58,9 @@ internal fun CategoriesList(
                 )
             }
         } else {
-            items(custom, key = { it.id }) { category -> CategoryRow(category) }
+            items(state.custom, key = { it.id }) { category ->
+                CategoryRow(category, isMenuOpen = category.id == state.menuCategoryId, onAction = onAction)
+            }
         }
     }
 }
