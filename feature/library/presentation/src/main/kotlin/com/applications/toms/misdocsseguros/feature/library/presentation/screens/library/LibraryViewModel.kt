@@ -100,7 +100,10 @@ class LibraryViewModel(
             is LibraryUiAction.OnCategoryFilterClick -> savedStateHandle[KEY_CATEGORY_ID] = action.categoryId
             is LibraryUiAction.OnDocumentMenuClick -> localState.update { it.copy(menuDocumentId = action.id) }
             LibraryUiAction.OnDocumentMenuDismiss -> localState.update { it.copy(menuDocumentId = null) }
-            is LibraryUiAction.OnEditDocumentClick -> TODO("TDD RED")
+            is LibraryUiAction.OnEditDocumentClick -> {
+                localState.update { it.copy(menuDocumentId = null) }
+                send(LibraryUiEffect.NavigateToEditDocument(action.id))
+            }
             is LibraryUiAction.OnDeleteDocumentClick -> askToDelete(action.id)
             LibraryUiAction.OnDeleteConfirm -> deletePendingDocument()
             LibraryUiAction.OnDeleteCancel -> localState.update { if (it.isDeleting) it else it.copy(pendingDeletion = null) }
