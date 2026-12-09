@@ -45,6 +45,7 @@ class LibraryViewModel(
 
     private val localState = MutableStateFlow(LibraryUiState())
     private val selectedCategoryId = savedStateHandle.getStateFlow<Long?>(KEY_CATEGORY_ID, null)
+    private val searchQuery = savedStateHandle.getStateFlow<String?>(KEY_SEARCH_QUERY, null)
 
     private val _effects = Channel<LibraryUiEffect>(Channel.BUFFERED)
     val effects: Flow<LibraryUiEffect> = _effects.receiveAsFlow()
@@ -53,15 +54,22 @@ class LibraryViewModel(
         observeDocuments(),
         observeCategories(),
         selectedCategoryId,
+        searchQuery,
         localState,
-    ) { documents, categories, selectedId, current ->
+    ) { documents, categories, selectedId, savedQuery, current ->
         val categoriesById = categories.associateBy { it.id.value }
         // A filter the user can no longer see (library emptied, category gone) falls back to «All»,
         // so it never reappears later or travels to «Datos del documento» unnoticed.
         if (selectedId != null && (documents.isEmpty() || selectedId !in categoriesById)) {
             savedStateHandle[KEY_CATEGORY_ID] = null
         }
-        val visible = documents.filter { selectedId == null || it.categoryId.value == selectedId }
+        // Same fallback for the search: with nothing left to search it must not reappear with the next import.
+        if (savedQuery != null && documents.isEmpty()) {
+            savedStateHandle[KEY_SEARCH_QUERY] = null
+        }
+        val query = savedQuery.takeIf { documents.isNotEmpty() }
+        val inCategory = documents.filter { selectedId == null || it.categoryId.value == selectedId }
+        val visible = searchDocumentsByName(inCategory, query.orEmpty())
         current.copy(
             isLoading = false,
             documents = visible.mapNotNull { document ->
@@ -70,7 +78,10 @@ class LibraryViewModel(
                 }
             },
             filters = if (documents.isEmpty()) emptyList() else categories.toFilters(selectedId),
-            emptyCategoryLabel = if (documents.isNotEmpty() && visible.isEmpty()) {
+            searchQuery = query,
+            canSearch = documents.isNotEmpty(),
+            noSearchResults = inCategory.isNotEmpty() && visible.isEmpty(),
+            emptyCategoryLabel = if (documents.isNotEmpty() && inCategory.isEmpty()) {
                 selectedId?.let(categoriesById::get)?.label()
             } else {
                 null
@@ -100,9 +111,9 @@ class LibraryViewModel(
             }
             is LibraryUiAction.OnFilePicked -> action.uri?.let(::inspectPickedFile)
             is LibraryUiAction.OnCategoryFilterClick -> savedStateHandle[KEY_CATEGORY_ID] = action.categoryId
-            LibraryUiAction.OnSearchOpen -> Unit
-            is LibraryUiAction.OnSearchQueryChange -> Unit
-            LibraryUiAction.OnSearchClose -> Unit
+            LibraryUiAction.OnSearchOpen -> savedStateHandle[KEY_SEARCH_QUERY] = searchQuery.value ?: ""
+            is LibraryUiAction.OnSearchQueryChange -> savedStateHandle[KEY_SEARCH_QUERY] = action.query
+            LibraryUiAction.OnSearchClose -> savedStateHandle[KEY_SEARCH_QUERY] = null
             is LibraryUiAction.OnDocumentMenuClick -> localState.update { it.copy(menuDocumentId = action.id) }
             LibraryUiAction.OnDocumentMenuDismiss -> localState.update { it.copy(menuDocumentId = null) }
             is LibraryUiAction.OnDeleteDocumentClick -> askToDelete(action.id)
@@ -146,5 +157,6 @@ class LibraryViewModel(
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
         const val KEY_CATEGORY_ID = "categoryId"
+        const val KEY_SEARCH_QUERY = "searchQuery"
     }
 }
