@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    BackHandler(enabled = state.searchQuery != null) { viewModel.onAction(LibraryUiAction.OnSearchClose) }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onAction(LibraryUiAction.OnPhotoPicked(uri?.toString()))
     }
