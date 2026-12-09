@@ -5,11 +5,16 @@
 
 ---
 
-## 1. Local-First Principle & Single Source of Truth (SSOT)
+## 1. 4 Explicit Data Archetypes (Select Deterministically per Feature `spec.md`)
 
-1. **Reads Come Exclusively from Local Storage**: `Repository.observe*()` methods return reactive `Flow`s backed by Room DAOs or Jetpack DataStore—**never** emit Retrofit responses directly to callers for persistent domain state.
-2. **Offline-First Writes**: Mutations write atomically to Room first (updating the entity + recording a `SyncOutboxEntity` inside `@Transaction`), immediately updating the UI stream, and then enqueue a `WorkManager` background sync job (`NetworkType.CONNECTED`).
-3. **Full Sync Playbook**: Load `.agents/skills/local-first-sync/SKILL.md` whenever implementing or modifying sync workers, outbox tables, or conflict resolution.
+Never force an offline outbox onto transactional/ephemeral features, and never improvise ad-hoc data flows. `:core:data` MUST declare Room, DataStore/Tink, Retrofit/OkHttp, and WorkManager with `implementation(...)` (never `api(...)`) so each `:feature:*:data` module opts into **only** the `build-logic` capability plugins permitted by its approved **Data Archetype**:
+
+| Data Archetype | Use When | Opt-In `build-logic` Plugins & Plumbing | Explicitly Forbidden (YAGNI) |
+| :--- | :--- | :--- | :--- |
+| **`LOCAL_ONLY`** | On-device utilities, local notes/files, app settings (zero remote API) | `convention.android.feature.data` + `convention.android.room` and/or `convention.android.datastore` (includes Kotlinx Serialization compiler plugin for Typed DataStore; zero Tink unless encrypting secrets); File Storage wrapped in `safeLocalCall` | `convention.android.remote` (`Retrofit`/`OkHttp`), `convention.android.work` (`WorkManager`), `safeApiCall`, `SyncOutboxEntity`, unrequested `tink-android` |
+| **`ONLINE_TRANSACTIONAL`** | Auth/OTP login, payment checkout, live search, AI streaming, one-shot server commands | `convention.android.feature.data` + `convention.android.remote` (+ `convention.android.datastore` & explicit `implementation(libs.tink.android)` strictly when persisting Keystore+Tink encrypted auth tokens): direct `Retrofit` + `safeApiCall` → `Result<D, DataError.Network>` | `convention.android.room`, `convention.android.work`, Room cache entities, optimistic offline writes, `SyncOutboxEntity` |
+| **`CACHED_READ_ONLY`** | Catalogs, feeds, dashboards, remote reference data | `convention.android.feature.data` + `convention.android.room` (or `datastore`) + `convention.android.remote`: local SSOT (`Flow` reads) + `safeApiCall` pull-refresh upsert | `convention.android.work`, `SyncOutboxEntity`, `WorkManager` write queues, `409 Conflict` write resolvers |
+| **`OFFLINE_FIRST_OUTBOX`** | User-authored offline creates/edits/deletes needing guaranteed eventual server sync | `convention.android.feature.data` + `convention.android.room` + `convention.android.remote` + `convention.android.work` (+ `datastore` if sync cursors use DataStore): Room SSOT + `@Transaction` (`*Entity` + `SyncOutboxEntity`) + `WorkManager` + `409 Conflict` resolver (**load `.agents/skills/local-first-sync/SKILL.md`**) | Direct UI-blocking network mutations bypassing Room SSOT |
 
 ---
 
@@ -25,10 +30,10 @@
 
 ## 3. Strict Model Isolation & Mappers
 
-Keep representations decoupled inside `:data`:
-- `*Dto` (`internal`, `@Serializable` with explicit `@SerialName` on every property) — Network wire format only.
-- `*Entity` (`internal` where possible, `@Entity`) — Room table format only (includes sync metadata like `syncStatus`, `baseVersion`, `localUpdatedAt`).
-- Pure mapper extension functions (`TaskDto.toEntity()`, `TaskEntity.toDomain()`) live in `mapper/` files inside `:data`.
+Keep active representations decoupled inside `:data` (create only the models required by the feature's Data Archetype):
+- `*Dto` (`internal`, `@Serializable` with explicit `@SerialName` on every property) — Network wire format (`ONLINE_TRANSACTIONAL`, `CACHED_READ_ONLY`, `OFFLINE_FIRST_OUTBOX`).
+- `*Entity` (`internal` where possible, `@Entity`) — Room table format (`LOCAL_ONLY`, `CACHED_READ_ONLY`, and `OFFLINE_FIRST_OUTBOX` — add sync columns `syncStatus`, `baseVersion`, `localUpdatedAt` **only** for `OFFLINE_FIRST_OUTBOX`).
+- Pure mapper extension functions (`TaskDto.toDomain()`, `TaskDto.toEntity()`, `TaskEntity.toDomain()`) live in `mapper/` files inside `:data`.
 
 ---
 
@@ -133,7 +138,7 @@ suspend inline fun <T> safeLocalCall(
 
 ## 5. Koin Constructor DSL Module (`:feature:<name>:data`)
 
-Load `.agents/skills/android-di-koin/SKILL.md` whenever wiring DI modules. Mark concrete `RepositoryImpl`, `Api`, and `Dao` adapters `internal` and expose a single Koin `Module`:
+Load `.agents/skills/android-di-koin/SKILL.md` whenever wiring DI modules. Mark concrete `*Repository`, `*Api`, and `*Dao` adapters `internal` and expose a single Koin `Module` registering only the bindings used by the feature's Data Archetype (`OFFLINE_FIRST_OUTBOX` example shown below; omit `workerOf` for non-outbox archetypes, omit `Retrofit` for `LOCAL_ONLY`, and omit Room DAO for `ONLINE_TRANSACTIONAL`):
 
 ```kotlin
 package com.app.feature.tasks.data.di

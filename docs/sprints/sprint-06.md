@@ -10,7 +10,7 @@
 
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Revisar el framework Android actualizado (General Framework IA) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-actualizado` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | Pendiente |
+| 1 | Revisar el framework Android actualizado (General Framework IA) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-actualizado` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | En revisión (propuesta `docs/framework/revision-v1.3.4.md` aprobada) |
 | 2 | HU-19 · Ver un PDF con sus páginas | 3 | `HU-19-visor-de-pdf` | En paralelo con HU-12 y HU-15 | Pendiente |
 | 2 | HU-12 · Filtrar la biblioteca por categoría | 2 | `HU-12-filtrar-por-categoria` | En paralelo con HU-19 y HU-15 | Pendiente |
 | 2 | HU-15 · Eliminar un documento | 2 | `HU-15-eliminar-documento` | En paralelo con HU-19 y HU-12 | Pendiente |
@@ -31,6 +31,7 @@ Cuando se confirme la planning: las tarjetas de HU-19, HU-12 y HU-15 encabezan �
 
 2026-12-09: Toms abre el sprint 6 y pide que primero vaya una tarea para revisar el framework Android actualizado. Planning y mockups propuestos.
 2026-12-09: Toms aprueba todo («aprobado todo»). Rama `sprint/06` subida y tarjetas en Trello. Empieza la revisión del framework (falta el acceso a la carpeta del PC de Toms).
+2026-12-09: revisión del framework (v1.2.1 → v1.3.4) propuesta y aprobada por Toms («aprobado»; punto 6: migrar ya las 3 pantallas). Aplicada en `chore-revisar-framework-actualizado`: skills y plantillas, triaje Tier S/M/L, `.gitattributes`, Konsist y pantallas en `screens/`. Lleva cambio de Gradle (Konsist), así que necesita el build local de Toms antes del merge.
 
 ## Cierre
 

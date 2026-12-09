@@ -18,7 +18,7 @@ description: >-
 - **One Koin Module per Outer Layer**: Define `<feature>DataModule` in `:feature:<name>:data` and `<feature>PresentationModule` in `:feature:<name>:presentation` (create only when the layer has bindings to provide).
 - **Encapsulate Concrete Implementations**: Mark concrete `:data` classes (`OfflineFirst*Repository`, `*Api`, `*Dao` wrappers) `internal` so only `<feature>DataModule` is public.
 - **Assemble Exclusively in `:app`**: Feature modules never call `startKoin` or depend on each other's DI modules.
-- **Inject ViewModels Only at `*Route` Level**: Use `koinViewModel()` in stateful `*Route` composables; keep `*Screen` composables 100% stateless and DI-free.
+- **Inject ViewModels Only at `*Screen` Level**: Use `koinViewModel()` in stateful `*Screen` composables; keep `*Content` and `components/*` composables 100% stateless and DI-free.
 - **No KSP Annotations**: Always use the Koin Constructor DSL (`singleOf`, `factoryOf`, `viewModelOf`, `workerOf`).
 
 ---
@@ -113,8 +113,8 @@ package com.app.feature.notes.presentation.di
 import com.app.feature.notes.domain.CreateNoteUseCase
 import com.app.feature.notes.domain.ObserveNoteDetailUseCase
 import com.app.feature.notes.domain.ObserveNotesUseCase
-import com.app.feature.notes.presentation.detail.NoteDetailViewModel
-import com.app.feature.notes.presentation.list.NoteListViewModel
+import com.app.feature.notes.presentation.screens.detail.NoteDetailViewModel
+import com.app.feature.notes.presentation.screens.list.NoteListViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -192,33 +192,33 @@ class App : Application() {
 
 ---
 
-## 4. Injecting in Compose `*Route`s & Navigation 3
+## 4. Injecting in Compose `*Screen`s & Navigation 3
 
-1. **Inject at `*Route` Only**: Stateful `*Route` composables resolve `koinViewModel()`; stateless `*Screen` composables accept only `(state: UiState, onAction: (UiAction) -> Unit, modifier: Modifier)`.
+1. **Inject at `*Screen` Only**: Stateful `*Screen` composables resolve `koinViewModel()`; stateless `*Content` composables (in their own `<Screen>Content.kt` file) accept only `(state: UiState, onAction: (UiAction) -> Unit, modifier: Modifier)`.
 2. **Navigation 3 Entry Scoping**: Ensure the root `NavDisplay` includes `rememberViewModelStoreNavEntryDecorator()` in `entryDecorators` so `koinViewModel()` scopes ViewModels to each `NavKey` entry and clears them when popped.
 3. **Passing Navigation 3 Route IDs (`parametersOf`)**: When a `ViewModel` needs a primitive ID from a Navigation 3 `NavKey` (e.g., `NoteDetailViewModel(private val noteId: String, observeNoteDetailUseCase: ObserveNoteDetailUseCase)`), keep `viewModelOf(::NoteDetailViewModel)` in the module and pass `parametersOf` at the call site:
 
 ```kotlin
 @Composable
-fun NoteListRoute(
-    onOpenDetail: (String) -> Unit,
+fun NoteListScreen(
+    onNavigation: (OnNoteListNavigation) -> Unit,
     viewModel: NoteListViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    NoteListScreen(state = state, onAction = viewModel::onAction)
+    NoteListContent(state = state, onAction = viewModel::onAction)
 }
 
 @Composable
-fun NoteDetailRoute(
+fun NoteDetailScreen(
     noteId: String,
-    onBack: () -> Unit,
+    onNavigation: (OnNoteDetailNavigation) -> Unit,
     viewModel: NoteDetailViewModel = koinViewModel(
         key = noteId,
         parameters = { parametersOf(noteId) }
     )
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    NoteDetailScreen(state = state, onAction = viewModel::onAction)
+    NoteDetailContent(state = state, onAction = viewModel::onAction)
 }
 ```
 
@@ -290,5 +290,5 @@ class KoinGraphVerificationTest {
 - [ ] Define `val <feature>DataModule = module { ... }` in `:feature:<name>:data` using `singleOf(...) { bind<...>() }` and `workerOf(::...)`.
 - [ ] Define `val <feature>PresentationModule = module { ... }` in `:feature:<name>:presentation` binding all feature `UseCase`s with `factoryOf` and ViewModels with `viewModelOf`.
 - [ ] Add both modules to `appModules` in `:app`.
-- [ ] Inject ViewModels exclusively via `koinViewModel()` inside `*Route` composables.
+- [ ] Inject ViewModels exclusively via `koinViewModel()` inside `*Screen` composables (keeping `*Content` stateless).
 - [ ] Run `./gradlew :app:testDebugUnitTest` to confirm `KoinGraphVerificationTest` passes.

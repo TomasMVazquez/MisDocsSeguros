@@ -22,6 +22,7 @@ junit = "4.13.2"
 turbine = "1.2.1"
 kover = "0.9.11" # Framework v1.2.1 coverage gates; approved by Toms 2026-12-08
 coil = "3.7.0" # HU-10: local images only (no coil-network-*); approved by Toms 2026-12-08
+konsist = "0.18.1" # Framework v1.3 ArchitectureBoundaryTest; approved by Toms 2026-12-09
 
 [libraries]
 # Build-logic classpath
@@ -73,6 +74,7 @@ koin-test-junit4 = { group = "io.insert-koin", name = "koin-test-junit4" }
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

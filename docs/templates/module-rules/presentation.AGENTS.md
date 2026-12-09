@@ -11,45 +11,60 @@
 
 ---
 
-## 2. MVI-Lite (Unidirectional Data Flow) Standard
+## 2. Screen Package Structure & File Modularity (STRICT)
 
-Every feature screen defines 4 cohesive contracts:
-1. **`@Immutable data class <Feature>UiState`**: Single source of UI truth (`isLoading`, screen data, inline validation errors, active dialog state).
-2. **`sealed interface <Feature>UiAction`**: All user interactions (`OnTaskClicked`, `OnTitleChanged`, `OnCreateSubmitted`, `OnRetrySync`).
-3. **`sealed interface <Feature>UiEffect`**: Strictly one-off side effects that **cannot** be modeled as persistent UI state (navigation triggers, transient snackbars, system share/permission launchers), delivered via `Channel<UiEffect>(Channel.BUFFERED).receiveAsFlow()`.
-4. **Stateful `Route` + Stateless `Screen` Split**:
-   - `<Feature>Route`: Injects `ViewModel` via `koinViewModel()`, collects `uiState` via **`collectAsStateWithLifecycle()`** (never raw `collectAsState()`), observes `effects` in `LaunchedEffect`, and forwards callbacks.
-   - `<Feature>Screen(state: UiState, onAction: (UiAction) -> Unit, modifier: Modifier = Modifier)`: 100% stateless, deterministic, previewable, and UI-testable without Koin or a `ViewModel`.
+Every screen inside `:feature:<name>:presentation` MUST follow this modular package layout and **1 Composable per file** rule:
 
-### Canonical ViewModel & Composable Blueprint
+```text
+feature/<name>/presentation/
+├── di/
+│   └── <Feature>PresentationModule.kt
+├── navigation/
+│   ├── <Feature>NavKey.kt
+│   └── <Feature>Entries.kt
+└── screens/
+    └── <screen_name>/
+        ├── interactions/                  # MVI-Lite contracts & screen navigation sealed class
+        │   ├── <Screen>UiState.kt
+        │   ├── <Screen>UiAction.kt
+        │   ├── <Screen>UiEffect.kt
+        │   └── On<Screen>Navigation.kt
+        ├── mappers/                       # Domain -> UI & Error -> UiText mappers (NEVER inside ViewModel)
+        │   └── <Screen>UiMapper.kt
+        ├── components/                    # Screen-specific sub-composables (1 Composable = 1 .kt file)
+        │   └── <Screen>EmptyState.kt
+        ├── <Screen>State.kt               # Compose UI State Holder (remember<Screen>State) when UI controllers exist
+        ├── <Screen>ViewModel.kt
+        ├── <Screen>Screen.kt              # Stateful: ViewModel, Effects, screenState & onNavigation
+        └── <Screen>Content.kt             # Stateless: full screen UI receiving UiState + onAction (+ Previews)
+```
+
+1. **One File Per `@Composable`**: Every `@Composable` function MUST reside in its own dedicated `.kt` file (e.g., `<Screen>Screen.kt`, `<Screen>Content.kt`, `components/<Screen>EmptyState.kt`). Never bundle multiple screen or sub-state composables into a single file (`@Preview` functions live alongside the stateless composable they preview).
+2. **`interactions/` Package**: All MVI-Lite contracts (`<Screen>UiState`, `<Screen>UiAction`, `<Screen>UiEffect`) and the screen's outgoing navigation sealed class (`On<Screen>Navigation`) live inside `interactions/`.
+3. **`mappers/` Package**: All Domain-to-UI mapping extensions (`toUiModel()`) and screen error mappers (`toUiText()`) live inside `mappers/` — **NEVER** define mapping functions inside `<Screen>ViewModel`.
+4. **Compose UI State Holder (`<Screen>State.kt` → `screenState`)**: Whenever a screen coordinates multiple Compose UI/platform controllers or contexts (`CoroutineScope`, `SheetState`, `SoftwareKeyboardController`, `SnackbarHostState`, `LazyListState`, or `Context` helpers), unify them in `<Screen>State` + `remember<Screen>State(...)` and inject it into `<Screen>Screen` using the mandatory parameter name **`screenState: <Screen>State = remember<Screen>State()`**.
+
+---
+
+## 3. MVI-Lite (`*Screen` + `*Content` Split) Standard
+
+Every feature screen defines cohesive contracts across its files:
+1. **`@Immutable data class <Screen>UiState`** (`interactions/`): Single source of persistent UI truth (`isLoading`, screen data, inline validation errors, active dialog state).
+2. **`sealed interface <Screen>UiAction`** (`interactions/`): All user interactions (`OnTaskClicked`, `OnTitleChanged`, `OnCreateSubmitted`, `OnBackClick`).
+3. **`sealed interface <Screen>UiEffect`** (`interactions/`): Strictly one-off side effects that **cannot** be modeled as persistent UI state (navigation triggers, sheet triggers, transient snackbars, system launchers), delivered via `Channel<UiEffect>(Channel.BUFFERED).receiveAsFlow()`.
+4. **`sealed class On<Screen>Navigation`** (`interactions/`): Models all outgoing navigation events from the screen (e.g., `data object OnBackClick`, `data class OnTaskDetailClick(val taskId: String)`), exposed from `<Screen>Screen` via a single **`onNavigation: (On<Screen>Navigation) -> Unit`** lambda.
+5. **Stateful `<Screen>Screen` + Stateless `<Screen>Content` Split (Separate Files)**:
+   - `<Screen>Screen.kt`: Injects `ViewModel` via `koinViewModel()`, receives `onNavigation: (On<Screen>Navigation) -> Unit` and `screenState: <Screen>State = remember<Screen>State()` (when applicable), collects `uiState` via **`collectAsStateWithLifecycle()`** (never raw `collectAsState()`), handles `effects` via `ObserveAsEvents`, and renders `<Screen>Content(state = uiState, onAction = viewModel::onAction)`.
+   - `<Screen>Content.kt`: 100% stateless, deterministic, previewable, and UI-testable without Koin or a `ViewModel`. Receives `state: <Screen>UiState` and `onAction: (<Screen>UiAction) -> Unit`.
+
+### Canonical Screen Package Blueprint
 
 ```kotlin
-package com.app.feature.tasks.presentation
+// screens/tasks/interactions/TasksUiState.kt
+package com.app.feature.tasks.presentation.screens.tasks.interactions
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import com.app.core.ui.UiText
-import com.app.feature.tasks.domain.CreateTaskError
-import com.app.feature.tasks.domain.CreateTaskUseCase
-import com.app.feature.tasks.domain.ObserveTasksUseCase
-import com.app.core.domain.result.onFailure
-import com.app.core.domain.result.onSuccess
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
 
 @Immutable
 data class TasksUiState(
@@ -59,16 +74,146 @@ data class TasksUiState(
     val titleError: UiText? = null
 )
 
+data class TaskUiModel(
+    val id: String,
+    val title: String
+)
+```
+
+```kotlin
+// screens/tasks/interactions/TasksUiAction.kt
+package com.app.feature.tasks.presentation.screens.tasks.interactions
+
 sealed interface TasksUiAction {
+    data object OnBackClick : TasksUiAction
     data class OnDraftChanged(val value: String) : TasksUiAction
     data object OnSubmitClicked : TasksUiAction
+    data object OnOpenFilterSheetClick : TasksUiAction
     data class OnTaskClicked(val taskId: String) : TasksUiAction
 }
+```
+
+```kotlin
+// screens/tasks/interactions/TasksUiEffect.kt
+package com.app.feature.tasks.presentation.screens.tasks.interactions
+
+import com.app.core.ui.UiText
 
 sealed interface TasksUiEffect {
-    data class NavigateToDetail(val taskId: String) : TasksUiEffect
+    data class Navigate(val destination: OnTasksNavigation) : TasksUiEffect
+    data object ShowFilterSheet : TasksUiEffect
     data class ShowMessage(val message: UiText) : TasksUiEffect
 }
+```
+
+```kotlin
+// screens/tasks/interactions/OnTasksNavigation.kt
+package com.app.feature.tasks.presentation.screens.tasks.interactions
+
+sealed class OnTasksNavigation {
+    data object OnBackClick : OnTasksNavigation()
+    data class OnTaskDetailClick(val taskId: String) : OnTasksNavigation()
+}
+```
+
+```kotlin
+// screens/tasks/mappers/TasksUiMapper.kt
+package com.app.feature.tasks.presentation.screens.tasks.mappers
+
+import com.app.feature.tasks.domain.Task
+import com.app.feature.tasks.presentation.screens.tasks.interactions.TaskUiModel
+
+fun Task.toUiModel(): TaskUiModel = TaskUiModel(
+    id = id,
+    title = title
+)
+```
+
+```kotlin
+// screens/tasks/TasksState.kt
+package com.app.feature.tasks.presentation.screens.tasks
+
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun rememberTasksState(
+    scope: CoroutineScope = rememberCoroutineScope(),
+    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    keyboardController: SoftwareKeyboardController? = LocalSoftwareKeyboardController.current
+): TasksState = remember(scope, sheetState, keyboardController) {
+    TasksState(
+        scope = scope,
+        sheetState = sheetState,
+        keyboardController = keyboardController
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+class TasksState(
+    val scope: CoroutineScope,
+    val sheetState: SheetState,
+    val keyboardController: SoftwareKeyboardController?
+) {
+    var bottomSheetModel by mutableStateOf<BottomSheetState?>(null)
+        private set
+
+    fun showBottomSheet(type: BottomSheetState) {
+        keyboardController?.hide()
+        bottomSheetModel = type
+        scope.launch { sheetState.show() }
+    }
+
+    fun hideBottomSheet() {
+        scope.launch {
+            sheetState.hide()
+            bottomSheetModel = null
+        }
+    }
+
+    sealed class BottomSheetState {
+        data object FilterOptions : BottomSheetState()
+    }
+}
+```
+
+```kotlin
+// screens/tasks/TasksViewModel.kt
+package com.app.feature.tasks.presentation.screens.tasks
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.app.core.domain.result.onFailure
+import com.app.core.domain.result.onSuccess
+import com.app.feature.tasks.domain.CreateTaskUseCase
+import com.app.feature.tasks.domain.ObserveTasksUseCase
+import com.app.feature.tasks.presentation.screens.tasks.interactions.OnTasksNavigation
+import com.app.feature.tasks.presentation.screens.tasks.interactions.TasksUiAction
+import com.app.feature.tasks.presentation.screens.tasks.interactions.TasksUiEffect
+import com.app.feature.tasks.presentation.screens.tasks.interactions.TasksUiState
+import com.app.feature.tasks.presentation.screens.tasks.mappers.toUiModel
+import com.app.feature.tasks.presentation.screens.tasks.mappers.toUiText
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 class TasksViewModel(
     observeTasksUseCase: ObserveTasksUseCase,
@@ -92,11 +237,17 @@ class TasksViewModel(
 
     fun onAction(action: TasksUiAction) {
         when (action) {
+            TasksUiAction.OnBackClick ->
+                viewModelScope.launch { _effects.send(TasksUiEffect.Navigate(OnTasksNavigation.OnBackClick)) }
             is TasksUiAction.OnDraftChanged ->
                 formState.update { it.copy(draftTitle = action.value, titleError = null) }
             TasksUiAction.OnSubmitClicked -> submitTask()
+            TasksUiAction.OnOpenFilterSheetClick ->
+                viewModelScope.launch { _effects.send(TasksUiEffect.ShowFilterSheet) }
             is TasksUiAction.OnTaskClicked ->
-                viewModelScope.launch { _effects.send(TasksUiEffect.NavigateToDetail(action.taskId)) }
+                viewModelScope.launch {
+                    _effects.send(TasksUiEffect.Navigate(OnTasksNavigation.OnTaskDetailClick(action.taskId)))
+                }
         }
     }
 
@@ -116,49 +267,101 @@ class TasksViewModel(
         }
     }
 }
+```
+
+```kotlin
+// screens/tasks/TasksScreen.kt
+package com.app.feature.tasks.presentation.screens.tasks
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.app.core.ui.ObserveAsEvents
+import com.app.feature.tasks.presentation.screens.tasks.interactions.OnTasksNavigation
+import com.app.feature.tasks.presentation.screens.tasks.interactions.TasksUiEffect
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
-fun TasksRoute(
-    onOpenTaskDetail: (String) -> Unit,
+fun TasksScreen(
+    onNavigation: (OnTasksNavigation) -> Unit,
+    screenState: TasksState = rememberTasksState(),
     viewModel: TasksViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
-            is TasksUiEffect.NavigateToDetail -> onOpenTaskDetail(effect.taskId)
+            is TasksUiEffect.Navigate -> onNavigation(effect.destination)
+            TasksUiEffect.ShowFilterSheet ->
+                screenState.showBottomSheet(TasksState.BottomSheetState.FilterOptions)
             is TasksUiEffect.ShowMessage -> { /* Trigger host SnackbarState */ }
         }
     }
 
-    TasksScreen(state = state, onAction = viewModel::onAction)
+    TasksContent(
+        state = state,
+        onAction = viewModel::onAction
+    )
 }
+```
+
+```kotlin
+// screens/tasks/TasksContent.kt
+package com.app.feature.tasks.presentation.screens.tasks
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.app.feature.tasks.presentation.screens.tasks.components.TasksEmptyState
+import com.app.feature.tasks.presentation.screens.tasks.interactions.TasksUiAction
+import com.app.feature.tasks.presentation.screens.tasks.interactions.TasksUiState
 
 @Composable
-fun TasksScreen(
+fun TasksContent(
     state: TasksUiState,
     onAction: (TasksUiAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Pure MaterialTheme UI implementation (see android-compose-ui & compose-accessibility skills)
+    if (state.items.isEmpty() && !state.isSubmitting) {
+        TasksEmptyState(modifier = modifier)
+    } else {
+        // Pure MaterialTheme UI implementation (see android-compose-ui & compose-accessibility skills)
+    }
+}
+```
+
+```kotlin
+// screens/tasks/components/TasksEmptyState.kt
+package com.app.feature.tasks.presentation.screens.tasks.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+
+@Composable
+fun TasksEmptyState(
+    modifier: Modifier = Modifier
+) {
+    // Dedicated file per Composable — pure MaterialTheme tokens
 }
 ```
 
 ---
 
-## 3. Jetpack Navigation 3 Standard
+## 4. Jetpack Navigation 3 Standard
 
 > Load `.agents/skills/android-navigation/SKILL.md` whenever defining routes or wiring `NavDisplay`.
 
 1. **Type-Safe `@Serializable` Route Keys**: Define `NavKey` implementations carrying **lightweight primitive IDs only** (never pass domain models or large objects in navigation routes—destination `ViewModel`s observe full data from the local-first SSOT via `UseCase`s).
-2. **Modular Entry Contributions**: Each `:feature:<name>:presentation` module exposes an `EntryProviderScope<NavKey>.<feature>Entries(...)` extension registered into `:app`'s root `NavDisplay` + `rememberNavBackStack(...)`.
+2. **Modular Entry Contributions & `On<Screen>Navigation` Mapping**: Each `:feature:<name>:presentation` module exposes an `EntryProviderScope<NavKey>.<feature>Entries(...)` extension registered into `:app`'s root `NavDisplay` + `rememberNavBackStack(...)`, translating each screen's `On<Screen>Navigation` sealed class into host callbacks:
 
 ```kotlin
 package com.app.feature.tasks.presentation.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.app.feature.tasks.presentation.TasksRoute
+import com.app.feature.tasks.presentation.screens.detail.TaskDetailScreen
+import com.app.feature.tasks.presentation.screens.detail.interactions.OnTaskDetailNavigation
+import com.app.feature.tasks.presentation.screens.tasks.TasksScreen
+import com.app.feature.tasks.presentation.screens.tasks.interactions.OnTasksNavigation
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -172,17 +375,31 @@ fun EntryProviderScope<NavKey>.tasksEntries(
     onBack: () -> Unit
 ) {
     entry<TasksListNavKey> {
-        TasksRoute(onOpenTaskDetail = onNavigateToDetail)
+        TasksScreen(
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnTasksNavigation.OnBackClick -> onBack()
+                    is OnTasksNavigation.OnTaskDetailClick -> onNavigateToDetail(navigation.taskId)
+                }
+            }
+        )
     }
     entry<TaskDetailNavKey> { key ->
-        TaskDetailRoute(taskId = key.taskId, onBack = onBack)
+        TaskDetailScreen(
+            taskId = key.taskId,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnTaskDetailNavigation.OnBackClick -> onBack()
+                }
+            }
+        )
     }
 }
 ```
 
 ---
 
-## 4. Strict `MaterialTheme`, `:core:ui` `designsystem` Package & Accessibility Rules
+## 5. Strict `MaterialTheme`, `:core:ui` `designsystem` Package & Accessibility Rules
 
 > **Required Skills**: Load `.agents/skills/android-presentation-mvi/SKILL.md`, `.agents/skills/android-compose-ui/SKILL.md`, `.agents/skills/compose-accessibility/SKILL.md`, and `.agents/skills/android-testing/SKILL.md` when building or testing UI.
 
@@ -208,7 +425,7 @@ fun EntryProviderScope<NavKey>.tasksEntries(
 
 ---
 
-## 5. Koin Constructor DSL Module (`:feature:<name>:presentation`)
+## 6. Koin Constructor DSL Module (`:feature:<name>:presentation`)
 
 Load `.agents/skills/android-di-koin/SKILL.md` for full Koin conventions (including `parametersOf(...)` for Navigation 3 route IDs). Bind feature `UseCase`s (`factoryOf`) and `ViewModel`s (`viewModelOf`) here so `:domain` stays 100% free of Koin imports:
 
@@ -217,7 +434,7 @@ package com.app.feature.tasks.presentation.di
 
 import com.app.feature.tasks.domain.CreateTaskUseCase
 import com.app.feature.tasks.domain.ObserveTasksUseCase
-import com.app.feature.tasks.presentation.TasksViewModel
+import com.app.feature.tasks.presentation.screens.tasks.TasksViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -231,10 +448,10 @@ val tasksPresentationModule = module {
 
 ---
 
-## 6. Presentation TDD & Verification Gate (`RED → GREEN → REFACTOR`)
+## 7. Presentation TDD & Verification Gate (`RED → GREEN → REFACTOR`)
 
-- Develop `.toUiText()` error mappers, `ViewModel` state transitions, one-off `effects`, and interactive `*Screen` UI flows strictly via **Iterative TDD** (`.agents/skills/android-testing/SKILL.md`):
-  1. **`RED`**: Define `UiState`/`UiAction`/`UiEffect` + minimal `ViewModel`/mapper stubs, write initial failing **`GIVEN - WHEN - THEN`** unit tests (`// Given`, `// When`, `// Then` + `` `given ..., when ..., then ...` `` names; `given..._when..._then...` in `androidTest`) using fake `Repository`-backed `UseCase`s, `UnconfinedTestDispatcher`, and `Turbine`, and run `./gradlew :feature:<name>:presentation:testDebugUnitTest` to confirm expected failure.
-  2. **`GREEN`**: Implement only the minimal `UseCase`-mediated `ViewModel` and `.toUiText()` logic needed to pass those initial tests.
-  3. **`REFACTOR`**: Refactor incrementally (iterating `RED → GREEN → REFACTOR` for remaining UI actions, `SavedStateHandle` recovery, and stateless `*Screen` Robot tests) while keeping tests 100% green.
+- Develop `mappers/` (`.toUiModel()`, `.toUiText()`), `ViewModel` state transitions, one-off `effects`, and interactive `*Content` UI flows strictly via **Iterative TDD** (`.agents/skills/android-testing/SKILL.md`):
+  1. **`RED`**: Define `interactions/` (`UiState`/`UiAction`/`UiEffect`/`On<Screen>Navigation`) + minimal `ViewModel`/`mappers/` stubs, write initial failing **`GIVEN - WHEN - THEN`** unit tests (`// Given`, `// When`, `// Then` + `` `given ..., when ..., then ...` `` names; `given..._when..._then...` in `androidTest`) using fake `Repository`-backed `UseCase`s, `UnconfinedTestDispatcher`, and `Turbine`, and run `./gradlew :feature:<name>:presentation:testDebugUnitTest` to confirm expected failure.
+  2. **`GREEN`**: Implement only the minimal `UseCase`-mediated `ViewModel` and `mappers/` logic needed to pass those initial tests.
+  3. **`REFACTOR`**: Refactor incrementally (iterating `RED → GREEN → REFACTOR` for remaining UI actions, `SavedStateHandle` recovery, and stateless `*Content` Robot tests) while keeping tests 100% green.
 - **Definition of Done**: Run `./gradlew :feature:<name>:presentation:testDebugUnitTest` and verify `@PreviewLightDark` and `@FontScalePreviews` functions compile cleanly.
