@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.CategoriesKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentViewerKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
@@ -29,6 +30,9 @@ fun AppNavigationHost(modifier: Modifier = Modifier) {
                     // A quick double tap on a card must not stack the same viewer twice.
                     val key = DocumentViewerKey(documentId)
                     if (backStack.lastOrNull() != key) backStack.add(key)
+                },
+                onOpenCategories = {
+                    if (backStack.lastOrNull() != CategoriesKey) backStack.add(CategoriesKey)
                 },
                 onBack = { backStack.removeLastOrNull() },
             )

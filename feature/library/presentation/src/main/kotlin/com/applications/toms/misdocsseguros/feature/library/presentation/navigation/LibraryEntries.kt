@@ -2,6 +2,8 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.naviga
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.CategoriesScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.OnCategoriesNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.OnDocumentDetailsNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryScreen
@@ -12,6 +14,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 fun EntryProviderScope<NavKey>.libraryEntries(
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
+    onOpenCategories: () -> Unit,
     onBack: () -> Unit,
 ) {
     entry<LibraryKey> {
@@ -23,6 +26,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                             DocumentDetailsKey(navigation.sourceUri, navigation.suggestedName, navigation.categoryId),
                         )
                     is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
+                    OnLibraryNavigation.OnOpenCategories -> onOpenCategories()
                 }
             },
         )
@@ -35,6 +39,15 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             onNavigation = { navigation ->
                 when (navigation) {
                     OnDocumentDetailsNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<CategoriesKey> {
+        CategoriesScreen(
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnCategoriesNavigation.OnBack -> onBack()
                 }
             },
         )

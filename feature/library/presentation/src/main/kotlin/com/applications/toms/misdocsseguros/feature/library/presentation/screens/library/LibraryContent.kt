@@ -32,6 +32,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DeleteDocumentDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DocumentList
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryEmptyState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryTopMenu
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
@@ -59,6 +60,7 @@ fun LibraryContent(
                         modifier = Modifier.semantics { heading() },
                     )
                 },
+                actions = { LibraryTopMenu(expanded = state.isTopMenuVisible, onAction = onAction) },
             )
         },
         floatingActionButton = {
