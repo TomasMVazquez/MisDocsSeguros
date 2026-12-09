@@ -10,6 +10,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
+import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 
@@ -43,6 +44,7 @@ internal fun SearchTopBar(query: String, onAction: (LibraryUiAction) -> Unit, mo
 }
 
 @PreviewLightDark
+@FontScalePreviews
 @Composable
 private fun SearchTopBarPreview() {
     AppTheme { SearchTopBar(query = "nomina", onAction = {}) }

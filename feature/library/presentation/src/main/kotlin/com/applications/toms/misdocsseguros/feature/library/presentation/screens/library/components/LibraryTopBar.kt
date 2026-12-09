@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
+import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
@@ -53,6 +54,7 @@ internal fun LibraryTopBar(
 }
 
 @PreviewLightDark
+@FontScalePreviews
 @Composable
 private fun LibraryTopBarPreview() {
     AppTheme { LibraryTopBar(searchQuery = null, canSearch = true, onAction = {}) }

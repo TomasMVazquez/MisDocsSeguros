@@ -1,5 +1,6 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
+import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 @Composable
@@ -26,7 +28,7 @@ internal fun SearchField(query: String, onQueryChange: (String) -> Unit, modifie
     TextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier.focusRequester(focusRequester),
+        modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
         textStyle = MaterialTheme.typography.bodyLarge,
         // The placeholder is the field's TalkBack hint; a contentDescription would hide the typed text.
         placeholder = { Text(text = stringResource(R.string.library_search_field)) },
@@ -41,6 +43,7 @@ internal fun SearchField(query: String, onQueryChange: (String) -> Unit, modifie
 }
 
 @PreviewLightDark
+@FontScalePreviews
 @Composable
 private fun SearchFieldPreview() {
     AppTheme { SearchField(query = "nomina", onQueryChange = {}) }

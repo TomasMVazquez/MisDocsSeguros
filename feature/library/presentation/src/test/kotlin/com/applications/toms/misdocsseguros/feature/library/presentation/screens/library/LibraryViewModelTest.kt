@@ -935,4 +935,24 @@ class LibraryViewModelTest {
             assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null, 2L), awaitItem())
         }
     }
+
+    @Test
+    fun `given the search is open, when typing only spaces, then every document shows and no results message does not appear`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchQueryChange("   "))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(4, state.documents.size)
+            assertFalse(state.noSearchResults)
+        }
+    }
 }

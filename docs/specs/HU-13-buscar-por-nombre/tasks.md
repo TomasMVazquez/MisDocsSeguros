@@ -21,6 +21,6 @@
 
 ## Verificación
 - [x] Nube: dominio, presentación, Konsist.
-- [ ] Revisión (contexto limpio).
+- [x] Revisión (contexto limpio): sin bloqueantes, 4 mejoras corregidas.
 - [x] QA (a) en `docs/pruebas/HU-13.md`.
 - [ ] Compilación local de Toms en `sprint/07` (conjunta): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`.

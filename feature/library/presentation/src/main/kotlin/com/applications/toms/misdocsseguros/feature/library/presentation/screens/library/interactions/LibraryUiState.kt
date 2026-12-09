@@ -14,7 +14,6 @@ data class LibraryUiState(
     val emptyCategoryLabel: UiText? = null,
     /** Null while the search is closed; empty while it is open without text. */
     val searchQuery: String? = null,
-    /** The library has documents, so the search icon is shown. */
     val canSearch: Boolean = false,
     /** The text matches no document of the selected category. */
     val noSearchResults: Boolean = false,
