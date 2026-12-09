@@ -17,6 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -284,6 +285,26 @@ class CategoriesViewModelTest {
 
         // Then
         assertEquals(1, repository.createCalls.size)
+    }
+
+    @Test
+    fun `given a creation in progress, when dismissing the dialog, then it stays open until the creation ends`() = runTest {
+        // Given
+        val gate = CompletableDeferred<Unit>()
+        repository.createGate = gate
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnCreateClick)
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("Hogar"))
+        viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+
+        viewModel.uiState.test {
+            // When
+            viewModel.onAction(CategoriesUiAction.OnCreateDismiss)
+
+            // Then
+            assertNotNull(expectMostRecentItem().createDialog)
+            gate.complete(Unit)
+        }
     }
 
     @Test
