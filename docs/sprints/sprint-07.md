@@ -37,3 +37,4 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 2026-12-09: Toms abre el sprint 7 y pide de nuevo una primera tarea para revisar el framework Android actualizado. Planning y mockups propuestos.
 2026-12-09: Toms aprueba planning y mockups («todo ok»). Rama `sprint/07` subida y tarjetas en Trello. Empieza la revisión del framework.
 2026-12-09: revisión del framework (v1.3.4 → v1.3.5) propuesta y aprobada por Toms («Aprobar todo y migrar ahora»). Aplicada en `chore-revisar-framework-2`: límites de firma de los `@Composable`, 5 componentes migrados y regla nueva en Konsist. Sin cambios de Gradle, manifiesto ni Room.
+2026-12-09: Toms decide que la «ñ» cuenta como letra propia también en la búsqueda («aprobado»). HU-13 la trataba como «n»: corregido en DEF-3 (`DEF-3-busqueda-con-enie`), que reutiliza la clave de nombres de HU-16.

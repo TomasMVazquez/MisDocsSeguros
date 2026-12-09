@@ -124,4 +124,4 @@ sealed interface LibraryUiAction { …
 
 - **Choque con HU-14 y HU-16** (en paralelo): tocan `LibraryContent`, `LibraryViewModel`, `LibraryUiState`/`LibraryUiAction`, `strings.xml`, y HU-16 además la barra superior (menú ⋮ «Categorías»). La segunda y la tercera en fusionarse integran `sprint/07`. Para reducir el choque con HU-16, `LibraryTopBar` queda en su propio archivo.
 - **Cursor del campo**: el texto vive en `SavedStateHandle` y vuelve por un `StateFlow`; con `Dispatchers.Main.immediate` el valor llega en el mismo fotograma, pero es el punto que Toms debe probar a mano (escribir rápido en medio de una palabra). Si salta el cursor, se pasa a un `TextFieldState` local con el texto guardado aparte.
-- **Normalización**: `Normalizer` solo quita marcas combinadas; «ñ» pasa a «n» (se asume deseable: «anos» encuentra «años»).
+- **Normalización**: se quitan las tildes, pero la «ñ» cuenta como letra propia («ano» no encuentra «Año»), igual que en los nombres de categoría de HU-16 (decisión de Toms, 2026-12-09; DEF-3).
