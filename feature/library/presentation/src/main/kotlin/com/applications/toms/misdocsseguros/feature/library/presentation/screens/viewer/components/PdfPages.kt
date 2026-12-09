@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,7 +26,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.image.P
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.Viewport
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.ZoomState
 
-/** The zoom applies to the whole list (Toms, 2026-12-09), so any point of the screen can be zoomed and moved. */
+/** The zoom applies to the whole list, so any point of the screen can be zoomed and moved (review B3). */
 @Composable
 internal fun PdfPages(
     name: String,
@@ -43,6 +44,8 @@ internal fun PdfPages(
     val currentOnZoomChange by rememberUpdatedState(onZoomChange)
     // Leaving while zoomed (rotation) must give the bars back.
     DisposableEffect(Unit) { onDispose { if (zoom.isZoomed) currentOnZoomChange(false) } }
+    // Disabling user scroll does not stop a fling already running under the zoomed view.
+    LaunchedEffect(zoom.isZoomed) { if (zoom.isZoomed) listState.stopScroll() }
 
     Box(
         modifier = modifier
