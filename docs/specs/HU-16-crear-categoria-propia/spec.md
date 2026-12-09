@@ -116,10 +116,10 @@ sealed interface CategoriesUiEffect { data class ShowError(val message: UiText) 
 - Iconos de las predefinidas: `PredefinedCategory.iconRes()` (carné, maletín, coche, cruz, carpeta).
 
 ### Accesibilidad (HU-7)
-- El ⋮ de la barra: «Más opciones». Cada icono de la cuadrícula tiene `contentDescription` (p. ej. «Casa») y estado seleccionado anunciado. Zonas táctiles de 48 dp. El error se anuncia (`liveRegion`) y el campo recibe el foco al abrir el diálogo. Sin `maxLines = 1` en las filas.
+- El ⋮ de la barra reutiliza «Más opciones» (`document_card_more_options_action`). Cada icono de la cuadrícula tiene `contentDescription` (p. ej. «Casa») y estado seleccionado anunciado. Zonas táctiles de 48 dp. El error se anuncia (`liveRegion`) y el diálogo recibe el foco como cualquier `AlertDialog` (sin `FocusRequester` propio: no se puede probar en la nube y un fallo sería un cierre de la app). Sin `maxLines = 1` en las filas.
 
 ### Textos nuevos (es + en)
-`library_menu_more` («Más opciones» / «More options»), `library_menu_categories` («Categorías» / «Categories»), `categories_title`, `categories_mine` («Mis categorías» / «My categories»), `categories_none_yet`, `categories_create`, `category_create_title` («Nueva categoría»), `category_name_label` («Nombre»), `category_icon_label` («Icono»), `category_create_confirm` («Crear»), `category_name_required` («El nombre es obligatorio»), `category_name_duplicate` («Ya existe una categoría con ese nombre»), `category_create_error` («No se pudo crear la categoría»), 12 × `category_icon_<nombre>` (descripciones). `action_cancel` ya existe (HU-15).
+`library_menu_categories` («Categorías» / «Categories»), `categories_title`, `categories_mine` («Mis categorías» / «My categories»), `categories_none_yet`, `categories_create`, `category_create_title` («Nueva categoría»), `category_name_label` («Nombre»), `category_icon_label` («Icono»), `category_create_confirm` («Crear»), `category_name_required` («El nombre es obligatorio»), `category_name_duplicate` («Ya existe una categoría con ese nombre»), `category_create_error` («No se pudo crear la categoría»), 12 × `category_icon_<nombre>` (descripciones). `action_cancel` ya existe (HU-15).
 
 ---
 
