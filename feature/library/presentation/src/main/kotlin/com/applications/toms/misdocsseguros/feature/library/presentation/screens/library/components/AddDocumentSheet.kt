@@ -12,16 +12,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 
 /** Only options that already work: «Scan» arrives with INI-4. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AddDocumentSheet(
-    onImportFromGallery: () -> Unit,
-    onImportFromFiles: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+internal fun AddDocumentSheet(onAction: (LibraryUiAction) -> Unit) {
+    ModalBottomSheet(onDismissRequest = { onAction(LibraryUiAction.OnAddSheetDismiss) }) {
         Text(
             text = stringResource(R.string.library_add_sheet_title),
             style = MaterialTheme.typography.titleMedium,
@@ -32,12 +29,12 @@ internal fun AddDocumentSheet(
         AddDocumentOption(
             label = stringResource(R.string.library_import_from_gallery),
             iconRes = R.drawable.ic_photo,
-            onClick = onImportFromGallery,
+            onClick = { onAction(LibraryUiAction.OnImportFromGalleryClick) },
         )
         AddDocumentOption(
             label = stringResource(R.string.library_import_from_files),
             iconRes = R.drawable.ic_file,
-            onClick = onImportFromFiles,
+            onClick = { onAction(LibraryUiAction.OnImportFromFilesClick) },
             modifier = Modifier.padding(bottom = MaterialTheme.spacing.large),
         )
     }

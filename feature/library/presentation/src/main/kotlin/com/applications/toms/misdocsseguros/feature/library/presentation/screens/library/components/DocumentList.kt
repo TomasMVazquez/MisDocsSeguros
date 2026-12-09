@@ -11,16 +11,14 @@ import androidx.compose.ui.unit.Dp
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 
 @Composable
 internal fun DocumentList(
     documents: List<DocumentCardUi>,
-    onDocumentClick: (id: String) -> Unit,
     menuDocumentId: String?,
-    onMoreClick: (id: String) -> Unit,
-    onMenuDismiss: () -> Unit,
-    onDeleteClick: (id: String) -> Unit,
     bottomPadding: Dp,
+    onAction: (LibraryUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -35,12 +33,9 @@ internal fun DocumentList(
     ) {
         items(documents, key = { it.id }) { document ->
             DocumentCard(
-                document,
-                onClick = { onDocumentClick(document.id) },
+                document = document,
                 isMenuOpen = menuDocumentId == document.id,
-                onMoreClick = { onMoreClick(document.id) },
-                onMenuDismiss = onMenuDismiss,
-                onDeleteClick = { onDeleteClick(document.id) },
+                onAction = onAction,
             )
         }
     }

@@ -10,7 +10,7 @@
 
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Revisar el framework Android actualizado (General Framework IA, desde v1.3.4) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-2` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | Pendiente |
+| 1 | Revisar el framework Android actualizado (General Framework IA, desde v1.3.4) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-2` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | En revisión (v1.3.5 aprobada) |
 | 2 | HU-13 · Buscar un documento por nombre | 2 | `HU-13-buscar-por-nombre` | En paralelo con HU-14 y HU-16 | Pendiente |
 | 2 | HU-14 · Renombrar un documento o cambiarlo de categoría | 2 | `HU-14-editar-documento` | En paralelo con HU-13 y HU-16 | Pendiente |
 | 2 | HU-16 · Crear una categoría propia | 3 | `HU-16-crear-categoria-propia` | En paralelo con HU-13 y HU-14 | Pendiente |
@@ -36,3 +36,4 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 
 2026-12-09: Toms abre el sprint 7 y pide de nuevo una primera tarea para revisar el framework Android actualizado. Planning y mockups propuestos.
 2026-12-09: Toms aprueba planning y mockups («todo ok»). Rama `sprint/07` subida y tarjetas en Trello. Empieza la revisión del framework.
+2026-12-09: revisión del framework (v1.3.4 → v1.3.5) propuesta y aprobada por Toms («Aprobar todo y migrar ahora»). Aplicada en `chore-revisar-framework-2`: límites de firma de los `@Composable`, 5 componentes migrados y regla nueva en Konsist. Sin cambios de Gradle, manifiesto ni Room.

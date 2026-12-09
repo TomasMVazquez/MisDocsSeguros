@@ -2,7 +2,9 @@
 name: android-compose-ui
 description: >-
   Jetpack Compose UI architecture and performance rules for Native Android —
-  strict MaterialTheme token usage (:core:ui), stability & recomposition skipping,
+  strict MaterialTheme token usage (:core:ui), Composable parameter (> 3 variables ->
+  data class model) & event lambda (>= 3 lambdas -> sealed class + single callback)
+  caps, stability & recomposition skipping,
   state ownership, side effects, LazyColumn keys, draw/layout-phase animations,
   Modifier factories, Slot APIs, TextField UDF, and multi-state/font-scale previews.
   Trigger on phrases like "composable", "MaterialTheme", "recomposition",
@@ -164,7 +166,7 @@ core/ui/src/main/kotlin/<basePackage>/core/ui/
 └── UiText.kt
 ```
 
-- Use **Slot APIs** (`@Composable () -> Unit`) in `core.ui.designsystem.components` for components wrapping flexible layouts; prefer explicit **typed data parameters** in `:feature:*:presentation` composables for readability:
+- Use **Slot APIs** (`@Composable () -> Unit`) in `core.ui.designsystem.components` for components wrapping flexible layouts; prefer explicit **typed data parameters** in `:feature:*:presentation` composables up to the signature thresholds below:
 
 ```kotlin
 package com.app.core.ui.designsystem.components
@@ -191,6 +193,37 @@ fun AppSectionCard(
         }
     }
 }
+```
+
+### Composable Parameter & Event Lambda Thresholds (STRICT)
+
+Keep Composable signatures clean, readable, and stable by enforcing two hard thresholds:
+1. **More Than 3 Data Variables (`> 3` → `data class` Model)**: Whenever a `@Composable` needs **more than 3 data variables/parameters** (excluding `modifier: Modifier = Modifier` and callbacks), package them into a dedicated `data class` model (`<Component>UiModel` / `<Component>Model`) and pass that single model parameter.
+2. **3 or More Event Lambdas (`>= 3` → `sealed class` + Single Lambda)**: Whenever a `@Composable` needs **3 or more event/action lambdas** (excluding `@Composable () -> Unit` Slot API content slots), integrate all events into a dedicated `sealed class` (`On<Component>Action`) and pass a single callback lambda (`onAction: (On<Component>Action) -> Unit`).
+
+```kotlin
+// Good — > 3 data variables grouped in a data class, and >= 3 lambdas grouped in a sealed class
+@Immutable
+data class TaskItemCardUiModel(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val dueDateLabel: String,
+    val isCompleted: Boolean
+)
+
+sealed class OnTaskItemCardAction {
+    data class OnToggleComplete(val taskId: String) : OnTaskItemCardAction()
+    data class OnEditClick(val taskId: String) : OnTaskItemCardAction()
+    data class OnDeleteClick(val taskId: String) : OnTaskItemCardAction()
+}
+
+@Composable
+fun TaskItemCard(
+    model: TaskItemCardUiModel,
+    onAction: (OnTaskItemCardAction) -> Unit,
+    modifier: Modifier = Modifier
+) { ... }
 ```
 
 ---
