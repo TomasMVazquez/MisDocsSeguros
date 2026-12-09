@@ -142,6 +142,9 @@ class RoomDocumentRepository(
         }
     }
 
+    override suspend fun updateDocument(id: DocumentId, name: String, categoryId: CategoryId): EmptyResult<DataError.Local> =
+        TODO("TDD RED")
+
     private companion object {
         const val DOCUMENTS_DIR = "documents"
         const val PARTIAL_SUFFIX = ".part"

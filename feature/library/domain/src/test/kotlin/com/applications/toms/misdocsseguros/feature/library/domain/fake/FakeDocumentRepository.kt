@@ -60,4 +60,12 @@ class FakeDocumentRepository : DocumentRepository {
         deleteCalls += id
         return deleteResult
     }
+
+    var updateResult: EmptyResult<DataError.Local> = Result.Success(Unit)
+    val updateCalls = mutableListOf<Triple<DocumentId, String, CategoryId>>()
+
+    override suspend fun updateDocument(id: DocumentId, name: String, categoryId: CategoryId): EmptyResult<DataError.Local> {
+        updateCalls += Triple(id, name, categoryId)
+        return updateResult
+    }
 }

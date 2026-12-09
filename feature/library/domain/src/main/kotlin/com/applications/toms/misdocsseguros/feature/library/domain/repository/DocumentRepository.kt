@@ -30,4 +30,7 @@ interface DocumentRepository {
 
     /** Removes the file first and then the row, so a failure never leaves a file the user can't see; a missing document counts as deleted. */
     suspend fun deleteDocument(id: DocumentId): EmptyResult<DataError.Local>
+
+    /** Changes only the name and the category; NOT_FOUND when the document no longer exists. */
+    suspend fun updateDocument(id: DocumentId, name: String, categoryId: CategoryId): EmptyResult<DataError.Local>
 }

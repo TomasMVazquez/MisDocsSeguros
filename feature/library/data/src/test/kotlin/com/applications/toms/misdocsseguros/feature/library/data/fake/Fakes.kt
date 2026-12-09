@@ -38,6 +38,15 @@ class FakeDocumentDao : DocumentDao {
         rows.value = rows.value.filterNot { it.id == id }
         return before - rows.value.size
     }
+
+    var updateFailure: Exception? = null
+
+    override suspend fun updateNameAndCategory(id: String, name: String, categoryId: Long): Int {
+        updateFailure?.let { throw it }
+        val matches = rows.value.count { it.id == id }
+        rows.value = rows.value.map { if (it.id == id) it.copy(name = name, categoryId = categoryId) else it }
+        return matches
+    }
 }
 
 class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
