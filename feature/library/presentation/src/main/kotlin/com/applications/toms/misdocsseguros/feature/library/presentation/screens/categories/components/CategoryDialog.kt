@@ -25,16 +25,17 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CreateCategoryDialogUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryDialogUi
 
 @Composable
-internal fun CreateCategoryDialog(
-    dialog: CreateCategoryDialogUi,
+internal fun CategoryDialog(
+    dialog: CategoryDialogUi,
     onAction: (CategoriesUiAction) -> Unit,
 ) {
+    val isRenaming = dialog.editingId != null
     AlertDialog(
-        onDismissRequest = { onAction(CategoriesUiAction.OnCreateDismiss) },
-        title = { Text(stringResource(R.string.category_create_title)) },
+        onDismissRequest = { onAction(CategoriesUiAction.OnDialogDismiss) },
+        title = { Text(stringResource(if (isRenaming) R.string.category_rename_title else R.string.category_create_title)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
@@ -51,7 +52,7 @@ internal fun CreateCategoryDialog(
                     },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onAction(CategoriesUiAction.OnCreateConfirm) }),
+                    keyboardActions = KeyboardActions(onDone = { onAction(CategoriesUiAction.OnSaveConfirm) }),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
@@ -65,13 +66,13 @@ internal fun CreateCategoryDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = { onAction(CategoriesUiAction.OnCreateDismiss) }, enabled = !dialog.isSaving) {
+            TextButton(onClick = { onAction(CategoriesUiAction.OnDialogDismiss) }, enabled = !dialog.isSaving) {
                 Text(stringResource(R.string.action_cancel))
             }
         },
         confirmButton = {
-            TextButton(onClick = { onAction(CategoriesUiAction.OnCreateConfirm) }, enabled = !dialog.isSaving) {
-                Text(stringResource(R.string.category_create_confirm))
+            TextButton(onClick = { onAction(CategoriesUiAction.OnSaveConfirm) }, enabled = !dialog.isSaving) {
+                Text(stringResource(if (isRenaming) R.string.category_rename_confirm else R.string.category_create_confirm))
             }
         },
     )
@@ -79,6 +80,12 @@ internal fun CreateCategoryDialog(
 
 @PreviewLightDark
 @Composable
-private fun CreateCategoryDialogPreview() {
-    AppTheme { CreateCategoryDialog(dialog = CreateCategoryDialogUi(name = "Hogar"), onAction = {}) }
+private fun CategoryDialogPreview() {
+    AppTheme { CategoryDialog(dialog = CategoryDialogUi(name = "Hogar"), onAction = {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun RenameCategoryDialogPreview() {
+    AppTheme { CategoryDialog(dialog = CategoryDialogUi(editingId = 6, name = "Hogar"), onAction = {}) }
 }

@@ -79,4 +79,15 @@
     <string name="library_search_close">Close search</string>
     <string name="library_search_clear">Clear search</string>
     <string name="library_search_no_results">No documents with that name</string>
+    <string name="category_more_options">More options for %1$s</string>
+    <string name="category_menu_rename">Rename</string>
+    <string name="category_menu_delete">Delete</string>
+    <string name="category_rename_title">Rename category</string>
+    <string name="category_rename_confirm">Save</string>
+    <string name="category_delete_title">Delete “%1$s”?</string>
+    <string name="category_delete_message_none">It has no documents.</string>
+    <string name="category_delete_message_one">Its document will move to “Other”.</string>
+    <string name="category_delete_message_many">Its %1$d documents will move to “Other”.</string>
+    <string name="category_rename_error">The category couldn\'t be renamed</string>
+    <string name="category_delete_error">The category couldn\'t be deleted</string>
 </resources>

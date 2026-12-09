@@ -39,6 +39,15 @@ class FakeDocumentDao : DocumentDao {
         return before - rows.value.size
     }
 
+    var moveFailure: Exception? = null
+
+    override suspend fun moveToCategory(fromId: Long, toId: Long): Int {
+        moveFailure?.let { throw it }
+        val matches = rows.value.count { it.categoryId == fromId }
+        rows.value = rows.value.map { if (it.categoryId == fromId) it.copy(categoryId = toId) else it }
+        return matches
+    }
+
     var updateFailure: Exception? = null
 
     override suspend fun updateNameAndCategory(id: String, name: String, categoryId: Long): Int {
@@ -53,6 +62,8 @@ class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
     private val flow = MutableStateFlow(rows)
     var insertFailure: Exception? = null
     var lastPositionFailure: Exception? = null
+    var updateCustomFailure: Exception? = null
+    var deleteCustomFailure: Exception? = null
 
     override fun observeAll(): Flow<List<CategoryEntity>> = flow
 
@@ -66,6 +77,24 @@ class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
     override suspend fun lastPosition(): Int {
         lastPositionFailure?.let { throw it }
         return flow.value.maxOfOrNull { it.position } ?: -1
+    }
+
+    override suspend fun findById(id: Long): CategoryEntity? = flow.value.firstOrNull { it.id == id }
+
+    override suspend fun findPredefinedId(key: String): Long? = flow.value.firstOrNull { it.predefinedKey == key }?.id
+
+    override suspend fun updateCustom(id: Long, name: String, iconKey: String): Int {
+        updateCustomFailure?.let { throw it }
+        val matches = flow.value.count { it.id == id && it.predefinedKey == null }
+        flow.value = flow.value.map { if (it.id == id && it.predefinedKey == null) it.copy(name = name, iconKey = iconKey) else it }
+        return matches
+    }
+
+    override suspend fun deleteCustom(id: Long): Int {
+        deleteCustomFailure?.let { throw it }
+        val before = flow.value.size
+        flow.value = flow.value.filterNot { it.id == id && it.predefinedKey == null }
+        return before - flow.value.size
     }
 }
 

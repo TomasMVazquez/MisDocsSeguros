@@ -5,4 +5,4 @@ import androidx.compose.runtime.Immutable
 import com.applications.toms.misdocsseguros.core.ui.UiText
 
 @Immutable
-data class CategoryRowUi(val id: Long, val label: UiText, @DrawableRes val icon: Int)
+data class CategoryRowUi(val id: Long, val label: UiText, @DrawableRes val icon: Int, val isCustom: Boolean = false)

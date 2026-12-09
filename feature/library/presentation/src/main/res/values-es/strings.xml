@@ -79,4 +79,15 @@
     <string name="library_search_close">Cerrar búsqueda</string>
     <string name="library_search_clear">Borrar búsqueda</string>
     <string name="library_search_no_results">No hay documentos con ese nombre</string>
+    <string name="category_more_options">Más opciones de %1$s</string>
+    <string name="category_menu_rename">Renombrar</string>
+    <string name="category_menu_delete">Eliminar</string>
+    <string name="category_rename_title">Renombrar categoría</string>
+    <string name="category_rename_confirm">Guardar</string>
+    <string name="category_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="category_delete_message_none">No tiene documentos.</string>
+    <string name="category_delete_message_one">Su documento pasará a «Otros».</string>
+    <string name="category_delete_message_many">Sus %1$d documentos pasarán a «Otros».</string>
+    <string name="category_rename_error">No se pudo renombrar la categoría</string>
+    <string name="category_delete_error">No se pudo eliminar la categoría</string>
 </resources>

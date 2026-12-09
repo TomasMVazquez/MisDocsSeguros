@@ -6,5 +6,7 @@ import androidx.compose.runtime.Immutable
 data class CategoriesUiState(
     val predefined: List<CategoryRowUi> = emptyList(),
     val custom: List<CategoryRowUi> = emptyList(),
-    val createDialog: CreateCategoryDialogUi? = null,
+    val dialog: CategoryDialogUi? = null,
+    val menuCategoryId: Long? = null,
+    val pendingDeletion: PendingCategoryDeletionUi? = null,
 )

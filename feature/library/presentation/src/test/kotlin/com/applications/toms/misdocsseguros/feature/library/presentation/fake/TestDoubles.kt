@@ -117,6 +117,12 @@ class FakeCategoryRepository(categories: List<Category> = predefinedCategories) 
     var createFailure: DataError.Local? = null
     var createGate: CompletableDeferred<Unit>? = null
     val createCalls = mutableListOf<Pair<String, CategoryIcon>>()
+    var updateFailure: DataError.Local? = null
+    var updateGate: CompletableDeferred<Unit>? = null
+    val updateCalls = mutableListOf<Triple<CategoryId, String, CategoryIcon>>()
+    var deleteFailure: DataError.Local? = null
+    var deleteGate: CompletableDeferred<Unit>? = null
+    val deleteCalls = mutableListOf<CategoryId>()
 
     override fun observeCategories(): Flow<List<Category>> = categories
 
@@ -127,5 +133,22 @@ class FakeCategoryRepository(categories: List<Category> = predefinedCategories) 
         val created = Category.Custom(CategoryId(categories.value.size + 1L), name, icon)
         categories.value = categories.value + created
         return Result.Success(created)
+    }
+
+    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local> {
+        updateCalls += Triple(id, name, icon)
+        updateGate?.await()
+        updateFailure?.let { return Result.Failure(it) }
+        val updated = Category.Custom(id, name, icon)
+        categories.value = categories.value.map { if (it.id == id) updated else it }
+        return Result.Success(updated)
+    }
+
+    override suspend fun deleteCategory(id: CategoryId): EmptyResult<DataError.Local> {
+        deleteCalls += id
+        deleteGate?.await()
+        deleteFailure?.let { return Result.Failure(it) }
+        categories.value = categories.value.filterNot { it.id == id }
+        return Result.Success(Unit)
     }
 }
