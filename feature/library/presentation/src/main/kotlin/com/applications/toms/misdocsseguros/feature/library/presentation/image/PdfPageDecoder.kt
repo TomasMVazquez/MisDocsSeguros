@@ -43,7 +43,7 @@ class PdfPageDecoder(private val result: SourceFetchResult, private val options:
         val height = options.size.height.pxOrElse { pageHeight }
         // Fit inside the requested size, capped so a huge page never allocates a huge bitmap.
         val requested = min(width.toFloat() / pageWidth, height.toFloat() / pageHeight)
-        val capped = min(MAX_SIDE_PX.toFloat() / pageWidth, MAX_SIDE_PX.toFloat() / pageHeight)
+        val capped = min(MAX_PAGE_SIDE_PX.toFloat() / pageWidth, MAX_PAGE_SIDE_PX.toFloat() / pageHeight)
         return min(requested, capped)
     }
 
@@ -54,6 +54,5 @@ class PdfPageDecoder(private val result: SourceFetchResult, private val options:
 
     private companion object {
         const val PDF_MIME_TYPE = "application/pdf"
-        const val MAX_SIDE_PX = 2048
     }
 }

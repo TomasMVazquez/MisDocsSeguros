@@ -102,7 +102,7 @@ sealed interface LibraryUiAction {
   - Si el documento de la confirmación desaparece de la lista (por ejemplo, borrado por otra vía), la confirmación se cierra.
 
 ### Componentes
-- `DocumentCard`: botón ⋮ a la derecha (`IconButton`, zona táctil de 48 dp) y pulsación larga sobre la tarjeta (`combinedClickable`), los dos abren el menú. Tocar el resto de la tarjeta sigue abriendo el visor (HU-18). Las tarjetas de PDF, que aún no se abren, también tienen menú.
+- `DocumentCard`: botón ⋮ a la derecha (`IconButton`, zona táctil de 48 dp) y pulsación larga sobre la tarjeta (`combinedClickable`), los dos abren el menú. Tocar el resto de la tarjeta sigue abriendo el visor (HU-18). Con HU-19 todas las tarjetas se abren, así que todas usan `combinedClickable`.
 - `components/DocumentMenu.kt`: `DropdownMenu` anclado al ⋮ con un solo elemento «Eliminar» con icono de papelera, en el color de error.
 - `components/DeleteDocumentDialog.kt`: `AlertDialog` con título «¿Eliminar «<nombre>»?», texto «Se borrará de este móvil y no se puede deshacer.», «Cancelar» y «Eliminar» (en `colorScheme.error`).
 - `LibraryScreen` no cambia: el `ShowError` ya pasa por `LibraryState.showMessage` (Context dentro del state holder, como pidió Toms).

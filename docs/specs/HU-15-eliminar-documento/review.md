@@ -67,7 +67,7 @@
 ## Correcciones (desarrollador, 2026-12-09)
 
 - M1: corregida con TDD. RED en un commit aparte (2 pruebas: `FileStorageTest` y `RoomDocumentRepositoryTest`, con una carpeta no vacía que `delete()` no puede borrar), GREEN: `FileStorage.delete` falla si el archivo sigue existiendo; un archivo que no existe sigue siendo éxito. 130/130 en la nube (ahora también corre `:core:data`).
-- M2: la pulsación larga de las tarjetas de PDF vibra (`HapticFeedbackType.LongPress`).
+- M2: resuelta al integrar HU-19: todas las tarjetas se pueden abrir, así que todas usan `combinedClickable` (con vibración y ondulación del sistema) y desaparece la rama de `pointerInput`.
 - M3: `@FontScalePreviews` en `DeleteDocumentDialog` y preview de `DocumentMenu`.
 - M4: la prueba de confirmar ya no emite la lista nueva; comprueba que el ViewModel cierra la confirmación por sí mismo.
 - M5: se deja para un refactor posterior (el spec pide la clave `action_cancel`).

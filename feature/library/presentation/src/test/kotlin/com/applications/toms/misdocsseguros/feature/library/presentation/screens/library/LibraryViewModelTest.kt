@@ -285,19 +285,17 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `given an image and a PDF, when they load, then only the image card opens the viewer until HU-19`() = runTest {
+    fun `given a PDF card, when it is tapped, then the viewer opens for that document`() = runTest {
         // Given
         val viewModel = viewModel()
-        val pdf = document("p", "Contrato", categoryId = 2, createdAtMillis = 1_000).copy(type = DocumentType.PDF)
+        documents.documents.emit(listOf(document("p", "Contrato", categoryId = 2, createdAtMillis = 1_000).copy(type = DocumentType.PDF)))
 
-        viewModel.uiState.test {
-            skipItems(1)
-
+        viewModel.effects.test {
             // When
-            documents.documents.emit(listOf(document("i", "DNI", categoryId = 1, createdAtMillis = 2_000), pdf))
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("p"))
 
             // Then
-            assertEquals(listOf(true, false), awaitItem().documents.map { it.isViewable })
+            assertEquals(LibraryUiEffect.NavigateToDocumentViewer("p"), awaitItem())
         }
     }
 

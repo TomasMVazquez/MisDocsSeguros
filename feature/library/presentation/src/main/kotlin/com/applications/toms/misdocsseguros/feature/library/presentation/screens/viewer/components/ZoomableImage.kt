@@ -1,7 +1,5 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.components
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -15,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
@@ -26,8 +23,6 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.Viewport
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.ZoomState
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.doubleTapped
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.transformed
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.withFittedImage
 import java.io.File
 
@@ -67,17 +62,12 @@ internal fun ZoomableImage(
                 // TalkBack cannot use the tap gesture, so the same toggle is offered as its click action.
                 .semantics { onClick(label = toggleBarLabel) { currentOnTap(); true } }
                 // Gestures read untransformed coordinates, so they go before graphicsLayer.
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = { currentOnTap() },
-                        onDoubleTap = { point -> zoom = zoom.doubleTapped(viewport, point.x, point.y) },
-                    )
-                }
-                .pointerInput(Unit) {
-                    detectTransformGestures { centroid, pan, zoomChange, _ ->
-                        zoom = zoom.transformed(viewport, centroid.x, centroid.y, pan.x, pan.y, zoomChange)
-                    }
-                }
+                .zoomGestures(
+                    zoom = { zoom },
+                    viewport = { viewport },
+                    onZoomChange = { zoom = it },
+                    onTap = { currentOnTap() },
+                )
                 .graphicsLayer {
                     scaleX = zoom.scale
                     scaleY = zoom.scale

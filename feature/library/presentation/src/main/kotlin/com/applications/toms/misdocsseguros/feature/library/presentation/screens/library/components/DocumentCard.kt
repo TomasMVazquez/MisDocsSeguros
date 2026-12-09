@@ -2,7 +2,6 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,16 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
@@ -44,7 +38,7 @@ import java.io.File
 @Composable
 internal fun DocumentCard(
     document: DocumentCardUi,
-    onClick: (() -> Unit)?,
+    onClick: () -> Unit,
     isMenuOpen: Boolean,
     onMoreClick: () -> Unit,
     onMenuDismiss: () -> Unit,
@@ -56,38 +50,16 @@ internal fun DocumentCard(
     val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }
     val openLabel = stringResource(R.string.document_card_open)
     val moreLabel = stringResource(R.string.document_card_more_options_action)
-    val haptics = LocalHapticFeedback.current
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .then(
-                if (onClick != null) {
-                    Modifier.combinedClickable(
-                        role = Role.Button,
-                        onClickLabel = openLabel,
-                        onClick = onClick,
-                        onLongClickLabel = moreLabel,
-                        onLongClick = onMoreClick,
-                    )
-                } else {
-                    // Cards that can't open yet (PDF until HU-19) still offer the menu on a long press.
-                    Modifier
-                        .pointerInput(onMoreClick) {
-                            detectTapGestures(
-                                onLongPress = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onMoreClick()
-                                },
-                            )
-                        }
-                        .semantics {
-                            onLongClick(label = moreLabel) {
-                                onMoreClick()
-                                true
-                            }
-                        }
-                },
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = openLabel,
+                onClick = onClick,
+                onLongClickLabel = moreLabel,
+                onLongClick = onMoreClick,
             )
             .accessibilityBlock(),
         shape = MaterialTheme.shapes.medium,
