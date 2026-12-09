@@ -204,4 +204,35 @@ class EditDocumentViewModelTest {
             assertEquals(2L, state.selectedCategoryId)
         }
     }
+
+    @Test
+    fun `given the document was deleted while editing, when saving, then the screen goes back instead of offering a retry`() = runTest {
+        // Given
+        documents.documents.emit(listOf(dni))
+        documents.updateResult = Result.Failure(DataError.Local.NOT_FOUND)
+        val viewModel = viewModel()
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentDetailsUiAction.OnSaveClick)
+
+            // Then
+            assertEquals(DocumentDetailsUiEffect.NavigateBack, awaitItem())
+        }
+    }
+
+    @Test
+    fun `given a blank name restored after a rotation, when the screen opens again, then the name error shows`() = runTest {
+        // Given
+        documents.documents.emit(listOf(dni))
+        val saved = SavedStateHandle()
+        viewModel(savedStateHandle = saved).onAction(DocumentDetailsUiAction.OnNameChange(""))
+
+        // When
+        val restored = viewModel(savedStateHandle = saved)
+
+        // Then
+        restored.uiState.test {
+            assertEquals(UiText.StringResource(R.string.document_name_required), expectMostRecentItem().nameError)
+        }
+    }
 }
