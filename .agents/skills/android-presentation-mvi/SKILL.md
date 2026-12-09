@@ -44,6 +44,9 @@ screens/<screen_name>/
 6. **`<Screen>Screen` + `<Screen>Content` Split (Separate Files)**:
    - `<Screen>Screen`: Stateful entry composable wiring `koinViewModel()`, `screenState`, `collectAsStateWithLifecycle()`, `ObserveAsEvents`, and `onNavigation: (On<Screen>Navigation) -> Unit`, delegating rendering to `<Screen>Content`.
    - `<Screen>Content`: 100% stateless UI receiving `(state: <Screen>UiState, onAction: (<Screen>UiAction) -> Unit, modifier: Modifier = Modifier)`.
+7. **Composable Signature Thresholds**:
+   - **`> 3` Data Variables → `data class` Model**: Any `@Composable` needing more than 3 data parameters (excluding `modifier` and callbacks) MUST group them into a single `data class` model.
+   - **`>= 3` Event Lambdas → `sealed class` + Single Lambda**: Any `@Composable` needing 3 or more event callbacks (excluding `@Composable () -> Unit` UI slots) MUST consolidate them into a `sealed class` and accept a single callback lambda.
 
 ---
 
@@ -415,4 +418,5 @@ class NoteEditorViewModel(
 - [ ] Implement `<Screen>ViewModel` injecting `:domain` `UseCase`s only (bound in Koin `<feature>PresentationModule`).
 - [ ] Encapsulate multi-controller Compose UI state in `<Screen>State.kt` (`remember<Screen>State()`) and accept it in `<Screen>Screen` as `screenState`.
 - [ ] Keep **1 `@Composable` per file**: `<Screen>Screen.kt` (`onNavigation` + `screenState` + `collectAsStateWithLifecycle` + `ObserveAsEvents`), `<Screen>Content.kt` (stateless `state` + `onAction` + Previews), and individual files in `components/`.
+- [ ] Enforce Composable signature caps across subcomponents: wrap `> 3` data variables into a `data class` model, and consolidate `>= 3` event lambdas into a `sealed class` with a single callback lambda.
 - [ ] Persist critical form inputs in `SavedStateHandle` when applicable.

@@ -43,6 +43,10 @@ feature/<name>/presentation/
 2. **`interactions/` Package**: All MVI-Lite contracts (`<Screen>UiState`, `<Screen>UiAction`, `<Screen>UiEffect`) and the screen's outgoing navigation sealed class (`On<Screen>Navigation`) live inside `interactions/`.
 3. **`mappers/` Package**: All Domain-to-UI mapping extensions (`toUiModel()`) and screen error mappers (`toUiText()`) live inside `mappers/` — **NEVER** define mapping functions inside `<Screen>ViewModel`.
 4. **Compose UI State Holder (`<Screen>State.kt` → `screenState`)**: Whenever a screen coordinates multiple Compose UI/platform controllers or contexts (`CoroutineScope`, `SheetState`, `SoftwareKeyboardController`, `SnackbarHostState`, `LazyListState`, or `Context` helpers), unify them in `<Screen>State` + `remember<Screen>State(...)` and inject it into `<Screen>Screen` using the mandatory parameter name **`screenState: <Screen>State = remember<Screen>State()`**.
+5. **Composable Parameter & Lambda Limits (STRICT)**:
+   - **Data Parameters (`> 3` Variables → `data class` Model)**: When a `@Composable` requires **more than 3 data variables/parameters** (excluding `modifier: Modifier = Modifier` and callbacks), encapsulate them in a dedicated `data class` UI model (e.g., `<Component>UiModel`) so the Composable receives a single cohesive model instead of scattered variables.
+   - **Event Lambdas (`>= 3` Lambdas → `sealed class` + Single Lambda)**: When a `@Composable` requires **3 or more event/action lambdas** (excluding `@Composable () -> Unit` Slot API content parameters), consolidate them into a dedicated `sealed class` (e.g., `On<Component>Action`) and pass a single callback lambda (`onAction: (On<Component>Action) -> Unit`).
+   - **Project exception**: see `feature/library/presentation/AGENTS.md` §2.5 (`remember<Screen>State` factories, `screenState`/`viewModel` of `<Screen>Screen`, screen-internal components reusing `<Screen>UiAction`).
 
 ---
 
