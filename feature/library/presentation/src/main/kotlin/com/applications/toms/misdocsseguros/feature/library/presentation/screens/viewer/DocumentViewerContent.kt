@@ -28,8 +28,8 @@ fun DocumentViewerContent(
             ZoomableImage(
                 path = content.path,
                 name = state.name.orEmpty(),
-                onTap = { onAction(DocumentViewerUiAction.OnImageTap) },
-                onLoadFailed = { onAction(DocumentViewerUiAction.OnImageLoadFailed) },
+                onTap = { onAction(DocumentViewerUiAction.OnContentTap) },
+                onLoadFailed = { onAction(DocumentViewerUiAction.OnContentLoadFailed) },
             )
         }
         ViewerContent.Error -> ViewerError(name = state.name, onBack = onBack, modifier = modifier)

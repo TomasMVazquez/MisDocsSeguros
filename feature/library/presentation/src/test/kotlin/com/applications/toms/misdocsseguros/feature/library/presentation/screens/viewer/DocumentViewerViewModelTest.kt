@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
@@ -28,6 +29,11 @@ class DocumentViewerViewModelTest {
 
     private val repository = FakeDocumentRepository()
     private val dni = DocumentFile(document("abc", "DNI", categoryId = 1, createdAtMillis = 0), "/data/files/documents/abc.jpg")
+
+    private val contract = DocumentFile(
+        document("abc", "Contrato alquiler", categoryId = 2, createdAtMillis = 0).copy(type = DocumentType.PDF, filePath = "documents/abc.pdf"),
+        "/data/files/documents/abc.pdf",
+    )
 
     private fun viewModel() = DocumentViewerViewModel("abc", OpenDocumentUseCase(repository))
 
@@ -78,7 +84,7 @@ class DocumentViewerViewModelTest {
         val viewModel = viewModel()
 
         // When
-        viewModel.onAction(DocumentViewerUiAction.OnImageLoadFailed)
+        viewModel.onAction(DocumentViewerUiAction.OnContentLoadFailed)
 
         // Then
         assertEquals(DocumentViewerUiState(name = "DNI", content = ViewerContent.Error), viewModel.uiState.value)
@@ -91,9 +97,9 @@ class DocumentViewerViewModelTest {
         val viewModel = viewModel()
 
         // When
-        viewModel.onAction(DocumentViewerUiAction.OnImageTap)
+        viewModel.onAction(DocumentViewerUiAction.OnContentTap)
         val afterFirstTap = viewModel.uiState.value.areBarsVisible
-        viewModel.onAction(DocumentViewerUiAction.OnImageTap)
+        viewModel.onAction(DocumentViewerUiAction.OnContentTap)
 
         // Then
         assertFalse(afterFirstTap)
@@ -113,5 +119,104 @@ class DocumentViewerViewModelTest {
             // Then
             assertEquals(DocumentViewerUiEffect.NavigateBack, awaitItem())
         }
+    }
+
+    @Test
+    fun `given a saved PDF, when the viewer opens, then it shows the PDF with its name before knowing the page count`() = runTest {
+        // Given
+        repository.openResult = Result.Success(contract)
+
+        // When
+        val viewModel = viewModel()
+
+        // Then
+        assertEquals(
+            DocumentViewerUiState(name = "Contrato alquiler", content = ViewerContent.Pdf("/data/files/documents/abc.pdf")),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
+    fun `given a shown PDF, when the screen opens its 24 pages, then the indicator starts at the first of 24`() = runTest {
+        // Given
+        repository.openResult = Result.Success(contract)
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnPdfOpened(pageCount = 24))
+
+        // Then
+        assertEquals(ViewerContent.Pdf("/data/files/documents/abc.pdf", pageCount = 24, currentPage = 0), viewModel.uiState.value.content)
+    }
+
+    @Test
+    fun `given a shown PDF, when it turns out to have no pages, then the error is shown keeping the name`() = runTest {
+        // Given
+        repository.openResult = Result.Success(contract)
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnPdfOpened(pageCount = 0))
+
+        // Then
+        assertEquals(DocumentViewerUiState(name = "Contrato alquiler", content = ViewerContent.Error), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `given an opened PDF, when scrolling to the second page, then the current page is the second`() = runTest {
+        // Given
+        repository.openResult = Result.Success(contract)
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnPdfOpened(pageCount = 24))
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnCurrentPageChanged(index = 1))
+
+        // Then
+        assertEquals(ViewerContent.Pdf("/data/files/documents/abc.pdf", pageCount = 24, currentPage = 1), viewModel.uiState.value.content)
+    }
+
+    @Test
+    fun `given a shown image, when a page change arrives, then the content does not change`() = runTest {
+        // Given
+        repository.openResult = Result.Success(dni)
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnCurrentPageChanged(index = 1))
+
+        // Then
+        assertEquals(ViewerContent.Image("/data/files/documents/abc.jpg"), viewModel.uiState.value.content)
+    }
+
+    @Test
+    fun `given an opened PDF, when the renderer cannot read it, then the error is shown keeping the name and the bar`() = runTest {
+        // Given
+        repository.openResult = Result.Success(contract)
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnContentTap)
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnContentLoadFailed)
+
+        // Then
+        assertEquals(DocumentViewerUiState(name = "Contrato alquiler", content = ViewerContent.Error), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `given an opened PDF, when a page is zoomed in and back out, then the bars hide and come back`() = runTest {
+        // Given
+        repository.openResult = Result.Success(contract)
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnPdfOpened(pageCount = 24))
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnPageZoomChanged(isZoomed = true))
+        val whileZoomed = viewModel.uiState.value.areBarsVisible
+        viewModel.onAction(DocumentViewerUiAction.OnPageZoomChanged(isZoomed = false))
+
+        // Then
+        assertFalse(whileZoomed)
+        assertTrue(viewModel.uiState.value.areBarsVisible)
     }
 }

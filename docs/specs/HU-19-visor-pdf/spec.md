@@ -1,6 +1,6 @@
 # Feature Spec: HU-19 · Ver un PDF con sus páginas
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-09)
 - **Slug**: `HU-19-visor-pdf`
 - **Historia**: HU-19 (épica EP-8, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Rama**: `HU-19-visor-de-pdf` (sale de `sprint/06` en 2b2965e, PR hacia `sprint/06`). En paralelo con HU-12 y HU-15.

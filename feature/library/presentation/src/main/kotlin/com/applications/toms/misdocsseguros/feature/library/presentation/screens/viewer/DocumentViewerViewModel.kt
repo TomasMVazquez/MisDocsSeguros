@@ -45,10 +45,13 @@ class DocumentViewerViewModel(
 
     fun onAction(action: DocumentViewerUiAction) {
         when (action) {
-            DocumentViewerUiAction.OnImageTap -> _uiState.update { it.copy(areBarsVisible = !it.areBarsVisible) }
+            DocumentViewerUiAction.OnContentTap -> _uiState.update { it.copy(areBarsVisible = !it.areBarsVisible) }
             // The error screen always shows its bar, so a hidden bar must not carry over.
-            DocumentViewerUiAction.OnImageLoadFailed ->
+            DocumentViewerUiAction.OnContentLoadFailed ->
                 _uiState.update { it.copy(content = ViewerContent.Error, areBarsVisible = true) }
+            is DocumentViewerUiAction.OnPdfOpened -> TODO("TDD RED")
+            is DocumentViewerUiAction.OnCurrentPageChanged -> TODO("TDD RED")
+            is DocumentViewerUiAction.OnPageZoomChanged -> TODO("TDD RED")
             DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
         }
     }

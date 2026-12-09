@@ -1,0 +1,21 @@
+# Implementation Tasks: HU-19 · Ver un PDF con sus páginas
+
+- **Spec**: `docs/specs/HU-19-visor-pdf/spec.md` (APPROVED, Toms 2026-12-09)
+- **Orden**: TDD `RED → GREEN → REFACTOR`, pruebas `given …, when …, then …`.
+- **Dónde se confirma RED/GREEN**: en la nube con `kotlinc` + JUnit y stubs (`ViewModel`, `Immutable`, `StringRes`, `UiText` JVM y `R.string` generado). Composables, `DocumentViewerState` y `PdfPageRenderer` en la compilación local conjunta de `sprint/06`.
+
+## Pre-Flight
+- [x] `spec.md` APPROVED.
+- [x] Sin YELLOW (sin dependencias, esquema, manifiesto ni Gradle).
+
+## Slice 1: contrato, ViewModel y cálculo de páginas
+- [x] Esqueleto: `ViewerContent.Pdf`, acciones nuevas (`OnContentTap`, `OnContentLoadFailed`, `OnPdfOpened`, `OnCurrentPageChanged`, `OnPageZoomChanged`), `PageMath.kt` con `TODO("TDD RED")`.
+- [x] RED: pruebas del visor, de la biblioteca y de `PageMath` (15 de 50 fallan por la razón esperada).
+- [ ] GREEN + REFACTOR.
+
+## Slice 2: interfaz
+- [ ] Biblioteca: se quita `DocumentCardUi.isViewable`; toda tarjeta se puede tocar.
+- [ ] `PdfPageRenderer` (`image/`), `DocumentViewerState`, `PdfPages`/`PdfPage`/`PageIndicator`, `Modifier.zoomable` común con `ZoomableImage`, textos en/es.
+
+## Cierre
+- [ ] Revisión de contexto limpio (`review.md`), QA (a) en `docs/pruebas/HU-19.md`, `PROJECT_STATE.md`.
