@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.core.data.error.safeLocalCall
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.domain.result.map
 import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
@@ -123,6 +124,8 @@ class RoomDocumentRepository(
         val document = (row as Result.Success).data?.toDomain() ?: return Result.Failure(DataError.Local.NOT_FOUND)
         return fileStorage.readablePath(document.filePath).map { path -> DocumentFile(document, path) }
     }
+
+    override suspend fun deleteDocument(id: DocumentId): EmptyResult<DataError.Local> = TODO("TDD RED")
 
     private companion object {
         const val DOCUMENTS_DIR = "documents"

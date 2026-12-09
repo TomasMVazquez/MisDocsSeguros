@@ -1,6 +1,6 @@
 # Feature Spec: HU-15 · Eliminar un documento
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobada por Toms el 2026-12-09)
 - **Slug**: `HU-15-eliminar-documento`
 - **Historia**: HU-15 (épica EP-7, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002)

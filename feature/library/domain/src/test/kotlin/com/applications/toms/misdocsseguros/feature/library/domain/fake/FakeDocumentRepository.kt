@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.domain.fake
 
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
@@ -50,5 +51,13 @@ class FakeDocumentRepository : DocumentRepository {
     override suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local> {
         openCalls += id
         return openResult
+    }
+
+    var deleteResult: EmptyResult<DataError.Local> = Result.Success(Unit)
+    val deleteCalls = mutableListOf<DocumentId>()
+
+    override suspend fun deleteDocument(id: DocumentId): EmptyResult<DataError.Local> {
+        deleteCalls += id
+        return deleteResult
     }
 }

@@ -12,4 +12,11 @@ sealed interface LibraryUiAction {
     /** Result of the system file picker; null when the user closed it without choosing. */
     data class OnFilePicked(val uri: String?) : LibraryUiAction
     data class OnDocumentClick(val id: String) : LibraryUiAction
+
+    /** ⋮ button or long press on a card. */
+    data class OnDocumentMenuClick(val id: String) : LibraryUiAction
+    data object OnDocumentMenuDismiss : LibraryUiAction
+    data class OnDeleteDocumentClick(val id: String) : LibraryUiAction
+    data object OnDeleteConfirm : LibraryUiAction
+    data object OnDeleteCancel : LibraryUiAction
 }

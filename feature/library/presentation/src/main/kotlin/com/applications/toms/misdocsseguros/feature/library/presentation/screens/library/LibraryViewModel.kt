@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
@@ -29,6 +30,7 @@ class LibraryViewModel(
     observeCategories: ObserveCategoriesUseCase,
     private val inspectImportSource: InspectImportSourceUseCase,
     private val resolveDocumentPath: ResolveDocumentPathUseCase,
+    private val deleteDocument: DeleteDocumentUseCase,
 ) : ViewModel() {
 
     private val localState = MutableStateFlow(LibraryUiState())
@@ -71,6 +73,12 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchFilePicker)
             }
             is LibraryUiAction.OnFilePicked -> action.uri?.let(::inspectPickedFile)
+            is LibraryUiAction.OnDocumentMenuClick,
+            LibraryUiAction.OnDocumentMenuDismiss,
+            is LibraryUiAction.OnDeleteDocumentClick,
+            LibraryUiAction.OnDeleteConfirm,
+            LibraryUiAction.OnDeleteCancel,
+            -> TODO("TDD RED")
         }
     }
 
