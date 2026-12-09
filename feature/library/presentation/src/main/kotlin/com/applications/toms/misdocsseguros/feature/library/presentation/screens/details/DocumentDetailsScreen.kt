@@ -19,6 +19,7 @@ import org.koin.core.parameter.parametersOf
 fun DocumentDetailsScreen(
     sourceUri: String,
     suggestedName: String?,
+    suggestedCategoryId: Long?,
     onNavigation: (OnDocumentDetailsNavigation) -> Unit,
     screenState: DocumentDetailsState = rememberDocumentDetailsState(),
     viewModel: DocumentDetailsViewModel = koinViewModel { parametersOf(sourceUri) },
@@ -26,6 +27,7 @@ fun DocumentDetailsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         viewModel.onAction(DocumentDetailsUiAction.OnNameSuggested(suggestedName ?: screenState.defaultName()))
+        suggestedCategoryId?.let { viewModel.onAction(DocumentDetailsUiAction.OnCategorySuggested(it)) }
     }
 
     // Leaving mid-save would cancel the copy; system back is held like the Close button until it ends.

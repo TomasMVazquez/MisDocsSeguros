@@ -1,5 +1,6 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
@@ -23,6 +24,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +36,8 @@ class LibraryViewModelTest {
 
     private val documents = FakeDocumentRepository()
 
-    private fun viewModel() = LibraryViewModel(
+    private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = LibraryViewModel(
+        savedStateHandle,
         ObserveDocumentsUseCase(documents),
         ObserveCategoriesUseCase(FakeCategoryRepository()),
         InspectImportSourceUseCase(documents),
@@ -176,7 +179,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnPhotoPicked("content://media/picker/0/42"))
 
             // Then
-            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null), awaitItem())
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null, null), awaitItem())
         }
     }
 
@@ -241,7 +244,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/7"))
 
             // Then
-            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://downloads/7", "Contrato alquiler"), awaitItem())
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://downloads/7", "Contrato alquiler", null), awaitItem())
         }
     }
 
@@ -288,6 +291,212 @@ class LibraryViewModelTest {
 
             // Then
             assertEquals(LibraryUiEffect.NavigateToDocumentViewer("p"), awaitItem())
+        }
+    }
+
+    // HU-12 · Filtrar la biblioteca por categoría
+
+    private val threeCategories = listOf(
+        document("d1", "DNI", categoryId = 1, createdAtMillis = 5_000),
+        document("d2", "Nómina noviembre", categoryId = 2, createdAtMillis = 4_000),
+        document("d3", "Carnet de conducir", categoryId = 3, createdAtMillis = 3_000),
+        document("d4", "Nómina octubre", categoryId = 2, createdAtMillis = 2_000),
+    )
+
+    @Test
+    fun `given saved documents, when the library opens, then the chips are All plus every category in order with All selected`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            skipItems(1)
+
+            // When
+            documents.documents.emit(threeCategories)
+
+            // Then
+            val filters = awaitItem().filters
+            assertEquals(
+                listOf(
+                    R.string.library_filter_all,
+                    R.string.category_identity,
+                    R.string.category_work,
+                    R.string.category_vehicle,
+                    R.string.category_health,
+                    R.string.category_other,
+                ),
+                filters.map { (it.label as UiText.StringResource).id },
+            )
+            assertEquals(listOf(null, 1L, 2L, 3L, 4L, 5L), filters.map { it.categoryId })
+            assertEquals(listOf(true, false, false, false, false, false), filters.map { it.isSelected })
+        }
+    }
+
+    @Test
+    fun `given no documents, when they load, then no chips are shown`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            skipItems(1)
+
+            // When
+            documents.documents.emit(emptyList())
+
+            // Then
+            val state = awaitItem()
+            assertTrue(state.filters.isEmpty())
+            assertNull(state.emptyCategoryLabel)
+        }
+    }
+
+    @Test
+    fun `given documents in several categories, when tapping the Work chip, then only Work documents show in the same order and Work is selected`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+
+        viewModel.uiState.test {
+            assertEquals(4, expectMostRecentItem().documents.size)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(listOf("Nómina noviembre", "Nómina octubre"), state.documents.map { it.name })
+            assertEquals(2L, state.filters.single { it.isSelected }.categoryId)
+            assertNull(state.emptyCategoryLabel)
+        }
+    }
+
+    @Test
+    fun `given a category filter, when tapping All, then every document shows again`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+
+        viewModel.uiState.test {
+            assertEquals(2, expectMostRecentItem().documents.size)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(null))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(4, state.documents.size)
+            assertNull(state.filters.single { it.isSelected }.categoryId)
+        }
+    }
+
+    @Test
+    fun `given a category without documents, when choosing it, then the list is empty with that category's empty state`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(4L))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertTrue(state.documents.isEmpty())
+            assertEquals(UiText.StringResource(R.string.category_health), state.emptyCategoryLabel)
+            assertEquals(6, state.filters.size)
+        }
+    }
+
+    @Test
+    fun `given a filter chosen before rotating, when the view model is recreated from its saved state, then the filter is kept`() = runTest {
+        // Given
+        val savedState = SavedStateHandle()
+        documents.documents.emit(threeCategories)
+        viewModel(savedState).onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+
+        // When
+        val recreated = viewModel(savedState)
+
+        // Then
+        recreated.uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals(2L, state.filters.single { it.isSelected }.categoryId)
+            assertEquals(listOf("Nómina noviembre", "Nómina octubre"), state.documents.map { it.name })
+        }
+    }
+
+    @Test
+    fun `given the Health filter, when a photo is picked, then the document details open with Health suggested`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(4L))
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoPicked("content://media/picker/0/42"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null, 4L), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the Work filter, when a readable PDF is picked, then the document details open with Work suggested`() = runTest {
+        // Given
+        documents.inspectResult = Result.Success(SourceInfo(DocumentType.PDF, "Contrato.pdf"))
+        val viewModel = viewModel()
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/7"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://downloads/7", "Contrato", 2L), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the Work filter, when the last document is deleted, then the filter goes back to All and the next import suggests no category`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            documents.documents.emit(emptyList())
+
+            // Then
+            assertTrue(expectMostRecentItem().filters.isEmpty())
+            documents.documents.emit(threeCategories)
+            assertNull(expectMostRecentItem().filters.single { it.isSelected }.categoryId)
+        }
+        viewModel.effects.test {
+            viewModel.onAction(LibraryUiAction.OnPhotoPicked("content://media/picker/0/42"))
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null, null), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given a saved filter for a category that no longer exists, when the library opens, then All is selected with every document`() = runTest {
+        // Given
+        val savedState = SavedStateHandle().apply { set("categoryId", 99L) }
+        documents.documents.emit(threeCategories)
+
+        // When
+        val viewModel = viewModel(savedState)
+
+        // Then
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+            assertNull(state.filters.single { it.isSelected }.categoryId)
+            assertEquals(4, state.documents.size)
         }
     }
 }

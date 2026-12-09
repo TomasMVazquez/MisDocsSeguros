@@ -12,4 +12,7 @@ sealed interface LibraryUiAction {
     /** Result of the system file picker; null when the user closed it without choosing. */
     data class OnFilePicked(val uri: String?) : LibraryUiAction
     data class OnDocumentClick(val id: String) : LibraryUiAction
+
+    /** [categoryId] is null for «All». */
+    data class OnCategoryFilterClick(val categoryId: Long?) : LibraryUiAction
 }

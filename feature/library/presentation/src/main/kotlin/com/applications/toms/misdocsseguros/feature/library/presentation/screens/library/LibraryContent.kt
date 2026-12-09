@@ -1,12 +1,9 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -26,13 +23,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
-import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.AddDocumentSheet
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DocumentCard
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CategoryEmptyState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CategoryFilterRow
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DocumentList
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryEmptyState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiState
@@ -75,24 +74,32 @@ fun LibraryContent(
         when {
             // Nothing until the first list arrives, so the empty state never flashes.
             state.isLoading -> Box(Modifier.fillMaxSize().padding(innerPadding))
-            state.documents.isEmpty() -> LibraryEmptyState(
+            // No chips without documents: the general empty state, as before HU-12.
+            state.filters.isEmpty() -> LibraryEmptyState(
                 onAddClick = { onAction(LibraryUiAction.OnAddClick) },
                 modifier = Modifier.padding(innerPadding),
             )
-            else -> LazyColumn(
-                contentPadding = PaddingValues(
-                    start = MaterialTheme.spacing.medium,
-                    end = MaterialTheme.spacing.medium,
-                    top = innerPadding.calculateTopPadding() + MaterialTheme.spacing.small,
-                    // Room for the FAB so it never covers the last card.
-                    bottom = innerPadding.calculateBottomPadding() + MaterialTheme.sizes.fabClearance,
-                ),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall),
-            ) {
-                items(state.documents, key = { it.id }) { document ->
-                    DocumentCard(
-                        document,
-                        onClick = { onAction(LibraryUiAction.OnDocumentClick(document.id)) },
+            else -> Column(Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding())) {
+                CategoryFilterRow(
+                    filters = state.filters,
+                    onFilterClick = { onAction(LibraryUiAction.OnCategoryFilterClick(it)) },
+                    modifier = Modifier.padding(vertical = MaterialTheme.spacing.small),
+                )
+                val emptyCategoryLabel = state.emptyCategoryLabel
+                if (emptyCategoryLabel != null) {
+                    CategoryEmptyState(
+                        categoryLabel = emptyCategoryLabel,
+                        onAddClick = { onAction(LibraryUiAction.OnAddClick) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(bottom = innerPadding.calculateBottomPadding()),
+                    )
+                } else {
+                    DocumentList(
+                        documents = state.documents,
+                        onDocumentClick = { onAction(LibraryUiAction.OnDocumentClick(it)) },
+                        bottomPadding = innerPadding.calculateBottomPadding(),
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -121,10 +128,33 @@ private fun LibraryContentPreview() {
         LibraryContent(
             state = LibraryUiState(
                 isLoading = false,
+                filters = listOf(
+                    CategoryFilterUi(null, UiText.StringResource(R.string.library_filter_all), isSelected = true),
+                    CategoryFilterUi(1, UiText.StringResource(R.string.category_identity), isSelected = false),
+                    CategoryFilterUi(2, UiText.StringResource(R.string.category_work), isSelected = false),
+                ),
                 documents = listOf(
                     DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null),
                     DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null),
                 ),
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LibraryContentEmptyCategoryPreview() {
+    AppTheme {
+        LibraryContent(
+            state = LibraryUiState(
+                isLoading = false,
+                filters = listOf(
+                    CategoryFilterUi(null, UiText.StringResource(R.string.library_filter_all), isSelected = false),
+                    CategoryFilterUi(4, UiText.StringResource(R.string.category_health), isSelected = true),
+                ),
+                emptyCategoryLabel = UiText.StringResource(R.string.category_health),
             ),
             onAction = {},
         )
