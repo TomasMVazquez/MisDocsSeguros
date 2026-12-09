@@ -118,9 +118,9 @@ class EditDocumentViewModel(
                 is Result.Success -> _effects.send(DocumentDetailsUiEffect.NavigateBack)
                 is Result.Failure -> {
                     formState.update { it.copy(isSaving = false) }
-                    when (result.error) {
+                    when (val error = result.error) {
                         UpdateDocumentError.EmptyName -> formState.update { it.copy(nameError = nameErrorFor("")) }
-                        is UpdateDocumentError.Storage -> _effects.send(storageEffect(result.error.error))
+                        is UpdateDocumentError.Storage -> _effects.send(storageEffect(error.error))
                     }
                 }
             }
