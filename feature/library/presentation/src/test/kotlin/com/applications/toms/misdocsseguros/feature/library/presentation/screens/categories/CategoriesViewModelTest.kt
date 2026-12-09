@@ -508,7 +508,7 @@ class CategoriesViewModelTest {
     }
 
     @Test
-    fun `given the category is gone when confirming a rename, then the dialog closes and an error message is sent`() = runTest {
+    fun `given the category is gone, when confirming a rename, then the dialog closes and an error message is sent`() = runTest {
         // Given
         withOwnCategories()
         repository.updateFailure = DataError.Local.NOT_FOUND
@@ -721,6 +721,49 @@ class CategoriesViewModelTest {
 
             // Then
             assertNotNull(expectMostRecentItem().dialog)
+        }
+    }
+
+    @Test
+    fun `given a delete in progress, when its documents move to Otros, then the warning keeps the count it showed`() = runTest {
+        // Given
+        withOwnCategories()
+        documents.documents.tryEmit(listOf(document("a", "Escritura", 6, 3), document("b", "Seguro", 6, 2)))
+        val gate = CompletableDeferred<Unit>()
+        repository.deleteGate = gate
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+        viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            documents.documents.tryEmit(listOf(document("a", "Escritura", 5, 3), document("b", "Seguro", 5, 2)))
+
+            // Then
+            val pending = expectMostRecentItem().pendingDeletion!!
+            assertEquals(2, pending.documentCount)
+            assertTrue(pending.isDeleting)
+            gate.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `given a predefined category, when opening its menu, then no menu opens`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnCategoryMenuClick(1))
+
+            // Then
+            expectNoEvents()
+            assertNull(viewModel.uiState.value.menuCategoryId)
         }
     }
 }
