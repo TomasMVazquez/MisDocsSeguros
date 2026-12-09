@@ -31,6 +31,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.AddDocumentSheet
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DeleteDocumentDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DocumentCard
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
@@ -97,6 +98,10 @@ fun LibraryContent(
                         } else {
                             null
                         },
+                        isMenuOpen = state.menuDocumentId == document.id,
+                        onMoreClick = { onAction(LibraryUiAction.OnDocumentMenuClick(document.id)) },
+                        onMenuDismiss = { onAction(LibraryUiAction.OnDocumentMenuDismiss) },
+                        onDeleteClick = { onAction(LibraryUiAction.OnDeleteDocumentClick(document.id)) },
                     )
                 }
             }
@@ -107,6 +112,14 @@ fun LibraryContent(
             onImportFromGallery = { onAction(LibraryUiAction.OnImportFromGalleryClick) },
             onImportFromFiles = { onAction(LibraryUiAction.OnImportFromFilesClick) },
             onDismiss = { onAction(LibraryUiAction.OnAddSheetDismiss) },
+        )
+    }
+    state.pendingDeletion?.let { pending ->
+        DeleteDocumentDialog(
+            name = pending.name,
+            isDeleting = state.isDeleting,
+            onConfirm = { onAction(LibraryUiAction.OnDeleteConfirm) },
+            onDismiss = { onAction(LibraryUiAction.OnDeleteCancel) },
         )
     }
 }

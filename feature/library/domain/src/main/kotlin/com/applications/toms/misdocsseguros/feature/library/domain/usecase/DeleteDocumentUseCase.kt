@@ -6,5 +6,5 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 
 class DeleteDocumentUseCase(private val repository: DocumentRepository) {
-    suspend operator fun invoke(id: DocumentId): EmptyResult<DataError.Local> = TODO("TDD RED")
+    suspend operator fun invoke(id: DocumentId): EmptyResult<DataError.Local> = repository.deleteDocument(id)
 }

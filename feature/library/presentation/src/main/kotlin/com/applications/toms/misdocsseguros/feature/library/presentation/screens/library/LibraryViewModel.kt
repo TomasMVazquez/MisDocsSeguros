@@ -3,15 +3,19 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.core.ui.UiText
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
+import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.PendingDeletionUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toUiText
 import kotlinx.coroutines.channels.Channel
@@ -44,13 +48,16 @@ class LibraryViewModel(
         localState,
     ) { documents, categories, current ->
         val categoriesById = categories.associateBy { it.id }
+        val cards = documents.mapNotNull { document ->
+            categoriesById[document.categoryId]?.let { category ->
+                document.toCardUi(category, thumbnailPath = resolveDocumentPath(document.filePath))
+            }
+        }
         current.copy(
             isLoading = false,
-            documents = documents.mapNotNull { document ->
-                categoriesById[document.categoryId]?.let { category ->
-                    document.toCardUi(category, thumbnailPath = resolveDocumentPath(document.filePath))
-                }
-            },
+            documents = cards,
+            // A confirmation for a document that is no longer listed would delete nothing the user can see.
+            pendingDeletion = current.pendingDeletion?.takeIf { pending -> cards.any { it.id == pending.id } },
         )
     }.stateIn(
         scope = viewModelScope,
@@ -73,12 +80,11 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchFilePicker)
             }
             is LibraryUiAction.OnFilePicked -> action.uri?.let(::inspectPickedFile)
-            is LibraryUiAction.OnDocumentMenuClick,
-            LibraryUiAction.OnDocumentMenuDismiss,
-            is LibraryUiAction.OnDeleteDocumentClick,
-            LibraryUiAction.OnDeleteConfirm,
-            LibraryUiAction.OnDeleteCancel,
-            -> TODO("TDD RED")
+            is LibraryUiAction.OnDocumentMenuClick -> localState.update { it.copy(menuDocumentId = action.id) }
+            LibraryUiAction.OnDocumentMenuDismiss -> localState.update { it.copy(menuDocumentId = null) }
+            is LibraryUiAction.OnDeleteDocumentClick -> askToDelete(action.id)
+            LibraryUiAction.OnDeleteConfirm -> deletePendingDocument()
+            LibraryUiAction.OnDeleteCancel -> localState.update { if (it.isDeleting) it else it.copy(pendingDeletion = null) }
         }
     }
 
@@ -87,6 +93,25 @@ class LibraryViewModel(
             when (val result = inspectImportSource(ImportSource(uri))) {
                 is Result.Success -> _effects.send(LibraryUiEffect.NavigateToDocumentDetails(uri, result.data.suggestedName))
                 is Result.Failure -> _effects.send(LibraryUiEffect.ShowError(result.error.toUiText()))
+            }
+        }
+    }
+
+    private fun askToDelete(id: String) {
+        val card = uiState.value.documents.firstOrNull { it.id == id }
+        localState.update { it.copy(menuDocumentId = null, pendingDeletion = card?.let { PendingDeletionUi(it.id, it.name) }) }
+    }
+
+    private fun deletePendingDocument() {
+        val current = localState.value
+        val pending = current.pendingDeletion ?: return
+        if (current.isDeleting) return
+        localState.update { it.copy(isDeleting = true) }
+        viewModelScope.launch {
+            val result = deleteDocument(DocumentId(pending.id))
+            localState.update { it.copy(pendingDeletion = null, isDeleting = false) }
+            if (result is Result.Failure) {
+                _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.delete_document_error)))
             }
         }
     }
