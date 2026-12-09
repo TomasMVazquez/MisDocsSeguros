@@ -20,7 +20,7 @@
 ## Correcciones de la revisión (`review.md`)
 - [x] B1 RED → GREEN (`pdfCallOrNull`), M3.
 - [x] M10 (parar el deslizamiento al ampliar) y M11 (comentario).
-- [x] B2 (umbral de arrastre), B3 opción A (zoom de la lista, pendiente del OK de Toms), M1 y M2 (`Mutex`, cierre no cancelable), M4 (desaparece con B3 A), M5 (spec), M6, M7, M8, M9.
+- [x] B2 (umbral de arrastre), B3 opción A (zoom de la lista, aprobado por Toms el 2026-12-09), M1 y M2 (`Mutex`, cierre no cancelable), M4 (desaparece con B3 A), M5 (spec), M6, M7, M8, M9.
 
 ## Cierre
 - [x] Revisión de contexto limpio (`review.md`, 2 rondas), QA (a) en `docs/pruebas/HU-19.md`, `PROJECT_STATE.md`.
