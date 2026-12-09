@@ -390,6 +390,22 @@ class RoomDocumentRepositoryTest {
     }
 
     @Test
+    fun `given the file can't be removed, when deleting, then the error comes back and the row stays`() = runTest {
+        // Given
+        dao.rows.value = listOf(savedRow())
+        File(tempFolder.root, "documents/abc.jpg").mkdirs()
+        File(tempFolder.root, "documents/abc.jpg/inside").writeBytes(byteArrayOf(1))
+        val repository = repository()
+
+        // When
+        val result = repository.deleteDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.UNKNOWN), result)
+        assertEquals(listOf(savedRow()), dao.rows.value)
+    }
+
+    @Test
     fun `given a saved row whose file is already gone, when deleting it, then success and the row is removed`() = runTest {
         // Given
         dao.rows.value = listOf(savedRow())

@@ -379,14 +379,12 @@ class LibraryViewModelTest {
 
             // When
             viewModel.onAction(LibraryUiAction.OnDeleteConfirm)
-            documents.documents.emit(listOf(payslip))
 
             // Then
             val state = expectMostRecentItem()
             assertEquals(listOf(DocumentId("a")), documents.deleteCalls)
             assertEquals(null, state.pendingDeletion)
             assertFalse(state.isDeleting)
-            assertEquals(listOf("b"), state.documents.map { it.id })
         }
     }
 

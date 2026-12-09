@@ -242,4 +242,27 @@ class FileStorageTest {
         // Then
         assertEquals(null, path)
     }
+
+    @Test
+    fun `given a path that can't be removed, when deleting it, then UNKNOWN and it stays`() = runTest {
+        // Given
+        val folder = java.io.File(tempFolder.root, "documents/abc.jpg").apply { mkdirs() }
+        java.io.File(folder, "inside").writeBytes(byteArrayOf(1))
+
+        // When
+        val result = storage().delete("documents/abc.jpg")
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.UNKNOWN), result)
+        assertTrue(folder.exists())
+    }
+
+    @Test
+    fun `given a file that does not exist, when deleting it, then success`() = runTest {
+        // When
+        val result = storage().delete("documents/missing.jpg")
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+    }
 }
