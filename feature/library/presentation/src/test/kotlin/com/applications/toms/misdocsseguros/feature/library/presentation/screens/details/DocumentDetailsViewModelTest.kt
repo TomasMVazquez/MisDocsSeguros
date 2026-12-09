@@ -208,4 +208,37 @@ class DocumentDetailsViewModelTest {
             assertNull(state.nameError)
         }
     }
+
+    @Test
+    fun `given the library was filtered by Health, when the screen opens, then Health is selected`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentDetailsUiAction.OnCategorySuggested(4))
+
+        // Then
+        viewModel.uiState.test {
+            assertEquals(4L, expectMostRecentItem().selectedCategoryId)
+        }
+    }
+
+    @Test
+    fun `given the user chose Work before rotating, when the suggestion arrives again, then Work is kept`() = runTest {
+        // Given
+        val handle = SavedStateHandle()
+        viewModel(handle).apply {
+            onAction(DocumentDetailsUiAction.OnCategorySuggested(4))
+            onAction(DocumentDetailsUiAction.OnCategoryClick(2))
+        }
+        val restored = viewModel(handle)
+
+        // When
+        restored.onAction(DocumentDetailsUiAction.OnCategorySuggested(4))
+
+        // Then
+        restored.uiState.test {
+            assertEquals(2L, expectMostRecentItem().selectedCategoryId)
+        }
+    }
 }

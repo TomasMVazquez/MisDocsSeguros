@@ -6,8 +6,11 @@ sealed interface LibraryUiEffect {
     data object LaunchPhotoPicker : LibraryUiEffect
     data object LaunchFilePicker : LibraryUiEffect
 
-    /** [suggestedName] is null when the screen should propose its default name. */
-    data class NavigateToDocumentDetails(val sourceUri: String, val suggestedName: String?) : LibraryUiEffect
+    /**
+     * [suggestedName] is null when the screen should propose its default name; [categoryId] is the
+     * active filter, so the new document lands in the list being viewed (null with «All»).
+     */
+    data class NavigateToDocumentDetails(val sourceUri: String, val suggestedName: String?, val categoryId: Long?) : LibraryUiEffect
     data class ShowError(val message: UiText) : LibraryUiEffect
     data class NavigateToDocumentViewer(val documentId: String) : LibraryUiEffect
 }

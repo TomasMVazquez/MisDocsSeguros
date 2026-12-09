@@ -61,13 +61,16 @@ class DocumentDetailsViewModel(
         when (action) {
             is DocumentDetailsUiAction.OnNameSuggested -> if (formState.value.name == null) updateName(action.name)
             is DocumentDetailsUiAction.OnNameChange -> updateName(action.name)
-            is DocumentDetailsUiAction.OnCategoryClick -> {
-                savedStateHandle[KEY_CATEGORY_ID] = action.categoryId
-                formState.update { it.copy(selectedCategoryId = action.categoryId) }
-            }
+            is DocumentDetailsUiAction.OnCategoryClick -> selectCategory(action.categoryId)
+            is DocumentDetailsUiAction.OnCategorySuggested -> if (formState.value.selectedCategoryId == null) selectCategory(action.categoryId)
             DocumentDetailsUiAction.OnSaveClick -> save()
             DocumentDetailsUiAction.OnCloseClick -> send(DocumentDetailsUiEffect.NavigateBack)
         }
+    }
+
+    private fun selectCategory(categoryId: Long) {
+        savedStateHandle[KEY_CATEGORY_ID] = categoryId
+        formState.update { it.copy(selectedCategoryId = categoryId) }
     }
 
     private fun updateName(name: String) {

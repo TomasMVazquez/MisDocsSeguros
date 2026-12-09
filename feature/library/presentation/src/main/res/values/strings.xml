@@ -3,6 +3,9 @@
     <string name="library_empty_title">You don\'t have any documents yet</string>
     <string name="library_empty_message">Scan or import your ID card, passport or any other document. Everything is stored only on this phone.</string>
     <string name="library_add_document">Add document</string>
+    <string name="library_filter_all">All</string>
+    <string name="library_category_empty_title">No documents in %1$s yet</string>
+    <string name="library_category_empty_message">Add one and it will show up here.</string>
     <string name="library_add_sheet_title">Add</string>
     <string name="library_import_from_gallery">Import from gallery</string>
     <string name="library_import_from_files">Import from files</string>

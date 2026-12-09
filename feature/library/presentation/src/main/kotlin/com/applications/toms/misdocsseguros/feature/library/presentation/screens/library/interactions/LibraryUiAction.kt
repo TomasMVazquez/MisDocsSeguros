@@ -13,6 +13,9 @@ sealed interface LibraryUiAction {
     data class OnFilePicked(val uri: String?) : LibraryUiAction
     data class OnDocumentClick(val id: String) : LibraryUiAction
 
+    /** [categoryId] is null for «All». */
+    data class OnCategoryFilterClick(val categoryId: Long?) : LibraryUiAction
+
     /** ⋮ button or long press on a card. */
     data class OnDocumentMenuClick(val id: String) : LibraryUiAction
     data object OnDocumentMenuDismiss : LibraryUiAction
