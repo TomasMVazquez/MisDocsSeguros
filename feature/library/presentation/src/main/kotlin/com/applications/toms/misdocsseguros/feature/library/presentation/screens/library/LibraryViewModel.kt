@@ -103,6 +103,9 @@ class LibraryViewModel(
             is LibraryUiAction.OnDeleteDocumentClick -> askToDelete(action.id)
             LibraryUiAction.OnDeleteConfirm -> deletePendingDocument()
             LibraryUiAction.OnDeleteCancel -> localState.update { if (it.isDeleting) it else it.copy(pendingDeletion = null) }
+            LibraryUiAction.OnTopMenuClick -> TODO("TDD RED")
+            LibraryUiAction.OnTopMenuDismiss -> TODO("TDD RED")
+            LibraryUiAction.OnCategoriesClick -> TODO("TDD RED")
         }
     }
 

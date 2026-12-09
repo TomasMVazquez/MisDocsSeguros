@@ -7,6 +7,8 @@ import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
@@ -31,11 +33,12 @@ class DocumentDetailsViewModelTest {
 
     private val uri = "content://media/picker/0/42"
     private val documents = FakeDocumentRepository()
+    private val categories = FakeCategoryRepository()
 
     private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = DocumentDetailsViewModel(
         sourceUri = uri,
         savedStateHandle = savedStateHandle,
-        observeCategories = ObserveCategoriesUseCase(FakeCategoryRepository()),
+        observeCategories = ObserveCategoriesUseCase(categories),
         importDocument = ImportDocumentUseCase(documents),
     )
 
@@ -55,6 +58,23 @@ class DocumentDetailsViewModelTest {
                 state.categories.map { (it.label as UiText.StringResource).id },
             )
             assertEquals(5L, state.selectedCategoryId)
+        }
+    }
+
+    @Test
+    fun `given an own category, when the screen opens, then it is offered after the predefined ones and can be chosen`() = runTest {
+        // Given
+        categories.categories.value = categories.categories.value + Category.Custom(CategoryId(6), "Mascotas", CategoryIcon.PETS)
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentDetailsUiAction.OnCategoryClick(6))
+
+        // When
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+
+            // Then
+            assertEquals(UiText.DynamicString("Mascotas"), state.categories.last().label)
+            assertEquals(6L, state.selectedCategoryId)
         }
     }
 

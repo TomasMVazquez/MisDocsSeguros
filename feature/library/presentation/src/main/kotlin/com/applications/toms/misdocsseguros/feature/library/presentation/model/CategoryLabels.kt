@@ -8,6 +8,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Predefi
 
 fun Category.label(): UiText = when (this) {
     is Category.Predefined -> UiText.StringResource(type.labelRes())
+    is Category.Custom -> TODO("TDD RED")
 }
 
 @StringRes

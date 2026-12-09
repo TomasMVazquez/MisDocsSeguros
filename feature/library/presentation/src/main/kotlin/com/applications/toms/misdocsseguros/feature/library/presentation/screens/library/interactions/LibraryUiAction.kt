@@ -22,4 +22,7 @@ sealed interface LibraryUiAction {
     data class OnDeleteDocumentClick(val id: String) : LibraryUiAction
     data object OnDeleteConfirm : LibraryUiAction
     data object OnDeleteCancel : LibraryUiAction
+    data object OnTopMenuClick : LibraryUiAction
+    data object OnTopMenuDismiss : LibraryUiAction
+    data object OnCategoriesClick : LibraryUiAction
 }
