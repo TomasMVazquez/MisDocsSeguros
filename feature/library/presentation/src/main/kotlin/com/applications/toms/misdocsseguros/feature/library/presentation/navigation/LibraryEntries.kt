@@ -19,7 +19,9 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             onNavigation = { navigation ->
                 when (navigation) {
                     is OnLibraryNavigation.OnOpenDocumentDetails ->
-                        onOpenDocumentDetails(DocumentDetailsKey(navigation.sourceUri, navigation.suggestedName))
+                        onOpenDocumentDetails(
+                            DocumentDetailsKey(navigation.sourceUri, navigation.suggestedName, navigation.categoryId),
+                        )
                     is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
                 }
             },
@@ -29,6 +31,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
         DocumentDetailsScreen(
             sourceUri = key.sourceUri,
             suggestedName = key.suggestedName,
+            suggestedCategoryId = key.categoryId,
             onNavigation = { navigation ->
                 when (navigation) {
                     OnDocumentDetailsNavigation.OnBack -> onBack()
