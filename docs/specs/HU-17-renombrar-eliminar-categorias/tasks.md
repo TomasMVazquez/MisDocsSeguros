@@ -7,5 +7,5 @@ Cada bloque es RED (commit de pruebas) → GREEN → REFACTOR.
 - [x] 3. `:presentation`: `CategoriesViewModel` (menú, renombrar, eliminar), textos es/en (RED → GREEN).
 - [x] 4. UI sin prueba en la nube: ⋮ y pulsación larga en `CategoryRow`, `CategoryDialog`, `DeleteCategoryDialog`, Koin.
 - [x] 5. Verificación de APIs nuevas contra androidx.
-- [ ] 6. Reviewer en contexto limpio y QA (a) (`docs/pruebas/HU-17.md`).
+- [x] 6. Reviewer en contexto limpio y QA (a) (`docs/pruebas/HU-17.md`).
 - [ ] 7. PR contra `sprint/07`.

@@ -1,6 +1,5 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -29,7 +28,6 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CategoryRow(
     category: CategoryRowUi,

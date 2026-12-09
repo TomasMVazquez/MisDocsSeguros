@@ -742,7 +742,7 @@ class CategoriesViewModelTest {
             documents.documents.tryEmit(listOf(document("a", "Escritura", 5, 3), document("b", "Seguro", 5, 2)))
 
             // Then
-            val pending = expectMostRecentItem().pendingDeletion!!
+            val pending = viewModel.uiState.value.pendingDeletion!!
             assertEquals(2, pending.documentCount)
             assertTrue(pending.isDeleting)
             gate.complete(Unit)

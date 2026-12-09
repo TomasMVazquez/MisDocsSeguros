@@ -45,13 +45,14 @@ class CategoriesViewModel(
     private var predefinedNames: List<String> = emptyList()
 
     private val categories = observeCategories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val documents = observeDocuments().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private val _effects = Channel<CategoriesUiEffect>(Channel.BUFFERED)
     val effects: Flow<CategoriesUiEffect> = _effects.receiveAsFlow()
 
     val uiState: StateFlow<CategoriesUiState> = combine(
         categories,
-        observeDocuments(),
+        documents,
         dialog,
         menuCategoryId,
         deletion,
@@ -67,7 +68,7 @@ class CategoriesViewModel(
                     PendingCategoryDeletionUi(
                         id = pending.id,
                         name = category.name,
-                        documentCount = documents.count { it.categoryId.value == pending.id },
+                        documentCount = pending.frozenCount ?: documents.count { it.categoryId.value == pending.id },
                         isDeleting = pending.isDeleting,
                     )
                 }
@@ -88,7 +89,7 @@ class CategoriesViewModel(
             is CategoriesUiAction.OnIconSelected -> updateDialog { it.copy(icon = action.icon) }
             is CategoriesUiAction.OnPredefinedNamesResolved -> predefinedNames = action.names
             CategoriesUiAction.OnSaveConfirm -> save()
-            is CategoriesUiAction.OnCategoryMenuClick -> menuCategoryId.value = action.id
+            is CategoriesUiAction.OnCategoryMenuClick -> if (customCategory(action.id) != null) menuCategoryId.value = action.id
             CategoriesUiAction.OnCategoryMenuDismiss -> menuCategoryId.value = null
             is CategoriesUiAction.OnRenameClick -> startRename(action.id)
             is CategoriesUiAction.OnDeleteClick -> startDeletion(action.id)
@@ -144,12 +145,13 @@ class CategoriesViewModel(
     private fun confirmDeletion() {
         val request = deletion.value ?: return
         if (request.isDeleting) return
-        deletion.value = request.copy(isDeleting = true)
+        val count = documents.value.count { it.categoryId.value == request.id }
+        deletion.value = request.copy(isDeleting = true, frozenCount = count)
         viewModelScope.launch {
             when (deleteCategory(CategoryId(request.id))) {
                 is Result.Success -> deletion.value = null
                 is Result.Failure -> {
-                    deletion.update { it?.copy(isDeleting = false) }
+                    deletion.update { it?.copy(isDeleting = false, frozenCount = null) }
                     _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_delete_error)))
                 }
             }
@@ -164,7 +166,7 @@ class CategoriesViewModel(
         viewModelScope.launch { _effects.send(effect) }
     }
 
-    private data class DeletionRequest(val id: Long, val isDeleting: Boolean = false)
+    private data class DeletionRequest(val id: Long, val isDeleting: Boolean = false, val frozenCount: Int? = null)
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
