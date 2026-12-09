@@ -2,7 +2,7 @@ package com.applications.toms.misdocsseguros.feature.library.domain.usecase
 
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
-import com.applications.toms.misdocsseguros.feature.library.domain.error.CreateCategoryError
+import com.applications.toms.misdocsseguros.feature.library.domain.error.SaveCategoryError
 import com.applications.toms.misdocsseguros.feature.library.domain.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
@@ -45,8 +45,8 @@ class CreateCategoryUseCaseTest {
         val blank = createCategory("   ", CategoryIcon.HOME, predefinedNames)
 
         // Then
-        assertEquals(Result.Failure(CreateCategoryError.Blank), empty)
-        assertEquals(Result.Failure(CreateCategoryError.Blank), blank)
+        assertEquals(Result.Failure(SaveCategoryError.Blank), empty)
+        assertEquals(Result.Failure(SaveCategoryError.Blank), blank)
         assertTrue(repository.createCalls.isEmpty())
     }
 
@@ -59,7 +59,7 @@ class CreateCategoryUseCaseTest {
         val result = createCategory("EDUCACION", CategoryIcon.BANK, predefinedNames)
 
         // Then
-        assertEquals(Result.Failure(CreateCategoryError.Duplicate), result)
+        assertEquals(Result.Failure(SaveCategoryError.Duplicate), result)
         assertEquals(1, repository.createCalls.size)
     }
 
@@ -69,7 +69,7 @@ class CreateCategoryUseCaseTest {
         val result = createCategory("SALÚD", CategoryIcon.CLINIC, predefinedNames)
 
         // Then
-        assertEquals(Result.Failure(CreateCategoryError.Duplicate), result)
+        assertEquals(Result.Failure(SaveCategoryError.Duplicate), result)
         assertTrue(repository.createCalls.isEmpty())
     }
 
@@ -83,7 +83,7 @@ class CreateCategoryUseCaseTest {
         val free = createCategory("Salud", CategoryIcon.CLINIC, english)
 
         // Then
-        assertEquals(Result.Failure(CreateCategoryError.Duplicate), duplicate)
+        assertEquals(Result.Failure(SaveCategoryError.Duplicate), duplicate)
         assertTrue(free is Result.Success)
     }
 
@@ -96,7 +96,7 @@ class CreateCategoryUseCaseTest {
         val result = createCategory("Hogar", CategoryIcon.HOME, predefinedNames)
 
         // Then
-        assertEquals(Result.Failure(CreateCategoryError.Storage(DataError.Local.DISK_FULL)), result)
+        assertEquals(Result.Failure(SaveCategoryError.Storage(DataError.Local.DISK_FULL)), result)
     }
 
     @Test

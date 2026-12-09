@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.domain.fake
 
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
@@ -18,6 +19,10 @@ class FakeCategoryRepository : CategoryRepository {
     )
     var createFailure: DataError.Local? = null
     val createCalls = mutableListOf<Pair<String, CategoryIcon>>()
+    var updateFailure: DataError.Local? = null
+    val updateCalls = mutableListOf<Triple<CategoryId, String, CategoryIcon>>()
+    var deleteFailure: DataError.Local? = null
+    val deleteCalls = mutableListOf<CategoryId>()
 
     override fun observeCategories(): Flow<List<Category>> = categories
 
@@ -27,5 +32,22 @@ class FakeCategoryRepository : CategoryRepository {
         val created = Category.Custom(CategoryId(categories.value.size + 1L), name, icon)
         categories.value = categories.value + created
         return Result.Success(created)
+    }
+
+    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local> {
+        updateCalls += Triple(id, name, icon)
+        updateFailure?.let { return Result.Failure(it) }
+        if (categories.value.none { it.id == id && it is Category.Custom }) return Result.Failure(DataError.Local.NOT_FOUND)
+        val updated = Category.Custom(id, name, icon)
+        categories.value = categories.value.map { if (it.id == id) updated else it }
+        return Result.Success(updated)
+    }
+
+    override suspend fun deleteCategory(id: CategoryId): EmptyResult<DataError.Local> {
+        deleteCalls += id
+        deleteFailure?.let { return Result.Failure(it) }
+        if (categories.value.none { it.id == id && it is Category.Custom }) return Result.Failure(DataError.Local.NOT_FOUND)
+        categories.value = categories.value.filterNot { it.id == id }
+        return Result.Success(Unit)
     }
 }
