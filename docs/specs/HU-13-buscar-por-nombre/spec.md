@@ -1,6 +1,6 @@
 # Feature Spec: HU-13 · Buscar un documento por nombre
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobada por Toms el 2026-12-09)
 - **Historia y rama**: HU-13 (épica EP-7, iniciativa INI-3, `docs/historias/INI-3.md`) → `HU-13-buscar-por-nombre` (sale de `sprint/07` en f1cd9bb, PR hacia `sprint/07`). En paralelo con HU-14 y HU-16.
 - **Slug**: `HU-13-buscar-por-nombre`
 - **Feature Footprint**: `FULL_STACK` (la feature `library` ya existe); toca `:domain` (una regla) y `:presentation`
