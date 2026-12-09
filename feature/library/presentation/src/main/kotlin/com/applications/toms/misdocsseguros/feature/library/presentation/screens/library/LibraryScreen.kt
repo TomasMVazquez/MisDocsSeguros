@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.applications.toms.misdocsseguros.core.ui.ObserveAsEvents
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.LocalDocumentImageLoader
@@ -23,7 +22,6 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onAction(LibraryUiAction.OnPhotoPicked(uri?.toString()))
     }
@@ -39,7 +37,7 @@ fun LibraryScreen(
                 onNavigation(OnLibraryNavigation.OnOpenDocument(effect.documentId))
             is LibraryUiEffect.NavigateToDocumentDetails ->
                 onNavigation(OnLibraryNavigation.OnOpenDocumentDetails(effect.sourceUri, effect.suggestedName))
-            is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message.asString(context))
+            is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message)
         }
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
