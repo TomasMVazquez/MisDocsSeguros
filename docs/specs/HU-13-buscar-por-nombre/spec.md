@@ -1,6 +1,6 @@
 # Feature Spec: HU-13 · Buscar un documento por nombre
 
-- **Status**: `APPROVED` (aprobada por Toms el 2026-12-09)
+- **Status**: `IMPLEMENTED` (aprobada por Toms el 2026-12-09; RED → GREEN en la nube; compilación local y casos manuales en la prueba conjunta de `sprint/07`)
 - **Historia y rama**: HU-13 (épica EP-7, iniciativa INI-3, `docs/historias/INI-3.md`) → `HU-13-buscar-por-nombre` (sale de `sprint/07` en f1cd9bb, PR hacia `sprint/07`). En paralelo con HU-14 y HU-16.
 - **Slug**: `HU-13-buscar-por-nombre`
 - **Feature Footprint**: `FULL_STACK` (la feature `library` ya existe); toca `:domain` (una regla) y `:presentation`
@@ -86,14 +86,14 @@ sealed interface LibraryUiAction { …
 
 ### Composables (`screens/library/components/`, un `@Composable` por archivo)
 - `LibraryTopBar(searchQuery, canSearch, onAction, modifier)`: `TopAppBar` normal con la lupa como `actions` cuando `searchQuery == null`; con búsqueda abierta, `navigationIcon` «←» + título con `SearchField` + `actions` «✕» si hay texto. Saca de `LibraryContent` la barra actual.
-- `SearchField(query, onQueryChange, modifier)`: `TextField` de Material 3 sin fondo ni línea, una línea, `ImeAction.Search` (oculta el teclado), `FocusRequester` + `LaunchedEffect(Unit)` para abrir el teclado. Marcador «Buscar por nombre» como `placeholder` y como `contentDescription`/etiqueta del campo.
+- `SearchField(query, onQueryChange, modifier)`: `TextField` de Material 3 sin fondo ni línea, una línea, `ImeAction.Search` (oculta el teclado), `FocusRequester` + `LaunchedEffect(Unit)` para abrir el teclado. «Buscar por nombre» como `placeholder` (es lo que lee TalkBack; un `contentDescription` taparía el texto escrito).
 - `SearchEmptyState(modifier)`: texto centrado «No hay documentos con ese nombre», con el mismo desplazamiento vertical que `CategoryEmptyState` para letra grande. Sin botón.
-- `LibraryContent`: el FAB se oculta con `searchQuery != null`; `noSearchResults` → `SearchEmptyState` bajo los chips; `BackHandler(enabled = state.searchQuery != null) { onAction(OnSearchClose) }`.
+- `LibraryContent`: el FAB se oculta con `searchQuery != null`; `noSearchResults` → `SearchEmptyState` bajo los chips. El `BackHandler(enabled = state.searchQuery != null)` está en `LibraryScreen`, como el de «Datos del documento».
 - Iconos nuevos en `res/drawable`: `ic_search.xml` (el `ic_close.xml` y el `ic_arrow_back.xml` ya existen).
 - Firmas: `LibraryTopBar` recibe `searchQuery`, `canSearch` y `onAction` (≤ 3 de datos y una sola `onAction`, regla v1.3.5); ningún componente lee `Context` ni `Locale`.
 
 ### APIs de Compose que se contrastan con el código de androidx antes de fusionar (retro del sprint 6)
-`TextField` + `TextFieldDefaults.colors(...)` (contenedores y líneas transparentes), `KeyboardOptions(imeAction = ImeAction.Search)` y `KeyboardActions(onSearch = …)`, `FocusRequester.requestFocus()`, `BackHandler`, `Modifier.focusRequester`. El Reviewer exige la comprobación en la PR.
+`TextField` + `TextFieldDefaults.colors(...)` (contenedores y líneas transparentes), `KeyboardOptions(imeAction = ImeAction.Search)` y `KeyboardActions(onSearch = { defaultKeyboardAction(ImeAction.Done) })` (oculta el teclado), `FocusRequester.requestFocus()`, `BackHandler`, `Modifier.focusRequester`, `liveRegion`/`LiveRegionMode.Polite` (contrastadas el 2026-12-09 con androidx-main). El Reviewer exige la comprobación en la PR.
 
 ### Accesibilidad (HU-7)
 - Lupa: «Buscar documentos»; «←»: «Cerrar búsqueda»; campo: «Buscar por nombre»; «✕»: «Borrar búsqueda». Todos de 48 dp.

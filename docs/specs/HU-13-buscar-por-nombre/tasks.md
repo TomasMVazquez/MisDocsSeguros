@@ -8,18 +8,19 @@
 - [x] Sin YELLOW (sin dependencias, esquema, manifiesto ni Gradle).
 
 ## Slice 1: regla de búsqueda (`:feature:library:domain`)
-- [ ] Contrato `SearchDocumentsByNameUseCase` (`TODO("TDD RED")`) + `SearchDocumentsByNameUseCaseTest`.
-- [ ] RED confirmado → GREEN.
+- [x] Contrato `SearchDocumentsByNameUseCase` (`TODO("TDD RED")`) + `SearchDocumentsByNameUseCaseTest`.
+- [x] RED (9/9 fallan) → GREEN (9/9).
 
 ## Slice 2: estado y ViewModel (`:feature:library:presentation`)
-- [ ] Contratos: `searchQuery`, `canSearch`, `noSearchResults`, `OnSearchOpen`/`OnSearchQueryChange`/`OnSearchClose`; textos en + es.
-- [ ] RED en `LibraryViewModelTest` → GREEN (búsqueda en `SavedStateHandle`, combinada con la categoría).
+- [x] Contratos: `searchQuery`, `canSearch`, `noSearchResults`, `OnSearchOpen`/`OnSearchQueryChange`/`OnSearchClose`; textos en + es.
+- [x] RED (10 de 13 fallan) → GREEN (45/45) (búsqueda en `SavedStateHandle`, combinada con la categoría).
 
 ## Slice 3: Composables
-- [ ] `ic_search`, `LibraryTopBar`, `SearchField`, `SearchEmptyState`, `LibraryContent` (FAB oculto, `BackHandler`), registro Koin del caso de uso.
-- [ ] APIs de Compose contrastadas con el código de androidx.
+- [x] `ic_search`, `LibraryTopBar`, `SearchField`, `SearchEmptyState`, `LibraryContent` (FAB oculto, `BackHandler`), registro Koin del caso de uso.
+- [x] APIs de Compose contrastadas con el código de androidx.
 
 ## Verificación
-- [ ] Nube: dominio, presentación, Konsist.
-- [ ] Revisión (contexto limpio) y QA (a) en `docs/pruebas/HU-13.md`.
+- [x] Nube: dominio, presentación, Konsist.
+- [ ] Revisión (contexto limpio).
+- [x] QA (a) en `docs/pruebas/HU-13.md`.
 - [ ] Compilación local de Toms en `sprint/07` (conjunta): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`.
