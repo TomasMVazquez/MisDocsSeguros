@@ -80,9 +80,21 @@ class SearchDocumentsByNameUseCaseTest {
     }
 
     @Test
-    fun `given the letter n with a tilde, when searching without it, then it is found`() {
+    fun `given a name with the letter ñ, when searching with n, then it is not found`() {
         // Given
         val query = "ano"
+
+        // When
+        val names = namesFor(query)
+
+        // Then
+        assertEquals(emptyList<String>(), names)
+    }
+
+    @Test
+    fun `given a name with the letter ñ, when searching with ñ in capitals, then it is found`() {
+        // Given
+        val query = "AÑO"
 
         // When
         val names = namesFor(query)
