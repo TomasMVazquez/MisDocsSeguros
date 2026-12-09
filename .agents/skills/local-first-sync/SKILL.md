@@ -1,14 +1,15 @@
 ---
 name: local-first-sync
 description: >-
-  Implements local-first offline read/write features using Room Single Source of
-  Truth (SSOT), transactional SyncOutbox queues, WorkManager background syncing,
-  and version/timestamp conflict resolution.
+  Implements OFFLINE_FIRST_OUTBOX features using Room Single Source of Truth (SSOT),
+  transactional SyncOutbox queues, WorkManager background syncing, and version/timestamp
+  conflict resolution. Activate ONLY when a feature's approved spec.md selects the
+  OFFLINE_FIRST_OUTBOX Data Archetype.
 ---
 
-# Local-First & Outbox Sync Playbook
+# Local-First & Outbox Sync Playbook (`OFFLINE_FIRST_OUTBOX` Archetype)
 
-Use this skill whenever building or updating offline-capable `:data` repositories, Room sync entities, outbox queues, or `WorkManager` sync workers.
+> **Archetype Scope Rule**: Use this skill **ONLY** when a feature's approved `spec.md` selects the **`OFFLINE_FIRST_OUTBOX`** Data Archetype. Do **NOT** add `SyncOutboxEntity`, `WorkManager` write queues, or `409` conflict engines to `LOCAL_ONLY`, `ONLINE_TRANSACTIONAL` (e.g., auth/OTP, payments, live search), or `CACHED_READ_ONLY` features (see `docs/templates/module-rules/data.AGENTS.md`).
 
 ---
 

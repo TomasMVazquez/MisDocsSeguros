@@ -1,16 +1,16 @@
 ---
 name: android-testing
 description: >-
-  Iterative Test-Driven Development (TDD: RED -> GREEN -> REFACTOR), strict
-  GIVEN-WHEN-THEN test structure & naming, and testing patterns across Onion
-  Architecture modules — failing-first UseCase tests, ViewModel MVI tests with
-  Turbine & UnconfinedTestDispatcher, reactive Local-First Fake repositories,
-  Navigation 3 parameters & SavedStateHandle testing, Room/Retrofit data tests,
-  Koin verify(), Kotlinx Kover gates, and Compose UI Robot Pattern tests.
-  Trigger on phrases like "TDD", "Red Green Refactor", "Given When Then",
-  "failing test", "write a test", "unit test ViewModel", "test UseCase",
-  "test repository", "Turbine", "Fake repository", "UnconfinedTestDispatcher",
-  "runTest", "ComposeTestRule", or "Robot pattern".
+  Iterative Test-Driven Development (TDD: RED -> GREEN -> REFACTOR) with pragmatic
+  behavioral scope, strict GIVEN-WHEN-THEN test structure & naming, Konsist mechanical
+  architecture boundary tests, and testing patterns across Onion Architecture modules —
+  failing-first UseCase tests, ViewModel MVI tests with Turbine & UnconfinedTestDispatcher,
+  reactive Fake repositories, Room/Retrofit data archetype tests, Koin verify(),
+  Kotlinx Kover gates, and Compose UI Robot Pattern tests.
+  Trigger on phrases like "TDD", "Red Green Refactor", "Given When Then", "Konsist",
+  "ArchitectureBoundaryTest", "failing test", "write a test", "unit test ViewModel",
+  "test UseCase", "test repository", "Turbine", "Fake repository",
+  "UnconfinedTestDispatcher", "runTest", "ComposeTestRule", or "Robot pattern".
 ---
 
 # Native Android TDD & Testing Standards
@@ -19,14 +19,14 @@ description: >-
 
 | Concern | Standard Tooling |
 | :--- | :--- |
-| Methodology | **Mandatory Iterative TDD (`RED → GREEN → REFACTOR`)** |
+| Methodology | **Mandatory Iterative TDD (`RED → GREEN → REFACTOR`) on Behavioral Logic** |
 | Test structure & naming | **Mandatory `GIVEN - WHEN - THEN`** (`// Given`, `// When`, `// Then` blocks + `given/when/then` naming) |
 | Unit test runner | JUnit4 / JUnit5 (`testDebugUnitTest` / `:test`) |
 | Assertions | `AssertK` (`assertThat(...)`) or `kotlin.test` |
 | `Flow` / `StateFlow` / `Channel` effects | `Turbine` (`.test { awaitItem() }`) |
 | Coroutines | `kotlinx-coroutines-test` (`runTest`, `UnconfinedTestDispatcher`) |
 | Test doubles | **Handwritten Fakes over Mocks** (in-memory `MutableStateFlow` fakes) |
-| DI graph check | `koin-test` (`verify()`) |
+| DI & Architecture guardrails | `koin-test` (`verify()`) + **`Konsist` (`ArchitectureBoundaryTest` in `:app`)** |
 | Coverage gates | **JetBrains Kotlinx Kover** (`./gradlew koverVerify` — **>= 80% in `:domain`**, **>= 70% global**) |
 | Compose UI & E2E | `ComposeContentTestRule` + **Robot Pattern** |
 
@@ -95,11 +95,15 @@ class CreateNoteUseCase(private val repository: NoteRepository) {
 | :--- | :--- | :--- | :--- |
 | **`:domain`** | `UseCase` business rules, validation `Error`s, `Result<D, E>` transformations against `Fake*Repository` | `./gradlew :feature:<name>:domain:test` | `./gradlew :feature:<name>:domain:test koverVerify` (`>= 80%`) |
 | **`:data`** | `*Dto`/`*Entity`/Domain mappers, `safeApiCall`/`safeLocalCall` error mappings, Room `@Transaction` `SyncOutboxEntity` coalescing, `409 Conflict` resolvers | `./gradlew :feature:<name>:data:testDebugUnitTest` | `./gradlew :feature:<name>:data:testDebugUnitTest` |
-| **`:presentation`** | `<Feature>Error.toUiText()` mappings, `ViewModel` `uiState` & `effects` transitions (`Turbine` + `Fake*Repository`-backed `UseCase`s), interactive `*Screen` Robot tests | `./gradlew :feature:<name>:presentation:testDebugUnitTest` | `./gradlew :feature:<name>:presentation:testDebugUnitTest` |
-| **`:app`** | `KoinGraphVerificationTest` (`verify()`) failing before module registration and passing once wired | `./gradlew :app:testDebugUnitTest` | `./gradlew testDebugUnitTest koverVerify` (`>= 70%` global) |
-| **Fast-Path Bugfix** | Single regression unit test reproducing the exact reported bug | `./gradlew :<module>:testDebugUnitTest` (or `:test`) | Module tests + `koverVerify` |
+| **`:presentation`** | `mappers/` (`<Feature>Error.toUiText()`, Domain-to-UI transforms), `ViewModel` `uiState` & `effects` transitions (`Turbine` + `Fake*Repository`-backed `UseCase`s), interactive `*Content` Robot tests | `./gradlew :feature:<name>:presentation:testDebugUnitTest` | `./gradlew :feature:<name>:presentation:testDebugUnitTest` |
+| **`:app`** | `KoinGraphVerificationTest` (`verify()`) + `ArchitectureBoundaryTest` (`Konsist`) | `./gradlew :app:testDebugUnitTest` | `./gradlew testDebugUnitTest koverVerify` (`>= 70%` global) |
+| **`Tier S` Fast-Path** | Single regression/adjustment unit test reproducing the exact behavior | `./gradlew :<module>:testDebugUnitTest` (or `:test`) | Affected module tests |
 
-> **Note on Declarative Boilerplate**: Pure declarative configuration (`build.gradle.kts`, Koin `module { ... }` declarations verified by `KoinGraphVerificationTest`, `@Serializable` `NavKey` keys, and static `MaterialTheme` color/typography tokens excluded from Kover) supports the behavioral slices above rather than artificial getter tests.
+### 2.4 Pragmatic TDD Scope Boundary (What to TDD vs. What Is Exempt)
+
+Focus `RED → GREEN → REFACTOR` strictly where behavioral defects occur—never waste cycles writing ceremonial unit tests for pure declarations:
+- **Mandatory TDD Scope**: `UseCase`s and domain invariants; mappers containing transformation/filtering/default/null-handling logic (including `:presentation` `mappers/`); `safeApiCall` / `safeLocalCall` boundaries; repository logic across all 4 Data Archetypes (`LOCAL_ONLY`, `ONLINE_TRANSACTIONAL`, `CACHED_READ_ONLY`, `OFFLINE_FIRST_OUTBOX`); `SyncOutboxEntity` coalescing & `409 Conflict` resolvers; `.toUiText()` error mappers; `ViewModel` `uiState`, `onAction`, `effects`, and `SavedStateHandle` flows; and interactive Compose `*Content` behaviors (via Robot tests).
+- **Exempt from Isolated Unit Tests**: Pure data containers (`data class`, `enum class`, `sealed interface` markers, `@Serializable` `NavKey` keys), trivial 1-to-1 field copies with zero branching, Koin `module { ... }` wiring blocks (verified mechanically once by `KoinGraphVerificationTest`), Gradle build scripts, and static `MaterialTheme` color/typography tokens (excluded from Kover).
 
 ### 2.5 Mandatory `GIVEN - WHEN - THEN` Test Structure & Naming
 
@@ -246,7 +250,7 @@ fun `given active uiState subscription, when local SSOT emits notes, then update
 }
 
 @Test
-fun `given note list screen, when note is clicked, then emits NavigateToDetail effect`() = runTest {
+fun `given note list screen, when note is clicked, then emits Navigate effect with OnNoteDetailClick`() = runTest {
     viewModel.effects.test {
         // Given
         val action = NoteListUiAction.OnNoteClick("123")
@@ -255,7 +259,9 @@ fun `given note list screen, when note is clicked, then emits NavigateToDetail e
         viewModel.onAction(action)
 
         // Then
-        assertThat(awaitItem()).isEqualTo(NoteListUiEffect.NavigateToDetail("123"))
+        assertThat(awaitItem()).isEqualTo(
+            NoteListUiEffect.Navigate(OnNoteListNavigation.OnNoteDetailClick("123"))
+        )
     }
 }
 ```
@@ -287,18 +293,90 @@ val editorVm = NoteEditorViewModel(
 
 ---
 
-## 7. Data Layer & Koin Graph Tests
+## 7. Data Archetype Tests & `:app` Mechanical Guardrails (`Koin` + `Konsist`)
 
-- **Mappers & Conflict Resolvers**: Pure unit tests asserting `*Dto` ↔ `*Entity` ↔ Domain conversions and `409 Conflict` merge edge cases (especially ensuring unsynced `PENDING_*` rows are never overwritten by pull refreshes).
-- **Room DAOs & Outbox Coalescing**: Test `@Transaction` outbox coalescing (`CREATE` + `UPDATE` → `CREATE`; `CREATE` + `DELETE` → removed) using `Room.inMemoryDatabaseBuilder`.
-- **Network `safeApiCall`**: Test HTTP status code mapping (`401`, `409`, `429`, `500`), malformed JSON (`SerializationException`), and `IOException` → `DataError.Network.*`.
-- **Koin Graph (`:app`)**: Always maintain `KoinGraphVerificationTest` (`verify()`) so missing DI bindings break `./gradlew :app:testDebugUnitTest`.
+### Data Tests Tailored by Data Archetype
+- **`LOCAL_ONLY`**: Room DAO / DataStore / File Storage tests + `safeLocalCall` error mappings (`SQLiteFullException`, `SecurityException`).
+- **`ONLINE_TRANSACTIONAL`**: `safeApiCall` HTTP/timeout/serialization error mappings + `*Dto.toDomain()` transformation tests (zero Room/Outbox tests).
+- **`CACHED_READ_ONLY`**: Local SSOT `Flow` emission tests + pull-refresh `safeApiCall` → Room upsert tests.
+- **`OFFLINE_FIRST_OUTBOX`**: `@Transaction` `SyncOutboxEntity` coalescing (`CREATE` + `UPDATE` → `CREATE`; `CREATE` + `DELETE` → removed) via `Room.inMemoryDatabaseBuilder`, plus `409 Conflict` merge resolvers ensuring unsynced `PENDING_*` rows are never overwritten on pull.
+
+### Mechanical Architecture Enforcement in `:app` (`Koin` + `Konsist`)
+Alongside `KoinGraphVerificationTest` (`verify()`), every project maintains `ArchitectureBoundaryTest` in `:app/src/test/` using **`Konsist`** (`testImplementation(libs.konsist)`) so Onion violations fail `./gradlew :app:testDebugUnitTest` mechanically rather than relying solely on prompt obedience:
+
+```kotlin
+package com.app.architecture
+
+import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.ext.list.withNameEndingWith
+import com.lemonappdev.konsist.api.ext.list.withPackage
+import com.lemonappdev.konsist.api.verify.assertFalse
+import com.lemonappdev.konsist.api.verify.assertTrue
+import org.junit.Test
+
+class ArchitectureBoundaryTest {
+
+    @Test
+    fun `given domain packages, when imports are inspected, then zero android or framework libraries are imported`() {
+        // Given
+        val domainFiles = Konsist.scopeFromProduction().files.withPackage("..domain..")
+
+        // When / Then
+        domainFiles.assertFalse { file ->
+            file.hasImport {
+                it.hasNameStartingWith("android.") ||
+                    it.hasNameStartingWith("androidx.") ||
+                    it.hasNameStartingWith("org.koin.") ||
+                    it.hasNameStartingWith("retrofit2.") ||
+                    it.hasNameStartingWith("okhttp3.")
+            }
+        }
+    }
+
+    @Test
+    fun `given presentation packages, when imports are inspected, then zero data layer packages are imported`() {
+        // Given
+        val presentationFiles = Konsist.scopeFromProduction().files.withPackage("..presentation..")
+
+        // When / Then
+        presentationFiles.assertFalse { file ->
+            file.hasImport { it.hasNameContaining(".data.") }
+        }
+    }
+
+    @Test
+    fun `given ViewModels, when constructor parameters are inspected, then zero Repository interfaces are injected directly`() {
+        // Given
+        val viewModels = Konsist.scopeFromProduction().classes().withNameEndingWith("ViewModel")
+
+        // When / Then
+        viewModels.assertTrue { clazz ->
+            clazz.constructors.all { constructor ->
+                constructor.parameters.none { param -> param.type.name.endsWith("Repository") }
+            }
+        }
+    }
+
+    @Test
+    fun `given feature presentation files, when text is inspected, then zero hardcoded hex Color literals exist`() {
+        // Given
+        val featurePresentationFiles = Konsist.scopeFromProduction()
+            .files
+            .withPackage("..feature..presentation..")
+
+        // When / Then
+        featurePresentationFiles.assertFalse { file ->
+            file.text.contains("Color(0x")
+        }
+    }
+}
+```
 
 ---
 
 ## 8. Stateless Compose UI Tests & Robot Pattern
 
-Test stateless `*Screen` composables wrapped in `AppTheme` (`:core:ui`). Whenever a screen has **3+ UI test cases** or multi-step flows, encapsulate selectors and actions in a **Screen Robot** where every method returns `this`:
+Test stateless `*Content` composables wrapped in `AppTheme` (`:core:ui`). Whenever a screen has **3+ UI test cases** or multi-step flows, encapsulate selectors and actions in a **Screen Robot** where every method returns `this`:
 
 ```kotlin
 class NoteListRobot(private val composeTestRule: ComposeContentTestRule) {
@@ -309,7 +387,7 @@ class NoteListRobot(private val composeTestRule: ComposeContentTestRule) {
     ) = apply {
         composeTestRule.setContent {
             AppTheme {
-                NoteListScreen(state = state, onAction = onAction)
+                NoteListContent(state = state, onAction = onAction)
             }
         }
     }
@@ -327,7 +405,7 @@ class NoteListRobot(private val composeTestRule: ComposeContentTestRule) {
     }
 }
 
-class NoteListScreenTest {
+class NoteListContentTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 

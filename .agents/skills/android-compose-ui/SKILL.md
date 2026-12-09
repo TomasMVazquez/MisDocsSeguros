@@ -14,7 +14,7 @@ description: >-
 
 ## 1. Core Principle: Dumb UI + Strict `MaterialTheme`
 
-1. **Zero Business Logic in Compose**: Composables render `UiState` and forward `UiAction`s — nothing more. All state derivation and domain orchestration live in `ViewModel`s and `UseCase`s.
+1. **Zero Business Logic in Compose & 1 File Per Composable**: Every `@Composable` function MUST live in its own `.kt` file (`<Screen>Screen.kt`, `<Screen>Content.kt`, `components/<Screen>EmptyState.kt`). Stateless `*Content` and sub-composables render `UiState` and forward `UiAction`s — nothing more. All state derivation and domain orchestration live in `ViewModel`s and `UseCase`s.
 2. **100% `MaterialTheme` Construction (`:core:ui`)**:
    - Colors: `MaterialTheme.colorScheme.*` ONLY (never hardcode `Color(0xFF...)` or `Color.Red` inside `:feature:*:presentation`).
    - Typography: `MaterialTheme.typography.*` ONLY (never hardcode raw `fontSize = 14.sp` in feature screens).
@@ -50,8 +50,8 @@ data class NoteDetailUiState(
 
 ## 3. State Ownership & `derivedStateOf`
 
-- **Application & Screen State**: Owned exclusively by the `ViewModel`'s `StateFlow` and observed in `*Route` via `collectAsStateWithLifecycle()`. Never store domain or form state in `remember` / `rememberSaveable` inside composables.
-- **Compose-Internal Widget State**: Only UI-scroll/gesture controllers (`LazyListState`, `PagerState`, `ScrollState`, `SnackbarHostState`) use `remember*` inside composables.
+- **Application & Screen State**: Owned exclusively by the `ViewModel`'s `StateFlow` and observed in `*Screen` via `collectAsStateWithLifecycle()`, then passed into stateless `*Content`. Never store domain or form state in `remember` / `rememberSaveable` inside composables.
+- **Compose-Internal Widget State & `<Screen>State` (`screenState`)**: Only UI-scroll/gesture/sheet/keyboard controllers (`LazyListState`, `PagerState`, `ScrollState`, `SheetState`, `SoftwareKeyboardController`, `SnackbarHostState`) use `remember*`. When a screen coordinates multiple UI controllers or platform contexts, group them into a dedicated `<Screen>State` class + `remember<Screen>State()` in `<Screen>State.kt` and pass it into `<Screen>Screen` via `screenState: <Screen>State = remember<Screen>State()`.
 - Reserve `derivedStateOf` strictly for high-frequency Compose widget state (such as scroll offsets) driving boolean thresholds:
 
 ```kotlin
@@ -214,15 +214,15 @@ OutlinedTextField(
 
 ## 10. Previews (`@PreviewLightDark` & `@FontScalePreviews`)
 
-Every stateless `*Screen` MUST include realistic previews wrapped in `AppTheme` (`Content`, `Empty`/`Error`, Light/Dark, and large font scale):
+Every stateless `*Content` composable MUST include realistic previews wrapped in `AppTheme` (`Content`, `Empty`/`Error`, Light/Dark, and large font scale):
 
 ```kotlin
 @PreviewLightDark
 @FontScalePreviews
 @Composable
-private fun NoteListScreenPreview() {
+private fun NoteListContentPreview() {
     AppTheme {
-        NoteListScreen(
+        NoteListContent(
             state = NoteListUiState(
                 notes = listOf(
                     NoteUi("1", "Architecture review notes", "Nov 29"),
