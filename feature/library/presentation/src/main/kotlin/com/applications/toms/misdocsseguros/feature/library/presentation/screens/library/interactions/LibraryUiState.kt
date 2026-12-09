@@ -13,7 +13,6 @@ data class LibraryUiState(
     /** Label of the selected category when it has no documents, for its own empty state. */
     val emptyCategoryLabel: UiText? = null,
     val isAddSheetVisible: Boolean = false,
-    /** The ⋮ menu of the top bar. */
     val isTopMenuVisible: Boolean = false,
     /** Card whose ⋮ menu is open. */
     val menuDocumentId: String? = null,

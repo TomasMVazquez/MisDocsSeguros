@@ -6,6 +6,5 @@ import androidx.compose.runtime.Immutable
 data class CategoriesUiState(
     val predefined: List<CategoryRowUi> = emptyList(),
     val custom: List<CategoryRowUi> = emptyList(),
-    /** Null while the «new category» dialog is closed. */
     val createDialog: CreateCategoryDialogUi? = null,
 )

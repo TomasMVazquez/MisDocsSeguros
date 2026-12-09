@@ -25,7 +25,7 @@ Hoy solo hay cinco categorías fijas. HU-16 añade la pantalla «Categorías» (
 ### Decisiones de la spec (ambigüedades resueltas, avisa si no te encajan)
 1. **«Crear» siempre activo** (salvo mientras guarda): el nombre vacío o repetido se valida al tocar «Crear» y el motivo sale bajo el campo (el criterio dice «cuando intento guardar»). El mockup atenúa «Crear» en el estado de error; aquí se deja activo para poder reintentar (el error se borra al escribir).
 2. **Nombre**: se recorta (trim), máximo 30 caracteres (el campo no deja escribir más).
-3. **Comparación**: minúsculas + sin tildes (`java.text.Normalizer` NFD, quitando marcas) sobre el nombre recortado.
+3. **Comparación**: minúsculas + sin tildes (`java.text.Normalizer` NFD, quitando marcas) sobre el nombre recortado. La «ñ» no se normaliza: «Año» y «Ano» son nombres distintos.
 4. **Predefinidas frente al duplicado**: sus nombres dependen del idioma (recursos), que el dominio no ve. El `State` de la pantalla (donde viven `Context`/`Locale`, regla de Toms) los resuelve y los envía al ViewModel; el caso de uso los recibe como `reservedNames`.
 5. **Posición**: la nueva categoría va al final (`MAX(position)+1`), así que sale después de las predefinidas y en orden de creación en la pantalla, los chips y «Datos del documento».
 6. **Iconos**: se añaden 12 iconos de categoría propia más 5 para las predefinidas (la pantalla las muestra con icono) como vectores `ic_category_*.xml` copiados de Material Symbols (sin dependencia nueva; la app ya usa vectores propios).

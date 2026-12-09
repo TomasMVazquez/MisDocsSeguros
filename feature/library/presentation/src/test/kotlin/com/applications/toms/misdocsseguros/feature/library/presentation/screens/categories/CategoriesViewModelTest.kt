@@ -304,6 +304,7 @@ class CategoriesViewModelTest {
             // Then
             assertNotNull(expectMostRecentItem().createDialog)
             gate.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

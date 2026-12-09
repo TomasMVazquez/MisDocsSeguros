@@ -33,7 +33,6 @@ internal fun CategoriesList(
             start = contentPadding.calculateStartPadding(layoutDirection),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(layoutDirection),
-            // Room for the FAB so it never covers the last row.
             bottom = contentPadding.calculateBottomPadding() + MaterialTheme.sizes.fabClearance,
         ),
     ) {

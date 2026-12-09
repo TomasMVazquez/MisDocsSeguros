@@ -8,4 +8,5 @@ Orden de abajo arriba; cada bloque es RED (commit de pruebas) → GREEN → REFA
 - [x] 3. `:presentation`: `CategoriesViewModel`, acciones del menú ⋮ de la biblioteca, etiqueta de las propias, textos es/en (RED → GREEN).
 - [x] 4. UI sin prueba en la nube: `CategoriesScreen`/`State`/`Content`, `CategoriesList`, `CategoryRow`, `CreateCategoryDialog`, `CategoryIconGrid`, `LibraryTopMenu`, 17 vectores `ic_category_*`, `CategoriesKey`, `libraryEntries` y `AppNavigationHost`, Koin.
 - [x] 5. Verificación de APIs nuevas contra el código de androidx (ver `review.md` / PR).
-- [ ] 6. Reviewer en contexto limpio → QA (a) → PR contra `sprint/07`.
+- [x] 6. Reviewer en contexto limpio (`review.md`, sin bloqueantes) y QA (a) (`docs/pruebas/HU-16.md`).
+- [ ] 7. PR contra `sprint/07` y fusión tras la compilación local de Toms.

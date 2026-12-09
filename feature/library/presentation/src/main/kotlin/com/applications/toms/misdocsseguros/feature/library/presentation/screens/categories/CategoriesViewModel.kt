@@ -53,7 +53,7 @@ class CategoriesViewModel(
         when (action) {
             CategoriesUiAction.OnBackClick -> send(CategoriesUiEffect.NavigateBack)
             CategoriesUiAction.OnCreateClick -> dialog.value = CreateCategoryDialogUi()
-            CategoriesUiAction.OnCreateDismiss -> dialog.value = null
+            CategoriesUiAction.OnCreateDismiss -> dialog.update { if (it?.isSaving == true) it else null }
             is CategoriesUiAction.OnNameChanged -> updateDialog { it.copy(name = action.value.take(MAX_NAME_LENGTH), error = null) }
             is CategoriesUiAction.OnIconSelected -> updateDialog { it.copy(icon = action.icon) }
             is CategoriesUiAction.OnPredefinedNamesResolved -> predefinedNames = action.names
