@@ -38,6 +38,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             add("testImplementation", platform(libs.library("koin-bom")))
             add("testImplementation", libs.library("koin-test"))
             add("testImplementation", libs.library("koin-test-junit4"))
+            add("testImplementation", libs.library("konsist"))
         }
         // The global gate measures logic only: declarative UI, DI wiring, navigation and generated code are excluded.
         extensions.configure<KoverProjectExtension> {
