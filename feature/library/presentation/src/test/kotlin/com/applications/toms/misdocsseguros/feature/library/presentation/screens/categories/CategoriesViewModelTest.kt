@@ -7,12 +7,18 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiEffect
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.PendingCategoryDeletionUi
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -29,11 +35,15 @@ class CategoriesViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeCategoryRepository()
+    private val documents = FakeDocumentRepository().also { it.documents.tryEmit(emptyList()) }
     private val predefinedNames = listOf("Identidad", "Trabajo", "Vehículo", "Salud", "Otros")
 
     private fun viewModel() = CategoriesViewModel(
         ObserveCategoriesUseCase(repository),
+        ObserveDocumentsUseCase(documents),
         CreateCategoryUseCase(repository),
+        UpdateCategoryUseCase(repository),
+        DeleteCategoryUseCase(repository),
     ).also { it.onAction(CategoriesUiAction.OnPredefinedNamesResolved(predefinedNames)) }
 
     @Test
@@ -57,7 +67,7 @@ class CategoriesViewModelTest {
                 state.predefined.map { it.label },
             )
             assertTrue(state.custom.isEmpty())
-            assertNull(state.createDialog)
+            assertNull(state.dialog)
         }
     }
 
@@ -89,7 +99,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnCreateClick)
 
             // Then
-            val dialog = expectMostRecentItem().createDialog!!
+            val dialog = expectMostRecentItem().dialog!!
             assertEquals("", dialog.name)
             assertEquals(CategoryIcon.HOME, dialog.icon)
             assertNull(dialog.error)
@@ -106,10 +116,10 @@ class CategoriesViewModelTest {
             expectMostRecentItem()
 
             // When
-            viewModel.onAction(CategoriesUiAction.OnCreateDismiss)
+            viewModel.onAction(CategoriesUiAction.OnDialogDismiss)
 
             // Then
-            assertNull(expectMostRecentItem().createDialog)
+            assertNull(expectMostRecentItem().dialog)
             assertTrue(repository.createCalls.isEmpty())
         }
     }
@@ -128,7 +138,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnIconSelected(CategoryIcon.PETS))
 
             // Then
-            val dialog = expectMostRecentItem().createDialog!!
+            val dialog = expectMostRecentItem().dialog!!
             assertEquals("Mascotas", dialog.name)
             assertEquals(CategoryIcon.PETS, dialog.icon)
         }
@@ -147,7 +157,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnNameChanged("a".repeat(45)))
 
             // Then
-            assertEquals(30, expectMostRecentItem().createDialog!!.name.length)
+            assertEquals(30, expectMostRecentItem().dialog!!.name.length)
         }
     }
 
@@ -163,11 +173,11 @@ class CategoriesViewModelTest {
             expectMostRecentItem()
 
             // When
-            viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
             val state = expectMostRecentItem()
-            assertNull(state.createDialog)
+            assertNull(state.dialog)
             assertEquals(listOf(UiText.DynamicString("Hogar")), state.custom.map { it.label })
             assertEquals(listOf("Hogar" to CategoryIcon.KEY), repository.createCalls)
         }
@@ -183,10 +193,10 @@ class CategoriesViewModelTest {
             expectMostRecentItem()
 
             // When
-            viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_required), expectMostRecentItem().createDialog!!.error)
+            assertEquals(UiText.StringResource(R.string.category_name_required), expectMostRecentItem().dialog!!.error)
             assertTrue(repository.createCalls.isEmpty())
         }
     }
@@ -203,10 +213,10 @@ class CategoriesViewModelTest {
             expectMostRecentItem()
 
             // When
-            viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().createDialog!!.error)
+            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
             assertTrue(repository.createCalls.isEmpty())
         }
     }
@@ -222,10 +232,10 @@ class CategoriesViewModelTest {
             expectMostRecentItem()
 
             // When
-            viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().createDialog!!.error)
+            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
         }
     }
 
@@ -234,7 +244,7 @@ class CategoriesViewModelTest {
         // Given
         val viewModel = viewModel()
         viewModel.onAction(CategoriesUiAction.OnCreateClick)
-        viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+        viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
         viewModel.uiState.test {
             expectMostRecentItem()
@@ -243,7 +253,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnNameChanged("H"))
 
             // Then
-            assertNull(expectMostRecentItem().createDialog!!.error)
+            assertNull(expectMostRecentItem().dialog!!.error)
         }
     }
 
@@ -257,13 +267,13 @@ class CategoriesViewModelTest {
 
         viewModel.effects.test {
             // When
-            viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
             assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_create_error)), awaitItem())
         }
         viewModel.uiState.test {
-            val dialog = expectMostRecentItem().createDialog!!
+            val dialog = expectMostRecentItem().dialog!!
             assertEquals("Hogar", dialog.name)
             assertFalse(dialog.isSaving)
         }
@@ -277,10 +287,10 @@ class CategoriesViewModelTest {
         val viewModel = viewModel()
         viewModel.onAction(CategoriesUiAction.OnCreateClick)
         viewModel.onAction(CategoriesUiAction.OnNameChanged("Hogar"))
-        viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+        viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
         // When
-        viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+        viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
         gate.complete(Unit)
 
         // Then
@@ -295,14 +305,14 @@ class CategoriesViewModelTest {
         val viewModel = viewModel()
         viewModel.onAction(CategoriesUiAction.OnCreateClick)
         viewModel.onAction(CategoriesUiAction.OnNameChanged("Hogar"))
-        viewModel.onAction(CategoriesUiAction.OnCreateConfirm)
+        viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
         viewModel.uiState.test {
             // When
-            viewModel.onAction(CategoriesUiAction.OnCreateDismiss)
+            viewModel.onAction(CategoriesUiAction.OnDialogDismiss)
 
             // Then
-            assertNotNull(expectMostRecentItem().createDialog)
+            assertNotNull(expectMostRecentItem().dialog)
             gate.complete(Unit)
             cancelAndIgnoreRemainingEvents()
         }
@@ -319,6 +329,398 @@ class CategoriesViewModelTest {
 
             // Then
             assertEquals(CategoriesUiEffect.NavigateBack, awaitItem())
+        }
+    }
+
+    // HU-17 · Renombrar y eliminar categorías propias
+
+    private val home = Category.Custom(CategoryId(6), "Hogar", CategoryIcon.HOME)
+    private val pets = Category.Custom(CategoryId(7), "Mascotas", CategoryIcon.PETS)
+
+    private fun withOwnCategories() {
+        repository.categories.value = repository.categories.value + home + pets
+    }
+
+    @Test
+    fun `given predefined and own categories, when the screen opens, then only the own rows are marked as custom`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            // When
+            val state = expectMostRecentItem()
+
+            // Then
+            assertTrue(state.predefined.none { it.isCustom })
+            assertTrue(state.custom.all { it.isCustom })
+        }
+    }
+
+    @Test
+    fun `given an own category, when opening its menu and dismissing it, then the menu shows for that row and then closes`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnCategoryMenuClick(6))
+            val open = expectMostRecentItem().menuCategoryId
+            viewModel.onAction(CategoriesUiAction.OnCategoryMenuDismiss)
+
+            // Then
+            assertEquals(6L, open)
+            assertNull(expectMostRecentItem().menuCategoryId)
+        }
+    }
+
+    @Test
+    fun `given the menu of an own category, when choosing rename, then the menu closes and the dialog opens with its name and icon`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnCategoryMenuClick(6))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.menuCategoryId)
+            val dialog = state.dialog!!
+            assertEquals(6L, dialog.editingId)
+            assertEquals("Hogar", dialog.name)
+            assertEquals(CategoryIcon.HOME, dialog.icon)
+        }
+    }
+
+    @Test
+    fun `given the rename dialog, when typing a free name and confirming, then it is saved, the dialog closes and the row shows it`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("Casa"))
+        viewModel.onAction(CategoriesUiAction.OnIconSelected(CategoryIcon.KEY))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.dialog)
+            assertEquals(listOf(UiText.DynamicString("Casa"), UiText.DynamicString("Mascotas")), state.custom.map { it.label })
+            assertEquals(listOf(Triple(CategoryId(6), "Casa", CategoryIcon.KEY)), repository.updateCalls)
+            assertTrue(repository.createCalls.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the rename dialog, when confirming its own name in another case, then it is saved without a duplicate error`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("HOGAR"))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            assertNull(expectMostRecentItem().dialog)
+            assertEquals(1, repository.updateCalls.size)
+        }
+    }
+
+    @Test
+    fun `given the rename dialog, when confirming the name of another category, then the duplicate error shows and nothing is saved`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("mascotas"))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
+            assertTrue(repository.updateCalls.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the rename dialog, when confirming an empty name, then the required error shows and nothing is saved`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged(""))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            assertEquals(UiText.StringResource(R.string.category_name_required), expectMostRecentItem().dialog!!.error)
+            assertTrue(repository.updateCalls.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the storage fails, when confirming a rename, then an error message is sent and the dialog keeps what was typed`() = runTest {
+        // Given
+        withOwnCategories()
+        repository.updateFailure = DataError.Local.DISK_FULL
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("Casa"))
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_rename_error)), awaitItem())
+        }
+        viewModel.uiState.test {
+            val dialog = expectMostRecentItem().dialog!!
+            assertEquals("Casa", dialog.name)
+            assertFalse(dialog.isSaving)
+        }
+    }
+
+    @Test
+    fun `given the category is gone when confirming a rename, then the dialog closes and an error message is sent`() = runTest {
+        // Given
+        withOwnCategories()
+        repository.updateFailure = DataError.Local.NOT_FOUND
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("Casa"))
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_rename_error)), awaitItem())
+        }
+        viewModel.uiState.test { assertNull(expectMostRecentItem().dialog) }
+    }
+
+    @Test
+    fun `given a rename in progress, when confirming again, then only one update is made`() = runTest {
+        // Given
+        withOwnCategories()
+        val gate = CompletableDeferred<Unit>()
+        repository.updateGate = gate
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("Casa"))
+        viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+        // When
+        viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+        gate.complete(Unit)
+
+        // Then
+        assertEquals(1, repository.updateCalls.size)
+    }
+
+    @Test
+    fun `given an own category with two documents, when choosing delete, then the menu closes and the warning counts them`() = runTest {
+        // Given
+        withOwnCategories()
+        documents.documents.tryEmit(
+            listOf(document("a", "Escritura", 6, 3), document("b", "Seguro", 6, 2), document("c", "DNI", 1, 1)),
+        )
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnCategoryMenuClick(6))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.menuCategoryId)
+            assertEquals(PendingCategoryDeletionUi(id = 6, name = "Hogar", documentCount = 2), state.pendingDeletion)
+        }
+    }
+
+    @Test
+    fun `given an own category without documents, when choosing delete, then the warning counts zero`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(7))
+
+            // Then
+            assertEquals(0, expectMostRecentItem().pendingDeletion!!.documentCount)
+        }
+    }
+
+    @Test
+    fun `given the delete warning, when the documents change, then the count follows`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            documents.documents.tryEmit(listOf(document("a", "Escritura", 6, 3)))
+
+            // Then
+            assertEquals(1, expectMostRecentItem().pendingDeletion!!.documentCount)
+        }
+    }
+
+    @Test
+    fun `given the delete warning, when dismissing it, then it closes and nothing is deleted`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteDismiss)
+
+            // Then
+            assertNull(expectMostRecentItem().pendingDeletion)
+            assertTrue(repository.deleteCalls.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the delete warning, when confirming, then the category is deleted, the warning closes and the row is gone`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.pendingDeletion)
+            assertEquals(listOf(UiText.DynamicString("Mascotas")), state.custom.map { it.label })
+            assertEquals(listOf(CategoryId(6)), repository.deleteCalls)
+        }
+    }
+
+    @Test
+    fun `given the storage fails, when confirming a delete, then an error message is sent and the warning stays for a retry`() = runTest {
+        // Given
+        withOwnCategories()
+        repository.deleteFailure = DataError.Local.UNKNOWN
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
+
+            // Then
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_delete_error)), awaitItem())
+        }
+        viewModel.uiState.test {
+            val pending = expectMostRecentItem().pendingDeletion!!
+            assertEquals(6L, pending.id)
+            assertFalse(pending.isDeleting)
+        }
+    }
+
+    @Test
+    fun `given a delete in progress, when confirming again, then only one delete is made`() = runTest {
+        // Given
+        withOwnCategories()
+        val gate = CompletableDeferred<Unit>()
+        repository.deleteGate = gate
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+        viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
+
+        // When
+        viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
+        gate.complete(Unit)
+
+        // Then
+        assertEquals(1, repository.deleteCalls.size)
+    }
+
+    @Test
+    fun `given the menu, the rename dialog and the delete warning are open, when the category disappears, then all three close`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+        viewModel.onAction(CategoriesUiAction.OnCategoryMenuClick(6))
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(6))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            repository.categories.value = repository.categories.value.filterNot { it.id == CategoryId(6) }
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.menuCategoryId)
+            assertNull(state.dialog)
+            assertNull(state.pendingDeletion)
+        }
+    }
+
+    @Test
+    fun `given the create dialog is open, when an own category disappears, then the create dialog stays`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnCreateClick)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            repository.categories.value = repository.categories.value.filterNot { it.id == CategoryId(6) }
+
+            // Then
+            assertNotNull(expectMostRecentItem().dialog)
         }
     }
 }

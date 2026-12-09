@@ -1037,4 +1037,31 @@ class LibraryViewModelTest {
             assertEquals(6L, filters.last().categoryId)
         }
     }
+
+    // HU-17 · Renombrar y eliminar categorías propias
+
+    @Test
+    fun `given the filter on an own category, when it is deleted and its documents move to Otros, then All is selected with every document`() = runTest {
+        // Given
+        val home = Category.Custom(CategoryId(6), "Hogar", CategoryIcon.HOME)
+        categories.categories.value = categories.categories.value + home
+        val deed = document("a", "Escritura", categoryId = 6, createdAtMillis = 2_000)
+        val dni = document("b", "DNI", categoryId = 1, createdAtMillis = 1_000)
+        val viewModel = viewModel()
+        documents.documents.emit(listOf(deed, dni))
+
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(6L))
+            assertEquals(listOf("Escritura"), expectMostRecentItem().documents.map { it.name })
+
+            // When
+            documents.documents.emit(listOf(deed.copy(categoryId = CategoryId(5)), dni))
+            categories.categories.value = categories.categories.value.filterNot { it.id == home.id }
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.filters.single { it.isSelected }.categoryId)
+            assertEquals(listOf("Escritura", "DNI"), state.documents.map { it.name })
+        }
+    }
 }
