@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.domain.repository
 
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
@@ -26,4 +27,7 @@ interface DocumentRepository {
 
     /** NOT_FOUND when the row or its file is missing or unreadable; PERMISSION_DENIED if its path escapes storage. */
     suspend fun openDocument(id: DocumentId): Result<DocumentFile, DataError.Local>
+
+    /** Removes the file first and then the row, so a failure never leaves a file the user can't see; a missing document counts as deleted. */
+    suspend fun deleteDocument(id: DocumentId): EmptyResult<DataError.Local>
 }

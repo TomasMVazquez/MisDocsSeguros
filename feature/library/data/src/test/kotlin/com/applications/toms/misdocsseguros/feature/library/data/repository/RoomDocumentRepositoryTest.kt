@@ -341,4 +341,117 @@ class RoomDocumentRepositoryTest {
         // Then
         assertEquals(Result.Failure(InspectSourceError.Storage(DataError.Local.NOT_FOUND)), result)
     }
+
+    private fun savedRow(filePath: String = "documents/abc.jpg") =
+        DocumentEntity("abc", "DNI", 1, "IMAGE", filePath, now.toEpochMilliseconds())
+
+    @Test
+    fun `given a saved document with its file, when deleting it, then the file and the row are removed`() = runTest {
+        // Given
+        val repository = repository()
+        repository.importDocument(source, "DNI", CategoryId(1))
+
+        // When
+        val result = repository.deleteDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertTrue(storedFiles().isEmpty())
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given no saved document with that id, when deleting it, then success and nothing else is touched`() = runTest {
+        // Given
+        val repository = repository()
+        repository.importDocument(source, "DNI", CategoryId(1))
+
+        // When
+        val result = repository.deleteDocument(DocumentId("missing"))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(listOf("documents" + File.separator + "abc.jpg"), storedFiles())
+        assertEquals(1, dao.rows.value.size)
+    }
+
+    @Test
+    fun `given the file path escapes the storage, when deleting, then PERMISSION_DENIED and the row stays`() = runTest {
+        // Given
+        dao.rows.value = listOf(savedRow(filePath = "../outside.jpg"))
+        val repository = repository()
+
+        // When
+        val result = repository.deleteDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
+        assertEquals(listOf(savedRow(filePath = "../outside.jpg")), dao.rows.value)
+    }
+
+    @Test
+    fun `given the file can't be removed, when deleting, then the error comes back and the row stays`() = runTest {
+        // Given
+        dao.rows.value = listOf(savedRow())
+        File(tempFolder.root, "documents/abc.jpg").mkdirs()
+        File(tempFolder.root, "documents/abc.jpg/inside").writeBytes(byteArrayOf(1))
+        val repository = repository()
+
+        // When
+        val result = repository.deleteDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.UNKNOWN), result)
+        assertEquals(listOf(savedRow()), dao.rows.value)
+    }
+
+    @Test
+    fun `given a saved row whose file is already gone, when deleting it, then success and the row is removed`() = runTest {
+        // Given
+        dao.rows.value = listOf(savedRow())
+        val repository = repository()
+
+        // When
+        val result = repository.deleteDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given removing the row fails, when deleting, then the error comes back and a retry finishes the deletion`() = runTest {
+        // Given
+        val repository = repository()
+        repository.importDocument(source, "DNI", CategoryId(1))
+        dao.deleteFailure = IllegalStateException("db closed")
+
+        // When
+        val failed = repository.deleteDocument(DocumentId("abc"))
+        dao.deleteFailure = null
+        val retried = repository.deleteDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.UNKNOWN), failed)
+        assertEquals(Result.Success(Unit), retried)
+        assertTrue(storedFiles().isEmpty())
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
+    fun `given a partial copy left by an interrupted import, when deleting the document, then it is removed too`() = runTest {
+        // Given
+        dao.rows.value = listOf(savedRow())
+        File(tempFolder.root, "documents").mkdirs()
+        File(tempFolder.root, "documents/abc.jpg").writeBytes(byteArrayOf(1))
+        File(tempFolder.root, "documents/abc.jpg.part").writeBytes(byteArrayOf(1))
+        val repository = repository()
+
+        // When
+        val result = repository.deleteDocument(DocumentId("abc"))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertTrue(storedFiles().isEmpty())
+    }
 }

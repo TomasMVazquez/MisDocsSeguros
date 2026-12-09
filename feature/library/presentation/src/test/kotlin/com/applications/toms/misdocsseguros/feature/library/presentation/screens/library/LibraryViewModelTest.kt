@@ -6,8 +6,10 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
@@ -20,7 +22,9 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.fake.Ma
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.PendingDeletionUi
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,6 +46,7 @@ class LibraryViewModelTest {
         ObserveCategoriesUseCase(FakeCategoryRepository()),
         InspectImportSourceUseCase(documents),
         ResolveDocumentPathUseCase(FakeDocumentFileLocator()),
+        DeleteDocumentUseCase(documents),
     )
 
     @Test
@@ -497,6 +502,168 @@ class LibraryViewModelTest {
             val state = expectMostRecentItem()
             assertNull(state.filters.single { it.isSelected }.categoryId)
             assertEquals(4, state.documents.size)
+        }
+    }
+
+    // HU-15 · Eliminar un documento
+
+    private val dni = document("a", "DNI", categoryId = 1, createdAtMillis = 2_000)
+    private val payslip = document("b", "Nómina", categoryId = 2, createdAtMillis = 1_000)
+
+    @Test
+    fun `given a document card, when opening its menu and dismissing it, then the menu shows for that card and then closes`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnDocumentMenuClick("a"))
+            val opened = awaitItem()
+            viewModel.onAction(LibraryUiAction.OnDocumentMenuDismiss)
+            val closed = awaitItem()
+
+            // Then
+            assertEquals("a", opened.menuDocumentId)
+            assertEquals(null, closed.menuDocumentId)
+        }
+    }
+
+    @Test
+    fun `given the menu of a document, when choosing delete, then the menu closes and the confirmation shows its name`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnDocumentMenuClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnDeleteDocumentClick("a"))
+
+            // Then
+            val state = awaitItem()
+            assertEquals(null, state.menuDocumentId)
+            assertEquals(PendingDeletionUi("a", "DNI"), state.pendingDeletion)
+            assertTrue(documents.deleteCalls.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the confirmation, when cancelling, then it closes and nothing is deleted`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnDeleteDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnDeleteCancel)
+
+            // Then
+            val state = awaitItem()
+            assertEquals(null, state.pendingDeletion)
+            assertEquals(listOf("a", "b"), state.documents.map { it.id })
+            assertTrue(documents.deleteCalls.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the confirmation, when confirming, then that document is deleted and the confirmation closes`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnDeleteDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnDeleteConfirm)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(listOf(DocumentId("a")), documents.deleteCalls)
+            assertEquals(null, state.pendingDeletion)
+            assertFalse(state.isDeleting)
+        }
+    }
+
+    @Test
+    fun `given deleting fails, when confirming, then the confirmation closes, the error shows and the document stays`() = runTest {
+        // Given
+        documents.deleteResult = Result.Failure(DataError.Local.PERMISSION_DENIED)
+        val viewModel = viewModel()
+        viewModel.effects.test {
+            viewModel.uiState.test {
+                skipItems(1)
+                documents.documents.emit(listOf(dni, payslip))
+                skipItems(1)
+                viewModel.onAction(LibraryUiAction.OnDeleteDocumentClick("a"))
+                skipItems(1)
+
+                // When
+                viewModel.onAction(LibraryUiAction.OnDeleteConfirm)
+
+                // Then
+                val state = expectMostRecentItem()
+                assertEquals(null, state.pendingDeletion)
+                assertFalse(state.isDeleting)
+                assertEquals(listOf("a", "b"), state.documents.map { it.id })
+            }
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.delete_document_error)), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given a deletion in progress, when confirming again, then the document is deleted only once`() = runTest {
+        // Given
+        documents.deleteGate = CompletableDeferred()
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnDeleteDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnDeleteConfirm)
+            val deleting = awaitItem()
+            viewModel.onAction(LibraryUiAction.OnDeleteConfirm)
+            documents.deleteGate?.complete(Unit)
+
+            // Then
+            assertTrue(deleting.isDeleting)
+            assertEquals(listOf(DocumentId("a")), documents.deleteCalls)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `given the confirmation is open, when its document disappears from the library, then the confirmation closes`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnDeleteDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            documents.documents.emit(listOf(payslip))
+
+            // Then
+            assertEquals(null, awaitItem().pendingDeletion)
         }
     }
 }

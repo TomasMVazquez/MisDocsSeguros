@@ -1,11 +1,16 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,9 +23,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
-import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityClick
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
@@ -29,16 +34,33 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.model.f
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import java.io.File
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun DocumentCard(document: DocumentCardUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DocumentCard(
+    document: DocumentCardUi,
+    onClick: () -> Unit,
+    isMenuOpen: Boolean,
+    onMoreClick: () -> Unit,
+    onMenuDismiss: () -> Unit,
+    onDeleteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(document.createdAt, locale) { formatDocumentDate(document.createdAt, locale) }
     val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }
+    val openLabel = stringResource(R.string.document_card_open)
+    val moreLabel = stringResource(R.string.document_card_more_options_action)
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .accessibilityClick(label = stringResource(R.string.document_card_open), onClick = onClick)
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = openLabel,
+                onClick = onClick,
+                onLongClickLabel = moreLabel,
+                onLongClick = onMoreClick,
+            )
             .accessibilityBlock(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -70,6 +92,16 @@ internal fun DocumentCard(document: DocumentCardUi, onClick: () -> Unit, modifie
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            Box {
+                IconButton(onClick = onMoreClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_more_vert),
+                        contentDescription = stringResource(R.string.document_card_more_options, document.name),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                DocumentMenu(expanded = isMenuOpen, onDismiss = onMenuDismiss, onDeleteClick = onDeleteClick)
             }
         }
     }

@@ -16,6 +16,10 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 internal fun DocumentList(
     documents: List<DocumentCardUi>,
     onDocumentClick: (id: String) -> Unit,
+    menuDocumentId: String?,
+    onMoreClick: (id: String) -> Unit,
+    onMenuDismiss: () -> Unit,
+    onDeleteClick: (id: String) -> Unit,
     bottomPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
@@ -33,6 +37,10 @@ internal fun DocumentList(
             DocumentCard(
                 document,
                 onClick = { onDocumentClick(document.id) },
+                isMenuOpen = menuDocumentId == document.id,
+                onMoreClick = { onMoreClick(document.id) },
+                onMenuDismiss = onMenuDismiss,
+                onDeleteClick = { onDeleteClick(document.id) },
             )
         }
     }

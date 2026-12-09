@@ -13,4 +13,8 @@ data class LibraryUiState(
     /** Label of the selected category when it has no documents, for its own empty state. */
     val emptyCategoryLabel: UiText? = null,
     val isAddSheetVisible: Boolean = false,
+    /** Card whose ⋮ menu is open. */
+    val menuDocumentId: String? = null,
+    val pendingDeletion: PendingDeletionUi? = null,
+    val isDeleting: Boolean = false,
 )

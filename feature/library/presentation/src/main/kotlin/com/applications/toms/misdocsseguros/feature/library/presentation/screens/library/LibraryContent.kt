@@ -29,6 +29,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.AddDocumentSheet
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CategoryEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CategoryFilterRow
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DeleteDocumentDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DocumentList
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
@@ -98,6 +99,10 @@ fun LibraryContent(
                     DocumentList(
                         documents = state.documents,
                         onDocumentClick = { onAction(LibraryUiAction.OnDocumentClick(it)) },
+                        menuDocumentId = state.menuDocumentId,
+                        onMoreClick = { onAction(LibraryUiAction.OnDocumentMenuClick(it)) },
+                        onMenuDismiss = { onAction(LibraryUiAction.OnDocumentMenuDismiss) },
+                        onDeleteClick = { onAction(LibraryUiAction.OnDeleteDocumentClick(it)) },
                         bottomPadding = innerPadding.calculateBottomPadding(),
                         modifier = Modifier.weight(1f),
                     )
@@ -110,6 +115,14 @@ fun LibraryContent(
             onImportFromGallery = { onAction(LibraryUiAction.OnImportFromGalleryClick) },
             onImportFromFiles = { onAction(LibraryUiAction.OnImportFromFilesClick) },
             onDismiss = { onAction(LibraryUiAction.OnAddSheetDismiss) },
+        )
+    }
+    state.pendingDeletion?.let { pending ->
+        DeleteDocumentDialog(
+            name = pending.name,
+            isDeleting = state.isDeleting,
+            onConfirm = { onAction(LibraryUiAction.OnDeleteConfirm) },
+            onDismiss = { onAction(LibraryUiAction.OnDeleteCancel) },
         )
     }
 }

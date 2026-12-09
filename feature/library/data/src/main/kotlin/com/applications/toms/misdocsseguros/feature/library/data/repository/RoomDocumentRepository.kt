@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.core.data.error.safeLocalCall
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.domain.result.map
 import com.applications.toms.misdocsseguros.feature.library.data.local.dao.DocumentDao
@@ -75,7 +76,7 @@ class RoomDocumentRepository(
         val id = idGenerator.next()
         val filePath = "$DOCUMENTS_DIR/$id.${extensionForMimeType(mimeType)}"
         // Copy to a temporary name first so an interrupted copy never looks like a saved document.
-        val partialPath = "$filePath.part"
+        val partialPath = "$filePath$PARTIAL_SUFFIX"
         var rowInserted = false
         try {
             val copied = fileStorage.copyFrom(partialPath) { sourceReader.open(source.uri) }
@@ -124,8 +125,26 @@ class RoomDocumentRepository(
         return fileStorage.readablePath(document.filePath).map { path -> DocumentFile(document, path) }
     }
 
+    override suspend fun deleteDocument(id: DocumentId): EmptyResult<DataError.Local> {
+        val row = withContext(dispatchers.io) { safeLocalCall(errorReporter) { documentDao.findById(id.value) } }
+        if (row is Result.Failure) return Result.Failure(row.error)
+        val filePath = (row as Result.Success).data?.filePath ?: return Result.Success(Unit)
+        // File before row: if the row went first, a failed file delete would leave a copy nobody can see or remove.
+        val fileDeleted = fileStorage.delete(filePath)
+        if (fileDeleted is Result.Failure) return fileDeleted
+        // Once the file is gone, leaving now would keep a card whose document no longer exists.
+        return withContext(NonCancellable + dispatchers.io) {
+            fileStorage.delete("$filePath$PARTIAL_SUFFIX")
+            safeLocalCall(errorReporter) {
+                documentDao.deleteById(id.value)
+                Unit
+            }
+        }
+    }
+
     private companion object {
         const val DOCUMENTS_DIR = "documents"
+        const val PARTIAL_SUFFIX = ".part"
 
         /** Free space must cover the file plus 10 %, so the phone is not left completely full. */
         const val SPACE_MARGIN_DIVISOR = 10
