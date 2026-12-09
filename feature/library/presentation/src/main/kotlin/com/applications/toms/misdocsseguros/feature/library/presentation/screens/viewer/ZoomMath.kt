@@ -20,7 +20,7 @@ data class Viewport(
 )
 
 /** The same viewport with an image of [imageWidth] × [imageHeight] fitted inside it. */
-fun Viewport.withFittedImage(imageWidth: Float, imageHeight: Float): Viewport {
+internal fun Viewport.withFittedImage(imageWidth: Float, imageHeight: Float): Viewport {
     val fit = minOf(width / imageWidth, height / imageHeight)
     return copy(contentWidth = imageWidth * fit, contentHeight = imageHeight * fit)
 }
@@ -30,7 +30,7 @@ const val MAX_SCALE = 5f
 const val DOUBLE_TAP_SCALE = 2.5f
 
 /** Pinch around ([centroidX], [centroidY]) and drag by ([panX], [panY]); the image never leaves the screen. */
-fun ZoomState.transformed(
+internal fun ZoomState.transformed(
     viewport: Viewport,
     centroidX: Float,
     centroidY: Float,
@@ -51,7 +51,7 @@ fun ZoomState.transformed(
     )
 }
 
-fun ZoomState.doubleTapped(viewport: Viewport, tapX: Float, tapY: Float): ZoomState =
+internal fun ZoomState.doubleTapped(viewport: Viewport, tapX: Float, tapY: Float): ZoomState =
     if (isZoomed) {
         ZoomState()
     } else {

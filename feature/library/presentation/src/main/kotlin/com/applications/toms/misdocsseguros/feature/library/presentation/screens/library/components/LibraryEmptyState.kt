@@ -21,7 +21,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 @Composable
-fun LibraryEmptyState(onAddClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LibraryEmptyState(onAddClick: () -> Unit, modifier: Modifier = Modifier) {
     // Scrollable so that landscape or very large font scales never cut the texts; centred
     // vertically while it fits (min height = the visible area).
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {

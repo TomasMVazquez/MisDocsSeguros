@@ -18,7 +18,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 @Composable
-fun ViewerLoading() {
+internal fun ViewerLoading() {
     Column(
         modifier = Modifier.fillMaxSize().padding(MaterialTheme.spacing.large).accessibilityBlock(),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall, Alignment.CenterVertically),

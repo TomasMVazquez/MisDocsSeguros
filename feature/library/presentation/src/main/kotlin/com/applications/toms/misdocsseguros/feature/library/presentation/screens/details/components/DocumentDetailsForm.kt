@@ -38,7 +38,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DocumentDetailsForm(
+internal fun DocumentDetailsForm(
     state: DocumentDetailsUiState,
     onAction: (DocumentDetailsUiAction) -> Unit,
     modifier: Modifier = Modifier,

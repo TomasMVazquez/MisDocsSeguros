@@ -108,4 +108,3 @@ class DocumentDetailsViewModel(
         const val KEY_CATEGORY_ID = "categoryId"
     }
 }
-

@@ -28,7 +28,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 @Composable
-fun ViewerBar(name: String?, onBack: () -> Unit) {
+internal fun ViewerBar(name: String?, onBack: () -> Unit) {
     val colors = MaterialTheme.viewerColors
     Row(
         modifier = Modifier

@@ -28,7 +28,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ViewerError(name: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ViewerError(name: String?, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {

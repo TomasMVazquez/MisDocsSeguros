@@ -9,7 +9,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 
-fun Document.toCardUi(category: Category, thumbnailPath: String?): DocumentCardUi =
+internal fun Document.toCardUi(category: Category, thumbnailPath: String?): DocumentCardUi =
     DocumentCardUi(
         id = id.value,
         name = name,
@@ -22,7 +22,7 @@ fun Document.toCardUi(category: Category, thumbnailPath: String?): DocumentCardU
         },
     )
 
-fun InspectSourceError.toUiText(): UiText = when (this) {
+internal fun InspectSourceError.toUiText(): UiText = when (this) {
     InspectSourceError.UnreadablePdf -> UiText.StringResource(R.string.import_error_pdf)
     is InspectSourceError.Storage -> UiText.StringResource(R.string.import_error_unreadable_file)
 }

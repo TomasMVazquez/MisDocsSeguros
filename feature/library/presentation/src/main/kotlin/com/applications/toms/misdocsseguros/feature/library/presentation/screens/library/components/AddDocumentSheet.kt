@@ -16,7 +16,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 /** Only options that already work: «Scan» arrives with INI-4. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddDocumentSheet(
+internal fun AddDocumentSheet(
     onImportFromGallery: () -> Unit,
     onImportFromFiles: () -> Unit,
     onDismiss: () -> Unit,

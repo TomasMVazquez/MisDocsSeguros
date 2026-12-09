@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
 
 @Composable
-fun ViewerFrame(
+internal fun ViewerFrame(
     name: String?,
     isBarVisible: Boolean,
     onBack: () -> Unit,

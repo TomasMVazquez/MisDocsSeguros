@@ -32,7 +32,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import java.io.File
 
 @Composable
-fun ZoomableImage(
+internal fun ZoomableImage(
     path: String,
     name: String,
     onTap: () -> Unit,

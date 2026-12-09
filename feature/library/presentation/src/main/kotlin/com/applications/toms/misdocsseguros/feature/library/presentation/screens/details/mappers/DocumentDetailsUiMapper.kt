@@ -8,12 +8,12 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.CategoryChipUi
 
-fun Category.toChipUi(): CategoryChipUi = CategoryChipUi(id = id.value, label = label())
+internal fun Category.toChipUi(): CategoryChipUi = CategoryChipUi(id = id.value, label = label())
 
-fun List<Category>.defaultCategoryId(): Long? =
+internal fun List<Category>.defaultCategoryId(): Long? =
     firstOrNull { it is Category.Predefined && it.type == PredefinedCategory.OTHER }?.id?.value
 
-fun DataError.Local.toImportMessage(): UiText = when (this) {
+internal fun DataError.Local.toImportMessage(): UiText = when (this) {
     DataError.Local.DISK_FULL -> UiText.StringResource(R.string.import_error_no_space)
     DataError.Local.NOT_FOUND,
     DataError.Local.PERMISSION_DENIED,

@@ -30,7 +30,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import java.io.File
 
 @Composable
-fun DocumentCard(document: DocumentCardUi, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun DocumentCard(document: DocumentCardUi, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(document.createdAt, locale) { formatDocumentDate(document.createdAt, locale) }
     val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }

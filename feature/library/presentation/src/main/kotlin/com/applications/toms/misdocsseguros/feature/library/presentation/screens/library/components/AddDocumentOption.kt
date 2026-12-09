@@ -16,7 +16,7 @@ import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityC
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 
 @Composable
-fun AddDocumentOption(
+internal fun AddDocumentOption(
     label: String,
     @DrawableRes iconRes: Int,
     onClick: () -> Unit,
