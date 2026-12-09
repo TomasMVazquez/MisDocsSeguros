@@ -30,7 +30,7 @@ import androidx.compose.ui.zIndex
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageRenderer
-import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageSize
+import com.applications.toms.misdocsseguros.feature.library.presentation.image.PageSize
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.Viewport
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.ZoomState
 import java.io.IOException
@@ -39,7 +39,7 @@ import java.io.IOException
 internal fun PdfPage(
     index: Int,
     pageCount: Int,
-    pageSize: PdfPageSize,
+    pageSize: PageSize,
     name: String,
     renderer: PdfPageRenderer,
     onTap: () -> Unit,

@@ -4,14 +4,12 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.pdfRenderSize
 import java.io.Closeable
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-data class PdfPageSize(val width: Int, val height: Int)
 
 /** Draws the pages of one PDF on demand, so only the pages on screen take memory (HU-19, AC3). */
 class PdfPageRenderer private constructor(
@@ -19,7 +17,7 @@ class PdfPageRenderer private constructor(
     private val renderer: PdfRenderer,
     private val dispatcher: CoroutineDispatcher,
     /** Read once on open, so the list can reserve each page's height before drawing it. */
-    val pageSizes: List<PdfPageSize>,
+    val pageSizes: List<PageSize>,
 ) : Closeable {
 
     // PdfRenderer allows one open page at a time and must not be closed mid-render.
@@ -57,7 +55,7 @@ class PdfPageRenderer private constructor(
             try {
                 val renderer = PdfRenderer(descriptor)
                 val sizes = (0 until renderer.pageCount).map { index ->
-                    renderer.openPage(index).use { PdfPageSize(it.width, it.height) }
+                    renderer.openPage(index).use { PageSize(it.width, it.height) }
                 }
                 PdfPageRenderer(descriptor, renderer, dispatcher, sizes)
             } catch (e: Throwable) {

@@ -219,4 +219,32 @@ class DocumentViewerViewModelTest {
         assertFalse(whileZoomed)
         assertTrue(viewModel.uiState.value.areBarsVisible)
     }
+
+    @Test
+    fun `given a shown image, when a page count arrives, then the content does not change`() = runTest {
+        // Given
+        repository.openResult = Result.Success(dni)
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnPdfOpened(pageCount = 24))
+
+        // Then
+        assertEquals(ViewerContent.Image("/data/files/documents/abc.jpg"), viewModel.uiState.value.content)
+    }
+
+    @Test
+    fun `given a PDF read up to page 8, when the screen opens it again after a rotation, then it keeps page 8`() = runTest {
+        // Given
+        repository.openResult = Result.Success(contract)
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnPdfOpened(pageCount = 24))
+        viewModel.onAction(DocumentViewerUiAction.OnCurrentPageChanged(index = 7))
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnPdfOpened(pageCount = 24))
+
+        // Then
+        assertEquals(ViewerContent.Pdf("/data/files/documents/abc.pdf", pageCount = 24, currentPage = 7), viewModel.uiState.value.content)
+    }
 }

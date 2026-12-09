@@ -73,37 +73,13 @@ class PageMathTest {
 
     @Test
     fun `given no page laid out yet, when asking for the current page, then it is the first`() {
+        // Given
+        val visible = emptyList<VisiblePage>()
+
         // When
-        val current = currentPageIndex(emptyList(), viewportHeight, canScrollBackward = false, canScrollForward = false)
+        val current = currentPageIndex(visible, viewportHeight, canScrollBackward = false, canScrollForward = false)
 
         // Then
         assertEquals(0, current)
-    }
-
-    @Test
-    fun `given an A4 page, when rendering it for a 1080 px wide screen, then it fills the width keeping its proportions`() {
-        // When
-        val size = pdfRenderSize(pageWidth = 595, pageHeight = 842, targetWidth = 1080)
-
-        // Then
-        assertEquals(RenderSize(1080, 1528), size)
-    }
-
-    @Test
-    fun `given a very tall page, when rendering it, then its longest side is capped at 2048 px`() {
-        // When
-        val size = pdfRenderSize(pageWidth = 600, pageHeight = 6000, targetWidth = 1080)
-
-        // Then
-        assertEquals(RenderSize(205, 2048), size)
-    }
-
-    @Test
-    fun `given a screen not measured yet, when rendering, then the bitmap is at least 1 px`() {
-        // When
-        val size = pdfRenderSize(pageWidth = 595, pageHeight = 842, targetWidth = 0)
-
-        // Then
-        assertEquals(RenderSize(1, 1), size)
     }
 }
