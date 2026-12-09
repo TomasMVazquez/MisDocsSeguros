@@ -92,11 +92,7 @@ fun LibraryContent(
                 items(state.documents, key = { it.id }) { document ->
                     DocumentCard(
                         document,
-                        onClick = if (document.isViewable) {
-                            { onAction(LibraryUiAction.OnDocumentClick(document.id)) }
-                        } else {
-                            null
-                        },
+                        onClick = { onAction(LibraryUiAction.OnDocumentClick(document.id)) },
                     )
                 }
             }
@@ -126,8 +122,8 @@ private fun LibraryContentPreview() {
             state = LibraryUiState(
                 isLoading = false,
                 documents = listOf(
-                    DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null, isViewable = true),
-                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null, isViewable = true),
+                    DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null),
+                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null),
                 ),
             ),
             onAction = {},

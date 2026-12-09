@@ -11,11 +11,11 @@
 ## Slice 1: contrato, ViewModel y cálculo de páginas
 - [x] Esqueleto: `ViewerContent.Pdf`, acciones nuevas (`OnContentTap`, `OnContentLoadFailed`, `OnPdfOpened`, `OnCurrentPageChanged`, `OnPageZoomChanged`), `PageMath.kt` con `TODO("TDD RED")`.
 - [x] RED: pruebas del visor, de la biblioteca y de `PageMath` (15 de 50 fallan por la razón esperada).
-- [ ] GREEN + REFACTOR.
+- [x] GREEN + REFACTOR (50/50).
 
 ## Slice 2: interfaz
-- [ ] Biblioteca: se quita `DocumentCardUi.isViewable`; toda tarjeta se puede tocar.
-- [ ] `PdfPageRenderer` (`image/`), `DocumentViewerState`, `PdfPages`/`PdfPage`/`PageIndicator`, `Modifier.zoomable` común con `ZoomableImage`, textos en/es.
+- [x] Biblioteca: se quita `DocumentCardUi.isViewable`; toda tarjeta se puede tocar.
+- [x] `PdfPageRenderer` (`image/`), `DocumentViewerState`, `PdfPages`/`PdfPage`/`PageIndicator`, `Modifier.zoomable` común con `ZoomableImage`, textos en/es.
 
 ## Cierre
 - [ ] Revisión de contexto limpio (`review.md`), QA (a) en `docs/pruebas/HU-19.md`, `PROJECT_STATE.md`.
