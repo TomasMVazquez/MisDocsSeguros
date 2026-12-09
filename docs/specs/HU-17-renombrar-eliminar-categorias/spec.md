@@ -1,6 +1,6 @@
 # Feature Spec: HU-17 · Renombrar y eliminar categorías propias
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `IMPLEMENTED` (spec aprobada por Toms el 2026-12-09)
 - **Slug**: `HU-17-renombrar-eliminar-categorias`
 - **Historia**: HU-17 (épica EP-7, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002)
@@ -71,12 +71,11 @@ sealed interface DeleteCategoryError { NotCustom; Storage(DataError.Local) }
 
 ## 4. `:data`
 
-- `CategoryDao`:
-  - `@Query("UPDATE categories SET name = :name, icon_key = :iconKey WHERE id = :id AND predefined_key IS NULL") suspend fun updateCustom(...): Int`
-  - `@Query("UPDATE documents SET category_id = (SELECT id FROM categories WHERE predefined_key = :otherKey) WHERE category_id = :id") suspend fun moveDocumentsToPredefined(id: Long, otherKey: String)`
-  - `@Query("DELETE FROM categories WHERE id = :id AND predefined_key IS NULL") suspend fun deleteCustom(id: Long): Int`
+- `CategoryDao` (implementación, ajuste frente al borrador: el `UPDATE` de documentos vive en `DocumentDao` para poder probarlo con los dobles de las dos tablas):
+  - `findById`, `findPredefinedId(key)`, `updateCustom(id, name, iconKey)` (`WHERE … AND predefined_key IS NULL`) y `deleteCustom(id)` (`WHERE … AND predefined_key IS NULL`).
+  - `DocumentDao.moveToCategory(fromId, toId)`.
 - `RoomCategoryRepository.updateCategory`: `updateCustom` dentro de `safeLocalCall`; 0 filas → `NOT_FOUND`; si no, `Category.Custom` con los datos nuevos.
-- `RoomCategoryRepository.deleteCategory`: `deleteCustom` solo se ejecuta si la categoría es propia; primero `moveDocumentsToPredefined(id, PredefinedCategory.OTHER.name)` y después `deleteCustom` (0 filas → `NOT_FOUND`). Para no mover documentos de una predefinida, el guard de «es propia» (`findCustom`: `SELECT COUNT(*) … WHERE id = :id AND predefined_key IS NULL`) va antes del `UPDATE`.
+- `RoomCategoryRepository` recibe también el `DocumentDao`. `deleteCategory`: comprueba con `findById` que es propia (si no, `NOT_FOUND` sin mover nada), busca el id de «Otros» con `findPredefinedId("OTHER")`, mueve los documentos con `moveToCategory` y después `deleteCustom` (0 filas → `NOT_FOUND`).
 - La FK `RESTRICT` de `documents.category_id` queda como red de seguridad: si algún documento no se hubiera movido, el `DELETE` falla en vez de perderlo.
 - Koin: `factoryOf(::UpdateCategoryUseCase)` y `factoryOf(::DeleteCategoryUseCase)`; `KoinGraphVerificationTest` los cubre.
 
