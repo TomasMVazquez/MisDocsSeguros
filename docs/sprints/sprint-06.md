@@ -56,13 +56,18 @@ Resultado: PENDIENTE de la CI del PR a `develop`.
 
 ## Retrospectiva
 
-Pendiente.
+2026-12-09 con Toms («con respecto a la retro concuerdo»).
+
+- Bien: la tarea del framework primero y las tres historias en paralelo, todo el mismo día, con una sola compilación local y una sola prueba manual conjunta en `sprint/06`.
+- Mejorar: DEF-1. Se usó una API de Compose que no existe (`LazyListState.stopScroll()`), porque la nube no compila Android y los stubs JVM no ven Compose; la compilación conjunta falló una vez.
+- Acciones:
+  1. Cada API de Compose o androidx nueva en el proyecto se contrasta con el código fuente de androidx antes de fusionar. Regla añadida en `AGENTS.md` (regla 2) y `docs/dod.md` (hecho en el cierre).
 
 ## Checklist de cierre
 
-- [ ] Review hecha con lo terminado según el DOD
-- [ ] QA de cada historia registrado (docs/pruebas/HU-n.md)
+- [x] Review hecha con lo terminado según el DOD (2026-12-09)
+- [x] QA de cada historia registrado: `docs/pruebas/HU-12.md`, `HU-15.md` y `HU-19.md`
 - [ ] QA del sprint sobre sprint/06 (regresión ligera con CI en verde)
 - [ ] PR sprint/06 → develop aprobado y fusionado
-- [ ] Retrospectiva registrada
+- [x] Retrospectiva registrada
 - [ ] Trello y PROJECT_STATE.md al día
