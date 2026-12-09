@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HU-16 · Crear una categoría propia</title><style>
+:root{--primary:#3F6B50;--onPrimary:#FFFFFF;--pc:#CFE6D5;--onPc:#0F2A1A;--sc:#F1E3C8;--onSc:#2B2210;--surface:#FBF8F1;--sv:#E6E2D6;--onS:#1D1C18;--onSv:#4A473E;--outline:#7A776D;--error:#B3261E;--sheet:#F4F0E6;--scrim:rgba(0,0,0,.32)}
+.dark{--primary:#A6D1B3;--onPrimary:#0F3720;--pc:#27503A;--onPc:#CFE6D5;--sc:#4F4632;--onSc:#F1E3C8;--surface:#141512;--sv:#45473F;--onS:#E6E2D9;--onSv:#C6C4B9;--outline:#908F86;--error:#F2B8B5;--sheet:#1E1F1B;--scrim:rgba(0,0,0,.6)}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,"Segoe UI",system-ui,sans-serif;background:#EFEBE1;color:#1D1C18}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 48px}h1{font-size:24px;margin:0 0 4px}.lead{color:#4A473E;margin:0 0 12px;font-size:14px}
+.ctl{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 20px;font-size:14px}.ctl label{display:flex;gap:6px;align-items:center}select{font-size:14px;padding:4px}
+.status{display:inline-block;font-size:13px;padding:4px 10px;border-radius:999px;background:#F1E3C8;color:#2B2210}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:300px;height:600px;border-radius:36px;border:10px solid #2a2a27;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surface);color:var(--onS)}
+.cap{font-size:13px;color:#4A473E;margin-top:8px;text-align:center;width:300px}
+.bar{height:28px;flex:none}.top{padding:8px 16px 8px;display:flex;align-items:center;gap:12px;flex:none}.top h3{margin:0;font-size:20px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--onSv)}
+.body{flex:1;overflow:hidden;position:relative}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px;gap:12px}.empty h4{margin:0;font-size:18px;font-weight:500}.empty p{margin:0;font-size:14px;color:var(--onSv)}
+.btn{border:none;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:500;background:var(--primary);color:var(--onPrimary)}.btn.text{background:none;color:var(--primary);padding:12px 12px}.btn[disabled]{opacity:.38}
+.fab{position:absolute;right:16px;bottom:20px;width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--pc);color:var(--onPc)}
+.doc{margin:0 16px 10px;border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;background:var(--sv)}.doc .t{font-size:15px}.doc .s{font-size:13px;color:var(--onSv)}
+.thumb{width:44px;height:56px;border-radius:8px;flex:none;background:linear-gradient(135deg,#dfe9f3,#f7f1e3);border:1px solid var(--outline)}.thumb.pdf{background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:#B3261E;font-weight:700}
+.new{outline:2px solid var(--primary)}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:12px 8px 20px;background:var(--sheet);display:flex;flex-direction:column}
+.handle{width:32px;height:4px;border-radius:2px;background:var(--outline);margin:0 auto 12px;opacity:.6}
+.item{display:flex;gap:16px;align-items:center;padding:14px 16px;font-size:16px;min-height:48px}
+.form{padding:8px 16px;display:flex;flex-direction:column;gap:14px}
+.preview{height:150px;border-radius:16px;background:linear-gradient(135deg,#dfe9f3,#f7f1e3);border:1px solid var(--outline)}
+.lbl{font-size:12px;color:var(--onSv);margin-bottom:-8px}
+.field{border-radius:8px;padding:12px;font-size:15px;border:1px solid var(--outline)}.field.err{border:2px solid var(--error)}.help{font-size:12px;color:var(--error);margin-top:-10px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}.chip{font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--outline);color:var(--onSv)}.chip.on{background:var(--pc);border-color:var(--pc);color:var(--onPc)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.snack{position:absolute;left:12px;right:12px;bottom:16px;border-radius:8px;padding:14px;font-size:14px;background:#32302A;color:#F4F0E6;display:flex;justify-content:space-between;gap:8px}.dark .snack{background:#E6E2D9;color:#32302A}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--pc);border-top-color:var(--primary);animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 24px}
+.viewer{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.img{width:250px;height:160px;border-radius:10px;background:linear-gradient(135deg,#dfe9f3,#f7f1e3);position:relative;transition:transform .2s}
+.img::before{content:"";position:absolute;left:14px;top:20px;width:56px;height:70px;border-radius:6px;background:#c9d6e2}
+.img::after{content:"12345678Z";position:absolute;left:84px;top:30px;font:bold 11px monospace;color:#333;line-height:16px;white-space:pre}
+.img.zoom{transform:scale(2.4) translate(-14px,4px)}
+.vtop{position:absolute;left:0;right:0;top:0;padding:36px 16px 12px;background:linear-gradient(#000c,#0000);color:#fff;display:flex;gap:12px;align-items:center;font-size:18px}
+.note{font-size:13px;color:#4A473E;max-width:820px}
+ul.note{padding-left:18px}
+</style></head><body><main>
+<h1>HU-16 · Crear una categoría propia</h1><p class="lead">Mockup de la pantalla «Categorías» y del diálogo para crear una categoría con nombre e icono.</p><span class="status">Borrador pendiente de aprobación</span>
+<div class="ctl"><label>Estado <select id="state"></select></label>
+<label>Tema <select id="theme"><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
+<label>Idioma <select id="lang"><option value="es">Español</option><option value="en">English</option></select></label></div>
+<div id="screens" class="row"></div>
+<h2 style="font-size:18px;margin-top:32px">Notas de diseño</h2><ul class="note">
+<li>«Categorías» se abre desde el menú ⋮ de la barra superior de la biblioteca (al lado de la lupa de HU-13).</li>
+<li>La pantalla lista primero las predefinidas, con su icono, y después las propias bajo «Mis categorías». El botón «Crear categoría» es un botón flotante extendido.</li>
+<li>Crear: diálogo con el campo «Nombre» y una cuadrícula de 12 iconos (uno marcado por defecto). «Crear» se activa con un nombre válido.</li>
+<li>Errores: nombre vacío («El nombre es obligatorio») o repetido sin distinguir mayúsculas ni tildes, también contra las predefinidas en el idioma actual («Ya existe una categoría con ese nombre»).</li>
+<li>Al crearla aparece en «Mis categorías», al final de los chips de la biblioteca y en «Datos del documento».</li>
+<li>Las predefinidas se traducen con el idioma del móvil; las propias se ven tal como se escribieron.</li>
+<li>Técnico: guardar el icono necesita una columna nueva en la tabla de categorías (migración de Room 1 → 2, zona YELLOW con compilación local antes de fusionar).</li></ul>
+</main><script>
+window.TXT={"es": {"app": "MisDocsSeguros", "cats": "Categorías", "mine": "Mis categorías", "c1": "Identidad", "c2": "Trabajo", "c3": "Vehículo", "c4": "Salud", "c5": "Otros", "m1": "Hogar", "m2": "Mascotas", "create": "Crear categoría", "new": "Nueva categoría", "name": "Nombre", "icon": "Icono", "ok": "Crear", "cancel": "Cancelar", "dup": "Ya existe una categoría con ese nombre", "dupv": "salud", "noMine": "Aún no has creado ninguna."}, "en": {"app": "MisDocsSeguros", "cats": "Categories", "mine": "My categories", "c1": "Identity", "c2": "Work", "c3": "Vehicle", "c4": "Health", "c5": "Other", "m1": "Home", "m2": "Pets", "create": "Create category", "new": "New category", "name": "Name", "icon": "Icon", "ok": "Create", "cancel": "Cancel", "dup": "A category with that name already exists", "dupv": "health", "noMine": "You haven't created any yet."}};window.LABELS={"lista": "1 · Pantalla «Categorías»", "crear": "2 · Crear categoría", "error": "3 · Nombre repetido", "creada": "4 · Categoría creada"};
+
+const phone=(inner,cap)=>`<div><div class="phone">${inner}</div><div class="cap">${cap}</div></div>`;
+const catTop=`<div class="bar"></div><div class="top"><span class="ic">←</span><h3 data-t="cats"></h3></div>`;
+const row=(ic,k)=>`<div class="item"><span>${ic}</span><span data-t="${k}" style="flex:1"></span></div>`;
+const pre=row('🪪','c1')+row('💼','c2')+row('🚗','c3')+row('🩺','c4')+row('📁','c5');
+const head=`<div style="font-size:13px;color:var(--primary);padding:12px 16px 0" data-t="mine"></div>`;
+const fab=`<div style="position:absolute;right:16px;bottom:20px;border-radius:16px;padding:16px 18px;background:var(--pc);color:var(--onPc);font-size:14px">＋ <span data-t="create"></span></div>`;
+const icons=['🏠','🐾','✈️','🎓','🏦','📄','🧾','💳','🏥','🔑','📷','⭐'];
+const dialog=(val,err)=>`<div class="scrim"></div><div style="position:absolute;left:20px;right:20px;top:110px;background:var(--sheet);border-radius:28px;padding:22px"><div style="font-size:20px;margin-bottom:14px" data-t="new"></div><div class="lbl" style="margin-bottom:4px" data-t="name"></div><div class="field ${err?'err':''}">${val?`<span data-t="${val}"></span>`:''}</div>${err?'<div class="help" style="margin-top:4px" data-t="dup"></div>':''}<div class="lbl" style="margin:14px 0 6px" data-t="icon"></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">${icons.map((i,n)=>`<span style="height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;${n===0?'background:var(--pc)':''}">${i}</span>`).join('')}</div><div class="actions" style="margin-top:16px"><button class="btn text" data-t="cancel"></button><button class="btn text" ${err?'style="opacity:.38"':''} data-t="ok"></button></div></div>`;
+window.STATES={
+lista:()=>phone(catTop+`<div class="body">${pre}${head}<div style="padding:8px 16px;font-size:14px;color:var(--onSv)" data-t="noMine"></div>${fab}</div>`,'Predefinidas y «Mis categorías»'),
+crear:()=>phone(catTop+`<div class="body">${pre}${head}${fab}</div>`+dialog('m1'),'Nombre e icono'),
+error:()=>phone(catTop+`<div class="body">${pre}${head}${fab}</div>`+dialog('dupv',true),'Repetido (sin mayúsculas ni tildes): no se crea'),
+creada:()=>phone(catTop+`<div class="body">${pre}${head}${row('🏠','m1')}${fab}</div>`,'La nueva aparece en «Mis categorías», los chips y «Datos del documento»')};
+
+
+const T=window.TXT;let lang='es',theme='light',state=Object.keys(window.STATES)[0];
+function t(k){return (T[lang]||T.es)[k]||k}
+function render(){document.getElementById('screens').innerHTML=window.STATES[state]();
+ document.querySelectorAll('.phone').forEach(p=>p.classList.toggle('dark',theme==='dark'));
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))}
+function init(){const s=document.getElementById('state');for(const k of Object.keys(window.STATES)){const o=document.createElement('option');o.value=k;o.textContent=window.LABELS[k];s.appendChild(o)}
+ s.onchange=e=>{state=e.target.value;render()};document.getElementById('theme').onchange=e=>{theme=e.target.value;render()};document.getElementById('lang').onchange=e=>{lang=e.target.value;render()};render()}
+
+init();</script></body></html>
