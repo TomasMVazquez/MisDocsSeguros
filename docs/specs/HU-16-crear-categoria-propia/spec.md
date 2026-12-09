@@ -1,6 +1,6 @@
 # Feature Spec: HU-16 · Crear una categoría propia
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobada por Toms el 2026-12-09, incluida la migración de Room 1→2)
 - **Slug**: `HU-16-crear-categoria-propia`
 - **Historia**: HU-16 (épica EP-7, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002)
@@ -40,7 +40,7 @@ Hoy solo hay cinco categorías fijas. HU-16 añade la pantalla «Categorías» (
 
 ## 2. Aprobaciones YELLOW necesarias
 
-- [ ] **Room (necesita tu OK explícito)**: `LibraryDatabase` pasa de la versión 1 a la 2 y `CategoryEntity` gana la columna `icon_key TEXT` (nullable). Migración `MIGRATION_1_2`: `ALTER TABLE categories ADD COLUMN icon_key TEXT`. Las predefinidas se quedan con `NULL`. `exportSchema = true`: el `2.json` solo lo genera tu compilación local; **debes hacer `./gradlew assembleDebug` (o `testDebugUnitTest`) y commitear `feature/library/data/schemas/.../2.json` antes de fusionar** (excepción de la retro del sprint 5). Instalar encima de una versión anterior con documentos es el caso manual de la migración.
+- [x] **Room (aprobado por Toms el 2026-12-09)**: `LibraryDatabase` pasa de la versión 1 a la 2 y `CategoryEntity` gana la columna `icon_key TEXT` (nullable). Migración `MIGRATION_1_2`: `ALTER TABLE categories ADD COLUMN icon_key TEXT`. Las predefinidas se quedan con `NULL`. `exportSchema = true`: el `2.json` solo lo genera tu compilación local; **debes hacer `./gradlew assembleDebug` (o `testDebugUnitTest`) y commitear `feature/library/data/schemas/.../2.json` antes de fusionar** (excepción de la retro del sprint 5). Instalar encima de una versión anterior con documentos es el caso manual de la migración.
 - [x] Dependencias, módulos, `build-logic`, manifiesto: **ninguno**.
 
 ---
