@@ -17,7 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -40,10 +44,11 @@ internal fun CategoryFilterRow(
             .horizontalScroll(rememberScrollState())
             .padding(contentPadding)
             // Groups the chips so TalkBack announces the position, e.g. "3 of 6".
-            .selectableGroup(),
+            .selectableGroup()
+            .semantics { collectionInfo = CollectionInfo(rowCount = 1, columnCount = filters.size) },
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
-        filters.forEach { filter ->
+        filters.forEachIndexed { index, filter ->
             FilterChip(
                 selected = filter.isSelected,
                 onClick = { onFilterClick(filter.categoryId) },
@@ -60,7 +65,10 @@ internal fun CategoryFilterRow(
                     null
                 },
                 // Only one filter at a time: TalkBack announces them as radio buttons.
-                modifier = Modifier.semantics { role = Role.RadioButton },
+                modifier = Modifier.semantics {
+                    role = Role.RadioButton
+                    collectionItemInfo = CollectionItemInfo(rowIndex = 0, rowSpan = 1, columnIndex = index, columnSpan = 1)
+                },
             )
         }
     }
