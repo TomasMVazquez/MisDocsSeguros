@@ -5,8 +5,14 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 sealed interface CategoriesUiAction {
     data object OnBackClick : CategoriesUiAction
     data object OnCreateClick : CategoriesUiAction
-    data object OnCreateDismiss : CategoriesUiAction
-    data object OnCreateConfirm : CategoriesUiAction
+    data object OnDialogDismiss : CategoriesUiAction
+    data object OnSaveConfirm : CategoriesUiAction
+    data class OnCategoryMenuClick(val id: Long) : CategoriesUiAction
+    data object OnCategoryMenuDismiss : CategoriesUiAction
+    data class OnRenameClick(val id: Long) : CategoriesUiAction
+    data class OnDeleteClick(val id: Long) : CategoriesUiAction
+    data object OnDeleteConfirm : CategoriesUiAction
+    data object OnDeleteDismiss : CategoriesUiAction
     data class OnNameChanged(val value: String) : CategoriesUiAction
     data class OnIconSelected(val icon: CategoryIcon) : CategoriesUiAction
 
