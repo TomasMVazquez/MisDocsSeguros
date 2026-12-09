@@ -4,22 +4,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
@@ -32,14 +27,14 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DeleteDocumentDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DocumentList
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryEmptyState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryTopBar
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SearchEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiState
 import kotlin.time.Instant
-import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryContent(
     state: LibraryUiState,
@@ -51,18 +46,10 @@ fun LibraryContent(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(CoreUiR.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-            )
+            LibraryTopBar(searchQuery = state.searchQuery, canSearch = state.canSearch, onAction = onAction)
         },
         floatingActionButton = {
-            if (!state.isLoading) {
+            if (!state.isLoading && state.searchQuery == null) {
                 FloatingActionButton(onClick = { onAction(LibraryUiAction.OnAddClick) }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add),
@@ -87,16 +74,20 @@ fun LibraryContent(
                     modifier = Modifier.padding(vertical = MaterialTheme.spacing.small),
                 )
                 val emptyCategoryLabel = state.emptyCategoryLabel
-                if (emptyCategoryLabel != null) {
-                    CategoryEmptyState(
+                when {
+                    emptyCategoryLabel != null -> CategoryEmptyState(
                         categoryLabel = emptyCategoryLabel,
                         onAddClick = { onAction(LibraryUiAction.OnAddClick) },
                         modifier = Modifier
                             .weight(1f)
                             .padding(bottom = innerPadding.calculateBottomPadding()),
                     )
-                } else {
-                    DocumentList(
+                    state.noSearchResults -> SearchEmptyState(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(bottom = innerPadding.calculateBottomPadding()),
+                    )
+                    else -> DocumentList(
                         documents = state.documents,
                         menuDocumentId = state.menuDocumentId,
                         bottomPadding = innerPadding.calculateBottomPadding(),
@@ -161,6 +152,23 @@ private fun LibraryContentEmptyCategoryPreview() {
                     CategoryFilterUi(4, UiText.StringResource(R.string.category_health), isSelected = true),
                 ),
                 emptyCategoryLabel = UiText.StringResource(R.string.category_health),
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LibraryContentNoSearchResultsPreview() {
+    AppTheme {
+        LibraryContent(
+            state = LibraryUiState(
+                isLoading = false,
+                searchQuery = "pasaporte",
+                canSearch = true,
+                noSearchResults = true,
+                filters = listOf(CategoryFilterUi(null, UiText.StringResource(R.string.library_filter_all), isSelected = true)),
             ),
             onAction = {},
         )

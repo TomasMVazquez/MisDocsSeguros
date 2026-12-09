@@ -47,4 +47,9 @@
     <string name="delete_document_message">Se borrará de este móvil y no se puede deshacer.</string>
     <string name="action_cancel">Cancelar</string>
     <string name="delete_document_error">No se pudo eliminar el documento</string>
+    <string name="library_search_open">Buscar documentos</string>
+    <string name="library_search_field">Buscar por nombre</string>
+    <string name="library_search_close">Cerrar búsqueda</string>
+    <string name="library_search_clear">Borrar búsqueda</string>
+    <string name="library_search_no_results">No hay documentos con ese nombre</string>
 </resources>
