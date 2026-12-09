@@ -65,6 +65,7 @@ class DocumentDetailsViewModel(
                 savedStateHandle[KEY_CATEGORY_ID] = action.categoryId
                 formState.update { it.copy(selectedCategoryId = action.categoryId) }
             }
+            is DocumentDetailsUiAction.OnCategorySuggested -> Unit // TDD RED
             DocumentDetailsUiAction.OnSaveClick -> save()
             DocumentDetailsUiAction.OnCloseClick -> send(DocumentDetailsUiEffect.NavigateBack)
         }

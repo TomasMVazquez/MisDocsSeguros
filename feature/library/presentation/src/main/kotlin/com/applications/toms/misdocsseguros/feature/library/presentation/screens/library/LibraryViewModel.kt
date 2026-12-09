@@ -1,5 +1,6 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.applications.toms.misdocsseguros.core.domain.result.Result
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class LibraryViewModel(
+    private val savedStateHandle: SavedStateHandle,
     observeDocuments: ObserveDocumentsUseCase,
     observeCategories: ObserveCategoriesUseCase,
     private val inspectImportSource: InspectImportSourceUseCase,
@@ -64,20 +66,21 @@ class LibraryViewModel(
                 localState.update { it.copy(isAddSheetVisible = false) }
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
-            is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it, null)) }
+            is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it, null, null)) }
             is LibraryUiAction.OnDocumentClick -> send(LibraryUiEffect.NavigateToDocumentViewer(action.id))
             LibraryUiAction.OnImportFromFilesClick -> {
                 localState.update { it.copy(isAddSheetVisible = false) }
                 send(LibraryUiEffect.LaunchFilePicker)
             }
             is LibraryUiAction.OnFilePicked -> action.uri?.let(::inspectPickedFile)
+            is LibraryUiAction.OnCategoryFilterClick -> Unit // TDD RED
         }
     }
 
     private fun inspectPickedFile(uri: String) {
         viewModelScope.launch {
             when (val result = inspectImportSource(ImportSource(uri))) {
-                is Result.Success -> _effects.send(LibraryUiEffect.NavigateToDocumentDetails(uri, result.data.suggestedName))
+                is Result.Success -> _effects.send(LibraryUiEffect.NavigateToDocumentDetails(uri, result.data.suggestedName, null))
                 is Result.Failure -> _effects.send(LibraryUiEffect.ShowError(result.error.toUiText()))
             }
         }

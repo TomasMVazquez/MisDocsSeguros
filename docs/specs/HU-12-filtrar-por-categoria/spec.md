@@ -1,6 +1,6 @@
 # Feature Spec: HU-12 · Filtrar la biblioteca por categoría
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (aprobada por Toms el 2026-12-09)
 - **Historia y rama**: HU-12 (épica EP-7, iniciativa INI-3, `docs/historias/INI-3.md`) → `HU-12-filtrar-por-categoria` (sale de `sprint/06` en 2b2965e, PR hacia `sprint/06`). En paralelo con HU-19 y HU-15.
 - **Slug**: `HU-12-filtrar-por-categoria`
 - **Feature Footprint**: `FULL_STACK` (la feature `library` ya existe); esta historia solo toca `:presentation`
