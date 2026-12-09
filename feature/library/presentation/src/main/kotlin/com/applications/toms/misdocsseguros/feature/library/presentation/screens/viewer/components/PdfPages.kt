@@ -1,5 +1,6 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.components
 
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -44,8 +45,8 @@ internal fun PdfPages(
     val currentOnZoomChange by rememberUpdatedState(onZoomChange)
     // Leaving while zoomed (rotation) must give the bars back.
     DisposableEffect(Unit) { onDispose { if (zoom.isZoomed) currentOnZoomChange(false) } }
-    // Disabling user scroll does not stop a fling already running under the zoomed view.
-    LaunchedEffect(zoom.isZoomed) { if (zoom.isZoomed) listState.stopScroll() }
+    // Disabling user scroll does not stop a fling already running; an empty scroll with a higher priority cancels it.
+    LaunchedEffect(zoom.isZoomed) { if (zoom.isZoomed) listState.scroll(MutatePriority.UserInput) {} }
 
     Box(
         modifier = modifier
