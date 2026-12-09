@@ -14,6 +14,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Inspe
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentFileLocator
@@ -44,6 +45,7 @@ class LibraryViewModelTest {
         savedStateHandle,
         ObserveDocumentsUseCase(documents),
         ObserveCategoriesUseCase(FakeCategoryRepository()),
+        SearchDocumentsByNameUseCase(),
         InspectImportSourceUseCase(documents),
         ResolveDocumentPathUseCase(FakeDocumentFileLocator()),
         DeleteDocumentUseCase(documents),
@@ -664,6 +666,273 @@ class LibraryViewModelTest {
 
             // Then
             assertEquals(null, awaitItem().pendingDeletion)
+        }
+    }
+
+    // HU-13 · Buscar un documento por nombre
+
+    @Test
+    fun `given documents, when the library opens, then the search is closed and can be opened`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            documents.documents.emit(threeCategories)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.searchQuery)
+            assertTrue(state.canSearch)
+            assertFalse(state.noSearchResults)
+        }
+    }
+
+    @Test
+    fun `given no documents, when they load, then the search icon is not offered`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            documents.documents.emit(emptyList())
+
+            // Then
+            assertFalse(expectMostRecentItem().canSearch)
+        }
+    }
+
+    @Test
+    fun `given documents, when opening the search, then it is open without text and every document still shows`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchOpen)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals("", state.searchQuery)
+            assertEquals(4, state.documents.size)
+        }
+    }
+
+    @Test
+    fun `given the search is open, when typing nomina, then only the payslips show without regard to accents`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchQueryChange("nomina"))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(listOf("Nómina noviembre", "Nómina octubre"), state.documents.map { it.name })
+            assertEquals("nomina", state.searchQuery)
+            assertFalse(state.noSearchResults)
+        }
+    }
+
+    @Test
+    fun `given the Work filter, when typing nov, then only the Work document that matches shows`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchQueryChange("nov"))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(listOf("Nómina noviembre"), state.documents.map { it.name })
+            assertEquals(2L, state.filters.single { it.isSelected }.categoryId)
+        }
+    }
+
+    @Test
+    fun `given the Work filter, when typing a name from another category, then nothing matches`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchQueryChange("dni"))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertTrue(state.documents.isEmpty())
+            assertTrue(state.noSearchResults)
+        }
+    }
+
+    @Test
+    fun `given the search is open, when the text matches no document, then the no results message is requested`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchQueryChange("pasaporte"))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertTrue(state.documents.isEmpty())
+            assertTrue(state.noSearchResults)
+            assertNull(state.emptyCategoryLabel)
+        }
+    }
+
+    @Test
+    fun `given text with no results, when clearing it, then every document shows again with the search still open`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+        viewModel.onAction(LibraryUiAction.OnSearchQueryChange("pasaporte"))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchQueryChange(""))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals("", state.searchQuery)
+            assertEquals(4, state.documents.size)
+            assertFalse(state.noSearchResults)
+        }
+    }
+
+    @Test
+    fun `given the Work filter and a search, when closing the search, then the whole Work list shows and the filter stays`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+        viewModel.onAction(LibraryUiAction.OnSearchQueryChange("nov"))
+
+        viewModel.uiState.test {
+            assertEquals(1, expectMostRecentItem().documents.size)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchClose)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.searchQuery)
+            assertEquals(listOf("Nómina noviembre", "Nómina octubre"), state.documents.map { it.name })
+            assertEquals(2L, state.filters.single { it.isSelected }.categoryId)
+        }
+    }
+
+    @Test
+    fun `given a category without documents and text typed, when searching, then its empty state shows instead of the no results message`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(4L))
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSearchQueryChange("dni"))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(UiText.StringResource(R.string.category_health), state.emptyCategoryLabel)
+            assertFalse(state.noSearchResults)
+        }
+    }
+
+    @Test
+    fun `given a search before rotating, when the view model is recreated from its saved state, then the search and its text are kept`() = runTest {
+        // Given
+        val savedState = SavedStateHandle()
+        documents.documents.emit(threeCategories)
+        val first = viewModel(savedState)
+        first.onAction(LibraryUiAction.OnSearchOpen)
+        first.onAction(LibraryUiAction.OnSearchQueryChange("nomina"))
+
+        // When
+        val recreated = viewModel(savedState)
+
+        // Then
+        recreated.uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals("nomina", state.searchQuery)
+            assertEquals(2, state.documents.size)
+        }
+    }
+
+    @Test
+    fun `given an open search, when the last document is deleted, then the search closes and does not come back with the next import`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+        viewModel.onAction(LibraryUiAction.OnSearchQueryChange("dni"))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            documents.documents.emit(emptyList())
+
+            // Then
+            assertNull(expectMostRecentItem().searchQuery)
+            documents.documents.emit(threeCategories)
+            val state = expectMostRecentItem()
+            assertNull(state.searchQuery)
+            assertEquals(4, state.documents.size)
+        }
+    }
+
+    @Test
+    fun `given a search with text, when a photo is picked, then the details open with the category filter only`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(threeCategories)
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+        viewModel.onAction(LibraryUiAction.OnSearchOpen)
+        viewModel.onAction(LibraryUiAction.OnSearchQueryChange("nov"))
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoPicked("content://media/picker/0/42"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails("content://media/picker/0/42", null, 2L), awaitItem())
         }
     }
 }

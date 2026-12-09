@@ -12,6 +12,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Inspe
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
@@ -36,6 +37,7 @@ class LibraryViewModel(
     private val savedStateHandle: SavedStateHandle,
     observeDocuments: ObserveDocumentsUseCase,
     observeCategories: ObserveCategoriesUseCase,
+    private val searchDocumentsByName: SearchDocumentsByNameUseCase,
     private val inspectImportSource: InspectImportSourceUseCase,
     private val resolveDocumentPath: ResolveDocumentPathUseCase,
     private val deleteDocument: DeleteDocumentUseCase,
@@ -98,6 +100,9 @@ class LibraryViewModel(
             }
             is LibraryUiAction.OnFilePicked -> action.uri?.let(::inspectPickedFile)
             is LibraryUiAction.OnCategoryFilterClick -> savedStateHandle[KEY_CATEGORY_ID] = action.categoryId
+            LibraryUiAction.OnSearchOpen -> Unit
+            is LibraryUiAction.OnSearchQueryChange -> Unit
+            LibraryUiAction.OnSearchClose -> Unit
             is LibraryUiAction.OnDocumentMenuClick -> localState.update { it.copy(menuDocumentId = action.id) }
             LibraryUiAction.OnDocumentMenuDismiss -> localState.update { it.copy(menuDocumentId = null) }
             is LibraryUiAction.OnDeleteDocumentClick -> askToDelete(action.id)
