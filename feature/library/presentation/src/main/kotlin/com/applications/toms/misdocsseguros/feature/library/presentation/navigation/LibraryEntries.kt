@@ -4,6 +4,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.OnDocumentDetailsNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.interactions.OnEditDocumentNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.OnLibraryNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerScreen
@@ -12,6 +14,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 fun EntryProviderScope<NavKey>.libraryEntries(
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
+    onEditDocument: (documentId: String) -> Unit,
     onBack: () -> Unit,
 ) {
     entry<LibraryKey> {
@@ -23,6 +26,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                             DocumentDetailsKey(navigation.sourceUri, navigation.suggestedName, navigation.categoryId),
                         )
                     is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
+                    is OnLibraryNavigation.OnEditDocument -> onEditDocument(navigation.documentId)
                 }
             },
         )
@@ -35,6 +39,16 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             onNavigation = { navigation ->
                 when (navigation) {
                     OnDocumentDetailsNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<EditDocumentKey> { key ->
+        EditDocumentScreen(
+            documentId = key.documentId,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnEditDocumentNavigation.OnBack -> onBack()
                 }
             },
         )

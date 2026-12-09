@@ -142,6 +142,16 @@ class RoomDocumentRepository(
         }
     }
 
+    override suspend fun updateDocument(id: DocumentId, name: String, categoryId: CategoryId): EmptyResult<DataError.Local> {
+        val updatedRows = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) { documentDao.updateNameAndCategory(id.value, name, categoryId.value) }
+        }
+        return when (updatedRows) {
+            is Result.Failure -> Result.Failure(updatedRows.error)
+            is Result.Success -> if (updatedRows.data == 0) Result.Failure(DataError.Local.NOT_FOUND) else Result.Success(Unit)
+        }
+    }
+
     private companion object {
         const val DOCUMENTS_DIR = "documents"
         const val PARTIAL_SUFFIX = ".part"
