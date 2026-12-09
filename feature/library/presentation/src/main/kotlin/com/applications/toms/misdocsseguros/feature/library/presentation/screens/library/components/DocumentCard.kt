@@ -20,9 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,6 +56,7 @@ internal fun DocumentCard(
     val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }
     val openLabel = stringResource(R.string.document_card_open)
     val moreLabel = stringResource(R.string.document_card_more_options_action)
+    val haptics = LocalHapticFeedback.current
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -70,7 +73,14 @@ internal fun DocumentCard(
                 } else {
                     // Cards that can't open yet (PDF until HU-19) still offer the menu on a long press.
                     Modifier
-                        .pointerInput(onMoreClick) { detectTapGestures(onLongPress = { onMoreClick() }) }
+                        .pointerInput(onMoreClick) {
+                            detectTapGestures(
+                                onLongPress = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onMoreClick()
+                                },
+                            )
+                        }
                         .semantics {
                             onLongClick(label = moreLabel) {
                                 onMoreClick()

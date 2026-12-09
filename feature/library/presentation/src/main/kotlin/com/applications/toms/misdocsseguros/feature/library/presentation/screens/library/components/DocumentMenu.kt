@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 /** Only «Eliminar» until «Editar» arrives with HU-14 (HU-2 rule: nothing without a function). */
@@ -25,4 +27,10 @@ internal fun DocumentMenu(expanded: Boolean, onDismiss: () -> Unit, onDeleteClic
             ),
         )
     }
+}
+
+@PreviewLightDark
+@Composable
+private fun DocumentMenuPreview() {
+    AppTheme { DocumentMenu(expanded = true, onDismiss = {}, onDeleteClick = {}) }
 }

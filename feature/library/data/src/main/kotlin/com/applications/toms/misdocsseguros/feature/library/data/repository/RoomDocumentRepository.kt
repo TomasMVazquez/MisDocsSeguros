@@ -132,8 +132,9 @@ class RoomDocumentRepository(
         // File before row: if the row went first, a failed file delete would leave a copy nobody can see or remove.
         val fileDeleted = fileStorage.delete(filePath)
         if (fileDeleted is Result.Failure) return fileDeleted
-        fileStorage.delete("$filePath$PARTIAL_SUFFIX")
-        return withContext(dispatchers.io) {
+        // Once the file is gone, leaving now would keep a card whose document no longer exists.
+        return withContext(NonCancellable + dispatchers.io) {
+            fileStorage.delete("$filePath$PARTIAL_SUFFIX")
             safeLocalCall(errorReporter) {
                 documentDao.deleteById(id.value)
                 Unit
