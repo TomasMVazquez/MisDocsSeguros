@@ -251,7 +251,7 @@ suspend inline fun <T> safeLocalCall(
 
 Every user-facing error type defines a `.toUiText()` mapper returning localized `UiText.StringResource(R.string.*)`:
 - **Shared `DataError.toUiText()`** → lives in `:core:ui`.
-- **Feature `<Feature>Error.toUiText()`** → lives in `:feature:<name>:presentation`.
+- **Feature `<Feature>Error.toUiText()`** → lives in the screen's `mappers/` package (`screens/<screen>/mappers/`) inside `:feature:<name>:presentation` (never inside `<Screen>ViewModel`).
 - Internal-only sync/retry markers never shown to users do not need `.toUiText()`.
 
 ```kotlin

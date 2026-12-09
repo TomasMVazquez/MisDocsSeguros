@@ -3,6 +3,9 @@
     <string name="library_empty_title">Aún no tienes documentos</string>
     <string name="library_empty_message">Escanea o importa tu DNI, pasaporte o cualquier documento. Todo se guarda solo en este móvil.</string>
     <string name="library_add_document">Añadir documento</string>
+    <string name="library_filter_all">Todos</string>
+    <string name="library_category_empty_title">Aún no hay documentos en %1$s</string>
+    <string name="library_category_empty_message">Añade uno y aparecerá aquí.</string>
     <string name="library_add_sheet_title">Añadir</string>
     <string name="library_import_from_gallery">Importar de la galería</string>
     <string name="library_import_from_files">Importar de archivos</string>
@@ -35,4 +38,13 @@
     <string name="viewer_back_to_library">Volver a la biblioteca</string>
     <string name="viewer_image_description">Imagen de %1$s</string>
     <string name="viewer_toggle_bar">Mostrar u ocultar la barra</string>
+    <string name="viewer_page_indicator">Página %1$d de %2$d</string>
+    <string name="viewer_page_description">Página %1$d de %2$d de %3$s</string>
+    <string name="document_card_more_options">Más opciones de %1$s</string>
+    <string name="document_card_more_options_action">Más opciones</string>
+    <string name="document_menu_delete">Eliminar</string>
+    <string name="delete_document_title">¿Eliminar «%1$s»?</string>
+    <string name="delete_document_message">Se borrará de este móvil y no se puede deshacer.</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="delete_document_error">No se pudo eliminar el documento</string>
 </resources>

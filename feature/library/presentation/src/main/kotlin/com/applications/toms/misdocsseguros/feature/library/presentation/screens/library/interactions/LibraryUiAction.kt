@@ -1,0 +1,25 @@
+package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions
+
+sealed interface LibraryUiAction {
+    data object OnAddClick : LibraryUiAction
+    data object OnAddSheetDismiss : LibraryUiAction
+    data object OnImportFromGalleryClick : LibraryUiAction
+
+    /** Result of the system photo picker; null when the user closed it without choosing. */
+    data class OnPhotoPicked(val uri: String?) : LibraryUiAction
+    data object OnImportFromFilesClick : LibraryUiAction
+
+    /** Result of the system file picker; null when the user closed it without choosing. */
+    data class OnFilePicked(val uri: String?) : LibraryUiAction
+    data class OnDocumentClick(val id: String) : LibraryUiAction
+
+    /** [categoryId] is null for «All». */
+    data class OnCategoryFilterClick(val categoryId: Long?) : LibraryUiAction
+
+    /** ⋮ button or long press on a card. */
+    data class OnDocumentMenuClick(val id: String) : LibraryUiAction
+    data object OnDocumentMenuDismiss : LibraryUiAction
+    data class OnDeleteDocumentClick(val id: String) : LibraryUiAction
+    data object OnDeleteConfirm : LibraryUiAction
+    data object OnDeleteCancel : LibraryUiAction
+}

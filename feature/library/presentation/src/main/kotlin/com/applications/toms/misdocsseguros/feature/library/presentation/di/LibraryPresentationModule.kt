@@ -1,8 +1,9 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.di
 
-import com.applications.toms.misdocsseguros.feature.library.presentation.details.DocumentDetailsViewModel
-import com.applications.toms.misdocsseguros.feature.library.presentation.library.LibraryViewModel
-import com.applications.toms.misdocsseguros.feature.library.presentation.viewer.DocumentViewerViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerViewModel
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
@@ -22,6 +23,7 @@ val libraryPresentationModule = module {
     factoryOf(::OpenDocumentUseCase)
     factoryOf(::ResolveDocumentPathUseCase)
     factoryOf(::InspectImportSourceUseCase)
+    factoryOf(::DeleteDocumentUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)
     viewModelOf(::LibraryViewModel)

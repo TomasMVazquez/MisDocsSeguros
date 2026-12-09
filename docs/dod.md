@@ -7,7 +7,8 @@ Una historia solo pasa a «Hecho» si cumple todo lo siguiente.
 - [ ] Código revisado en el pull request por el Reviewer, sin bloqueantes
 - [ ] Pruebas unitarias escritas antes del código (TDD `RED → GREEN → REFACTOR`) y pasando, con formato GIVEN-WHEN-THEN del framework: nombre `` `given …, when …, then …` `` (en `androidTest`, `given…_when…_then…`) y bloques `// Given`, `// When`, `// Then`
 - [ ] Cobertura Kover en verde: ≥ 80 % en `:domain` y ≥ 70 % global (`./gradlew koverVerify`)
-- [ ] Comentarios solo donde explican el porqué de código no autoexplicativo
+- [ ] Comentarios solo donde explican el porqué de código no autoexplicativo: antes de comentar, se reescribe el código hasta que se entienda solo, y el Reviewer marca cada comentario innecesario (retro del sprint 6)
+- [ ] Cada API de Compose o androidx nueva en el proyecto contrastada con el código fuente de androidx antes de fusionar (retro del sprint 6)
 - [ ] Integración continua en verde en el PR `sprint/NN → develop` (en los PR de historia la sustituyen las pruebas JVM y la compilación local conjunta en `sprint/NN`)
 - [ ] Criterios de aceptación verificados
 - [ ] Casos de QA registrados en `docs/pruebas/HU-n.md`, con un caso por criterio de aceptación y el resultado (QA momento a, antes de fusionar en `sprint/NN`)

@@ -89,8 +89,9 @@ class FileStorage(
     suspend fun delete(relativePath: String): EmptyResult<DataError.Local> =
         withContext(dispatchers.io) {
             safeLocalCall(errorReporter) {
-                resolve(relativePath).delete()
-                Unit
+                val file = resolve(relativePath)
+                // A missing file is already deleted; one that survives delete() is a real failure.
+                if (!file.delete() && file.exists()) throw java.io.IOException("Delete failed")
             }
         }
 

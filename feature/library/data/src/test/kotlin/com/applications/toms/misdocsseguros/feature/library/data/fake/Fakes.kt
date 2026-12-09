@@ -29,6 +29,15 @@ class FakeDocumentDao : DocumentDao {
         if (suspendInsertForever) awaitCancellation()
         rows.value = rows.value + document
     }
+
+    var deleteFailure: Exception? = null
+
+    override suspend fun deleteById(id: String): Int {
+        deleteFailure?.let { throw it }
+        val before = rows.value.size
+        rows.value = rows.value.filterNot { it.id == id }
+        return before - rows.value.size
+    }
 }
 
 class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {

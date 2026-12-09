@@ -48,7 +48,7 @@ Criterios de aceptación:
 - Dado que giro el móvil, cuando vuelve la pantalla, entonces se mantiene el filtro elegido.
 Estimación: 2 puntos · Diseño: «Biblioteca con documentos» de docs/design/preview.html (aprobado) + estado vacío de categoría (mockup en su refinamiento) · Datos de prueba: documentos en al menos 3 categorías
 Dependencias: HU-10.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-12.html`, aprobado el 2026-12-09) [x] datos
 
 ### HU-13: Buscar un documento por nombre (épica EP-7)
 Como usuario, quiero buscar un documento escribiendo parte de su nombre, para abrirlo en menos de 10 segundos.
@@ -79,7 +79,7 @@ Criterios de aceptación:
 - Dado que cancelo, cuando se cierra la confirmación, entonces no cambia nada.
 Estimación: 2 puntos · Diseño: menú del documento y diálogo de confirmación (mockup en su refinamiento) · Datos de prueba: no aplica
 Dependencias: HU-10.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-15.html`, aprobado el 2026-12-09) [x] datos
 
 ### HU-16: Crear una categoría propia (épica EP-7)
 Como usuario, quiero crear mis propias categorías con nombre e icono, para organizar documentos que no encajan en las predefinidas.
@@ -124,7 +124,7 @@ Criterios de aceptación:
 - Dado que el archivo falta o está dañado, cuando lo abro, entonces veo «No se puede abrir este documento».
 Estimación: 3 puntos · Diseño: mockup en su refinamiento (extiende HU-18) · Datos de prueba: un PDF de 1 página y otro de 20 o más
 Dependencias: HU-11 y HU-18.
-DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-19.html`, aprobado el 2026-12-09) [x] datos
 
 ## Dependencias y trabajo en paralelo
 

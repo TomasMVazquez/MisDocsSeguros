@@ -77,7 +77,7 @@ For each recommended update (`#1`, `#2`, ...):
 - **How to Implement It**: Affected modules/packages + a concise **Before → After** Kotlin or Gradle snippet tailored to our architecture.
 - **AI Framework Self-Evolution**: Specify which `.agents/skills/<skill>/SKILL.md` or `AGENTS.md` file(s) should ALSO be updated so future AI agents follow the new practice automatically (or `None — version bump only`).
 - **Implementation Plan (Mapped to Base Framework)**:
-  1. **Git Branch**: `chore/tech-radar-<slug>` or `refactor/<slug>` (to be created upon approval).
+  1. **Git Branch**: `chore/HU-<n>-<short-summary>` (or `chore/<short-summary>` when no `HU`, `<= 4` words, to be created upon approval).
   2. **YELLOW-Zone Approvals Needed**: Explicit list of `libs.versions.toml` coordinates, `build-logic` plugins, Room schema migrations, or `AndroidManifest.xml` changes.
   3. **Governance Artifacts**: Whether this runs via **Full SDD** (`docs/specs/<slug>/spec.md` + `tasks.md` + `docs/adr/NNNN-<slug>.md`) or **Dependency Playbook** (`.agents/skills/dependency-management/SKILL.md`).
   4. **Ordered Execution Slices**: Step-by-step slices (`build-logic` → `:core:*` → `:feature:*` → `:app` → `.agents/skills/` rule update) with atomic local commits.
@@ -97,7 +97,7 @@ For each recommended update (`#1`, `#2`, ...):
 ## Phase 5: Post-Approval Execution Handoff
 
 Once the developer replies approving specific item(s) (e.g., *"Implement #1"*):
-1. Immediately create and switch to the planned local git branch (`git switch -c chore/tech-radar-<slug>`) autonomously.
+1. Immediately create and switch to the planned local git branch (`git switch -c chore/HU-<n>-<short-summary>` or `chore/<short-summary>`, `<= 4` words) autonomously.
 2. Execute the approved plan following `.agents/skills/dependency-management/SKILL.md` and `.agents/skills/spec-driven-development/SKILL.md` (recording an ADR in `docs/adr/` when adopting a new architectural/UI pattern or major upgrade).
 3. Apply any planned updates to `.agents/skills/*/SKILL.md` or module `AGENTS.md` files so the repository's AI rules stay evergreen.
 4. Run all verification gates (`./gradlew help`, `./gradlew testDebugUnitTest`, `./gradlew assembleDebug`), making atomic local `git commit`s per slice and updating `docs/context/PROJECT_STATE.md`.

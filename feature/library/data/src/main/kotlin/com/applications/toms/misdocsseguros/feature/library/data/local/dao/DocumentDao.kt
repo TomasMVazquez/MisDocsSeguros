@@ -16,4 +16,7 @@ interface DocumentDao {
 
     @Insert
     suspend fun insert(document: DocumentEntity)
+
+    @Query("DELETE FROM documents WHERE id = :id")
+    suspend fun deleteById(id: String): Int
 }

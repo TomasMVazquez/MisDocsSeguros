@@ -16,7 +16,7 @@ description: >-
 - **Jetpack Navigation 3 (`androidx.navigation3`)**: Use `NavKey`, `rememberNavBackStack`, `EntryProviderScope`, and `NavDisplay` (never legacy Navigation 2 `NavController` / string routes).
 - **Type-Safe `@Serializable` Keys**: Every destination key implements `NavKey` and is annotated with `@Serializable`.
 - **One Entry Builder per Feature**: Each `:feature:<name>:presentation` module exposes a single `EntryProviderScope<NavKey>.<feature>Entries(...)` extension function.
-- **Zero Cross-Feature Coupling**: Feature `:presentation` modules **never** depend on other `:feature:*:presentation` modules or import sibling `NavKey`s. All navigation actions are exposed via typed callbacks wired in `:app`.
+- **Zero Cross-Feature Coupling**: Feature `:presentation` modules **never** depend on other `:feature:*:presentation` modules or import sibling `NavKey`s. Each `<Screen>Screen` emits a single `onNavigation: (On<Screen>Navigation) -> Unit` sealed class (defined in `screens/<screen>/interactions/`), which `<feature>Entries(...)` translates into typed host callbacks wired in `:app`.
 - **Primitive Arguments Only**: Pass **only scalar IDs/primitives** (`String`, `Long`, `Boolean`) inside `NavKey`s. Destination `ViewModel`s observe full domain data from the local-first Room SSOT through `UseCase`s.
 - **ViewModel Entry Lifecycle**: Always attach `rememberSaveableStateHolderNavEntryDecorator()` and `rememberViewModelStoreNavEntryDecorator()` to `NavDisplay` so `koinViewModel()` scopes ViewModels to their `NavKey` back-stack entry and clears them on pop.
 
@@ -24,7 +24,7 @@ description: >-
 
 ## 2. Defining Route Keys (`:feature:<name>:presentation`)
 
-Use `@Serializable data object` for parameterless destinations and `@Serializable data class` for destinations taking primitive IDs. Suffix keys with `NavKey` so they never collide with stateful `<Screen>Route` composables:
+Use `@Serializable data object` for parameterless destinations and `@Serializable data class` for destinations taking primitive IDs. Suffix keys with `NavKey` so they never collide with stateful `<Screen>Screen` composables:
 
 ```kotlin
 package com.app.feature.notes.presentation.navigation
@@ -43,15 +43,17 @@ data class NoteDetailNavKey(val noteId: String) : NavKey
 
 ## 3. Feature Entry Provider Extension (`:feature:<name>:presentation`)
 
-Each feature contributes its screens via an extension on `EntryProviderScope<NavKey>`, passing primitive IDs to `koinViewModel` via `parametersOf(...)`:
+Each feature contributes its screens via an extension on `EntryProviderScope<NavKey>`, mapping each screen's `On<Screen>Navigation` sealed class to host callbacks and passing primitive IDs to `koinViewModel` via `parametersOf(...)`:
 
 ```kotlin
 package com.app.feature.notes.presentation.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.app.feature.notes.presentation.detail.NoteDetailRoute
-import com.app.feature.notes.presentation.list.NoteListRoute
+import com.app.feature.notes.presentation.screens.detail.NoteDetailScreen
+import com.app.feature.notes.presentation.screens.detail.interactions.OnNoteDetailNavigation
+import com.app.feature.notes.presentation.screens.list.NoteListScreen
+import com.app.feature.notes.presentation.screens.list.interactions.OnNoteListNavigation
 
 fun EntryProviderScope<NavKey>.notesEntries(
     onOpenNoteDetail: (noteId: String) -> Unit,
@@ -59,16 +61,25 @@ fun EntryProviderScope<NavKey>.notesEntries(
     onBack: () -> Unit
 ) {
     entry<NoteListNavKey> {
-        NoteListRoute(
-            onNavigateToDetail = onOpenNoteDetail
+        NoteListScreen(
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnNoteListNavigation.OnBackClick -> onBack()
+                    is OnNoteListNavigation.OnNoteDetailClick -> onOpenNoteDetail(navigation.noteId)
+                }
+            }
         )
     }
 
     entry<NoteDetailNavKey> { key ->
-        NoteDetailRoute(
+        NoteDetailScreen(
             noteId = key.noteId,
-            onNavigateToEditor = { onOpenEditor(key.noteId) },
-            onBack = onBack
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnNoteDetailNavigation.OnBackClick -> onBack()
+                    OnNoteDetailNavigation.OnEditClick -> onOpenEditor(key.noteId)
+                }
+            }
         )
     }
 }
@@ -126,14 +137,13 @@ fun AppNavigationHost(modifier: Modifier = Modifier) {
 
 ## 5. Receiving Route Arguments in `ViewModel`
 
-Pass `NavKey` scalar fields into the `*Route` composable and forward them to `koinViewModel` with `parametersOf`:
+Pass `NavKey` scalar fields into the `*Screen` composable and forward them to `koinViewModel` with `parametersOf`:
 
 ```kotlin
 @Composable
-fun NoteDetailRoute(
+fun NoteDetailScreen(
     noteId: String,
-    onNavigateToEditor: () -> Unit,
-    onBack: () -> Unit,
+    onNavigation: (OnNoteDetailNavigation) -> Unit,
     viewModel: NoteDetailViewModel = koinViewModel(
         key = noteId,
         parameters = { parametersOf(noteId) }
@@ -157,6 +167,7 @@ class NoteDetailViewModel(
 | Element | Convention | Example |
 | :--- | :--- | :--- |
 | Destination key | `<Screen>NavKey` | `NoteListNavKey`, `NoteDetailNavKey` |
+| Screen outgoing navigation | `On<Screen>Navigation` (in `interactions/`) | `OnNoteListNavigation`, `OnNoteDetailNavigation` |
 | Feature entry builder | `<feature>Entries(...)` on `EntryProviderScope<NavKey>` | `notesEntries(...)` |
 | Root host composable (`:app`) | `AppNavigationHost` | `AppNavigationHost()` |
 
@@ -166,6 +177,6 @@ class NoteDetailViewModel(
 
 - [ ] Define `@Serializable` `NavKey` objects/data classes with scalar-only fields in `:feature:<name>:presentation`.
 - [ ] Create `EntryProviderScope<NavKey>.<feature>Entries(...)` in `:feature:<name>:presentation`.
-- [ ] Expose navigation transitions via typed callbacks (never import sibling feature `NavKey`s).
-- [ ] Pass `NavKey` IDs into `koinViewModel(key = ..., parameters = { parametersOf(...) })` inside `*Route` composables.
+- [ ] Expose screen navigation via `onNavigation: (On<Screen>Navigation) -> Unit` and map it to typed host callbacks in `<feature>Entries(...)` (never import sibling feature `NavKey`s).
+- [ ] Pass `NavKey` IDs into `koinViewModel(key = ..., parameters = { parametersOf(...) })` inside `*Screen` composables.
 - [ ] Register `<feature>Entries(...)` inside `:app`'s `AppNavigationHost` (`NavDisplay` with `rememberViewModelStoreNavEntryDecorator()`).
