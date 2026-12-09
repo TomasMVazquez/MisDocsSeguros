@@ -1,6 +1,6 @@
 # Sprint 06 · 2026-12-09 → 2026-12-15
 
-- Estado: EN CURSO desde el 2026-12-09 (planning y mockups confirmados por Toms: «aprobado todo»). Empieza el día siguiente al cierre del sprint 5.
+- Estado: EN CIERRE desde el 2026-12-09 (todo fusionado y probado; falta la retro y el PR `sprint/06 → develop`). Planning y mockups confirmados por Toms el 2026-12-09 («aprobado todo»).
 - Objetivo del sprint: el proyecto sigue la versión nueva del framework, y el usuario puede abrir sus PDF, filtrar la biblioteca por categoría y eliminar un documento.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 7 puntos más la tarea del framework (HU-19 3, HU-12 2, HU-15 2)
 - Velocidad de referencia: sprints 1 a 5 = 3, 8, 4, 6 y 9 puntos (media 6). Si la revisión del framework trae mucho que adoptar, HU-15 pasa al sprint 7.
@@ -10,10 +10,10 @@
 
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Revisar el framework Android actualizado (General Framework IA) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-actualizado` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | En revisión (propuesta `docs/framework/revision-v1.3.4.md` aprobada) |
-| 2 | HU-19 · Ver un PDF con sus páginas | 3 | `HU-19-visor-de-pdf` | En paralelo con HU-12 y HU-15 | Pendiente |
-| 2 | HU-12 · Filtrar la biblioteca por categoría | 2 | `HU-12-filtrar-por-categoria` | En paralelo con HU-19 y HU-15 | Revisada y con QA (a) automático; PR a `sprint/06` |
-| 2 | HU-15 · Eliminar un documento | 2 | `HU-15-eliminar-documento` | En paralelo con HU-19 y HU-12 | Pendiente |
+| 1 | Revisar el framework Android actualizado (General Framework IA) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-actualizado` | Primero, sola (pedido por Toms): puede cambiar reglas que usan las historias | Hecha (PR #26) |
+| 2 | HU-19 · Ver un PDF con sus páginas | 3 | `HU-19-visor-de-pdf` | En paralelo con HU-12 y HU-15 | Hecha (PR #29 + DEF-1 PR #30) |
+| 2 | HU-12 · Filtrar la biblioteca por categoría | 2 | `HU-12-filtrar-por-categoria` | En paralelo con HU-19 y HU-15 | Hecha (PR #28) |
+| 2 | HU-15 · Eliminar un documento | 2 | `HU-15-eliminar-documento` | En paralelo con HU-19 y HU-12 | Hecha (PR #27) |
 | | **Total** | **7** | | | |
 
 - En secuencia: primero la tarea del framework; después las tres historias.
@@ -32,14 +32,27 @@ Cuando se confirme la planning: las tarjetas de HU-19, HU-12 y HU-15 encabezan �
 2026-12-09: Toms abre el sprint 6 y pide que primero vaya una tarea para revisar el framework Android actualizado. Planning y mockups propuestos.
 2026-12-09: Toms aprueba todo («aprobado todo»). Rama `sprint/06` subida y tarjetas en Trello. Empieza la revisión del framework (falta el acceso a la carpeta del PC de Toms).
 2026-12-09: revisión del framework (v1.2.1 → v1.3.4) propuesta y aprobada por Toms («aprobado»; punto 6: migrar ya las 3 pantallas). Aplicada en `chore-revisar-framework-actualizado`: skills y plantillas, triaje Tier S/M/L, `.gitattributes`, Konsist y pantallas en `screens/`. Lleva cambio de Gradle (Konsist), así que necesita el build local de Toms antes del merge.
+2026-12-09: framework fusionado (PR #26, 2b2965e) tras el build local de Toms. HU-12 (PR #28), HU-19 (PR #29) y HU-15 (PR #27) fusionadas en paralelo; la compilación local conjunta falló por una API de Compose inexistente (DEF-1, PR #30, corregido). Build local de Toms en verde sobre 8a9f9b7 y pruebas manuales conjuntas: «todo ok».
 
 ## Cierre
 
-Pendiente.
+- Review (2026-12-09): hechas según el DOD la tarea del framework (PR #26), HU-12 (PR #28), HU-19 (PR #29, con DEF-1 en PR #30) y HU-15 (PR #27). Todas con revisión en contexto limpio, QA (a) registrado y pruebas manuales de Toms juntas en `sprint/06` (8a9f9b7, «todo ok»). No terminado: nada.
+- Objetivo del sprint: cumplido (framework v1.3.4 adoptado, visor de PDF, filtro por categoría y eliminar un documento).
+- Velocidad: 7 puntos más la tarea del framework, hechos el día de inicio · Horas reales: sin apuntar.
+- Defectos: DEF-1 (la compilación local conjunta falló porque `LazyListState.stopScroll()` no existe; corregido en PR #30). Lección en `docs/pruebas/HU-19.md`: lo que solo compila en local se contrasta con el código fuente de androidx.
 
 ## QA del sprint (momento b)
 
-Pendiente.
+Regresión ligera sobre `sprint/06`, 2026-12-09:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Cada historia tiene su registro de QA (a) | PASA (HU-12 6/6, HU-15 5/5 con TC-4 automático, HU-19 6/6, en `docs/pruebas/`) |
+| Compilación local de Toms sobre 8a9f9b7 (`testDebugUnitTest koverVerify lintDebug assembleDebug`, incluye Konsist y Kover 80/70) | PASA (Toms, 2026-12-09) |
+| CI «Test, Lint & Assemble Debug» en el PR `sprint/06 → develop` | PENDIENTE (se abre al cerrar) |
+| La app desde `sprint/06`: biblioteca, filtro, importar, visor de imagen y de PDF, eliminar | PASA (Toms en su móvil, 2026-12-09: «todo ok») |
+
+Resultado: PENDIENTE de la CI del PR a `develop`.
 
 ## Retrospectiva
 
