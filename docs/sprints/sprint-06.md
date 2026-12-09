@@ -49,10 +49,10 @@ Regresión ligera sobre `sprint/06`, 2026-12-09:
 | --- | --- |
 | Cada historia tiene su registro de QA (a) | PASA (HU-12 6/6, HU-15 5/5 con TC-4 automático, HU-19 6/6, en `docs/pruebas/`) |
 | Compilación local de Toms sobre 8a9f9b7 (`testDebugUnitTest koverVerify lintDebug assembleDebug`, incluye Konsist y Kover 80/70) | PASA (Toms, 2026-12-09) |
-| CI «Test, Lint & Assemble Debug» en el PR `sprint/06 → develop` | PENDIENTE (se abre al cerrar) |
+| CI «Test, Lint & Assemble Debug» en el PR #31 (`sprint/06 → develop`) | PASA (`success` en 4151f32, 12:59 UTC), con Konsist y `koverVerify` |
 | La app desde `sprint/06`: biblioteca, filtro, importar, visor de imagen y de PDF, eliminar | PASA (Toms en su móvil, 2026-12-09: «todo ok») |
 
-Resultado: PENDIENTE de la CI del PR a `develop`.
+Defectos: DEF-1 (cerrado, PR #30). Resultado: APROBADO el 2026-12-09.
 
 ## Retrospectiva
 
@@ -67,7 +67,7 @@ Resultado: PENDIENTE de la CI del PR a `develop`.
 
 - [x] Review hecha con lo terminado según el DOD (2026-12-09)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-12.md`, `HU-15.md` y `HU-19.md`
-- [ ] QA del sprint sobre sprint/06 (regresión ligera con CI en verde)
+- [x] QA del sprint sobre sprint/06 (regresión ligera con CI en verde)
 - [ ] PR sprint/06 → develop aprobado y fusionado
 - [x] Retrospectiva registrada
-- [ ] Trello y PROJECT_STATE.md al día
+- [x] Trello y PROJECT_STATE.md al día
