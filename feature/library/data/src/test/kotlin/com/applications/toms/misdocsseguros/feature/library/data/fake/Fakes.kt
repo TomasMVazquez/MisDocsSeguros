@@ -51,7 +51,22 @@ class FakeDocumentDao : DocumentDao {
 
 class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
     private val flow = MutableStateFlow(rows)
+    var insertFailure: Exception? = null
+    var lastPositionFailure: Exception? = null
+
     override fun observeAll(): Flow<List<CategoryEntity>> = flow
+
+    override suspend fun insert(category: CategoryEntity): Long {
+        insertFailure?.let { throw it }
+        val id = (flow.value.maxOfOrNull { it.id } ?: 0) + 1
+        flow.value = flow.value + category.copy(id = id)
+        return id
+    }
+
+    override suspend fun lastPosition(): Int {
+        lastPositionFailure?.let { throw it }
+        return flow.value.maxOfOrNull { it.position } ?: -1
+    }
 }
 
 class FakeSourceReader(

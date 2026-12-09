@@ -3,6 +3,7 @@ package com.applications.toms.misdocsseguros.feature.library.data.mapper
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.CategoryEntity
 import com.applications.toms.misdocsseguros.feature.library.data.local.entity.DocumentEntity
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
@@ -28,11 +29,14 @@ fun Document.toEntity(): DocumentEntity = DocumentEntity(
     createdAt = createdAt.toEpochMilliseconds(),
 )
 
-/** Null for rows the domain does not model yet (the user's own categories, HU-16). */
+/** Null for rows that are neither a known predefined category nor a complete own one. */
 fun CategoryEntity.toDomainOrNull(): Category? =
-    predefinedKey
-        ?.let { key -> PredefinedCategory.entries.firstOrNull { it.name == key } }
-        ?.let { Category.Predefined(CategoryId(id), it) }
+    if (predefinedKey != null) {
+        PredefinedCategory.entries.firstOrNull { it.name == predefinedKey }?.let { Category.Predefined(CategoryId(id), it) }
+    } else {
+        val icon = CategoryIcon.entries.firstOrNull { it.name == iconKey }
+        if (name != null && icon != null) Category.Custom(CategoryId(id), name, icon) else null
+    }
 
 fun documentTypeForMimeType(mimeType: String?): DocumentType =
     if (mimeType == PDF_MIME_TYPE) DocumentType.PDF else DocumentType.IMAGE

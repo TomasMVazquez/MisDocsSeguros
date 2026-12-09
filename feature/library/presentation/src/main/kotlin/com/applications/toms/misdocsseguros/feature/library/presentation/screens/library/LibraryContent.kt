@@ -46,7 +46,12 @@ fun LibraryContent(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            LibraryTopBar(searchQuery = state.searchQuery, canSearch = state.canSearch, onAction = onAction)
+            LibraryTopBar(
+                searchQuery = state.searchQuery,
+                canSearch = state.canSearch,
+                isMenuVisible = state.isTopMenuVisible,
+                onAction = onAction,
+            )
         },
         floatingActionButton = {
             if (!state.isLoading && state.searchQuery == null) {

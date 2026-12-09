@@ -6,6 +6,9 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
@@ -40,11 +43,12 @@ class LibraryViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val documents = FakeDocumentRepository()
+    private val categories = FakeCategoryRepository()
 
     private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = LibraryViewModel(
         savedStateHandle,
         ObserveDocumentsUseCase(documents),
-        ObserveCategoriesUseCase(FakeCategoryRepository()),
+        ObserveCategoriesUseCase(categories),
         SearchDocumentsByNameUseCase(),
         InspectImportSourceUseCase(documents),
         ResolveDocumentPathUseCase(FakeDocumentFileLocator()),
@@ -975,6 +979,62 @@ class LibraryViewModelTest {
             val state = expectMostRecentItem()
             assertEquals(4, state.documents.size)
             assertFalse(state.noSearchResults)
+        }
+    }
+
+    // HU-16 · Categorías propias
+
+    @Test
+    fun `given the top bar menu is closed, when tapping the more button and then dismissing, then it opens and closes`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnTopMenuClick)
+            val open = expectMostRecentItem().isTopMenuVisible
+            viewModel.onAction(LibraryUiAction.OnTopMenuDismiss)
+
+            // Then
+            assertTrue(open)
+            assertFalse(expectMostRecentItem().isTopMenuVisible)
+        }
+    }
+
+    @Test
+    fun `given the top bar menu is open, when choosing categories, then the menu closes and the screen navigates to categories`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+        viewModel.onAction(LibraryUiAction.OnTopMenuClick)
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnCategoriesClick)
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToCategories, awaitItem())
+        }
+        viewModel.uiState.test { assertFalse(expectMostRecentItem().isTopMenuVisible) }
+    }
+
+    @Test
+    fun `given an own category and saved documents, when the library loads, then its chip is listed after the predefined ones`() = runTest {
+        // Given
+        categories.categories.value = categories.categories.value + Category.Custom(CategoryId(6), "Mascotas", CategoryIcon.PETS)
+        val viewModel = viewModel()
+        documents.documents.emit(listOf(dni))
+
+        viewModel.uiState.test {
+            // When
+            val filters = expectMostRecentItem().filters
+
+            // Then
+            assertEquals(UiText.DynamicString("Mascotas"), filters.last().label)
+            assertEquals(6L, filters.last().categoryId)
         }
     }
 }

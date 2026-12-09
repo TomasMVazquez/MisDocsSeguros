@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
@@ -113,5 +114,18 @@ class FakeDocumentFileLocator : DocumentFileLocator {
 
 class FakeCategoryRepository(categories: List<Category> = predefinedCategories) : CategoryRepository {
     val categories = MutableStateFlow(categories)
+    var createFailure: DataError.Local? = null
+    var createGate: CompletableDeferred<Unit>? = null
+    val createCalls = mutableListOf<Pair<String, CategoryIcon>>()
+
     override fun observeCategories(): Flow<List<Category>> = categories
+
+    override suspend fun createCategory(name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local> {
+        createCalls += name to icon
+        createGate?.await()
+        createFailure?.let { return Result.Failure(it) }
+        val created = Category.Custom(CategoryId(categories.value.size + 1L), name, icon)
+        categories.value = categories.value + created
+        return Result.Success(created)
+    }
 }

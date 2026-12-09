@@ -18,6 +18,7 @@ data class LibraryUiState(
     /** The text matches no document of the selected category. */
     val noSearchResults: Boolean = false,
     val isAddSheetVisible: Boolean = false,
+    val isTopMenuVisible: Boolean = false,
     /** Card whose ⋮ menu is open. */
     val menuDocumentId: String? = null,
     val pendingDeletion: PendingDeletionUi? = null,

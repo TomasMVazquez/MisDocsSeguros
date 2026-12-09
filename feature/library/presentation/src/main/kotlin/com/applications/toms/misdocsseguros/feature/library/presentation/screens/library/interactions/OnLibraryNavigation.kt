@@ -7,5 +7,6 @@ sealed class OnLibraryNavigation {
      */
     data class OnOpenDocumentDetails(val sourceUri: String, val suggestedName: String?, val categoryId: Long?) : OnLibraryNavigation()
     data class OnOpenDocument(val documentId: String) : OnLibraryNavigation()
+    data object OnOpenCategories : OnLibraryNavigation()
     data class OnEditDocument(val documentId: String) : OnLibraryNavigation()
 }

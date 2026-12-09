@@ -123,6 +123,12 @@ class LibraryViewModel(
             is LibraryUiAction.OnDeleteDocumentClick -> askToDelete(action.id)
             LibraryUiAction.OnDeleteConfirm -> deletePendingDocument()
             LibraryUiAction.OnDeleteCancel -> localState.update { if (it.isDeleting) it else it.copy(pendingDeletion = null) }
+            LibraryUiAction.OnTopMenuClick -> localState.update { it.copy(isTopMenuVisible = true) }
+            LibraryUiAction.OnTopMenuDismiss -> localState.update { it.copy(isTopMenuVisible = false) }
+            LibraryUiAction.OnCategoriesClick -> {
+                localState.update { it.copy(isTopMenuVisible = false) }
+                send(LibraryUiEffect.NavigateToCategories)
+            }
         }
     }
 

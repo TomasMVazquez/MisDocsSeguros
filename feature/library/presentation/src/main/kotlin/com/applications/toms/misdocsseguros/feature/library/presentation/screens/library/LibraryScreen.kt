@@ -41,6 +41,7 @@ fun LibraryScreen(
                 onNavigation(OnLibraryNavigation.OnEditDocument(effect.documentId))
             is LibraryUiEffect.NavigateToDocumentDetails ->
                 onNavigation(OnLibraryNavigation.OnOpenDocumentDetails(effect.sourceUri, effect.suggestedName, effect.categoryId))
+            LibraryUiEffect.NavigateToCategories -> onNavigation(OnLibraryNavigation.OnOpenCategories)
             is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message)
         }
     }
