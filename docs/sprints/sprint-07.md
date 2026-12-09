@@ -58,18 +58,26 @@ Regresión ligera sobre `sprint/07`, 2026-12-09:
 | Cada historia tiene su registro de QA (a) | PASA (`docs/pruebas/HU-13.md`, `HU-14.md`, `HU-16.md` y `HU-17.md`, todas APROBADAS) |
 | Compilación local de Toms sobre de23a82 (`testDebugUnitTest koverVerify lintDebug assembleDebug`, con Konsist y Kover 80/70) | PASA (Toms, 2026-12-09) |
 | Migración de Room 1→2 instalando encima de la versión anterior | PASA (Toms, HU-16 TC-7) |
-| CI «Test, Lint & Assemble Debug» en el PR `sprint/07 → develop` | PENDIENTE |
+| CI «Test, Lint & Assemble Debug» en el PR #39 (`sprint/07 → develop`) | PASA (`success` en a7dc788, 18:50 UTC), con Konsist y `koverVerify` |
 | La app desde `sprint/07`: biblioteca, búsqueda, editar, categorías, visor de imagen y PDF | PASA (Toms en su móvil, 2026-12-09: «todo ok») |
 
 ## Retrospectiva
 
-PENDIENTE: propuesta enviada a Toms el 2026-12-09.
+2026-12-09 con Toms («de acuerdo»).
+
+- Bien: otra vez primero el framework y después las historias en paralelo. Las cuatro historias y la v1.3.5 salieron el mismo día, con una sola compilación local y una sola prueba manual conjunta en `sprint/07`.
+- Mejorar: DEF-2. Un smart cast sobre una propiedad pública de otro módulo solo falló en la compilación local, porque en la nube se compilan todos los módulos juntos con kotlinc.
+- Mejorar: DEF-3. La regla de la «ñ» se decidió con HU-13 ya fusionada, porque la spec la daba por supuesta («se asume deseable»).
+- Acciones:
+  1. En la nube se compila cada módulo por separado, contra las clases ya compiladas de los módulos de los que depende, como hace Gradle. Anotado en `docs/prompts/desarrollador.md` y `docs/dod.md`.
+  2. Si una spec da por hecho un comportamiento visible para el usuario, se pregunta a Toms antes de aprobarla en vez de suponerlo. Anotado en `AGENTS.md` (Tier L) y `docs/dod.md`.
+- Mejoras de Toms como usuario, al backlog como candidatas para el sprint 8: HU-20 (una «✕» para borrar el nombre del documento) y HU-21 (renombrar y eliminar todas las categorías, dejando siempre al menos una).
 
 ## Checklist de cierre
 
 - [x] Review hecha con lo terminado según el DOD (2026-12-09)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-13.md`, `HU-14.md`, `HU-16.md` y `HU-17.md`
-- [ ] QA del sprint sobre sprint/07 (falta el CI en verde del PR a develop)
+- [x] QA del sprint sobre sprint/07 (regresión ligera con CI en verde)
 - [ ] PR sprint/07 → develop aprobado y fusionado
-- [ ] Retrospectiva registrada
+- [x] Retrospectiva registrada
 - [x] Trello y PROJECT_STATE.md al día

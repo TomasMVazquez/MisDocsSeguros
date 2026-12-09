@@ -102,6 +102,28 @@ Estimación: 2 puntos · Diseño: pantalla «Categorías» (mockup en su refinam
 Dependencias: HU-16.
 DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-17.html`, aprobado el 2026-12-09) [x] datos
 
+### HU-20: Borrar de una vez el nombre del documento (épica EP-7)
+Como usuario, quiero un botón «✕» en el campo del nombre del documento, para borrarlo entero de un toque y escribir otro.
+Criterios de aceptación:
+- Dado que el campo del nombre tiene texto, cuando lo veo en «Datos del documento» (al importar y al editar), entonces aparece un «✕» al final del campo.
+- Dado que toco el «✕», cuando se borra el texto, entonces el campo queda vacío y con el foco, y se aplica la validación de nombre obligatorio de HU-10 y HU-14.
+- Dado que el campo está vacío, cuando lo veo, entonces no aparece el «✕».
+- Dado que uso TalkBack, cuando llego al «✕», entonces se anuncia «Borrar nombre».
+Estimación: 1 punto (propuesta) · Diseño: «✕» como el de la búsqueda de HU-13 (mockup en su refinamiento) · Datos de prueba: no aplica
+Dependencias: HU-10, HU-14. Origen: mejora de Toms como usuario (retro del sprint 7, 2026-12-09).
+DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [x] sin bloqueos [ ] diseño [x] datos
+
+### HU-21: Renombrar y eliminar cualquier categoría (épica EP-7)
+Como usuario, quiero renombrar o eliminar también las categorías predefinidas, para dejar solo las que uso, sin quedarme nunca sin ninguna.
+Criterios de aceptación:
+- Dado cualquier categoría, predefinida o propia, cuando abro su menú en «Categorías», entonces puedo renombrarla o eliminarla, con las validaciones de HU-16 y HU-17.
+- Dado que solo queda una categoría, cuando abro su menú, entonces no puedo eliminarla y se explica que tiene que quedar al menos una.
+- Dado que elimino una categoría con documentos, cuando confirmo, entonces sus documentos pasan a otra categoría que sigue existiendo y el aviso dice a cuál. Pendiente para la spec: qué categoría los recibe cuando se elimina «Otros» (por ejemplo, elegirla en el aviso).
+- Dado que renombro una predefinida, cuando cambio el idioma del móvil, entonces se ve con el nombre que le puse, no con la traducción.
+Estimación: 3 puntos (propuesta) · Diseño: pantalla «Categorías» de HU-16 y HU-17 (mockup en su refinamiento) · Datos de prueba: una predefinida con documentos; móvil en español e inglés
+Dependencias: HU-17. Cambia la decisión 2 de abajo (Toms, 2026-12-09).
+DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [ ] sin bloqueos (destino de los documentos al borrar «Otros», en la spec) [ ] diseño [x] datos
+
 ## EP-8 · Visor de documentos
 
 ### HU-18: Ver una imagen a pantalla completa (épica EP-8)
@@ -135,5 +157,5 @@ DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`doc
 ## Decisiones (Toms, 2026-12-08)
 
 1. **Cifrado (ADR-0003):** en INI-3 la base de datos es Room sin cifrar y los archivos se guardan sin cifrar en el almacenamiento interno privado; INI-2 añade SQLCipher y el cifrado de archivos. Como la app no está publicada, no hay datos reales que migrar (la base se puede recrear). Descartado meter SQLCipher ya en HU-10.
-2. **Categorías propias:** renombrar y eliminar aplican a documentos (HU-14, HU-15) y también a las categorías propias (HU-17, con los documentos pasando a «Otros»).
+2. **Categorías propias:** renombrar y eliminar aplican a documentos (HU-14, HU-15) y también a las categorías propias (HU-17, con los documentos pasando a «Otros»). Ampliada por Toms el 2026-12-09: todas las categorías, también las predefinidas, se podrán renombrar y eliminar, dejando siempre al menos una (HU-21).
 3. **Tamaño máximo:** sin límite propio; solo se controla que haya espacio libre (HU-10).
