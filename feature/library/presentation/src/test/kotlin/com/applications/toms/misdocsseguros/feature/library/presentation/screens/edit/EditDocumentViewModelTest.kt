@@ -132,7 +132,7 @@ class EditDocumentViewModelTest {
     }
 
     @Test
-    fun `given a name, when the clear button empties it, then the name error shows and the clear button hides`() = runTest {
+    fun `given a name, when the name changes to empty, then the name error shows and the clear button hides`() = runTest {
         // Given
         documents.documents.emit(listOf(dni))
         val viewModel = viewModel()

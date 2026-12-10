@@ -110,7 +110,7 @@ class DocumentDetailsViewModelTest {
     }
 
     @Test
-    fun `given the suggested name, when the clear button empties it, then the name error shows and the clear button hides`() = runTest {
+    fun `given the suggested name, when the name changes to empty, then the name error shows and the clear button hides`() = runTest {
         // Given
         val viewModel = viewModel()
         viewModel.onAction(DocumentDetailsUiAction.OnNameSuggested("Documento 8 dic 2026"))

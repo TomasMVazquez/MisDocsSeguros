@@ -17,6 +17,6 @@
 - [x] Pruebas de regresión en `DocumentDetailsViewModelTest` y `EditDocumentViewModelTest` (borrar → error y «Guardar» desactivado). No se ejecutan en la nube (necesitan Turbine, lifecycle y fakes): se confirman en la compilación local conjunta.
 
 ## Verificación
-- [ ] Revisión (contexto limpio).
-- [ ] QA (a) en `docs/pruebas/HU-20.md`.
+- [x] Revisión (contexto limpio): sin bloqueantes, 2 mejoras corregidas.
+- [x] QA (a) en `docs/pruebas/HU-20.md`.
 - [ ] Compilación local de Toms en `sprint/08` (conjunta): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`.
