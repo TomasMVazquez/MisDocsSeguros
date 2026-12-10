@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-/** [predefinedKey] is set for the seeded categories; [name] and [iconKey] only for the user's own ones. */
+/** [predefinedKey] is set for the seeded categories, whose [name] stays null until the user renames them; [iconKey] is only for the user's own ones. */
 @Entity(
     tableName = "categories",
     indices = [Index(value = ["predefined_key"], unique = true)],

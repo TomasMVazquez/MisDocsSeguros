@@ -229,10 +229,10 @@ class RoomCategoryRepositoryTest {
         // Then
         assertEquals(Result.Success(Unit), result)
         assertEquals(
-            listOf(CategoryEntity(1, "IDENTITY", null, 0), CategoryEntity(4, "OTHER", null, 2)),
+            listOf(CategoryEntity(1, "IDENTITY", null, 0), CategoryEntity(3, "OTHER", null, 2)),
             dao.observeAll().first(),
         )
-        assertEquals(listOf(4L, 4L), documentDao.rows.value.map { it.categoryId })
+        assertEquals(listOf(3L, 3L), documentDao.rows.value.map { it.categoryId })
     }
 
     @Test
@@ -317,6 +317,6 @@ class RoomCategoryRepositoryTest {
         assertTrue(first is Result.Failure)
         assertEquals(Result.Success(Unit), retry)
         assertEquals(listOf("IDENTITY", "OTHER"), dao.observeAll().first().map { it.predefinedKey })
-        assertEquals(4L, documentDao.rows.value.single().categoryId)
+        assertEquals(3L, documentDao.rows.value.single().categoryId)
     }
 }
