@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Updat
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.MoveCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
@@ -35,6 +36,7 @@ val libraryPresentationModule = module {
     factoryOf(::CreateCategoryUseCase)
     factoryOf(::UpdateCategoryUseCase)
     factoryOf(::DeleteCategoryUseCase)
+    factoryOf(::MoveCategoryUseCase)
     factoryOf(::UpdateDocumentUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)

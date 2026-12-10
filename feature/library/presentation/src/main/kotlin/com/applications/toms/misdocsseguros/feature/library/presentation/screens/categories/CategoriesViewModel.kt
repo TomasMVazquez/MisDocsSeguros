@@ -75,8 +75,8 @@ class CategoriesViewModel(
             categories = categories.mapIndexed { index, category ->
                 category.toRowUi(
                     deleteBlockedReason = deleteBlockedReason(category, categories, documents),
-                    moveUpAvailable = index > 0,
-                    moveDownAvailable = index < categories.lastIndex,
+                    index = index,
+                    count = categories.size,
                 )
             },
             canReorder = categories.size > 1,
