@@ -17,6 +17,9 @@ data class AppSizes(
     val categoryIconCell: Dp = 48.dp,
     /** Bottom space of a list so the floating action button never covers its last item. */
     val fabClearance: Dp = 88.dp,
+    val dragElevation: Dp = 8.dp,
+    val dragEdgeScrollZone: Dp = 72.dp,
+    val dragEdgeScrollStep: Dp = 10.dp,
 )
 
 internal val LocalAppSizes = staticCompositionLocalOf { AppSizes() }

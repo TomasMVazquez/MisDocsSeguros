@@ -26,5 +26,10 @@ fun CategoriesScreen(
             is CategoriesUiEffect.ShowError -> screenState.showMessage(effect.message)
         }
     }
-    CategoriesContent(state = state, onAction = viewModel::onAction, snackbarHostState = screenState.snackbarHostState)
+    CategoriesContent(
+        state = state,
+        onAction = viewModel::onAction,
+        snackbarHostState = screenState.snackbarHostState,
+        dragState = screenState.dragState,
+    )
 }

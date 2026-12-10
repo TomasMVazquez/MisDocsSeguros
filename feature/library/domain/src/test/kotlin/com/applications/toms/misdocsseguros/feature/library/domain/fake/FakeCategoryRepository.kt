@@ -22,6 +22,8 @@ class FakeCategoryRepository : CategoryRepository {
     var updateFailure: DataError.Local? = null
     val updateCalls = mutableListOf<Triple<CategoryId, String, CategoryIcon>>()
     var deleteFailure: DataError.Local? = null
+    var reorderFailure: DataError.Local? = null
+    val reorderCalls = mutableListOf<List<CategoryId>>()
     val deleteCalls = mutableListOf<CategoryId>()
 
     override fun observeCategories(): Flow<List<Category>> = categories
@@ -51,6 +53,17 @@ class FakeCategoryRepository : CategoryRepository {
         deleteFailure?.let { return Result.Failure(it) }
         if (categories.value.none { it.id == id }) return Result.Failure(DataError.Local.NOT_FOUND)
         categories.value = categories.value.filterNot { it.id == id }
+        return Result.Success(Unit)
+    }
+
+    override suspend fun reorderCategories(orderedIds: List<CategoryId>): EmptyResult<DataError.Local> {
+        reorderCalls += orderedIds
+        reorderFailure?.let { return Result.Failure(it) }
+        val stored = categories.value
+        if (orderedIds.size != stored.size || orderedIds.toSet() != stored.map { it.id }.toSet()) {
+            return Result.Failure(DataError.Local.NOT_FOUND)
+        }
+        categories.value = orderedIds.map { id -> stored.first { it.id == id } }
         return Result.Success(Unit)
     }
 }

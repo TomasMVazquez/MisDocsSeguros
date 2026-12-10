@@ -9,8 +9,17 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.model.i
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
 
-internal fun Category.toRowUi(deleteBlockedReason: UiText?): CategoryRowUi =
-    CategoryRowUi(id = id.value, label = label(), icon = iconRes(), deleteBlockedReason = deleteBlockedReason)
+internal fun Category.toRowUi(deleteBlockedReason: UiText?, index: Int, count: Int): CategoryRowUi =
+    CategoryRowUi(
+        id = id.value,
+        label = label(),
+        icon = iconRes(),
+        deleteBlockedReason = deleteBlockedReason,
+        moveUpAvailable = index > 0,
+        moveDownAvailable = index < count - 1,
+        position = index + 1,
+        count = count,
+    )
 
 internal fun SaveCategoryError.Rejected.toUiText(): UiText = when (this) {
     SaveCategoryError.Blank -> UiText.StringResource(R.string.category_name_required)

@@ -10,4 +10,8 @@ data class CategoryRowUi(
     val label: UiText,
     @DrawableRes val icon: Int,
     val deleteBlockedReason: UiText? = null,
+    val moveUpAvailable: Boolean = false,
+    val moveDownAvailable: Boolean = false,
+    val position: Int = 1,
+    val count: Int = 1,
 )

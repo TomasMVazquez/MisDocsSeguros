@@ -77,6 +77,26 @@ class RoomCategoryRepository(
         }
     }
 
+    override suspend fun reorderCategories(orderedIds: List<CategoryId>): EmptyResult<DataError.Local> {
+        val reordered = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val stored = categoryDao.findAll()
+                val requested = orderedIds.map { it.value }
+                if (requested.size != stored.size || requested.toSet() != stored.map { it.id }.toSet()) {
+                    false
+                } else {
+                    val byId = stored.associateBy { it.id }
+                    categoryDao.updateAll(requested.mapIndexed { index, id -> byId.getValue(id).copy(position = index) })
+                    true
+                }
+            }
+        }
+        return when (reordered) {
+            is Result.Failure -> Result.Failure(reordered.error)
+            is Result.Success -> if (reordered.data) Result.Success(Unit) else Result.Failure(DataError.Local.NOT_FOUND)
+        }
+    }
+
     private suspend fun moveDocumentsToOther(fromId: Long) {
         if (documentDao.countInCategory(fromId) == 0) return
         val otherId = categoryDao.findPredefinedId(PredefinedCategory.OTHER.name) ?: recreateOther()

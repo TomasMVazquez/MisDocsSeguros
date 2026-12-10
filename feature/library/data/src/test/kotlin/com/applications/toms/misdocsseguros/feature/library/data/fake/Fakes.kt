@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 class FakeDocumentDao : DocumentDao {
     val rows = MutableStateFlow<List<DocumentEntity>>(emptyList())
@@ -72,7 +73,15 @@ class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
     var updateFailure: Exception? = null
     var deleteFailure: Exception? = null
 
-    override fun observeAll(): Flow<List<CategoryEntity>> = flow
+    override fun observeAll(): Flow<List<CategoryEntity>> = flow.map { rows -> rows.sortedBy { it.position } }
+
+    override suspend fun findAll(): List<CategoryEntity> = flow.value.sortedBy { it.position }
+
+    override suspend fun updateAll(categories: List<CategoryEntity>) {
+        updateFailure?.let { throw it }
+        val byId = categories.associateBy { it.id }
+        flow.value = flow.value.map { byId[it.id] ?: it }
+    }
 
     override suspend fun insert(category: CategoryEntity): Long {
         insertFailure?.let { throw it }

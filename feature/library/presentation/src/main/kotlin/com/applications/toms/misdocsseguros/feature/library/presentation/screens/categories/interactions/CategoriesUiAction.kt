@@ -14,6 +14,7 @@ sealed interface CategoriesUiAction {
     data class OnDeleteClick(val id: Long) : CategoriesUiAction
     data object OnDeleteConfirm : CategoriesUiAction
     data object OnDeleteDismiss : CategoriesUiAction
+    data class OnCategoryMoved(val id: Long, val toIndex: Int) : CategoriesUiAction
     data class OnNameChanged(val value: String) : CategoriesUiAction
     data class OnIconSelected(val icon: CategoryIcon) : CategoriesUiAction
 
