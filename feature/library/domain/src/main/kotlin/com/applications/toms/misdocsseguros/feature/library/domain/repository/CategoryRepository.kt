@@ -19,4 +19,7 @@ interface CategoryRepository {
 
     /** Recreates «Otros» if its documents need it, moves them there and removes the category; NOT_FOUND for a missing one. Safe to retry. */
     suspend fun deleteCategory(id: CategoryId): EmptyResult<DataError.Local>
+
+    /** Stores [orderedIds] as the new order of every category; NOT_FOUND unless it lists exactly the stored ones. */
+    suspend fun reorderCategories(orderedIds: List<CategoryId>): EmptyResult<DataError.Local>
 }

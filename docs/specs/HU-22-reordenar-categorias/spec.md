@@ -1,6 +1,6 @@
 # Feature Spec: HU-22 · Reordenar las categorías
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-10, por voz: «Apruebo las PEC», con las 7 propuestas de la spec)
 - **Slug**: `HU-22-reordenar-categorias`
 - **Historia**: HU-22 (épica EP-7, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002)
