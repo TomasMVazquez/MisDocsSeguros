@@ -66,14 +66,14 @@ Regresión ligera sobre `sprint/08`, 2026-12-10:
 
 ## Retrospectiva
 
-PROPUESTA, pendiente de Toms.
+2026-12-10 con Toms («si»).
 
 - Bien: el framework no traía cambios, así que las historias empezaron enseguida. HU-20 ∥ HU-21 y después HU-22 salieron el mismo día, sin migración de Room. La prueba conjunta pasó entera a la primera.
 - Mejorar: DEF-4. HU-20 añadió la «✕» solo al nombre del documento, aunque el diálogo de categoría tiene el mismo tipo de campo. Se vio en la prueba manual.
 - Mejorar: los scripts de pruebas en la nube se habían quedado atrás tras HU-21 y HU-22 (textos, iconos y archivos `*Math.kt`). Hubo que ponerlos al día antes del RED de DEF-4.
-- Acciones propuestas:
-  1. Cuando una historia añade un patrón de interfaz (un botón, un aviso, un gesto), su spec lista las otras pantallas con el mismo tipo de control y pregunta a Toms si también va allí.
-  2. Antes del RED, los stubs de la nube se regeneran desde el código actual (`strings.xml`, `drawable/` y los archivos puros de presentación).
+- Acciones:
+  1. Cuando una historia añade un patrón de interfaz (un botón, un aviso, un gesto), su spec lista las otras pantallas con el mismo tipo de control y pregunta a Toms si también va allí. Anotado en `AGENTS.md` (Tier L) y `docs/dod.md`.
+  2. Antes del RED, los stubs de la nube se regeneran desde el código actual (`strings.xml`, `drawable/` y los archivos puros de presentación). Anotado en `docs/prompts/desarrollador.md`.
 
 ## Checklist de cierre
 
@@ -81,5 +81,5 @@ PROPUESTA, pendiente de Toms.
 - [x] QA de cada historia registrado: `docs/pruebas/HU-20.md`, `HU-21.md`, `HU-22.md` y `DEF-4.md`
 - [ ] QA del sprint sobre sprint/08 (regresión ligera con CI en verde)
 - [ ] PR sprint/08 → develop aprobado y fusionado
-- [ ] Retrospectiva registrada
+- [x] Retrospectiva registrada
 - [x] Trello y PROJECT_STATE.md al día
