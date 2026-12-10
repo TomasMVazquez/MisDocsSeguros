@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
@@ -18,6 +19,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.fake.Ma
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiEffect
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.PendingCategoryDeletionUi
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
@@ -36,14 +38,22 @@ class CategoriesViewModelTest {
 
     private val repository = FakeCategoryRepository()
     private val documents = FakeDocumentRepository().also { it.documents.tryEmit(emptyList()) }
-    private val predefinedNames = listOf("Identidad", "Trabajo", "Vehículo", "Salud", "Otros")
+    private val predefinedNames = mapOf(
+        PredefinedCategory.IDENTITY to "Identidad",
+        PredefinedCategory.WORK to "Trabajo",
+        PredefinedCategory.VEHICLE to "Vehículo",
+        PredefinedCategory.HEALTH to "Salud",
+        PredefinedCategory.OTHER to "Otros",
+    )
+
+    private fun CategoriesUiState.ownLabels(): List<UiText> = categories.map { it.label }.filterIsInstance<UiText.DynamicString>()
 
     private fun viewModel() = CategoriesViewModel(
         ObserveCategoriesUseCase(repository),
         ObserveDocumentsUseCase(documents),
         CreateCategoryUseCase(repository),
         UpdateCategoryUseCase(repository),
-        DeleteCategoryUseCase(repository),
+        DeleteCategoryUseCase(repository, documents),
     ).also { it.onAction(CategoriesUiAction.OnPredefinedNamesResolved(predefinedNames)) }
 
     @Test
@@ -64,15 +74,15 @@ class CategoriesViewModelTest {
                     UiText.StringResource(R.string.category_health),
                     UiText.StringResource(R.string.category_other),
                 ),
-                state.predefined.map { it.label },
+                state.categories.map { it.label },
             )
-            assertTrue(state.custom.isEmpty())
+            assertTrue(state.ownLabels().isEmpty())
             assertNull(state.dialog)
         }
     }
 
     @Test
-    fun `given own categories, when the screen opens, then they are listed apart with the name as written`() = runTest {
+    fun `given own categories, when the screen opens, then they are listed after the predefined ones with the name as written`() = runTest {
         // Given
         repository.categories.value = repository.categories.value + Category.Custom(CategoryId(6), "Mascotas", CategoryIcon.PETS)
         val viewModel = viewModel()
@@ -82,8 +92,8 @@ class CategoriesViewModelTest {
             val state = expectMostRecentItem()
 
             // Then
-            assertEquals(5, state.predefined.size)
-            assertEquals(listOf(UiText.DynamicString("Mascotas")), state.custom.map { it.label })
+            assertEquals(6, state.categories.size)
+            assertEquals(listOf(UiText.DynamicString("Mascotas")), state.ownLabels())
         }
     }
 
@@ -178,7 +188,7 @@ class CategoriesViewModelTest {
             // Then
             val state = expectMostRecentItem()
             assertNull(state.dialog)
-            assertEquals(listOf(UiText.DynamicString("Hogar")), state.custom.map { it.label })
+            assertEquals(listOf(UiText.DynamicString("Hogar")), state.ownLabels())
             assertEquals(listOf("Hogar" to CategoryIcon.KEY), repository.createCalls)
         }
     }
@@ -342,22 +352,6 @@ class CategoriesViewModelTest {
     }
 
     @Test
-    fun `given predefined and own categories, when the screen opens, then only the own rows are marked as custom`() = runTest {
-        // Given
-        withOwnCategories()
-        val viewModel = viewModel()
-
-        viewModel.uiState.test {
-            // When
-            val state = expectMostRecentItem()
-
-            // Then
-            assertTrue(state.predefined.none { it.isCustom })
-            assertTrue(state.custom.all { it.isCustom })
-        }
-    }
-
-    @Test
     fun `given an own category, when opening its menu and dismissing it, then the menu shows for that row and then closes`() = runTest {
         // Given
         withOwnCategories()
@@ -418,7 +412,7 @@ class CategoriesViewModelTest {
             // Then
             val state = expectMostRecentItem()
             assertNull(state.dialog)
-            assertEquals(listOf(UiText.DynamicString("Casa"), UiText.DynamicString("Mascotas")), state.custom.map { it.label })
+            assertEquals(listOf(UiText.DynamicString("Casa"), UiText.DynamicString("Mascotas")), state.ownLabels())
             assertEquals(listOf(Triple(CategoryId(6), "Casa", CategoryIcon.KEY)), repository.updateCalls)
             assertTrue(repository.createCalls.isEmpty())
         }
@@ -564,7 +558,16 @@ class CategoriesViewModelTest {
             // Then
             val state = expectMostRecentItem()
             assertNull(state.menuCategoryId)
-            assertEquals(PendingCategoryDeletionUi(id = 6, name = "Hogar", documentCount = 2), state.pendingDeletion)
+            assertEquals(
+                PendingCategoryDeletionUi(
+                    id = 6,
+                    name = UiText.DynamicString("Hogar"),
+                    documentCount = 2,
+                    destinationName = UiText.StringResource(R.string.category_other),
+                    recreatesDestination = false,
+                ),
+                state.pendingDeletion,
+            )
         }
     }
 
@@ -638,7 +641,7 @@ class CategoriesViewModelTest {
             // Then
             val state = expectMostRecentItem()
             assertNull(state.pendingDeletion)
-            assertEquals(listOf(UiText.DynamicString("Mascotas")), state.custom.map { it.label })
+            assertEquals(listOf(UiText.DynamicString("Mascotas")), state.ownLabels())
             assertEquals(listOf(CategoryId(6)), repository.deleteCalls)
         }
     }
@@ -751,7 +754,7 @@ class CategoriesViewModelTest {
     }
 
     @Test
-    fun `given a predefined category, when opening its menu, then no menu opens`() = runTest {
+    fun `given a predefined category, when opening its menu, then the menu opens for it`() = runTest {
         // Given
         val viewModel = viewModel()
 
@@ -762,8 +765,327 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnCategoryMenuClick(1))
 
             // Then
+            assertEquals(1L, expectMostRecentItem().menuCategoryId)
+        }
+    }
+
+    // HU-21 · Renombrar y eliminar cualquier categoría
+
+    private fun predefined(type: PredefinedCategory, renamedTo: String? = null) =
+        Category.Predefined(CategoryId(type.ordinal + 1L), type, renamedTo)
+
+    private fun keepOnly(vararg categories: Category) {
+        repository.categories.value = categories.toList()
+    }
+
+    @Test
+    fun `given a predefined category not renamed, when choosing rename, then the dialog opens with its translated name and no icon picker`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnRenameClick(2))
+
+            // Then
+            val dialog = expectMostRecentItem().dialog!!
+            assertEquals(2L, dialog.editingId)
+            assertEquals("Trabajo", dialog.name)
+            assertFalse(dialog.canPickIcon)
+        }
+    }
+
+    @Test
+    fun `given a predefined category already renamed, when choosing rename, then the dialog opens with the name the user chose`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.WORK, renamedTo = "Empleo"), predefined(PredefinedCategory.OTHER))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnRenameClick(2))
+
+            // Then
+            assertEquals("Empleo", expectMostRecentItem().dialog!!.name)
+        }
+    }
+
+    @Test
+    fun `given an own category, when choosing rename, then the dialog can pick the icon`() = runTest {
+        // Given
+        withOwnCategories()
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnRenameClick(6))
+
+            // Then
+            assertTrue(expectMostRecentItem().dialog!!.canPickIcon)
+        }
+    }
+
+    @Test
+    fun `given the rename dialog of a predefined category, when confirming a free name, then the row shows that name`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(2))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("Empleo"))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.dialog)
+            assertEquals(UiText.DynamicString("Empleo"), state.categories[1].label)
+            assertEquals(1, repository.updateCalls.size)
+        }
+    }
+
+    @Test
+    fun `given the rename dialog of a predefined category, when confirming the translated name of another one, then the duplicate error shows`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnRenameClick(2))
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("salud"))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
+
+            // Then
+            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
+            assertTrue(repository.updateCalls.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given several categories, when the screen opens, then none blocks its deletion`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            // When
+            val state = expectMostRecentItem()
+
+            // Then
+            assertTrue(state.categories.all { it.deleteBlockedReason == null })
+        }
+    }
+
+    @Test
+    fun `given only one category left, when the screen opens, then its deletion is blocked because one must remain`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.WORK))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            // When
+            val state = expectMostRecentItem()
+
+            // Then
+            assertEquals(UiText.StringResource(R.string.category_delete_blocked_last), state.categories.single().deleteBlockedReason)
+        }
+    }
+
+    @Test
+    fun `given only one category left, when choosing delete, then no warning opens`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.WORK))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(2))
+
+            // Then
             expectNoEvents()
-            assertNull(viewModel.uiState.value.menuCategoryId)
+            assertNull(viewModel.uiState.value.pendingDeletion)
+        }
+    }
+
+    @Test
+    fun `given Otros with documents, when the screen opens, then only its deletion is blocked`() = runTest {
+        // Given
+        documents.documents.tryEmit(listOf(document("a", "Papel", 5, 1)))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            // When
+            val state = expectMostRecentItem()
+
+            // Then
+            assertEquals(
+                UiText.StringResource(R.string.category_delete_blocked_other_with_documents),
+                state.categories.single { it.id == 5L }.deleteBlockedReason,
+            )
+            assertTrue(state.categories.filter { it.id != 5L }.all { it.deleteBlockedReason == null })
+        }
+    }
+
+    @Test
+    fun `given Otros renamed with documents, when the screen opens, then its deletion is still blocked`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.WORK), predefined(PredefinedCategory.OTHER, renamedTo = "Papeles"))
+        documents.documents.tryEmit(listOf(document("a", "Papel", 5, 1)))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            // When
+            val state = expectMostRecentItem()
+
+            // Then
+            assertNotNull(state.categories.single { it.id == 5L }.deleteBlockedReason)
+        }
+    }
+
+    @Test
+    fun `given an empty Otros, when choosing delete, then the warning opens`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(5))
+
+            // Then
+            assertEquals(5L, expectMostRecentItem().pendingDeletion!!.id)
+        }
+    }
+
+    @Test
+    fun `given Otros with documents, when choosing delete, then no warning opens`() = runTest {
+        // Given
+        documents.documents.tryEmit(listOf(document("a", "Papel", 5, 1)))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(5))
+
+            // Then
+            expectNoEvents()
+            assertNull(viewModel.uiState.value.pendingDeletion)
+        }
+    }
+
+    @Test
+    fun `given Otros renamed, when deleting a category with documents, then the warning names the renamed Otros as destination`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.WORK), predefined(PredefinedCategory.OTHER, renamedTo = "Papeles"))
+        documents.documents.tryEmit(listOf(document("a", "Contrato", 2, 1)))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(2))
+
+            // Then
+            val pending = expectMostRecentItem().pendingDeletion!!
+            assertEquals(UiText.DynamicString("Papeles"), pending.destinationName)
+            assertFalse(pending.recreatesDestination)
+        }
+    }
+
+    @Test
+    fun `given Otros no longer exists, when deleting a category with documents, then the warning says Otros will be created again`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.IDENTITY), predefined(PredefinedCategory.WORK))
+        documents.documents.tryEmit(listOf(document("a", "Contrato", 2, 1)))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(2))
+
+            // Then
+            val pending = expectMostRecentItem().pendingDeletion!!
+            assertEquals(UiText.StringResource(R.string.category_other), pending.destinationName)
+            assertTrue(pending.recreatesDestination)
+        }
+    }
+
+    @Test
+    fun `given Otros no longer exists, when deleting a category without documents, then the warning does not mention creating Otros`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.IDENTITY), predefined(PredefinedCategory.WORK))
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteClick(2))
+
+            // Then
+            assertFalse(expectMostRecentItem().pendingDeletion!!.recreatesDestination)
+        }
+    }
+
+    @Test
+    fun `given the delete warning of a predefined category, when confirming, then it is deleted and the row is gone`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(2))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.pendingDeletion)
+            assertEquals(4, state.categories.size)
+            assertEquals(listOf(CategoryId(2)), repository.deleteCalls)
+        }
+    }
+
+    @Test
+    fun `given a delete in progress that recreates Otros, when Otros appears, then the warning keeps saying it will be created`() = runTest {
+        // Given
+        keepOnly(predefined(PredefinedCategory.IDENTITY), predefined(PredefinedCategory.WORK))
+        documents.documents.tryEmit(listOf(document("a", "Contrato", 2, 1)))
+        val gate = CompletableDeferred<Unit>()
+        repository.deleteGate = gate
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnDeleteClick(2))
+        viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            repository.categories.value = repository.categories.value + predefined(PredefinedCategory.OTHER)
+
+            // Then
+            val pending = viewModel.uiState.value.pendingDeletion!!
+            assertTrue(pending.recreatesDestination)
+            gate.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 }

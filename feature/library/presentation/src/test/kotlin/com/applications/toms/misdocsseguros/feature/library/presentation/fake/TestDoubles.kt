@@ -135,11 +135,14 @@ class FakeCategoryRepository(categories: List<Category> = predefinedCategories) 
         return Result.Success(created)
     }
 
-    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local> {
+    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category, DataError.Local> {
         updateCalls += Triple(id, name, icon)
         updateGate?.await()
         updateFailure?.let { return Result.Failure(it) }
-        val updated = Category.Custom(id, name, icon)
+        val updated = when (val current = categories.value.first { it.id == id }) {
+            is Category.Predefined -> current.copy(renamedTo = name)
+            is Category.Custom -> Category.Custom(id, name, icon)
+        }
         categories.value = categories.value.map { if (it.id == id) updated else it }
         return Result.Success(updated)
     }
