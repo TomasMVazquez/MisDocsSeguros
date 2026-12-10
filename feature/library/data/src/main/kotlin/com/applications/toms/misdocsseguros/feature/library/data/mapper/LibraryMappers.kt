@@ -32,7 +32,7 @@ fun Document.toEntity(): DocumentEntity = DocumentEntity(
 /** Null for rows that are neither a known predefined category nor a complete own one. */
 fun CategoryEntity.toDomainOrNull(): Category? =
     if (predefinedKey != null) {
-        PredefinedCategory.entries.firstOrNull { it.name == predefinedKey }?.let { Category.Predefined(CategoryId(id), it) }
+        PredefinedCategory.entries.firstOrNull { it.name == predefinedKey }?.let { Category.Predefined(CategoryId(id), it, renamedTo = name) }
     } else {
         val icon = CategoryIcon.entries.firstOrNull { it.name == iconKey }
         if (name != null && icon != null) Category.Custom(CategoryId(id), name, icon) else null

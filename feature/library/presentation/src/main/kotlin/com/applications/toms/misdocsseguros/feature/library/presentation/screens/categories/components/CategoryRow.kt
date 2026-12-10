@@ -37,20 +37,17 @@ internal fun CategoryRow(
 ) {
     val moreLabel = stringResource(R.string.document_card_more_options_action)
     val openMenu = { onAction(CategoriesUiAction.OnCategoryMenuClick(category.id)) }
-    val rowModifier = if (category.isCustom) {
-        modifier.combinedClickable(
-            role = Role.Button,
-            onClickLabel = moreLabel,
-            onClick = openMenu,
-            onLongClickLabel = moreLabel,
-            onLongClick = openMenu,
-        ).accessibilityBlock()
-    } else {
-        modifier
-    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = rowModifier
+        modifier = modifier
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = moreLabel,
+                onClick = openMenu,
+                onLongClickLabel = moreLabel,
+                onLongClick = openMenu,
+            )
+            .accessibilityBlock()
             .fillMaxWidth()
             .heightIn(min = MaterialTheme.sizes.categoryIconCell)
             .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
@@ -62,17 +59,15 @@ internal fun CategoryRow(
         )
         Spacer(Modifier.width(MaterialTheme.spacing.medium))
         Text(text = category.label.asString(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (category.isCustom) {
-            Box {
-                IconButton(onClick = openMenu) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_more_vert),
-                        contentDescription = stringResource(R.string.category_more_options, category.label.asString()),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                CategoryMenu(categoryId = category.id, expanded = isMenuOpen, onAction = onAction)
+        Box {
+            IconButton(onClick = openMenu) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.category_more_options, category.label.asString()),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            CategoryMenu(category = category, expanded = isMenuOpen, onAction = onAction)
         }
     }
 }
@@ -82,7 +77,7 @@ internal fun CategoryRow(
 private fun CategoryRowPreview() {
     AppTheme {
         CategoryRow(
-            category = CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home, isCustom = true),
+            category = CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home),
             isMenuOpen = false,
             onAction = {},
         )

@@ -26,6 +26,18 @@ class LibraryMappersTest {
     }
 
     @Test
+    fun `given a seeded row with a name, when mapping it, then it becomes a predefined category renamed to that name`() {
+        // Given
+        val entity = CategoryEntity(id = 3, predefinedKey = "VEHICLE", name = "Coche", position = 2)
+
+        // When
+        val category = entity.toDomainOrNull()
+
+        // Then
+        assertEquals(Category.Predefined(CategoryId(3), PredefinedCategory.VEHICLE, renamedTo = "Coche"), category)
+    }
+
+    @Test
     fun `given an own row with name and icon, when mapping it, then it becomes a custom category`() {
         // Given
         val entity = CategoryEntity(id = 9, predefinedKey = null, name = "Mascotas", position = 5, iconKey = "PETS")

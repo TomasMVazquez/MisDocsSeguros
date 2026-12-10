@@ -39,6 +39,8 @@ class FakeDocumentDao : DocumentDao {
         return before - rows.value.size
     }
 
+    override suspend fun countInCategory(categoryId: Long): Int = rows.value.count { it.categoryId == categoryId }
+
     var moveFailure: Exception? = null
 
     override suspend fun moveToCategory(fromId: Long, toId: Long): Int {
@@ -60,10 +62,15 @@ class FakeDocumentDao : DocumentDao {
 
 class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
     private val flow = MutableStateFlow(rows)
+
+    fun setRows(rows: List<CategoryEntity>) {
+        flow.value = rows
+    }
+
     var insertFailure: Exception? = null
     var lastPositionFailure: Exception? = null
-    var updateCustomFailure: Exception? = null
-    var deleteCustomFailure: Exception? = null
+    var updateFailure: Exception? = null
+    var deleteFailure: Exception? = null
 
     override fun observeAll(): Flow<List<CategoryEntity>> = flow
 
@@ -83,17 +90,24 @@ class FakeCategoryDao(rows: List<CategoryEntity>) : CategoryDao {
 
     override suspend fun findPredefinedId(key: String): Long? = flow.value.firstOrNull { it.predefinedKey == key }?.id
 
-    override suspend fun updateCustom(id: Long, name: String, iconKey: String): Int {
-        updateCustomFailure?.let { throw it }
-        val matches = flow.value.count { it.id == id && it.predefinedKey == null }
-        flow.value = flow.value.map { if (it.id == id && it.predefinedKey == null) it.copy(name = name, iconKey = iconKey) else it }
+    override suspend fun updateName(id: Long, name: String): Int {
+        updateFailure?.let { throw it }
+        val matches = flow.value.count { it.id == id }
+        flow.value = flow.value.map { if (it.id == id) it.copy(name = name) else it }
         return matches
     }
 
-    override suspend fun deleteCustom(id: Long): Int {
-        deleteCustomFailure?.let { throw it }
+    override suspend fun updateNameAndIcon(id: Long, name: String, iconKey: String): Int {
+        updateFailure?.let { throw it }
+        val matches = flow.value.count { it.id == id }
+        flow.value = flow.value.map { if (it.id == id) it.copy(name = name, iconKey = iconKey) else it }
+        return matches
+    }
+
+    override suspend fun deleteById(id: Long): Int {
+        deleteFailure?.let { throw it }
         val before = flow.value.size
-        flow.value = flow.value.filterNot { it.id == id && it.predefinedKey == null }
+        flow.value = flow.value.filterNot { it.id == id }
         return before - flow.value.size
     }
 }

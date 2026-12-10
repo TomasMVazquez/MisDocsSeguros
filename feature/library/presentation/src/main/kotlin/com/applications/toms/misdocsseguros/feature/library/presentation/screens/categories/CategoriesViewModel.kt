@@ -7,17 +7,21 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.error.SaveCategoryError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryDialogUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.PendingCategoryDeletionUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.mappers.isOther
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.mappers.toRowUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.mappers.toUiText
 import kotlinx.coroutines.channels.Channel
@@ -42,7 +46,7 @@ class CategoriesViewModel(
     private val dialog = MutableStateFlow<CategoryDialogUi?>(null)
     private val menuCategoryId = MutableStateFlow<Long?>(null)
     private val deletion = MutableStateFlow<DeletionRequest?>(null)
-    private var predefinedNames: List<String> = emptyList()
+    private var predefinedNames: Map<PredefinedCategory, String> = emptyMap()
 
     private val categories = observeCategories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private val documents = observeDocuments().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -57,20 +61,14 @@ class CategoriesViewModel(
         menuCategoryId,
         deletion,
     ) { categories, documents, currentDialog, menuId, request ->
-        val custom = categories.filterIsInstance<Category.Custom>().associateBy { it.id.value }
+        val ids = categories.map { it.id.value }.toSet()
         CategoriesUiState(
-            predefined = categories.filterIsInstance<Category.Predefined>().map(Category::toRowUi),
-            custom = custom.values.map(Category::toRowUi),
-            dialog = currentDialog?.takeIf { it.editingId == null || it.editingId in custom },
-            menuCategoryId = menuId?.takeIf { it in custom },
+            categories = categories.map { it.toRowUi(deleteBlockedReason(it, categories, documents)) },
+            dialog = currentDialog?.takeIf { it.editingId == null || it.editingId in ids },
+            menuCategoryId = menuId?.takeIf { it in ids },
             pendingDeletion = request?.let { pending ->
-                custom[pending.id]?.let { category ->
-                    PendingCategoryDeletionUi(
-                        id = pending.id,
-                        name = category.name,
-                        documentCount = pending.frozenCount ?: documents.count { it.categoryId.value == pending.id },
-                        isDeleting = pending.isDeleting,
-                    )
+                categories.firstOrNull { it.id.value == pending.id }?.let { category ->
+                    pendingDeletionUi(pending, category, categories, documents)
                 }
             },
         )
@@ -89,7 +87,7 @@ class CategoriesViewModel(
             is CategoriesUiAction.OnIconSelected -> updateDialog { it.copy(icon = action.icon) }
             is CategoriesUiAction.OnPredefinedNamesResolved -> predefinedNames = action.names
             CategoriesUiAction.OnSaveConfirm -> save()
-            is CategoriesUiAction.OnCategoryMenuClick -> if (customCategory(action.id) != null) menuCategoryId.value = action.id
+            is CategoriesUiAction.OnCategoryMenuClick -> if (category(action.id) != null) menuCategoryId.value = action.id
             CategoriesUiAction.OnCategoryMenuDismiss -> menuCategoryId.value = null
             is CategoriesUiAction.OnRenameClick -> startRename(action.id)
             is CategoriesUiAction.OnDeleteClick -> startDeletion(action.id)
@@ -98,19 +96,51 @@ class CategoriesViewModel(
         }
     }
 
-    private fun customCategory(id: Long): Category.Custom? =
-        categories.value.filterIsInstance<Category.Custom>().firstOrNull { it.id.value == id }
+    private fun category(id: Long): Category? = categories.value.firstOrNull { it.id.value == id }
+
+    private fun deleteBlockedReason(category: Category, all: List<Category>, documents: List<Document>): UiText? = when {
+        all.size == 1 -> UiText.StringResource(R.string.category_delete_blocked_last)
+        category.isOther() && documents.any { it.categoryId == category.id } ->
+            UiText.StringResource(R.string.category_delete_blocked_other_with_documents)
+        else -> null
+    }
+
+    private fun pendingDeletionUi(
+        request: DeletionRequest,
+        category: Category,
+        all: List<Category>,
+        documents: List<Document>,
+    ): PendingCategoryDeletionUi {
+        val other = all.firstOrNull { it.isOther() }
+        val count = request.frozenCount ?: documents.count { it.categoryId.value == request.id }
+        return PendingCategoryDeletionUi(
+            id = request.id,
+            name = category.label(),
+            documentCount = count,
+            destinationName = other?.label() ?: PredefinedCategory.OTHER.label(),
+            recreatesDestination = request.frozenRecreates ?: (other == null && count > 0),
+            isDeleting = request.isDeleting,
+        )
+    }
 
     private fun startRename(id: Long) {
-        val category = customCategory(id) ?: return
+        val category = category(id) ?: return
         menuCategoryId.value = null
-        dialog.value = CategoryDialogUi(editingId = id, name = category.name, icon = category.icon)
+        dialog.value = when (category) {
+            is Category.Custom -> CategoryDialogUi(editingId = id, name = category.name, icon = category.icon)
+            is Category.Predefined -> CategoryDialogUi(
+                editingId = id,
+                name = category.renamedTo ?: predefinedNames[category.type].orEmpty(),
+                canPickIcon = false,
+            )
+        }
     }
 
     private fun startDeletion(id: Long) {
-        if (customCategory(id) == null) return
+        val category = category(id) ?: return
+        if (deleteBlockedReason(category, categories.value, documents.value) != null) return
         menuCategoryId.value = null
-        deletion.value = DeletionRequest(id)
+        deletion.value = DeletionRequest(category.id.value)
     }
 
     private fun save() {
@@ -145,13 +175,13 @@ class CategoriesViewModel(
     private fun confirmDeletion() {
         val request = deletion.value ?: return
         if (request.isDeleting) return
-        val count = documents.value.count { it.categoryId.value == request.id }
-        deletion.value = request.copy(isDeleting = true, frozenCount = count)
+        val pending = pendingDeletionUi(request, category(request.id) ?: return, categories.value, documents.value)
+        deletion.value = request.copy(isDeleting = true, frozenCount = pending.documentCount, frozenRecreates = pending.recreatesDestination)
         viewModelScope.launch {
             when (deleteCategory(CategoryId(request.id))) {
                 is Result.Success -> deletion.value = null
                 is Result.Failure -> {
-                    deletion.update { it?.copy(isDeleting = false, frozenCount = null) }
+                    deletion.update { it?.copy(isDeleting = false, frozenCount = null, frozenRecreates = null) }
                     _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_delete_error)))
                 }
             }
@@ -166,7 +196,12 @@ class CategoriesViewModel(
         viewModelScope.launch { _effects.send(effect) }
     }
 
-    private data class DeletionRequest(val id: Long, val isDeleting: Boolean = false, val frozenCount: Int? = null)
+    private data class DeletionRequest(
+        val id: Long,
+        val isDeleting: Boolean = false,
+        val frozenCount: Int? = null,
+        val frozenRecreates: Boolean? = null,
+    )
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

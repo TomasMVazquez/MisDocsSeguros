@@ -55,14 +55,16 @@ internal fun CategoryDialog(
                     keyboardActions = KeyboardActions(onDone = { onAction(CategoriesUiAction.OnSaveConfirm) }),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Text(
-                    text = stringResource(R.string.category_icon_label),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                CategoryIconGrid(
-                    selectedIcon = dialog.icon,
-                    onIconSelected = { onAction(CategoriesUiAction.OnIconSelected(it)) },
-                )
+                if (dialog.canPickIcon) {
+                    Text(
+                        text = stringResource(R.string.category_icon_label),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    CategoryIconGrid(
+                        selectedIcon = dialog.icon,
+                        onIconSelected = { onAction(CategoriesUiAction.OnIconSelected(it)) },
+                    )
+                }
             }
         },
         dismissButton = {
@@ -88,4 +90,10 @@ private fun CategoryDialogPreview() {
 @Composable
 private fun RenameCategoryDialogPreview() {
     AppTheme { CategoryDialog(dialog = CategoryDialogUi(editingId = 6, name = "Hogar"), onAction = {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun RenamePredefinedCategoryDialogPreview() {
+    AppTheme { CategoryDialog(dialog = CategoryDialogUi(editingId = 2, name = "Trabajo", canPickIcon = false), onAction = {}) }
 }

@@ -8,6 +8,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
@@ -19,14 +20,17 @@ internal fun DeleteCategoryDialog(
     pending: PendingCategoryDeletionUi,
     onAction: (CategoriesUiAction) -> Unit,
 ) {
-    val message = when (pending.documentCount) {
-        0 -> stringResource(R.string.category_delete_message_none)
-        1 -> stringResource(R.string.category_delete_message_one)
-        else -> stringResource(R.string.category_delete_message_many, pending.documentCount)
+    val destination = pending.destinationName.asString()
+    val message = when {
+        pending.documentCount == 0 -> stringResource(R.string.category_delete_message_none)
+        pending.documentCount == 1 && pending.recreatesDestination -> stringResource(R.string.category_delete_message_recreate_one, destination)
+        pending.recreatesDestination -> stringResource(R.string.category_delete_message_recreate_many, pending.documentCount, destination)
+        pending.documentCount == 1 -> stringResource(R.string.category_delete_message_one, destination)
+        else -> stringResource(R.string.category_delete_message_many, pending.documentCount, destination)
     }
     AlertDialog(
         onDismissRequest = { onAction(CategoriesUiAction.OnDeleteDismiss) },
-        title = { Text(stringResource(R.string.category_delete_title, pending.name)) },
+        title = { Text(stringResource(R.string.category_delete_title, pending.name.asString())) },
         text = { Text(message) },
         dismissButton = {
             TextButton(onClick = { onAction(CategoriesUiAction.OnDeleteDismiss) }, enabled = !pending.isDeleting) {
@@ -45,11 +49,27 @@ internal fun DeleteCategoryDialog(
     )
 }
 
+private val previewPending = PendingCategoryDeletionUi(
+    id = 6,
+    name = UiText.DynamicString("Hogar"),
+    documentCount = 2,
+    destinationName = UiText.StringResource(R.string.category_other),
+    recreatesDestination = false,
+)
+
 @PreviewLightDark
 @FontScalePreviews
 @Composable
 private fun DeleteCategoryDialogPreview() {
     AppTheme {
-        DeleteCategoryDialog(pending = PendingCategoryDeletionUi(id = 6, name = "Hogar", documentCount = 2), onAction = {})
+        DeleteCategoryDialog(pending = previewPending, onAction = {})
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun DeleteCategoryDialogRecreatePreview() {
+    AppTheme {
+        DeleteCategoryDialog(pending = previewPending.copy(recreatesDestination = true), onAction = {})
     }
 }
