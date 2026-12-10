@@ -25,7 +25,7 @@
 
 ## Preguntas para Toms (antes de las specs)
 
-1. **HU-21 · Adónde van los documentos al eliminar una categoría.** Propuesta: el aviso deja elegir la categoría de destino; por defecto «Otros», y si se borra «Otros», la primera de la lista. Alternativa: siempre a «Otros», y si se borra «Otros», a la primera sin preguntar.
+1. **HU-21 · Adónde van los documentos al eliminar una categoría.** DECIDIDO por Toms (2026-12-10): pasan a «Otros». «Otros» no se puede eliminar mientras tenga documentos. Si «Otros» ya no existe y se elimina otra categoría con documentos, «Otros» se vuelve a crear automáticamente. Para la spec queda una duda: si «Otros» se renombra, ¿sigue siendo la que recibe los documentos?
 2. **HU-21 · Una sola lista.** Propuesta: como ya no hay diferencia de permisos, «Categorías» deja de separar predefinidas y «Mis categorías».
 3. **HU-21 · Predefinida renombrada.** Propuesta: guarda el nombre que pones y deja de traducirse al cambiar el idioma; las no renombradas siguen traduciéndose.
 4. **HU-22 · Cómo se mueve.** Propuesta: asa «≡» para arrastrar, guardado al soltar, y «Subir»/«Bajar» para TalkBack. Alternativa: botones de subir y bajar visibles en cada fila.
@@ -37,3 +37,4 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 ## Estado
 
 2026-12-10: Toms abre el sprint 8 («comencemos con el sprint 8»), con la tarea del framework primero. Planning, mockups y preguntas propuestos.
+2026-12-10: Toms responde a la pregunta 1 (documentos a «Otros», «Otros» con documentos no se borra y se vuelve a crear si hace falta). Mockup de HU-21 actualizado.

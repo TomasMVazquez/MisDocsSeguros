@@ -118,11 +118,13 @@ Como usuario, quiero renombrar o eliminar también las categorías predefinidas,
 Criterios de aceptación:
 - Dado cualquier categoría, predefinida o propia, cuando abro su menú en «Categorías», entonces puedo renombrarla o eliminarla, con las validaciones de HU-16 y HU-17.
 - Dado que solo queda una categoría, cuando abro su menú, entonces no puedo eliminarla y se explica que tiene que quedar al menos una.
-- Dado que elimino una categoría con documentos, cuando confirmo, entonces sus documentos pasan a otra categoría que sigue existiendo y el aviso dice a cuál. Pendiente para la spec: qué categoría los recibe cuando se elimina «Otros» (por ejemplo, elegirla en el aviso).
+- Dado que elimino una categoría con documentos, cuando confirmo, entonces sus documentos pasan a «Otros».
+- Dado que «Otros» tiene documentos, cuando intento eliminarla, entonces no se puede y se explica por qué; vacía, sí se puede.
+- Dado que «Otros» ya no existe, cuando elimino otra categoría con documentos, entonces «Otros» se vuelve a crear automáticamente con esos documentos y el aviso lo dice (decisión de Toms, 2026-12-10).
 - Dado que renombro una predefinida, cuando cambio el idioma del móvil, entonces se ve con el nombre que le puse, no con la traducción.
 Estimación: 3 puntos (propuesta) · Diseño: pantalla «Categorías» de HU-16 y HU-17 (mockup en su refinamiento) · Datos de prueba: una predefinida con documentos; móvil en español e inglés
 Dependencias: HU-17. Cambia la decisión 2 de abajo (Toms, 2026-12-09).
-DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [ ] sin bloqueos (destino de los documentos al borrar «Otros», en la spec) [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [x] sin bloqueos (destino decidido por Toms el 2026-12-10) [ ] diseño [x] datos
 
 ### HU-22: Reordenar las categorías (épica EP-7)
 Como usuario, quiero ordenar las categorías a mi gusto, para tener primero las que más uso.
