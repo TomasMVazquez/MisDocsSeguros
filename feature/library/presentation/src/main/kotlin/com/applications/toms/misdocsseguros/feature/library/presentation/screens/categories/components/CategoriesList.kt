@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -36,6 +37,7 @@ internal fun CategoriesList(
     onAction: (CategoriesUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val currentOnAction by rememberUpdatedState(onAction)
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
     val edgeSize = with(density) { MaterialTheme.sizes.dragEdgeScrollZone.toPx() }
@@ -77,16 +79,22 @@ internal fun CategoriesList(
                 },
             )
             val dragHandle = if (state.canReorder) {
-                Modifier.pointerInput(category.id, onAction) {
-                    detectDragGestures(
-                        onDragStart = { dragState.start(category.id) },
-                        onDrag = { change, amount ->
-                            change.consume()
-                            dragState.dragBy(amount.y)
-                        },
-                        onDragEnd = { dragState.drop()?.let { onAction(CategoriesUiAction.OnCategoryMoved(it.id, it.toIndex)) } },
-                        onDragCancel = dragState::cancel,
-                    )
+                Modifier.pointerInput(category.id) {
+                    try {
+                        detectDragGestures(
+                            onDragStart = { dragState.start(category.id) },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                dragState.dragBy(amount.y)
+                            },
+                            onDragEnd = {
+                                dragState.drop()?.let { move -> currentOnAction(CategoriesUiAction.OnCategoryMoved(move.id, move.toIndex)) }
+                            },
+                            onDragCancel = { dragState.cancel(category.id) },
+                        )
+                    } finally {
+                        dragState.cancel(category.id)
+                    }
                 }
             } else {
                 null

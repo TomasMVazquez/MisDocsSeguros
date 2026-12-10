@@ -75,7 +75,9 @@ class CategoryDragState(val listState: LazyListState, private val haptics: Hapti
         return CategoryMove(id, targetIndex)
     }
 
-    internal fun cancel() = reset()
+    internal fun cancel(id: Long) {
+        if (draggedId == id && !isSettling) reset()
+    }
 
     internal fun settle() {
         if (isSettling) reset()
