@@ -34,11 +34,14 @@ class FakeCategoryRepository : CategoryRepository {
         return Result.Success(created)
     }
 
-    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local> {
+    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category, DataError.Local> {
         updateCalls += Triple(id, name, icon)
         updateFailure?.let { return Result.Failure(it) }
-        if (categories.value.none { it.id == id && it is Category.Custom }) return Result.Failure(DataError.Local.NOT_FOUND)
-        val updated = Category.Custom(id, name, icon)
+        val current = categories.value.firstOrNull { it.id == id } ?: return Result.Failure(DataError.Local.NOT_FOUND)
+        val updated = when (current) {
+            is Category.Predefined -> current.copy(renamedTo = name)
+            is Category.Custom -> Category.Custom(id, name, icon)
+        }
         categories.value = categories.value.map { if (it.id == id) updated else it }
         return Result.Success(updated)
     }
@@ -46,7 +49,7 @@ class FakeCategoryRepository : CategoryRepository {
     override suspend fun deleteCategory(id: CategoryId): EmptyResult<DataError.Local> {
         deleteCalls += id
         deleteFailure?.let { return Result.Failure(it) }
-        if (categories.value.none { it.id == id && it is Category.Custom }) return Result.Failure(DataError.Local.NOT_FOUND)
+        if (categories.value.none { it.id == id }) return Result.Failure(DataError.Local.NOT_FOUND)
         categories.value = categories.value.filterNot { it.id == id }
         return Result.Success(Unit)
     }
