@@ -1,6 +1,6 @@
 # Feature Spec: HU-21 · Renombrar y eliminar cualquier categoría
 
-- **Status**: `APPROVED` (Toms, 2026-12-10: «Todo aprobado»)
+- **Status**: `IMPLEMENTED` (spec aprobada por Toms el 2026-12-10: «Todo aprobado»)
 - **Slug**: `HU-21-editar-cualquier-categoria`
 - **Historia**: HU-21 (épica EP-7, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002)
