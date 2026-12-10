@@ -157,6 +157,28 @@ class CategoriesViewModelTest {
     }
 
     @Test
+    fun `given a name and an icon in the dialog, when clearing the name, then the name is empty and the icon is kept`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(CategoriesUiAction.OnCreateClick)
+        viewModel.onAction(CategoriesUiAction.OnNameChanged("Mascotas"))
+        viewModel.onAction(CategoriesUiAction.OnIconSelected(CategoryIcon.PETS))
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnNameChanged(""))
+
+            // Then
+            val dialog = expectMostRecentItem().dialog!!
+            assertEquals("", dialog.name)
+            assertEquals(CategoryIcon.PETS, dialog.icon)
+            assertFalse(dialog.canClearName)
+        }
+    }
+
+    @Test
     fun `given a very long name, when typing it, then it is cut at 30 characters`() = runTest {
         // Given
         val viewModel = viewModel()
