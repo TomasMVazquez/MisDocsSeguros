@@ -1,6 +1,6 @@
 # Sprint 08 · 2026-12-10 → 2026-12-16
 
-- Estado: EN CURSO. Planning, mockups y preguntas 2 a 4 aprobados por Toms el 2026-12-10 («todo ok»); pregunta 1 decidida por él.
+- Estado: EN CIERRE el 2026-12-10 (falta el PR `sprint/08 → develop` con CI en verde y la retrospectiva). Planning, mockups y preguntas 2 a 4 aprobados por Toms el 2026-12-10 («todo ok»); pregunta 1 decidida por él.
 - Objetivo del sprint: el proyecto sigue la última versión del framework, y el usuario organiza las categorías a su gusto (renombrar o eliminar cualquiera, y reordenarlas) y borra de una vez el nombre de un documento.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 6 puntos más la tarea del framework (HU-20 1, HU-21 3, HU-22 2)
 - Velocidad de referencia: sprints 1 a 7 = 3, 8, 4, 6, 9, 7 y 9 puntos (media 6,6).
@@ -11,9 +11,9 @@
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Revisar el framework Android actualizado (General Framework IA, desde v1.3.5) y adoptar lo que Toms apruebe | Tarea | — | Primero, sola (pedido por Toms) | Hecha: el framework sigue en v1.3.5 (2ef384f), ya adoptada en el sprint 7; nada que adoptar |
-| 2 | HU-20 · Borrar de una vez el nombre del documento | 1 | `HU-20-borrar-nombre-documento` | En paralelo con HU-21 | Pendiente |
-| 2 | HU-21 · Renombrar y eliminar cualquier categoría | 3 | `HU-21-editar-cualquier-categoria` | En paralelo con HU-20 | Pendiente |
-| 3 | HU-22 · Reordenar las categorías | 2 | `HU-22-reordenar-categorias` | Después de HU-21 (misma pantalla y una sola lista) | Pendiente |
+| 2 | HU-20 · Borrar de una vez el nombre del documento | 1 | `HU-20-borrar-nombre-documento` | En paralelo con HU-21 | Hecha (PR #40) |
+| 2 | HU-21 · Renombrar y eliminar cualquier categoría | 3 | `HU-21-editar-cualquier-categoria` | En paralelo con HU-20 | Hecha (PR #41) |
+| 3 | HU-22 · Reordenar las categorías | 2 | `HU-22-reordenar-categorias` | Después de HU-21 (misma pantalla y una sola lista) | Hecha (PR #42) |
 | | **Total** | **6** | | | |
 
 - En secuencia: primero la tarea del framework; después HU-20 ∥ HU-21; HU-22 cuando HU-21 esté fusionada.
@@ -41,3 +41,45 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 2026-12-10: Toms aprueba la planning, los mockups y las propuestas 2 a 4 («todo ok»). Rama `sprint/08` subida y tarjetas en Trello. Empieza la revisión del framework (falta conectar el PC de Toms).
 2026-12-10: revisión del framework hecha con el PC de Toms conectado: sigue en v1.3.5 (2ef384f), la misma versión del proyecto. Nada que adoptar; tarjeta en «Hecho». Pueden empezar HU-20 ∥ HU-21.
 2026-12-10: prueba manual conjunta en `b8dc97f`: todo PASA. Toms pide la «✕» también en el nombre de categoría (crear y renombrar) y decide hacerla en este sprint: DEF-4 (Tier S), rama `DEF-4-borrar-nombre-categoria`.
+2026-12-10: HU-20 (PR #40), HU-21 (PR #41), HU-22 (PR #42) y DEF-4 (PR #43) fusionadas en `sprint/08`. Prueba manual de DEF-4 sobre 9ae64fd: «aprobado» (Toms).
+
+## Cierre
+
+- Review (2026-12-10): hechas según el DOD HU-20 (PR #40), HU-21 (PR #41) y HU-22 (PR #42), más DEF-4 (PR #43). Todas con revisión en contexto limpio, QA (a) registrado y pruebas manuales de Toms juntas en `sprint/08` (b8dc97f, y 9ae64fd para DEF-4). La tarea del framework se hizo sin cambios: seguimos en v1.3.5. No terminado: nada.
+- Objetivo del sprint: cumplido. El usuario renombra, elimina y reordena cualquier categoría, y borra de una vez el nombre de un documento o de una categoría.
+- Velocidad: 6 puntos más la tarea del framework, hechos el día de inicio · Horas reales: sin apuntar.
+- Defectos:
+  - DEF-4 (PR #43): no es un fallo, sino una mejora de Toms en la prueba conjunta. La «✕» de HU-20 también hacía falta en el nombre de categoría, al crearla y al renombrarla.
+- Backlog nuevo: HU-23 (hacer una foto a un documento y guardarla), en INI-4 junto al escaneo a PDF, a petición de Toms.
+
+## QA del sprint (momento b)
+
+Regresión ligera sobre `sprint/08`, 2026-12-10:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Cada historia tiene su registro de QA (a) | PASA (`docs/pruebas/HU-20.md`, `HU-21.md`, `HU-22.md` y `DEF-4.md`) |
+| Compilación local de Toms sobre b8dc97f y 9ae64fd (`testDebugUnitTest koverVerify lintDebug assembleDebug`, con Konsist y Kover 80/70) | PASA (Toms, 2026-12-10) |
+| Sin cambios de Room: versión 2, sin migración | PASA |
+| CI «Test, Lint & Assemble Debug» en el PR `sprint/08 → develop` | PENDIENTE |
+| La app desde `sprint/08`: biblioteca, «Datos del documento», editar, categorías (renombrar, eliminar, «Otros», reordenar) | PASA (Toms en su móvil, 2026-12-10) |
+
+## Retrospectiva
+
+PROPUESTA, pendiente de Toms.
+
+- Bien: el framework no traía cambios, así que las historias empezaron enseguida. HU-20 ∥ HU-21 y después HU-22 salieron el mismo día, sin migración de Room. La prueba conjunta pasó entera a la primera.
+- Mejorar: DEF-4. HU-20 añadió la «✕» solo al nombre del documento, aunque el diálogo de categoría tiene el mismo tipo de campo. Se vio en la prueba manual.
+- Mejorar: los scripts de pruebas en la nube se habían quedado atrás tras HU-21 y HU-22 (textos, iconos y archivos `*Math.kt`). Hubo que ponerlos al día antes del RED de DEF-4.
+- Acciones propuestas:
+  1. Cuando una historia añade un patrón de interfaz (un botón, un aviso, un gesto), su spec lista las otras pantallas con el mismo tipo de control y pregunta a Toms si también va allí.
+  2. Antes del RED, los stubs de la nube se regeneran desde el código actual (`strings.xml`, `drawable/` y los archivos puros de presentación).
+
+## Checklist de cierre
+
+- [x] Review hecha con lo terminado según el DOD (2026-12-10)
+- [x] QA de cada historia registrado: `docs/pruebas/HU-20.md`, `HU-21.md`, `HU-22.md` y `DEF-4.md`
+- [ ] QA del sprint sobre sprint/08 (regresión ligera con CI en verde)
+- [ ] PR sprint/08 → develop aprobado y fusionado
+- [ ] Retrospectiva registrada
+- [x] Trello y PROJECT_STATE.md al día

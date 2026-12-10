@@ -7,7 +7,7 @@
 
 | Caso | Criterio | Pasos | Resultado esperado | Resultado obtenido |
 | --- | --- | --- | --- | --- |
-| TC-1 | «✕» con texto | «Categorías» > «+» y escribir un nombre. Repetir con ⋮ > «Renombrar» | Aparece un «✕» al final del campo «Nombre» en los dos casos | Automático: PASA (`CategoryDialogUiTest`). Manual: PENDIENTE |
-| TC-2 | Borrar de una vez | Tocar «✕» | El nombre queda vacío, el campo tiene el foco y el teclado abierto; el icono, si se había elegido, no cambia | Automático: PASA (`CategoriesViewModelTest`: nombre vacío, icono intacto). Manual: PENDIENTE |
-| TC-3 | Sin «✕» vacío | Con el campo vacío, mirar el final del campo; escribir una letra | No hay «✕»; aparece al escribir | Automático: PASA (`CategoryDialogUiTest`). Manual: PENDIENTE |
-| TC-4 | TalkBack e idioma | Con TalkBack, llegar al «✕»; repetir en inglés | Anuncia «Borrar nombre» («Clear name») | Manual: PENDIENTE |
+| TC-1 | «✕» con texto | «Categorías» > «+» y escribir un nombre. Repetir con ⋮ > «Renombrar» | Aparece un «✕» al final del campo «Nombre» en los dos casos | Automático: PASA (`CategoryDialogUiTest`). Manual: PASA (`9ae64fd`, Toms, 2026-12-10) |
+| TC-2 | Borrar de una vez | Tocar «✕» | El nombre queda vacío, el campo tiene el foco y el teclado abierto; el icono, si se había elegido, no cambia | Automático: PASA (`CategoriesViewModelTest`: nombre vacío, icono intacto). Manual: PASA (`9ae64fd`, Toms, 2026-12-10) |
+| TC-3 | Sin «✕» vacío | Con el campo vacío, mirar el final del campo; escribir una letra | No hay «✕»; aparece al escribir | Automático: PASA (`CategoryDialogUiTest`). Manual: PASA (`9ae64fd`, Toms, 2026-12-10) |
+| TC-4 | TalkBack e idioma | Con TalkBack, llegar al «✕»; repetir en inglés | Anuncia «Borrar nombre» («Clear name») | Manual: PASA (`9ae64fd`, Toms, 2026-12-10) |
