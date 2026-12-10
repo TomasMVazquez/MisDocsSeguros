@@ -109,9 +109,9 @@ Criterios de aceptación:
 - Dado que toco el «✕», cuando se borra el texto, entonces el campo queda vacío y con el foco, y se aplica la validación de nombre obligatorio de HU-10 y HU-14.
 - Dado que el campo está vacío, cuando lo veo, entonces no aparece el «✕».
 - Dado que uso TalkBack, cuando llego al «✕», entonces se anuncia «Borrar nombre».
-Estimación: 1 punto (propuesta) · Diseño: «✕» como el de la búsqueda de HU-13 (mockup en su refinamiento) · Datos de prueba: no aplica
+Estimación: 1 punto · Diseño: «✕» como el de la búsqueda de HU-13 (mockup en su refinamiento) · Datos de prueba: no aplica
 Dependencias: HU-10, HU-14. Origen: mejora de Toms como usuario (retro del sprint 7, 2026-12-09).
-DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-20.html`, aprobado el 2026-12-10) [x] datos
 
 ### HU-21: Renombrar y eliminar cualquier categoría (épica EP-7)
 Como usuario, quiero renombrar o eliminar también las categorías predefinidas, para dejar solo las que uso, sin quedarme nunca sin ninguna.
@@ -122,9 +122,9 @@ Criterios de aceptación:
 - Dado que «Otros» tiene documentos, cuando intento eliminarla, entonces no se puede y se explica por qué; vacía, sí se puede.
 - Dado que «Otros» ya no existe, cuando elimino otra categoría con documentos, entonces «Otros» se vuelve a crear automáticamente con esos documentos y el aviso lo dice (decisión de Toms, 2026-12-10).
 - Dado que renombro una predefinida, cuando cambio el idioma del móvil, entonces se ve con el nombre que le puse, no con la traducción.
-Estimación: 3 puntos (propuesta) · Diseño: pantalla «Categorías» de HU-16 y HU-17 (mockup en su refinamiento) · Datos de prueba: una predefinida con documentos; móvil en español e inglés
+Estimación: 3 puntos · Diseño: pantalla «Categorías» de HU-16 y HU-17 (mockup en su refinamiento) · Datos de prueba: una predefinida con documentos; móvil en español e inglés
 Dependencias: HU-17. Cambia la decisión 2 de abajo (Toms, 2026-12-09).
-DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [x] sin bloqueos (destino decidido por Toms el 2026-12-10) [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos (destino decidido por Toms el 2026-12-10) [x] diseño (`docs/design/mockups/HU-21.html`, aprobado el 2026-12-10) [x] datos
 
 ### HU-22: Reordenar las categorías (épica EP-7)
 Como usuario, quiero ordenar las categorías a mi gusto, para tener primero las que más uso.
@@ -133,9 +133,9 @@ Criterios de aceptación:
 - Dado que cambio el orden, cuando vuelvo a la biblioteca o a «Datos del documento», entonces los chips y las opciones siguen ese orden («Todos» sigue el primero).
 - Dado que cierro y abro la app, cuando vuelvo, entonces se mantiene el orden.
 - Dado que uso TalkBack, cuando estoy en una categoría, entonces tengo las acciones «Subir» y «Bajar».
-Estimación: 2 puntos (propuesta) · Diseño: pantalla «Categorías» (mockup en su refinamiento) · Datos de prueba: 6 categorías
+Estimación: 2 puntos · Diseño: pantalla «Categorías» (mockup en su refinamiento) · Datos de prueba: 6 categorías
 Dependencias: HU-21 (una sola lista). `CategoryEntity` ya tiene `position`. Origen: mejora de Toms como usuario (2026-12-09).
-DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [x] sin bloqueos [ ] diseño [x] datos
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (`docs/design/mockups/HU-22.html`, aprobado el 2026-12-10) [x] datos
 
 ## EP-8 · Visor de documentos
 
