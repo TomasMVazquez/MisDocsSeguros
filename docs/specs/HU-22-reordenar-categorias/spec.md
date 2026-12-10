@@ -1,6 +1,6 @@
 # Feature Spec: HU-22 · Reordenar las categorías
 
-- **Status**: `APPROVED` (Toms, 2026-12-10, por voz: «Apruebo las PEC», con las 7 propuestas de la spec)
+- **Status**: `IMPLEMENTED` (aprobada por Toms el 2026-12-10, por voz: «Apruebo las PEC», con las 7 propuestas de la spec)
 - **Slug**: `HU-22-reordenar-categorias`
 - **Historia**: HU-22 (épica EP-7, iniciativa INI-3) — `docs/historias/INI-3.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002)
@@ -30,7 +30,7 @@ Cada una lleva mi propuesta; la spec se escribe con ella y la cambio si dices ot
 
 1. **¿Subir/Bajar solo para TalkBack?** Propuesta: sí, como aprobaste. El menú ⋮ no cambia. Alternativa: añadirlas también al menú ⋮ para quien no pueda arrastrar (más 1 línea de código, sin coste de diseño).
 2. **Extremos.** Propuesta: la primera fila no ofrece «Subir» y la última no ofrece «Bajar» (en lugar de ofrecerlas y no hacer nada).
-3. **Aviso de TalkBack tras mover.** Propuesta: al usar «Subir»/«Bajar», TalkBack lee la nueva posición: «Hogar, posición 2 de 6».
+3. **Aviso de TalkBack tras mover.** Propuesta: al usar «Subir»/«Bajar», TalkBack lee la nueva posición: «Hogar, posición 2 de 6». Implementado como descripción de estado de la fila («Posición 2 de 6»): TalkBack la lee con la fila y la vuelve a anunciar cuando cambia, sin API de anuncios obsoletas.
 4. **Si no se puede guardar el orden.** Propuesta: la lista vuelve al orden anterior y sale el aviso «No se pudo guardar el nuevo orden».
 5. **Una sola categoría.** Propuesta: no se muestra el asa (no hay nada que ordenar).
 6. **Cómo empieza el arrastre.** Propuesta: al tocar el asa y mover el dedo (sin mantener pulsado); el resto de la fila sigue como hoy (toque o pulsación larga abre el menú ⋮). La fila arrastrada se eleva y el móvil vibra un instante al cogerla.
@@ -92,25 +92,25 @@ sealed interface ReorderCategoryError { data object NotFound; data class Storage
 sealed interface CategoriesUiAction { /* + */ data class OnCategoryMoved(val id: Long, val toIndex: Int) : CategoriesUiAction }
 ```
 
-- `CategoriesViewModel(…, moveCategory: MoveCategoryUseCase)`: `OnCategoryMoved` fija un orden optimista (lista de ids) que se muestra en `uiState.categories` hasta que llegue el resultado; éxito → lo suelta y manda la lista real del repositorio; fallo (`Storage`/`NotFound`) → lo suelta y emite `ShowError("No se pudo guardar el nuevo orden")`. Un movimiento mientras otro se guarda se encola tras el resultado del anterior (un solo guardado a la vez). El resto de estados (menú, diálogo, borrado) no cambian.
-- `CategoryRowUi` gana `moveUpAvailable`/`moveDownAvailable` (no hay «Subir» en la primera ni «Bajar» en la última, pregunta 2) y `CategoriesUiState.canReorder` (más de una categoría, pregunta 5).
-- `components/`: `CategoryRow` añade al principio el asa `DragHandle` (nuevo `components/CategoryDragHandle.kt`, icono nuevo `ic_drag_handle.xml`, zona táctil de 48 dp) y las acciones de accesibilidad «Subir»/«Bajar» (`semantics { customActions }`) que mandan `OnCategoryMoved(id, índice ∓ 1)` y anuncian la nueva posición (pregunta 3). El asa queda fuera del foco de TalkBack: lo cubren las acciones.
-- Arrastre: `CategoriesState` (el `remember…State`, regla de Toms: controladores de UI dentro del State) guarda el `LazyListState` y un `CategoryDragState` (id arrastrado, desplazamiento, índice destino). `CategoriesList` usa ese `LazyListState`, eleva y desplaza la fila arrastrada (`graphicsLayer` + `zIndex`), `animateItem()` en las demás, y al soltar manda `OnCategoryMoved(id, índiceDestino)`. La aritmética pura (qué índice corresponde a un desplazamiento y cuánto desplazar al llegar al borde) va en `DragReorderMath.kt`, sin Android, para probarla en la nube como `ZoomMath`.
+- `CategoriesViewModel(…, moveCategory: MoveCategoryUseCase)`: `OnCategoryMoved` fija un orden optimista (lista de ids) que se muestra en `uiState.categories` hasta que llegue el resultado; éxito → lo suelta y manda la lista real del repositorio; fallo (`Storage`/`NotFound`) → lo suelta y emite `ShowError("No se pudo guardar el nuevo orden")`. Un movimiento mientras otro se guarda se encola tras el resultado del anterior (un solo guardado a la vez). Un `id` que ya no está en la lista se ignora sin error: la fila ya no existe. El resto de estados (menú, diálogo, borrado) no cambian.
+- `CategoryRowUi` gana `moveUpAvailable`/`moveDownAvailable` (no hay «Subir» en la primera ni «Bajar» en la última, pregunta 2) y `position`/`count` (para «Posición 2 de 6»); `CategoriesUiState` gana `canReorder` (más de una categoría, pregunta 5).
+- `components/`: `CategoryRow` añade al principio el asa `DragHandle` (nuevo `components/CategoryDragHandle.kt`, icono nuevo `ic_drag_handle.xml`, zona táctil de 48 dp) y las acciones de accesibilidad «Subir»/«Bajar» (`semantics { customActions }`) que mandan `OnCategoryMoved(id, índice ∓ 1)`, con `stateDescription` «Posición X de N» (pregunta 3; solo con más de una categoría). El asa queda fuera del foco de TalkBack (`clearAndSetSemantics`): lo cubren las acciones.
+- Arrastre: `CategoriesState` (el `remember…State`, regla de Toms: controladores de UI dentro del State) crea un `CategoryDragState` con el `LazyListState` y el `HapticFeedback` (id arrastrado, desplazamiento, índice destino). `CategoriesList` usa ese `LazyListState`, eleva y desplaza la fila arrastrada (`graphicsLayer` + `zIndex`), desplaza con animación las filas que va pasando (`neighbourShift`) y al soltar manda `OnCategoryMoved(id, índiceDestino)`; la fila soltada se queda donde cayó hasta que llega el orden nuevo, para que no salte atrás un instante. La aritmética pura (qué índice corresponde a un desplazamiento y cuánto desplazar al llegar al borde) va en `DragReorderMath.kt`, sin Android, para probarla en la nube como `ZoomMath`.
 - Vibración al coger la fila: `HapticFeedback` del `CategoriesState`.
-- Se verifican contra androidx antes de fusionar (retro del sprint 6), con constancia en el PR: `detectDragGestures`/`pointerInput`, `LazyListState.layoutInfo.visibleItemsInfo` y `LazyListItemInfo.offset/size`, `LazyItemScope.animateItem`, `Modifier.zIndex`, `CustomAccessibilityAction`/`customActions`, `LocalHapticFeedback`/`HapticFeedbackType`, `LazyListState.dispatchRawDelta` para el desplazamiento automático y `AccessibilityManager`/`announceForAccessibility` para el aviso de posición.
+- Se verifican contra androidx antes de fusionar (retro del sprint 6), con constancia en el PR: `detectDragGestures`, `PointerInputChange.consume`, `LazyListLayoutInfo.visibleItemsInfo`/`viewportStartOffset`/`viewportEndOffset`, `LazyListItemInfo.index/key/offset/size`, `itemsIndexed(key)`, `ScrollableState.dispatchRawDelta`, `withFrameNanos`, `animateFloatAsState`, `Modifier.zIndex`, `graphicsLayer { translationY, shadowElevation }`, `CustomAccessibilityAction`/`customActions`/`stateDescription`, `clearAndSetSemantics`, `LocalHapticFeedback`/`HapticFeedbackType.LongPress`.
 
 ### Accesibilidad (HU-7)
-- Acciones «Subir» y «Bajar» en cada fila (AC4), con el aviso de la nueva posición; el asa no estorba al foco de TalkBack y ocupa al menos 48 dp. Letra grande: la fila crece, el asa no se solapa con el texto.
+- Acciones «Subir» y «Bajar» en cada fila (AC4), con la posición como descripción de estado; el asa no estorba al foco de TalkBack y ocupa 48 dp. Letra grande: la fila crece, el asa no se solapa con el texto.
 
 ### Textos nuevos (es + en)
-`category_move_up` («Subir» / «Move up»), `category_move_down` («Bajar» / «Move down»), `category_moved_announcement` («%1$s, posición %2$d de %3$d» / «%1$s, position %2$d of %3$d»), `category_reorder_error` («No se pudo guardar el nuevo orden» / «Couldn't save the new order»), `category_drag_handle` (descripción del asa, «Reordenar %1$s» / «Reorder %1$s», para las herramientas de accesibilidad que ven el asa).
+`category_move_up` («Subir» / «Move up»), `category_move_down` («Bajar» / «Move down»), `category_position` («Posición %1$d de %2$d» / «Position %1$d of %2$d»), `category_reorder_error` («No se pudo guardar el nuevo orden» / «The new order couldn't be saved»).
 
 ---
 
 ## 6. TDD y pruebas
 
 RED primero, en commits separados, con `given …, when …, then …` y `// Given`, `// When`, `// Then`, en la nube módulo a módulo (retro del sprint 7):
-- `:feature:library:domain` · `MoveCategoryUseCaseTest`: subir y bajar una posición, mover a cualquier índice, `toIndex` fuera de rango se ajusta, misma posición no escribe, id inexistente → `NotFound`, fallo de almacenamiento → `Storage`, `NOT_FOUND` del repositorio → `NotFound`.
+- `:feature:library:domain` · `MoveCategoryUseCaseTest` (10): subir y bajar una posición, mover a cualquier índice, `toIndex` fuera de rango se ajusta, misma posición no escribe, id inexistente → `NotFound`, fallo de almacenamiento → `Storage`, `NOT_FOUND` del repositorio → `NotFound`.
 - `:feature:library:data` · `RoomCategoryRepositoryTest`: el orden nuevo se guarda con posiciones 0…n-1 y se observa en ese orden; los huecos se compactan; nombre, icono y clave predefinida no cambian; ids de más, de menos o repetidos → `NOT_FOUND` sin escribir; fallo de almacenamiento → `Failure` sin cambios (AC3: el orden sale de la base, no de memoria).
 - `:feature:library:presentation` · `CategoriesViewModelTest` (Turbine): el movimiento muestra el orden nuevo al momento, éxito lo mantiene, fallo lo revierte y emite el error, dos movimientos seguidos se aplican en orden, flags `moveUp/DownAvailable` en los extremos, `canReorder` con una sola categoría, el movimiento no cierra menús ni diálogos; `DragReorderMathTest`: índice destino por desplazamiento (hacia arriba, hacia abajo, filas de distinta altura, fuera de la lista), desplazamiento automático en los bordes.
 - AC2 se cubre sin código nuevo en biblioteca ni «Datos del documento» (ya ordenan por la lista del repositorio); se añade una prueba en `RoomCategoryRepositoryTest` que fija ese contrato (lo que se observa sigue la posición).
