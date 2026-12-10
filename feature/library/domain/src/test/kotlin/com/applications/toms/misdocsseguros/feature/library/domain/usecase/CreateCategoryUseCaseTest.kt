@@ -83,7 +83,7 @@ class CreateCategoryUseCaseTest {
     @Test
     fun `given the predefined names in English, when creating «health», then it fails as duplicate but «Salud» is free`() = runTest {
         // Given
-        val english = listOf("Identity", "Work", "Vehicle", "Health", "Other")
+        val english = PredefinedCategory.entries.zip(listOf("Identity", "Work", "Vehicle", "Health", "Other")).toMap()
 
         // When
         val duplicate = createCategory("health", CategoryIcon.CLINIC, english)

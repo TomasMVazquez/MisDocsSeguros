@@ -41,8 +41,8 @@ class DeleteCategoryUseCaseTest {
         )
     }
 
-    private fun keepOnly(vararg ids: CategoryId) {
-        categories.categories.value = categories.categories.value.filter { it.id in ids }
+    private fun keepOnly(id: CategoryId) {
+        categories.categories.value = categories.categories.value.filter { it.id == id }
     }
 
     @Test

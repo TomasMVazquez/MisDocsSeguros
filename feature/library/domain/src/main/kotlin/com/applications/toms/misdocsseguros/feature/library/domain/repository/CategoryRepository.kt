@@ -14,9 +14,9 @@ interface CategoryRepository {
     /** Appends the category after every existing one. */
     suspend fun createCategory(name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local>
 
-    /** Only own categories change; NOT_FOUND for a missing or predefined one. */
-    suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local>
+    /** Renames any category; [icon] only applies to own ones. NOT_FOUND for a missing one. */
+    suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category, DataError.Local>
 
-    /** Moves its documents to «Otros» and then removes it; NOT_FOUND for a missing or predefined one. Safe to retry. */
+    /** Recreates «Otros» if its documents need it, moves them there and removes the category; NOT_FOUND for a missing one. Safe to retry. */
     suspend fun deleteCategory(id: CategoryId): EmptyResult<DataError.Local>
 }

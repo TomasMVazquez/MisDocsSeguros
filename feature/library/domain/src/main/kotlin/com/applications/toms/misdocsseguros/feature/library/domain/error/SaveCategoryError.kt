@@ -11,7 +11,7 @@ sealed interface SaveCategoryError : Error {
 
     data object Duplicate : Rejected
 
-    /** Only when renaming: the category is gone or is a predefined one. */
+    /** Only when renaming: the category is gone. */
     data object NotFound : SaveCategoryError
 
     data class Storage(val error: DataError.Local) : SaveCategoryError
