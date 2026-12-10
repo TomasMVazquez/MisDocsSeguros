@@ -10,7 +10,7 @@
 
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Revisar el framework Android actualizado (General Framework IA, desde v1.3.5) y adoptar lo que Toms apruebe | Tarea | `chore-revisar-framework-3` | Primero, sola (pedido por Toms) | Pendiente |
+| 1 | Revisar el framework Android actualizado (General Framework IA, desde v1.3.5) y adoptar lo que Toms apruebe | Tarea | — | Primero, sola (pedido por Toms) | Hecha: el framework sigue en v1.3.5 (2ef384f), ya adoptada en el sprint 7; nada que adoptar |
 | 2 | HU-20 · Borrar de una vez el nombre del documento | 1 | `HU-20-borrar-nombre-documento` | En paralelo con HU-21 | Pendiente |
 | 2 | HU-21 · Renombrar y eliminar cualquier categoría | 3 | `HU-21-editar-cualquier-categoria` | En paralelo con HU-20 | Pendiente |
 | 3 | HU-22 · Reordenar las categorías | 2 | `HU-22-reordenar-categorias` | Después de HU-21 (misma pantalla y una sola lista) | Pendiente |
@@ -25,7 +25,7 @@
 
 ## Preguntas para Toms (antes de las specs)
 
-1. **HU-21 · Adónde van los documentos al eliminar una categoría.** DECIDIDO por Toms (2026-12-10): pasan a «Otros». «Otros» no se puede eliminar mientras tenga documentos. Si «Otros» ya no existe y se elimina otra categoría con documentos, «Otros» se vuelve a crear automáticamente. Para la spec queda una duda: si «Otros» se renombra, ¿sigue siendo la que recibe los documentos?
+1. **HU-21 · Adónde van los documentos al eliminar una categoría.** DECIDIDO por Toms (2026-12-10): pasan a «Otros». «Otros» no se puede eliminar mientras tenga documentos. Si «Otros» ya no existe y se elimina otra categoría con documentos, «Otros» se vuelve a crear automáticamente. Si «Otros» se renombra, sigue siendo la que recibe los documentos (Toms: «aprobado», 2026-12-10).
 2. **HU-21 · Una sola lista.** APROBADA (2026-12-10): como ya no hay diferencia de permisos, «Categorías» deja de separar predefinidas y «Mis categorías».
 3. **HU-21 · Predefinida renombrada.** APROBADA (2026-12-10): guarda el nombre que pones y deja de traducirse al cambiar el idioma; las no renombradas siguen traduciéndose.
 4. **HU-22 · Cómo se mueve.** APROBADA (2026-12-10): asa «≡» para arrastrar, guardado al soltar, y «Subir»/«Bajar» para TalkBack. Alternativa: botones de subir y bajar visibles en cada fila.
@@ -39,3 +39,4 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 2026-12-10: Toms abre el sprint 8 («comencemos con el sprint 8»), con la tarea del framework primero. Planning, mockups y preguntas propuestos.
 2026-12-10: Toms responde a la pregunta 1 (documentos a «Otros», «Otros» con documentos no se borra y se vuelve a crear si hace falta). Mockup de HU-21 actualizado.
 2026-12-10: Toms aprueba la planning, los mockups y las propuestas 2 a 4 («todo ok»). Rama `sprint/08` subida y tarjetas en Trello. Empieza la revisión del framework (falta conectar el PC de Toms).
+2026-12-10: revisión del framework hecha con el PC de Toms conectado: sigue en v1.3.5 (2ef384f), la misma versión del proyecto. Nada que adoptar; tarjeta en «Hecho». Pueden empezar HU-20 ∥ HU-21.
