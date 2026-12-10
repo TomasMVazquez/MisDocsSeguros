@@ -40,3 +40,4 @@ Cuando se confirme la planning: la tarea del framework se crea como tarjeta nuev
 2026-12-10: Toms responde a la pregunta 1 (documentos a «Otros», «Otros» con documentos no se borra y se vuelve a crear si hace falta). Mockup de HU-21 actualizado.
 2026-12-10: Toms aprueba la planning, los mockups y las propuestas 2 a 4 («todo ok»). Rama `sprint/08` subida y tarjetas en Trello. Empieza la revisión del framework (falta conectar el PC de Toms).
 2026-12-10: revisión del framework hecha con el PC de Toms conectado: sigue en v1.3.5 (2ef384f), la misma versión del proyecto. Nada que adoptar; tarjeta en «Hecho». Pueden empezar HU-20 ∥ HU-21.
+2026-12-10: prueba manual conjunta en `b8dc97f`: todo PASA. Toms pide la «✕» también en el nombre de categoría (crear y renombrar) y decide hacerla en este sprint: DEF-4 (Tier S), rama `DEF-4-borrar-nombre-categoria`.
