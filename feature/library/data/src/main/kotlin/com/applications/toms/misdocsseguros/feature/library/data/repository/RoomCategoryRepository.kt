@@ -77,6 +77,8 @@ class RoomCategoryRepository(
         }
     }
 
+    override suspend fun reorderCategories(orderedIds: List<CategoryId>): EmptyResult<DataError.Local> = TODO("TDD RED")
+
     private suspend fun moveDocumentsToOther(fromId: Long) {
         if (documentDao.countInCategory(fromId) == 0) return
         val otherId = categoryDao.findPredefinedId(PredefinedCategory.OTHER.name) ?: recreateOther()

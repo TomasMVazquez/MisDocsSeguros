@@ -319,4 +319,117 @@ class RoomCategoryRepositoryTest {
         assertEquals(listOf("IDENTITY", "OTHER"), dao.observeAll().first().map { it.predefinedKey })
         assertEquals(3L, documentDao.rows.value.single().categoryId)
     }
+
+    @Test
+    fun `given three categories, when reordering them, then they are observed in the new order with positions 0 to n minus 1`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(3), CategoryId(1), CategoryId(2)))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(listOf(3L, 1L, 2L), dao.observeAll().first().map { it.id })
+        assertEquals(listOf(0, 1, 2), dao.observeAll().first().map { it.position })
+    }
+
+    @Test
+    fun `given positions with gaps from deleted categories, when reordering, then the positions are compacted`() = runTest {
+        // Given
+        dao.setRows(listOf(CategoryEntity(1, "IDENTITY", null, 0), CategoryEntity(2, "WORK", null, 4), CategoryEntity(3, "OTHER", null, 9)))
+        val repository = repository()
+
+        // When
+        repository.reorderCategories(listOf(CategoryId(2), CategoryId(1), CategoryId(3)))
+
+        // Then
+        assertEquals(listOf(0, 1, 2), dao.observeAll().first().map { it.position })
+        assertEquals(listOf(2L, 1L, 3L), dao.observeAll().first().map { it.id })
+    }
+
+    @Test
+    fun `given renamed and own categories, when reordering, then their name, icon and key are unchanged`() = runTest {
+        // Given
+        val rows = listOf(
+            CategoryEntity(1, "IDENTITY", "Papeles", 0),
+            CategoryEntity(2, null, "Mascotas", 1, iconKey = "PETS"),
+            CategoryEntity(3, "OTHER", null, 2),
+        )
+        dao.setRows(rows)
+        val repository = repository()
+
+        // When
+        repository.reorderCategories(listOf(CategoryId(3), CategoryId(2), CategoryId(1)))
+
+        // Then
+        val stored = dao.observeAll().first()
+        assertEquals(rows.reversed().mapIndexed { index, row -> row.copy(position = index) }, stored)
+    }
+
+    @Test
+    fun `given a reorder was stored, when observing categories again, then the new order is what the database holds`() = runTest {
+        // Given
+        val repository = repository()
+        repository.reorderCategories(listOf(CategoryId(2), CategoryId(3), CategoryId(1)))
+
+        // When
+        val categories = repository.observeCategories().first()
+
+        // Then
+        assertEquals(listOf(CategoryId(2), CategoryId(3), CategoryId(1)), categories.map { it.id })
+    }
+
+    @Test
+    fun `given an id list with one category missing, when reordering, then it fails with not found and nothing changes`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(2), CategoryId(1)))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertEquals(seeded, dao.observeAll().first())
+    }
+
+    @Test
+    fun `given an id list with an unknown category, when reordering, then it fails with not found and nothing changes`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(1), CategoryId(2), CategoryId(7)))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertEquals(seeded, dao.observeAll().first())
+    }
+
+    @Test
+    fun `given an id list with a repeated category, when reordering, then it fails with not found and nothing changes`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(1), CategoryId(1), CategoryId(2)))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertEquals(seeded, dao.observeAll().first())
+    }
+
+    @Test
+    fun `given the storage fails, when reordering, then it fails and the order is unchanged`() = runTest {
+        // Given
+        dao.updateFailure = IOException("disk")
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(3), CategoryId(2), CategoryId(1)))
+
+        // Then
+        assertTrue(result is Result.Failure)
+        assertEquals(seeded, dao.observeAll().first())
+    }
 }
