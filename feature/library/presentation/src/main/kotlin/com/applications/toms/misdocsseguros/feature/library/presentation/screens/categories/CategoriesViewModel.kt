@@ -138,7 +138,7 @@ class CategoriesViewModel(
 
     private fun startDeletion(id: Long) {
         val category = category(id) ?: return
-        if (uiState.value.categories.firstOrNull { it.id == id }?.deleteBlockedReason != null) return
+        if (deleteBlockedReason(category, categories.value, documents.value) != null) return
         menuCategoryId.value = null
         deletion.value = DeletionRequest(category.id.value)
     }

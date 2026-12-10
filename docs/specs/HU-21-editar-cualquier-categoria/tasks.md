@@ -7,5 +7,5 @@ Cada bloque es RED (commit de pruebas) → GREEN → REFACTOR. Compilación en l
 - [x] 3. `:presentation`: lista única, motivo de bloqueo de «Eliminar», renombrar predefinida sin selector de icono, destino del aviso con recreación, `defaultCategoryId` con respaldo, textos es/en (RED `edd5581` → GREEN `666d56a`).
 - [x] 4. UI sin prueba en la nube: `CategoryRow`, `CategoryMenu`, `CategoryDialog`, `DeleteCategoryDialog`, `CategoriesList`.
 - [x] 5. Verificación de las APIs de Compose contra androidx (`DropdownMenuItem(enabled)` y contenido libre dentro de `DropdownMenu`).
-- [ ] 6. Reviewer en contexto limpio y QA (a) (`docs/pruebas/HU-21.md`).
+- [x] 6. Reviewer en contexto limpio y QA (a) (`docs/pruebas/HU-21.md`).
 - [ ] 7. PR contra `sprint/08`.

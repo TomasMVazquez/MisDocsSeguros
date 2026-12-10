@@ -769,8 +769,6 @@ class CategoriesViewModelTest {
         }
     }
 
-    // HU-21 · Renombrar y eliminar cualquier categoría
-
     private fun predefined(type: PredefinedCategory, renamedTo: String? = null) =
         Category.Predefined(CategoryId(type.ordinal + 1L), type, renamedTo)
 

@@ -102,7 +102,7 @@ sealed interface DeleteCategoryError { NotFound; LastCategory; OthersHasDocument
     val pendingDeletion: PendingCategoryDeletionUi? = null,
 )
 @Immutable data class CategoryDialogUi(val editingId: Long? = null, val name: String = "", val icon: CategoryIcon = …, val canPickIcon: Boolean = true, val error: UiText? = null, val isSaving: Boolean = false)
-@Immutable data class PendingCategoryDeletionUi(val id: Long, val name: String, val documentCount: Int, val destinationName: UiText, val recreatesDestination: Boolean, val isDeleting: Boolean = false)
+@Immutable data class PendingCategoryDeletionUi(val id: Long, val name: UiText, val documentCount: Int, val destinationName: UiText, val recreatesDestination: Boolean, val isDeleting: Boolean = false)
 ```
 
 - `CategoriesViewModel`: el menú, el diálogo y el aviso valen para cualquier categoría (ya no solo `Custom`). `deleteBlockedReason` se calcula con la lista y los documentos observados (última categoría u «Otros» con documentos); `OnDeleteClick` sobre una bloqueada se ignora. `OnRenameClick` abre el diálogo con el nombre visible actual (`label` resuelto en `CategoriesState`) y `canPickIcon = false` si es predefinida.
