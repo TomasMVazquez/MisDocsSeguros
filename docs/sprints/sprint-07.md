@@ -1,6 +1,6 @@
 # Sprint 07 · 2026-12-09 → 2026-12-15
 
-- Estado: EN CIERRE. Planning y mockups confirmados por Toms el 2026-12-09 («todo ok»). Prueba manual conjunta sobre de23a82: «todo ok» (2026-12-09).
+- Estado: CERRADO el 2026-12-09 (PR #39 `sprint/07 → develop`, f5464d2, aprobado por Toms: «aprobada la pr»). Planning y mockups confirmados por Toms el 2026-12-09 («todo ok»). Prueba manual conjunta sobre de23a82: «todo ok» (2026-12-09).
 - Objetivo del sprint: el proyecto sigue la última versión del framework, y el usuario puede buscar un documento por nombre, editarlo y organizar la biblioteca con categorías propias.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 9 puntos más la tarea del framework (HU-13 2, HU-14 2, HU-16 3, HU-17 2)
 - Velocidad de referencia: sprints 1 a 6 = 3, 8, 4, 6, 9 y 7 puntos (media 6,2). Es un compromiso alto: si la revisión del framework trae mucho que adoptar, HU-17 pasa al sprint 8.
@@ -78,6 +78,6 @@ Regresión ligera sobre `sprint/07`, 2026-12-09:
 - [x] Review hecha con lo terminado según el DOD (2026-12-09)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-13.md`, `HU-14.md`, `HU-16.md` y `HU-17.md`
 - [x] QA del sprint sobre sprint/07 (regresión ligera con CI en verde)
-- [ ] PR sprint/07 → develop aprobado y fusionado
+- [x] PR sprint/07 → develop aprobado y fusionado (PR #39, f5464d2)
 - [x] Retrospectiva registrada
 - [x] Trello y PROJECT_STATE.md al día

@@ -12,7 +12,8 @@ enum class CategoryIcon { HOME, PETS, TRAVEL, EDUCATION, BANK, DOCUMENT, RECEIPT
 sealed interface Category {
     val id: CategoryId
 
-    data class Predefined(override val id: CategoryId, val type: PredefinedCategory) : Category
+    /** [renamedTo] is the name the user chose; while null, the name is the translation of [type]. */
+    data class Predefined(override val id: CategoryId, val type: PredefinedCategory, val renamedTo: String? = null) : Category
 
     data class Custom(override val id: CategoryId, val name: String, val icon: CategoryIcon) : Category
 }

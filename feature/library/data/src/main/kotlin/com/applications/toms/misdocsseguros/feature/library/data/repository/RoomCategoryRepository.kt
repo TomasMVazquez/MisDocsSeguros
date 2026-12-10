@@ -41,27 +41,33 @@ class RoomCategoryRepository(
         id: CategoryId,
         name: String,
         icon: CategoryIcon,
-    ): Result<Category.Custom, DataError.Local> {
-        val updatedRows = withContext(dispatchers.io) {
-            safeLocalCall(errorReporter) { categoryDao.updateCustom(id.value, name, icon.name) }
+    ): Result<Category, DataError.Local> {
+        val renamed = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val current = categoryDao.findById(id.value) ?: return@safeLocalCall null
+                if (current.predefinedKey != null) {
+                    categoryDao.updateName(id.value, name)
+                    current.copy(name = name)
+                } else {
+                    categoryDao.updateNameAndIcon(id.value, name, icon.name)
+                    current.copy(name = name, iconKey = icon.name)
+                }
+            }
         }
-        return when (updatedRows) {
-            is Result.Failure -> Result.Failure(updatedRows.error)
-            is Result.Success ->
-                if (updatedRows.data == 0) Result.Failure(DataError.Local.NOT_FOUND) else Result.Success(Category.Custom(id, name, icon))
+        return when (renamed) {
+            is Result.Failure -> Result.Failure(renamed.error)
+            is Result.Success -> renamed.data?.toDomainOrNull()?.let { Result.Success(it) } ?: Result.Failure(DataError.Local.NOT_FOUND)
         }
     }
 
     override suspend fun deleteCategory(id: CategoryId): EmptyResult<DataError.Local> {
         val deleted = withContext(dispatchers.io) {
             safeLocalCall(errorReporter) {
-                val isCustom = categoryDao.findById(id.value)?.let { it.predefinedKey == null } == true
-                val otherId = categoryDao.findPredefinedId(PredefinedCategory.OTHER.name)
-                if (!isCustom || otherId == null) {
+                if (categoryDao.findById(id.value) == null) {
                     false
                 } else {
-                    documentDao.moveToCategory(fromId = id.value, toId = otherId)
-                    categoryDao.deleteCustom(id.value) > 0
+                    moveDocumentsToOther(id.value)
+                    categoryDao.deleteById(id.value) > 0
                 }
             }
         }
@@ -69,5 +75,36 @@ class RoomCategoryRepository(
             is Result.Failure -> Result.Failure(deleted.error)
             is Result.Success -> if (deleted.data) Result.Success(Unit) else Result.Failure(DataError.Local.NOT_FOUND)
         }
+    }
+
+    override suspend fun reorderCategories(orderedIds: List<CategoryId>): EmptyResult<DataError.Local> {
+        val reordered = withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val stored = categoryDao.findAll()
+                val requested = orderedIds.map { it.value }
+                if (requested.size != stored.size || requested.toSet() != stored.map { it.id }.toSet()) {
+                    false
+                } else {
+                    val byId = stored.associateBy { it.id }
+                    categoryDao.updateAll(requested.mapIndexed { index, id -> byId.getValue(id).copy(position = index) })
+                    true
+                }
+            }
+        }
+        return when (reordered) {
+            is Result.Failure -> Result.Failure(reordered.error)
+            is Result.Success -> if (reordered.data) Result.Success(Unit) else Result.Failure(DataError.Local.NOT_FOUND)
+        }
+    }
+
+    private suspend fun moveDocumentsToOther(fromId: Long) {
+        if (documentDao.countInCategory(fromId) == 0) return
+        val otherId = categoryDao.findPredefinedId(PredefinedCategory.OTHER.name) ?: recreateOther()
+        if (otherId != fromId) documentDao.moveToCategory(fromId = fromId, toId = otherId)
+    }
+
+    private suspend fun recreateOther(): Long {
+        val entity = CategoryEntity(predefinedKey = PredefinedCategory.OTHER.name, name = null, position = categoryDao.lastPosition() + 1)
+        return categoryDao.insert(entity)
     }
 }

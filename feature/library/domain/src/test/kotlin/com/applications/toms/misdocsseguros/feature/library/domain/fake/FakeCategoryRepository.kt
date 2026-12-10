@@ -22,6 +22,8 @@ class FakeCategoryRepository : CategoryRepository {
     var updateFailure: DataError.Local? = null
     val updateCalls = mutableListOf<Triple<CategoryId, String, CategoryIcon>>()
     var deleteFailure: DataError.Local? = null
+    var reorderFailure: DataError.Local? = null
+    val reorderCalls = mutableListOf<List<CategoryId>>()
     val deleteCalls = mutableListOf<CategoryId>()
 
     override fun observeCategories(): Flow<List<Category>> = categories
@@ -34,11 +36,14 @@ class FakeCategoryRepository : CategoryRepository {
         return Result.Success(created)
     }
 
-    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category.Custom, DataError.Local> {
+    override suspend fun updateCategory(id: CategoryId, name: String, icon: CategoryIcon): Result<Category, DataError.Local> {
         updateCalls += Triple(id, name, icon)
         updateFailure?.let { return Result.Failure(it) }
-        if (categories.value.none { it.id == id && it is Category.Custom }) return Result.Failure(DataError.Local.NOT_FOUND)
-        val updated = Category.Custom(id, name, icon)
+        val current = categories.value.firstOrNull { it.id == id } ?: return Result.Failure(DataError.Local.NOT_FOUND)
+        val updated = when (current) {
+            is Category.Predefined -> current.copy(renamedTo = name)
+            is Category.Custom -> Category.Custom(id, name, icon)
+        }
         categories.value = categories.value.map { if (it.id == id) updated else it }
         return Result.Success(updated)
     }
@@ -46,8 +51,19 @@ class FakeCategoryRepository : CategoryRepository {
     override suspend fun deleteCategory(id: CategoryId): EmptyResult<DataError.Local> {
         deleteCalls += id
         deleteFailure?.let { return Result.Failure(it) }
-        if (categories.value.none { it.id == id && it is Category.Custom }) return Result.Failure(DataError.Local.NOT_FOUND)
+        if (categories.value.none { it.id == id }) return Result.Failure(DataError.Local.NOT_FOUND)
         categories.value = categories.value.filterNot { it.id == id }
+        return Result.Success(Unit)
+    }
+
+    override suspend fun reorderCategories(orderedIds: List<CategoryId>): EmptyResult<DataError.Local> {
+        reorderCalls += orderedIds
+        reorderFailure?.let { return Result.Failure(it) }
+        val stored = categories.value
+        if (orderedIds.size != stored.size || orderedIds.toSet() != stored.map { it.id }.toSet()) {
+            return Result.Failure(DataError.Local.NOT_FOUND)
+        }
+        categories.value = orderedIds.map { id -> stored.first { it.id == id } }
         return Result.Success(Unit)
     }
 }

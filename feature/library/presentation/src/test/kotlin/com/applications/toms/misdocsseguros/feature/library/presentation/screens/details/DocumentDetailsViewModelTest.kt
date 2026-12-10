@@ -62,6 +62,38 @@ class DocumentDetailsViewModelTest {
     }
 
     @Test
+    fun `given Otros was deleted, when the screen opens, then the first category is selected`() = runTest {
+        // Given
+        categories.categories.value = categories.categories.value.filterNot { it.id == CategoryId(5) }
+        val viewModel = viewModel()
+
+        // When
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+
+            // Then
+            assertEquals(1L, state.selectedCategoryId)
+        }
+    }
+
+    @Test
+    fun `given Otros renamed, when the screen opens, then it is still the selected one`() = runTest {
+        // Given
+        categories.categories.value = categories.categories.value.map {
+            if (it.id == CategoryId(5)) (it as Category.Predefined).copy(renamedTo = "Papeles") else it
+        }
+        val viewModel = viewModel()
+
+        // When
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+
+            // Then
+            assertEquals(5L, state.selectedCategoryId)
+        }
+    }
+
+    @Test
     fun `given an own category, when the screen opens, then it is offered after the predefined ones and can be chosen`() = runTest {
         // Given
         categories.categories.value = categories.categories.value + Category.Custom(CategoryId(6), "Mascotas", CategoryIcon.PETS)
@@ -106,6 +138,25 @@ class DocumentDetailsViewModelTest {
             val state = expectMostRecentItem()
             assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
             assertFalse(state.canSave)
+        }
+    }
+
+    @Test
+    fun `given the suggested name, when the name changes to empty, then the name error shows and the clear button hides`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentDetailsUiAction.OnNameSuggested("Documento 8 dic 2026"))
+
+        // When
+        viewModel.onAction(DocumentDetailsUiAction.OnNameChange(""))
+
+        // Then
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals("", state.name)
+            assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
+            assertFalse(state.canSave)
+            assertFalse(state.canClearName)
         }
     }
 

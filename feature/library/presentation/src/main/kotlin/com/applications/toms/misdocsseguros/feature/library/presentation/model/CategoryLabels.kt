@@ -7,7 +7,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 
 fun Category.label(): UiText = when (this) {
-    is Category.Predefined -> type.label()
+    is Category.Predefined -> renamedTo?.let(UiText::DynamicString) ?: type.label()
     is Category.Custom -> UiText.DynamicString(name)
 }
 

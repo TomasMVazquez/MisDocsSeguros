@@ -10,6 +10,9 @@ data class CategoryDialogUi(
     val editingId: Long? = null,
     val name: String = "",
     val icon: CategoryIcon = CategoryIcon.entries.first(),
+    val canPickIcon: Boolean = true,
     val error: UiText? = null,
     val isSaving: Boolean = false,
-)
+) {
+    val canClearName: Boolean get() = name.isNotEmpty()
+}

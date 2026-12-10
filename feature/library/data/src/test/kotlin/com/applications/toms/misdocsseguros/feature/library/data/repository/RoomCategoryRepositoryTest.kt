@@ -139,17 +139,25 @@ class RoomCategoryRepositoryTest {
     }
 
     @Test
-    fun `given a predefined category or a missing one, when renaming, then it fails as not found and nothing changes`() = runTest {
+    fun `given a predefined category, when renaming it, then only its name changes and it comes back renamed`() = runTest {
         // Given
         val repository = repository()
 
         // When
-        val onPredefined = repository.updateCategory(CategoryId(1), "Mío", CategoryIcon.HOME)
-        val onMissing = repository.updateCategory(CategoryId(99), "Mío", CategoryIcon.HOME)
+        val result = repository.updateCategory(CategoryId(2), "Empleo", CategoryIcon.KEY)
 
         // Then
-        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), onPredefined)
-        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), onMissing)
+        assertEquals(Category.Predefined(CategoryId(2), PredefinedCategory.WORK, renamedTo = "Empleo"), (result as Result.Success).data)
+        assertEquals(CategoryEntity(2, "WORK", "Empleo", 1, iconKey = null), dao.observeAll().first()[1])
+    }
+
+    @Test
+    fun `given a missing category, when renaming, then it fails as not found and nothing changes`() = runTest {
+        // Given / When
+        val result = repository().updateCategory(CategoryId(99), "Mío", CategoryIcon.HOME)
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
         assertEquals(seeded, dao.observeAll().first())
     }
 
@@ -157,7 +165,7 @@ class RoomCategoryRepositoryTest {
     fun `given the update fails, when renaming, then a local error comes back and the name stays`() = runTest {
         // Given
         val id = storeOwnCategoryWithDocuments()
-        dao.updateCustomFailure = IOException("disk")
+        dao.updateFailure = IOException("disk")
 
         // When
         val result = repository().updateCategory(CategoryId(id), "Casa", CategoryIcon.KEY)
@@ -182,7 +190,7 @@ class RoomCategoryRepositoryTest {
     }
 
     @Test
-    fun `given a predefined category with documents, when deleting it, then it fails as not found and nothing moves or goes`() = runTest {
+    fun `given a predefined category with documents, when deleting it, then its documents move to Otros and it disappears`() = runTest {
         // Given
         documentDao.rows.value = listOf(document("a", 2))
 
@@ -190,9 +198,63 @@ class RoomCategoryRepositoryTest {
         val result = repository().deleteCategory(CategoryId(2))
 
         // Then
-        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
-        assertEquals(seeded, dao.observeAll().first())
-        assertEquals(2L, documentDao.rows.value.single().categoryId)
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(seeded.filterNot { it.id == 2L }, dao.observeAll().first())
+        assertEquals(3L, documentDao.rows.value.single().categoryId)
+    }
+
+    @Test
+    fun `given Otros renamed, when deleting another category with documents, then they move to the renamed Otros`() = runTest {
+        // Given
+        repository().updateCategory(CategoryId(3), "Papeles", CategoryIcon.HOME)
+        documentDao.rows.value = listOf(document("a", 2))
+
+        // When
+        repository().deleteCategory(CategoryId(2))
+
+        // Then
+        assertEquals(3L, documentDao.rows.value.single().categoryId)
+        assertEquals(listOf(1L, 3L), dao.observeAll().first().map { it.id })
+    }
+
+    @Test
+    fun `given Otros no longer exists, when deleting a category with documents, then Otros is recreated at the end and receives them`() = runTest {
+        // Given
+        dao.setRows(seeded.filterNot { it.id == 3L })
+        documentDao.rows.value = listOf(document("a", 2), document("b", 2))
+
+        // When
+        val result = repository().deleteCategory(CategoryId(2))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(
+            listOf(CategoryEntity(1, "IDENTITY", null, 0), CategoryEntity(3, "OTHER", null, 2)),
+            dao.observeAll().first(),
+        )
+        assertEquals(listOf(3L, 3L), documentDao.rows.value.map { it.categoryId })
+    }
+
+    @Test
+    fun `given Otros no longer exists, when deleting a category without documents, then Otros is not recreated`() = runTest {
+        // Given
+        dao.setRows(seeded.filterNot { it.id == 3L })
+
+        // When
+        repository().deleteCategory(CategoryId(2))
+
+        // Then
+        assertEquals(listOf(CategoryEntity(1, "IDENTITY", null, 0)), dao.observeAll().first())
+    }
+
+    @Test
+    fun `given an empty Otros, when deleting it, then it disappears`() = runTest {
+        // Given / When
+        val result = repository().deleteCategory(CategoryId(3))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(seeded.filterNot { it.id == 3L }, dao.observeAll().first())
     }
 
     @Test
@@ -224,11 +286,11 @@ class RoomCategoryRepositoryTest {
         // Given
         val id = storeOwnCategoryWithDocuments()
         val repository = repository()
-        dao.deleteCustomFailure = IOException("disk")
+        dao.deleteFailure = IOException("disk")
 
         // When
         val first = repository.deleteCategory(CategoryId(id))
-        dao.deleteCustomFailure = null
+        dao.deleteFailure = null
         val retry = repository.deleteCategory(CategoryId(id))
 
         // Then
@@ -236,5 +298,138 @@ class RoomCategoryRepositoryTest {
         assertEquals(Result.Success(Unit), retry)
         assertEquals(seeded, dao.observeAll().first())
         assertEquals(listOf(3L, 3L, 2L), documentDao.rows.value.map { it.categoryId })
+    }
+
+    @Test
+    fun `given Otros was recreated but the move failed, when retrying, then Otros is reused and not duplicated`() = runTest {
+        // Given
+        dao.setRows(seeded.filterNot { it.id == 3L })
+        documentDao.rows.value = listOf(document("a", 2))
+        val repository = repository()
+        documentDao.moveFailure = IOException("disk")
+
+        // When
+        val first = repository.deleteCategory(CategoryId(2))
+        documentDao.moveFailure = null
+        val retry = repository.deleteCategory(CategoryId(2))
+
+        // Then
+        assertTrue(first is Result.Failure)
+        assertEquals(Result.Success(Unit), retry)
+        assertEquals(listOf("IDENTITY", "OTHER"), dao.observeAll().first().map { it.predefinedKey })
+        assertEquals(3L, documentDao.rows.value.single().categoryId)
+    }
+
+    @Test
+    fun `given three categories, when reordering them, then they are observed in the new order with positions 0 to n minus 1`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(3), CategoryId(1), CategoryId(2)))
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertEquals(listOf(3L, 1L, 2L), dao.observeAll().first().map { it.id })
+        assertEquals(listOf(0, 1, 2), dao.observeAll().first().map { it.position })
+    }
+
+    @Test
+    fun `given positions with gaps from deleted categories, when reordering, then the positions are compacted`() = runTest {
+        // Given
+        dao.setRows(listOf(CategoryEntity(1, "IDENTITY", null, 0), CategoryEntity(2, "WORK", null, 4), CategoryEntity(3, "OTHER", null, 9)))
+        val repository = repository()
+
+        // When
+        repository.reorderCategories(listOf(CategoryId(2), CategoryId(1), CategoryId(3)))
+
+        // Then
+        assertEquals(listOf(0, 1, 2), dao.observeAll().first().map { it.position })
+        assertEquals(listOf(2L, 1L, 3L), dao.observeAll().first().map { it.id })
+    }
+
+    @Test
+    fun `given renamed and own categories, when reordering, then their name, icon and key are unchanged`() = runTest {
+        // Given
+        val rows = listOf(
+            CategoryEntity(1, "IDENTITY", "Papeles", 0),
+            CategoryEntity(2, null, "Mascotas", 1, iconKey = "PETS"),
+            CategoryEntity(3, "OTHER", null, 2),
+        )
+        dao.setRows(rows)
+        val repository = repository()
+
+        // When
+        repository.reorderCategories(listOf(CategoryId(3), CategoryId(2), CategoryId(1)))
+
+        // Then
+        val stored = dao.observeAll().first()
+        assertEquals(rows.reversed().mapIndexed { index, row -> row.copy(position = index) }, stored)
+    }
+
+    @Test
+    fun `given a reorder was stored, when observing categories again, then the new order is what the database holds`() = runTest {
+        // Given
+        val repository = repository()
+        repository.reorderCategories(listOf(CategoryId(2), CategoryId(3), CategoryId(1)))
+
+        // When
+        val categories = repository.observeCategories().first()
+
+        // Then
+        assertEquals(listOf(CategoryId(2), CategoryId(3), CategoryId(1)), categories.map { it.id })
+    }
+
+    @Test
+    fun `given an id list with one category missing, when reordering, then it fails with not found and nothing changes`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(2), CategoryId(1)))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertEquals(seeded, dao.observeAll().first())
+    }
+
+    @Test
+    fun `given an id list with an unknown category, when reordering, then it fails with not found and nothing changes`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(1), CategoryId(2), CategoryId(7)))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertEquals(seeded, dao.observeAll().first())
+    }
+
+    @Test
+    fun `given an id list with a repeated category, when reordering, then it fails with not found and nothing changes`() = runTest {
+        // Given
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(1), CategoryId(1), CategoryId(2)))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertEquals(seeded, dao.observeAll().first())
+    }
+
+    @Test
+    fun `given the storage fails, when reordering, then it fails and the order is unchanged`() = runTest {
+        // Given
+        dao.updateFailure = IOException("disk")
+        val repository = repository()
+
+        // When
+        val result = repository.reorderCategories(listOf(CategoryId(3), CategoryId(2), CategoryId(1)))
+
+        // Then
+        assertTrue(result is Result.Failure)
+        assertEquals(seeded, dao.observeAll().first())
     }
 }

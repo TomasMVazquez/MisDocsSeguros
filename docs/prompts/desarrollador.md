@@ -18,3 +18,5 @@ Estilo (retro del sprint 3, actualizado con el framework v1.2.1 el 2026-12-08 y 
 Reglas: no cambies el alcance de la historia; si falta información, responde SPEC_AMENDMENT_NEEDED. Pide aprobación antes de push, merge, rebase o cualquier acción en zona YELLOW.
 
 Compilación en la nube (retro del sprint 7, DEF-2): compila cada módulo por separado, en orden de dependencias (`:core:domain` → `:feature:library:domain` → `:data`/`:presentation`), con las clases ya compiladas de los anteriores en el classpath, nunca todos los fuentes en una sola llamada a kotlinc. Así salen los errores que solo da Gradle, como un smart cast sobre una propiedad pública de otro módulo.
+
+Stubs de la nube (retro del sprint 8): antes del RED, regenera los stubs desde el código actual (`R` desde `strings.xml` y `drawable/`, y los archivos puros de presentación como `*Math.kt`). Tras fusionar otras historias suelen quedarse atrás.

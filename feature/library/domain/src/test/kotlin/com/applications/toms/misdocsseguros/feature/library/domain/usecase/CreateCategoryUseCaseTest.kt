@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.error.SaveCat
 import com.applications.toms.misdocsseguros.feature.library.domain.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
+import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -15,7 +16,13 @@ class CreateCategoryUseCaseTest {
 
     private val repository = FakeCategoryRepository()
     private val createCategory = CreateCategoryUseCase(repository)
-    private val predefinedNames = listOf("Identidad", "Trabajo", "Vehículo", "Salud", "Otros")
+    private val predefinedNames = mapOf(
+        PredefinedCategory.IDENTITY to "Identidad",
+        PredefinedCategory.WORK to "Trabajo",
+        PredefinedCategory.VEHICLE to "Vehículo",
+        PredefinedCategory.HEALTH to "Salud",
+        PredefinedCategory.OTHER to "Otros",
+    )
 
     @Test
     fun `given a free name and an icon, when creating, then the category is saved with that icon and comes back`() = runTest {
@@ -76,7 +83,7 @@ class CreateCategoryUseCaseTest {
     @Test
     fun `given the predefined names in English, when creating «health», then it fails as duplicate but «Salud» is free`() = runTest {
         // Given
-        val english = listOf("Identity", "Work", "Vehicle", "Health", "Other")
+        val english = PredefinedCategory.entries.zip(listOf("Identity", "Work", "Vehicle", "Health", "Other")).toMap()
 
         // When
         val duplicate = createCategory("health", CategoryIcon.CLINIC, english)
@@ -106,5 +113,20 @@ class CreateCategoryUseCaseTest {
 
         // Then
         assertTrue(repository.categories.value.last() is Category.Custom)
+    }
+
+    @Test
+    fun `given a predefined renamed, when creating one with its new name or its old translation, then the new name is duplicate and the old one is free`() = runTest {
+        // Given
+        val work = repository.categories.value.filterIsInstance<Category.Predefined>().first { it.type == PredefinedCategory.WORK }
+        repository.updateCategory(work.id, "Empleo", CategoryIcon.HOME)
+
+        // When
+        val withNewName = createCategory("EMPLEO", CategoryIcon.HOME, predefinedNames)
+        val withOldName = createCategory("Trabajo", CategoryIcon.HOME, predefinedNames)
+
+        // Then
+        assertEquals(Result.Failure(SaveCategoryError.Duplicate), withNewName)
+        assertTrue(withOldName is Result.Success)
     }
 }

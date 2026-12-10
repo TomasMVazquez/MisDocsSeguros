@@ -13,6 +13,7 @@
     <string name="document_card_subtitle">%1$s · %2$s</string>
     <string name="document_details_title">Document details</string>
     <string name="document_details_name">Name</string>
+    <string name="document_details_name_clear">Clear name</string>
     <string name="document_details_category">Category</string>
     <string name="document_details_save">Save</string>
     <string name="document_details_cancel">Cancel</string>
@@ -51,11 +52,10 @@
     <string name="delete_document_error">The document couldn\'t be deleted</string>
     <string name="library_menu_categories">Categories</string>
     <string name="categories_title">Categories</string>
-    <string name="categories_mine">My categories</string>
-    <string name="categories_none_yet">You haven\'t created any yet.</string>
     <string name="categories_create">Create category</string>
     <string name="category_create_title">New category</string>
     <string name="category_name_label">Name</string>
+    <string name="category_name_clear">Clear name</string>
     <string name="category_icon_label">Icon</string>
     <string name="category_create_confirm">Create</string>
     <string name="category_name_required">The name is required</string>
@@ -86,8 +86,16 @@
     <string name="category_rename_confirm">Save</string>
     <string name="category_delete_title">Delete “%1$s”?</string>
     <string name="category_delete_message_none">It has no documents.</string>
-    <string name="category_delete_message_one">Its document will move to “Other”.</string>
-    <string name="category_delete_message_many">Its %1$d documents will move to “Other”.</string>
+    <string name="category_delete_message_one">Its document will move to “%1$s”.</string>
+    <string name="category_delete_message_many">Its %1$d documents will move to “%2$s”.</string>
     <string name="category_rename_error">The category couldn\'t be renamed</string>
+    <string name="category_delete_message_recreate_one">Its document will move to “%1$s”, which will be created again.</string>
+    <string name="category_delete_message_recreate_many">Its %1$d documents will move to “%2$s”, which will be created again.</string>
+    <string name="category_delete_blocked_last">At least one category must remain</string>
+    <string name="category_delete_blocked_other_with_documents">It has documents: move them to another category before deleting it</string>
     <string name="category_delete_error">The category couldn\'t be deleted</string>
+    <string name="category_reorder_error">The new order couldn\'t be saved</string>
+    <string name="category_move_up">Move up</string>
+    <string name="category_move_down">Move down</string>
+    <string name="category_position">Position %1$d of %2$d</string>
 </resources>

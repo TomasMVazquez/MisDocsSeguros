@@ -37,6 +37,7 @@ fun CategoriesContent(
     onAction: (CategoriesUiAction) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    dragState: CategoryDragState = rememberCategoryDragState(),
 ) {
     Scaffold(
         modifier = modifier,
@@ -69,6 +70,7 @@ fun CategoriesContent(
     ) { innerPadding ->
         CategoriesList(
             state = state,
+            dragState = dragState,
             contentPadding = innerPadding,
             onAction = onAction,
         )
@@ -78,14 +80,12 @@ fun CategoriesContent(
 }
 
 private val previewState = CategoriesUiState(
-    predefined = listOf(
+    categories = listOf(
         CategoryRowUi(1, UiText.StringResource(R.string.category_identity), R.drawable.ic_category_identity),
         CategoryRowUi(2, UiText.StringResource(R.string.category_work), R.drawable.ic_category_work),
         CategoryRowUi(5, UiText.StringResource(R.string.category_other), R.drawable.ic_category_other),
-    ),
-    custom = listOf(
-        CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home, isCustom = true),
-        CategoryRowUi(7, UiText.DynamicString("Mascotas"), R.drawable.ic_category_pets, isCustom = true),
+        CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home),
+        CategoryRowUi(7, UiText.DynamicString("Mascotas"), R.drawable.ic_category_pets),
     ),
 )
 
@@ -117,7 +117,15 @@ private fun CategoriesContentDialogPreview() {
 private fun CategoriesContentDeletePreview() {
     AppTheme {
         CategoriesContent(
-            state = previewState.copy(pendingDeletion = PendingCategoryDeletionUi(id = 6, name = "Hogar", documentCount = 2)),
+            state = previewState.copy(
+                pendingDeletion = PendingCategoryDeletionUi(
+                    id = 6,
+                    name = UiText.DynamicString("Hogar"),
+                    documentCount = 2,
+                    destinationName = UiText.StringResource(R.string.category_other),
+                    recreatesDestination = false,
+                ),
+            ),
             onAction = {},
         )
     }
