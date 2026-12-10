@@ -17,7 +17,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
@@ -34,9 +38,14 @@ internal fun CategoryRow(
     isMenuOpen: Boolean,
     onAction: (CategoriesUiAction) -> Unit,
     modifier: Modifier = Modifier,
+    dragHandleModifier: Modifier? = null,
 ) {
     val moreLabel = stringResource(R.string.document_card_more_options_action)
     val openMenu = { onAction(CategoriesUiAction.OnCategoryMenuClick(category.id)) }
+    val position = stringResource(R.string.category_position, category.position, category.count)
+    val moveUpLabel = stringResource(R.string.category_move_up)
+    val moveDownLabel = stringResource(R.string.category_move_down)
+    val index = category.position - 1
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -47,11 +56,23 @@ internal fun CategoryRow(
                 onLongClickLabel = moreLabel,
                 onLongClick = openMenu,
             )
+            .semantics {
+                if (category.count > 1) stateDescription = position
+                customActions = buildList {
+                    if (category.moveUpAvailable) {
+                        add(CustomAccessibilityAction(moveUpLabel) { onAction(CategoriesUiAction.OnCategoryMoved(category.id, index - 1)); true })
+                    }
+                    if (category.moveDownAvailable) {
+                        add(CustomAccessibilityAction(moveDownLabel) { onAction(CategoriesUiAction.OnCategoryMoved(category.id, index + 1)); true })
+                    }
+                }
+            }
             .accessibilityBlock()
             .fillMaxWidth()
             .heightIn(min = MaterialTheme.sizes.categoryIconCell)
             .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
     ) {
+        dragHandleModifier?.let { CategoryDragHandle(it) }
         Icon(
             painter = painterResource(category.icon),
             contentDescription = null,

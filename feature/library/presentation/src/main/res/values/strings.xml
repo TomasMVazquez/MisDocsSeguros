@@ -94,4 +94,7 @@
     <string name="category_delete_blocked_other_with_documents">It has documents: move them to another category before deleting it</string>
     <string name="category_delete_error">The category couldn\'t be deleted</string>
     <string name="category_reorder_error">The new order couldn\'t be saved</string>
+    <string name="category_move_up">Move up</string>
+    <string name="category_move_down">Move down</string>
+    <string name="category_position">Position %1$d of %2$d</string>
 </resources>

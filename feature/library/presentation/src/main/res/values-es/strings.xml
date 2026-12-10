@@ -94,4 +94,7 @@
     <string name="category_delete_blocked_other_with_documents">Tiene documentos: muévelos a otra categoría antes de eliminarla</string>
     <string name="category_delete_error">No se pudo eliminar la categoría</string>
     <string name="category_reorder_error">No se pudo guardar el nuevo orden</string>
+    <string name="category_move_up">Subir</string>
+    <string name="category_move_down">Bajar</string>
+    <string name="category_position">Posición %1$d de %2$d</string>
 </resources>

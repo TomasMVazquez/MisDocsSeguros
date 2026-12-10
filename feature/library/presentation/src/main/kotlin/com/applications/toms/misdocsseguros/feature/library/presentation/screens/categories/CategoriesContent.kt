@@ -37,6 +37,7 @@ fun CategoriesContent(
     onAction: (CategoriesUiAction) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    dragState: CategoryDragState = rememberCategoryDragState(),
 ) {
     Scaffold(
         modifier = modifier,
@@ -69,6 +70,7 @@ fun CategoriesContent(
     ) { innerPadding ->
         CategoriesList(
             state = state,
+            dragState = dragState,
             contentPadding = innerPadding,
             onAction = onAction,
         )
