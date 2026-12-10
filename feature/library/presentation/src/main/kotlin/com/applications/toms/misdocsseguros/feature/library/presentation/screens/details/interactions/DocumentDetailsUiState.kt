@@ -15,4 +15,5 @@ data class DocumentDetailsUiState(
     val isEditing: Boolean = false,
 ) {
     val canSave: Boolean get() = !name.isNullOrBlank() && selectedCategoryId != null && !isSaving
+    val canClearName: Boolean get() = !name.isNullOrEmpty()
 }
