@@ -1,6 +1,6 @@
 # Sprint 08 · 2026-12-10 → 2026-12-16
 
-- Estado: EN CIERRE el 2026-12-10 (falta el PR `sprint/08 → develop` con CI en verde y la retrospectiva). Planning, mockups y preguntas 2 a 4 aprobados por Toms el 2026-12-10 («todo ok»); pregunta 1 decidida por él.
+- Estado: CERRADO el 2026-12-10 (PR #44 `sprint/08 → develop`, aprobado por Toms: «pr aprobada»). Planning, mockups y preguntas 2 a 4 aprobados por Toms el 2026-12-10 («todo ok»); pregunta 1 decidida por él.
 - Objetivo del sprint: el proyecto sigue la última versión del framework, y el usuario organiza las categorías a su gusto (renombrar o eliminar cualquiera, y reordenarlas) y borra de una vez el nombre de un documento.
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 6 puntos más la tarea del framework (HU-20 1, HU-21 3, HU-22 2)
 - Velocidad de referencia: sprints 1 a 7 = 3, 8, 4, 6, 9, 7 y 9 puntos (media 6,6).
@@ -61,7 +61,7 @@ Regresión ligera sobre `sprint/08`, 2026-12-10:
 | Cada historia tiene su registro de QA (a) | PASA (`docs/pruebas/HU-20.md`, `HU-21.md`, `HU-22.md` y `DEF-4.md`) |
 | Compilación local de Toms sobre b8dc97f y 9ae64fd (`testDebugUnitTest koverVerify lintDebug assembleDebug`, con Konsist y Kover 80/70) | PASA (Toms, 2026-12-10) |
 | Sin cambios de Room: versión 2, sin migración | PASA |
-| CI «Test, Lint & Assemble Debug» en el PR `sprint/08 → develop` | PENDIENTE |
+| CI «Test, Lint & Assemble Debug» en el PR #44 (`sprint/08 → develop`) | PASA (`success` en 66c53f6, 09:01 UTC), con Konsist y `koverVerify` |
 | La app desde `sprint/08`: biblioteca, «Datos del documento», editar, categorías (renombrar, eliminar, «Otros», reordenar) | PASA (Toms en su móvil, 2026-12-10) |
 
 ## Retrospectiva
@@ -79,7 +79,7 @@ Regresión ligera sobre `sprint/08`, 2026-12-10:
 
 - [x] Review hecha con lo terminado según el DOD (2026-12-10)
 - [x] QA de cada historia registrado: `docs/pruebas/HU-20.md`, `HU-21.md`, `HU-22.md` y `DEF-4.md`
-- [ ] QA del sprint sobre sprint/08 (regresión ligera con CI en verde)
-- [ ] PR sprint/08 → develop aprobado y fusionado
+- [x] QA del sprint sobre sprint/08 (regresión ligera con CI en verde)
+- [x] PR sprint/08 → develop aprobado y fusionado (PR #44, aprobado por Toms: «pr aprobada»)
 - [x] Retrospectiva registrada
 - [x] Trello y PROJECT_STATE.md al día
