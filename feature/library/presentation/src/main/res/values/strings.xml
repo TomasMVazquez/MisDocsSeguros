@@ -55,6 +55,7 @@
     <string name="categories_create">Create category</string>
     <string name="category_create_title">New category</string>
     <string name="category_name_label">Name</string>
+    <string name="category_name_clear">Clear name</string>
     <string name="category_icon_label">Icon</string>
     <string name="category_create_confirm">Create</string>
     <string name="category_name_required">The name is required</string>
