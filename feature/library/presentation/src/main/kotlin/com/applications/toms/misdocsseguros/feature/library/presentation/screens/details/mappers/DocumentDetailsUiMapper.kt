@@ -11,7 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 internal fun Category.toChipUi(): CategoryChipUi = CategoryChipUi(id = id.value, label = label())
 
 internal fun List<Category>.defaultCategoryId(): Long? =
-    firstOrNull { it is Category.Predefined && it.type == PredefinedCategory.OTHER }?.id?.value
+    (firstOrNull { it is Category.Predefined && it.type == PredefinedCategory.OTHER } ?: firstOrNull())?.id?.value
 
 internal fun DataError.Local.toImportMessage(): UiText = when (this) {
     DataError.Local.DISK_FULL -> UiText.StringResource(R.string.import_error_no_space)

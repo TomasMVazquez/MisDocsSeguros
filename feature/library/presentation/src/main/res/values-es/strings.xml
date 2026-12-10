@@ -51,8 +51,6 @@
     <string name="delete_document_error">No se pudo eliminar el documento</string>
     <string name="library_menu_categories">Categorías</string>
     <string name="categories_title">Categorías</string>
-    <string name="categories_mine">Mis categorías</string>
-    <string name="categories_none_yet">Aún no has creado ninguna.</string>
     <string name="categories_create">Crear categoría</string>
     <string name="category_create_title">Nueva categoría</string>
     <string name="category_name_label">Nombre</string>
@@ -86,8 +84,12 @@
     <string name="category_rename_confirm">Guardar</string>
     <string name="category_delete_title">¿Eliminar «%1$s»?</string>
     <string name="category_delete_message_none">No tiene documentos.</string>
-    <string name="category_delete_message_one">Su documento pasará a «Otros».</string>
-    <string name="category_delete_message_many">Sus %1$d documentos pasarán a «Otros».</string>
+    <string name="category_delete_message_one">Su documento pasará a «%1$s».</string>
+    <string name="category_delete_message_many">Sus %1$d documentos pasarán a «%2$s».</string>
     <string name="category_rename_error">No se pudo renombrar la categoría</string>
+    <string name="category_delete_message_recreate_one">Su documento pasará a «%1$s», que se volverá a crear.</string>
+    <string name="category_delete_message_recreate_many">Sus %1$d documentos pasarán a «%2$s», que se volverá a crear.</string>
+    <string name="category_delete_blocked_last">Tiene que quedar al menos una categoría</string>
+    <string name="category_delete_blocked_other_with_documents">Tiene documentos: muévelos a otra categoría antes de eliminarla</string>
     <string name="category_delete_error">No se pudo eliminar la categoría</string>
 </resources>

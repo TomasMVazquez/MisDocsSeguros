@@ -30,7 +30,7 @@ class CategoriesState(
     private val context: Context,
 ) {
     /** In the phone's language: a new name must not repeat what the user sees. */
-    fun predefinedNames(): List<String> = PredefinedCategory.entries.map { it.label().asString(context) }
+    fun predefinedNames(): Map<PredefinedCategory, String> = PredefinedCategory.entries.associateWith { it.label().asString(context) }
 
     fun showMessage(message: UiText) {
         scope.launch { snackbarHostState.showSnackbar(message.asString(context)) }
