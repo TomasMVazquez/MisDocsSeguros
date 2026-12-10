@@ -169,22 +169,36 @@ class CategoriesViewModelReorderTest {
     }
 
     @Test
-    fun `given the category was removed meanwhile, when moving it, then the list shows the real order and an error is sent`() = runTest {
+    fun `given the stored categories differ from the shown ones, when moving one, then the list shows the real order and an error is sent`() = runTest {
+        // Given
+        repository.reorderFailure = DataError.Local.NOT_FOUND
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(CategoriesUiAction.OnCategoryMoved(id = 5, toIndex = 0))
+
+            // Then
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_reorder_error)), awaitItem())
+        }
+        viewModel.uiState.test {
+            assertEquals(listOf(1L, 2L, 3L, 4L, 5L), expectMostRecentItem().categories.map { it.id })
+        }
+    }
+
+    @Test
+    fun `given a category that is no longer listed, when moving it, then nothing is stored and no error is sent`() = runTest {
         // Given
         val viewModel = viewModel()
-        viewModel.uiState.test {
-            expectMostRecentItem()
-            repository.categories.value = repository.categories.value.filterNot { it.id.value == 5L }
 
-            viewModel.effects.test {
-                // When
-                viewModel.onAction(CategoriesUiAction.OnCategoryMoved(id = 5, toIndex = 0))
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(CategoriesUiAction.OnCategoryMoved(id = 99, toIndex = 0))
 
-                // Then
-                assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_reorder_error)), awaitItem())
-            }
-            assertEquals(listOf(1L, 2L, 3L, 4L), expectMostRecentItem().categories.map { it.id })
+            // Then
+            expectNoEvents()
         }
+        assertTrue(repository.reorderCalls.isEmpty())
     }
 
     @Test
@@ -205,6 +219,7 @@ class CategoriesViewModelReorderTest {
             assertEquals(listOf(5L, 3L, 1L, 2L, 4L), expectMostRecentItem().categories.map { it.id })
             assertEquals(1, repository.reorderCalls.size)
             gate.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
             assertEquals(listOf(5L, 3L, 1L, 2L, 4L), storedIds())
             assertEquals(2, repository.reorderCalls.size)
         }

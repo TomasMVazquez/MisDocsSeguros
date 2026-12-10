@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class CategoriesViewModel(
     observeCategories: ObserveCategoriesUseCase,
@@ -48,6 +50,9 @@ class CategoriesViewModel(
     private val dialog = MutableStateFlow<CategoryDialogUi?>(null)
     private val menuCategoryId = MutableStateFlow<Long?>(null)
     private val deletion = MutableStateFlow<DeletionRequest?>(null)
+    private val shownOrder = MutableStateFlow<List<Long>?>(null)
+    private val savingMoves = Mutex()
+    private var movesInFlight = 0
     private var predefinedNames: Map<PredefinedCategory, String> = emptyMap()
 
     private val categories = observeCategories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -56,8 +61,10 @@ class CategoriesViewModel(
     private val _effects = Channel<CategoriesUiEffect>(Channel.BUFFERED)
     val effects: Flow<CategoriesUiEffect> = _effects.receiveAsFlow()
 
+    private val shownCategories = combine(categories, shownOrder) { stored, movedOrder -> stored.inOrder(movedOrder) }
+
     val uiState: StateFlow<CategoriesUiState> = combine(
-        categories,
+        shownCategories,
         documents,
         dialog,
         menuCategoryId,
@@ -65,7 +72,14 @@ class CategoriesViewModel(
     ) { categories, documents, currentDialog, menuId, request ->
         val ids = categories.map { it.id.value }.toSet()
         CategoriesUiState(
-            categories = categories.map { it.toRowUi(deleteBlockedReason(it, categories, documents)) },
+            categories = categories.mapIndexed { index, category ->
+                category.toRowUi(
+                    deleteBlockedReason = deleteBlockedReason(category, categories, documents),
+                    moveUpAvailable = index > 0,
+                    moveDownAvailable = index < categories.lastIndex,
+                )
+            },
+            canReorder = categories.size > 1,
             dialog = currentDialog?.takeIf { it.editingId == null || it.editingId in ids },
             menuCategoryId = menuId?.takeIf { it in ids },
             pendingDeletion = request?.let { pending ->
@@ -85,7 +99,7 @@ class CategoriesViewModel(
             CategoriesUiAction.OnBackClick -> send(CategoriesUiEffect.NavigateBack)
             CategoriesUiAction.OnCreateClick -> dialog.value = CategoryDialogUi()
             CategoriesUiAction.OnDialogDismiss -> dialog.update { if (it?.isSaving == true) it else null }
-            is CategoriesUiAction.OnCategoryMoved -> TODO("TDD RED")
+            is CategoriesUiAction.OnCategoryMoved -> move(action.id, action.toIndex)
             is CategoriesUiAction.OnNameChanged -> updateDialog { it.copy(name = action.value.take(MAX_NAME_LENGTH), error = null) }
             is CategoriesUiAction.OnIconSelected -> updateDialog { it.copy(icon = action.icon) }
             is CategoriesUiAction.OnPredefinedNamesResolved -> predefinedNames = action.names
@@ -189,6 +203,30 @@ class CategoriesViewModel(
                 }
             }
         }
+    }
+
+    private fun move(id: Long, toIndex: Int) {
+        val shown = shownOrder.value ?: categories.value.map { it.id.value }
+        val fromIndex = shown.indexOf(id)
+        if (fromIndex < 0) return
+        val targetIndex = toIndex.coerceIn(0, shown.lastIndex)
+        if (targetIndex == fromIndex) return
+
+        shownOrder.value = shown.toMutableList().apply { add(targetIndex, removeAt(fromIndex)) }
+        movesInFlight++
+        viewModelScope.launch {
+            val result = savingMoves.withLock { moveCategory(CategoryId(id), targetIndex) }
+            movesInFlight--
+            if (result is Result.Failure || movesInFlight == 0) shownOrder.value = null
+            if (result is Result.Failure) _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_reorder_error)))
+        }
+    }
+
+    private fun List<Category>.inOrder(order: List<Long>?): List<Category> {
+        if (order == null) return this
+        val byId = associateBy { it.id.value }
+        val ordered = order.mapNotNull(byId::get)
+        return ordered + filter { it.id.value !in order }
     }
 
     private fun updateDialog(transform: (CategoryDialogUi) -> CategoryDialogUi) {
