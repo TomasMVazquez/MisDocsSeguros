@@ -9,6 +9,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.MoveCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
@@ -54,6 +55,7 @@ class CategoriesViewModelTest {
         CreateCategoryUseCase(repository),
         UpdateCategoryUseCase(repository),
         DeleteCategoryUseCase(repository, documents),
+        MoveCategoryUseCase(repository),
     ).also { it.onAction(CategoriesUiAction.OnPredefinedNamesResolved(predefinedNames)) }
 
     @Test

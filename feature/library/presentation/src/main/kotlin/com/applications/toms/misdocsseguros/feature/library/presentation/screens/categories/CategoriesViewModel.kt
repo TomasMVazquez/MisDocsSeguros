@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.MoveCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
@@ -41,6 +42,7 @@ class CategoriesViewModel(
     private val createCategory: CreateCategoryUseCase,
     private val updateCategory: UpdateCategoryUseCase,
     private val deleteCategory: DeleteCategoryUseCase,
+    private val moveCategory: MoveCategoryUseCase,
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<CategoryDialogUi?>(null)
@@ -83,6 +85,7 @@ class CategoriesViewModel(
             CategoriesUiAction.OnBackClick -> send(CategoriesUiEffect.NavigateBack)
             CategoriesUiAction.OnCreateClick -> dialog.value = CategoryDialogUi()
             CategoriesUiAction.OnDialogDismiss -> dialog.update { if (it?.isSaving == true) it else null }
+            is CategoriesUiAction.OnCategoryMoved -> TODO("TDD RED")
             is CategoriesUiAction.OnNameChanged -> updateDialog { it.copy(name = action.value.take(MAX_NAME_LENGTH), error = null) }
             is CategoriesUiAction.OnIconSelected -> updateDialog { it.copy(icon = action.icon) }
             is CategoriesUiAction.OnPredefinedNamesResolved -> predefinedNames = action.names

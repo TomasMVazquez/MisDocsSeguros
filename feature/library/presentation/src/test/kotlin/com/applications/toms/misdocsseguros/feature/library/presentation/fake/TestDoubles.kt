@@ -123,6 +123,9 @@ class FakeCategoryRepository(categories: List<Category> = predefinedCategories) 
     var deleteFailure: DataError.Local? = null
     var deleteGate: CompletableDeferred<Unit>? = null
     val deleteCalls = mutableListOf<CategoryId>()
+    var reorderFailure: DataError.Local? = null
+    var reorderGate: CompletableDeferred<Unit>? = null
+    val reorderCalls = mutableListOf<List<CategoryId>>()
 
     override fun observeCategories(): Flow<List<Category>> = categories
 
@@ -152,6 +155,15 @@ class FakeCategoryRepository(categories: List<Category> = predefinedCategories) 
         deleteGate?.await()
         deleteFailure?.let { return Result.Failure(it) }
         categories.value = categories.value.filterNot { it.id == id }
+        return Result.Success(Unit)
+    }
+
+    override suspend fun reorderCategories(orderedIds: List<CategoryId>): EmptyResult<DataError.Local> {
+        reorderCalls += orderedIds
+        reorderGate?.await()
+        reorderFailure?.let { return Result.Failure(it) }
+        val stored = categories.value
+        categories.value = orderedIds.map { id -> stored.first { it.id == id } }
         return Result.Success(Unit)
     }
 }
