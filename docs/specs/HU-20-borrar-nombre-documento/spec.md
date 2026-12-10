@@ -1,6 +1,6 @@
 # Feature Spec: HU-20 · Borrar de una vez el nombre del documento
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-10: «✕» con cualquier texto y toque en «✕» toma el foco)
 - **Historia y rama**: HU-20 (épica EP-7, iniciativa INI-3, `docs/historias/INI-3.md`) → `HU-20-borrar-nombre-documento` (sale de `sprint/08` en 24363f7, PR hacia `sprint/08`). En paralelo con HU-21.
 - **Slug**: `HU-20-borrar-nombre-documento`
 - **Feature Footprint**: `UI_ONLY` dentro de la feature `library` (solo `:presentation`; sin cambios en `:domain`, `:data`, Room ni `:app`)
@@ -26,7 +26,7 @@ Para cambiar el nombre propuesto («IMG_2026…») hay que borrarlo letra a letr
 - **Sin acción nueva.** «✕» envía `OnNameChange("")`, que ya guarda el nombre en `SavedStateHandle`, muestra el error de obligatorio y desactiva «Guardar» en las dos pantallas (`DocumentDetailsViewModel` y `EditDocumentViewModel`). Una acción propia sería duplicar esa regla (YAGNI).
 - **Visibilidad en `DocumentDetailsUiState`**: `canClearName = !name.isNullOrEmpty()` (como `canSave`), para que la regla se pruebe sin Compose.
 - **«✕» como `trailingIcon` de `OutlinedTextField`** con `IconButton` (48 dp), icono `R.drawable.ic_close` (el de la búsqueda de HU-13) y texto nuevo `document_details_name_clear` («Borrar nombre» / «Clear name»).
-- **Foco:** un toque en un `IconButton` no le quita el foco al campo (no es focusable en modo táctil). No se añade `FocusRequester` salvo que la prueba manual muestre que el teclado se cierra.
+- **Foco (decidido por Toms):** al tocar «✕» el campo toma el foco y abre el teclado, aunque no lo tuviera. Un `FocusRequester` local en `DocumentDetailsForm`, como en `SearchField` (HU-13).
 - Sin cambios en el ancho ni en la fila de acciones; sin comentarios en el código.
 
 ### Preguntas para Toms (antes de aprobar)
