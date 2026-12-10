@@ -63,6 +63,39 @@ class CategoriesViewModelReorderTest {
     }
 
     @Test
+    fun `given five categories, when the screen opens, then each row knows its place and the total`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            // When
+            val rows = expectMostRecentItem().categories
+
+            // Then
+            assertEquals(listOf(1, 2, 3, 4, 5), rows.map { it.position })
+            assertEquals(listOf(5, 5, 5, 5, 5), rows.map { it.count })
+        }
+    }
+
+    @Test
+    fun `given a category moved to the top, when the list shows it, then the places follow the new order`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.uiState.test {
+            expectMostRecentItem()
+
+            // When
+            viewModel.onAction(CategoriesUiAction.OnCategoryMoved(id = 5, toIndex = 0))
+
+            // Then
+            val rows = expectMostRecentItem().categories
+            assertEquals(listOf(5L, 1L, 2L, 3L, 4L), rows.map { it.id })
+            assertEquals(listOf(1, 2, 3, 4, 5), rows.map { it.position })
+        }
+    }
+
+    @Test
     fun `given several categories, when the screen opens, then reordering is available`() = runTest {
         // Given
         val viewModel = viewModel()
