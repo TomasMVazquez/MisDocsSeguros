@@ -110,6 +110,25 @@ class DocumentDetailsViewModelTest {
     }
 
     @Test
+    fun `given the suggested name, when the clear button empties it, then the name error shows and the clear button hides`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentDetailsUiAction.OnNameSuggested("Documento 8 dic 2026"))
+
+        // When
+        viewModel.onAction(DocumentDetailsUiAction.OnNameChange(""))
+
+        // Then
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals("", state.name)
+            assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
+            assertFalse(state.canSave)
+            assertFalse(state.canClearName)
+        }
+    }
+
+    @Test
     fun `given an empty name, when saving anyway, then nothing is imported`() = runTest {
         // Given
         val viewModel = viewModel()

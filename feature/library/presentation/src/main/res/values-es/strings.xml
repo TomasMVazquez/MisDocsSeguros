@@ -13,6 +13,7 @@
     <string name="document_card_subtitle">%1$s · %2$s</string>
     <string name="document_details_title">Datos del documento</string>
     <string name="document_details_name">Nombre</string>
+    <string name="document_details_name_clear">Borrar nombre</string>
     <string name="document_details_category">Categoría</string>
     <string name="document_details_save">Guardar</string>
     <string name="document_details_cancel">Cancelar</string>

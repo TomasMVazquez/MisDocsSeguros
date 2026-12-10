@@ -132,6 +132,25 @@ class EditDocumentViewModelTest {
     }
 
     @Test
+    fun `given a name, when the clear button empties it, then the name error shows and the clear button hides`() = runTest {
+        // Given
+        documents.documents.emit(listOf(dni))
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentDetailsUiAction.OnNameChange(""))
+
+        // Then
+        viewModel.uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals("", state.name)
+            assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
+            assertFalse(state.canSave)
+            assertFalse(state.canClearName)
+        }
+    }
+
+    @Test
     fun `given saving fails, when saving, then the error shows and what was typed stays`() = runTest {
         // Given
         documents.documents.emit(listOf(dni))

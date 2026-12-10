@@ -14,14 +14,19 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,6 +67,7 @@ internal fun DocumentDetailsForm(
                 .clip(MaterialTheme.shapes.medium),
         )
         val nameError = state.nameError
+        val nameFocusRequester = remember { FocusRequester() }
         OutlinedTextField(
             value = state.name.orEmpty(),
             onValueChange = { onAction(DocumentDetailsUiAction.OnNameChange(it)) },
@@ -72,8 +78,25 @@ internal fun DocumentDetailsForm(
             } else {
                 null
             },
+            trailingIcon = if (state.canClearName) {
+                {
+                    IconButton(
+                        onClick = {
+                            onAction(DocumentDetailsUiAction.OnNameChange(""))
+                            nameFocusRequester.requestFocus()
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(R.string.document_details_name_clear),
+                        )
+                    }
+                }
+            } else {
+                null
+            },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
         )
         Text(
             text = stringResource(R.string.document_details_category),
