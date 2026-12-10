@@ -2,7 +2,7 @@
 
 - Iniciativa: docs/iniciativas/INI-3.md
 - Estado: APROBADAS por Toms el 2026-12-08 («ok a todo»), con las tres propuestas de «Decisiones». HU-10, HU-11 y HU-18 cumplen el DOR (mockups aprobados); el resto completa el diseño en su refinamiento. En Trello: https://trello.com/b/O61iJlFP/misdocsseguros
-- Estimación total: 25 puntos (HU-10 5 + HU-11 2 + HU-12 2 + HU-13 2 + HU-14 2 + HU-15 2 + HU-16 3 + HU-17 2 + HU-18 2 + HU-19 3)
+- Estimación total: 25 puntos (HU-10 5 + HU-11 2 + HU-12 2 + HU-13 2 + HU-14 2 + HU-15 2 + HU-16 3 + HU-17 2 + HU-18 2 + HU-19 3), más HU-20 (1), HU-21 (3) y HU-22 (2), propuestas, añadidas el 2026-12-09
 - Módulos: `:feature:library:domain`, `:data` y `:presentation`, y `:core:data` (Room y archivos) (`docs/architecture.md`). Patrón MVI-Lite (ADR-0008). Visor con `PdfRenderer` (ADR-0006).
 - Reglas comunes a todas las historias:
   - Los documentos se copian al almacenamiento interno privado de la app. Nada sale del móvil (ADR-0002) y no se piden permisos de almacenamiento: se usan el selector de fotos y el selector de archivos del sistema.
@@ -123,6 +123,17 @@ Criterios de aceptación:
 Estimación: 3 puntos (propuesta) · Diseño: pantalla «Categorías» de HU-16 y HU-17 (mockup en su refinamiento) · Datos de prueba: una predefinida con documentos; móvil en español e inglés
 Dependencias: HU-17. Cambia la decisión 2 de abajo (Toms, 2026-12-09).
 DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [ ] sin bloqueos (destino de los documentos al borrar «Otros», en la spec) [ ] diseño [x] datos
+
+### HU-22: Reordenar las categorías (épica EP-7)
+Como usuario, quiero ordenar las categorías a mi gusto, para tener primero las que más uso.
+Criterios de aceptación:
+- Dado que estoy en «Categorías», cuando arrastro una categoría por su asa, entonces queda en la nueva posición y el orden se guarda al soltar.
+- Dado que cambio el orden, cuando vuelvo a la biblioteca o a «Datos del documento», entonces los chips y las opciones siguen ese orden («Todos» sigue el primero).
+- Dado que cierro y abro la app, cuando vuelvo, entonces se mantiene el orden.
+- Dado que uso TalkBack, cuando estoy en una categoría, entonces tengo las acciones «Subir» y «Bajar».
+Estimación: 2 puntos (propuesta) · Diseño: pantalla «Categorías» (mockup en su refinamiento) · Datos de prueba: 6 categorías
+Dependencias: HU-21 (una sola lista). `CategoryEntity` ya tiene `position`. Origen: mejora de Toms como usuario (2026-12-09).
+DOR: [x] redactada [x] criterios [ ] estimada (confirmar en planning) [x] sin bloqueos [ ] diseño [x] datos
 
 ## EP-8 · Visor de documentos
 
