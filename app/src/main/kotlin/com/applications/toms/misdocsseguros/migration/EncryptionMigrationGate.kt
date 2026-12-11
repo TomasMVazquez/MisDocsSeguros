@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.applications.toms.misdocsseguros.R
+import com.applications.toms.misdocsseguros.core.data.migration.DatabaseMigrationResult
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import java.io.File
 import com.applications.toms.misdocsseguros.core.security.migration.MigrateEncryptionUseCase
@@ -32,8 +33,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Blocks the app until the documents saved before HU-26 are encrypted: the list and the viewer
- * would otherwise point at `.enc` files that don't exist yet.
+ * Blocks the app until the database (HU-27) and the documents saved before HU-26 are encrypted: the
+ * library would otherwise open a plain database, and the list and viewer point at `.enc` files that
+ * don't exist yet.
  */
 /**
  * One migration at a time for the whole process: a rotation recreates the Activity while the first run
@@ -42,7 +44,11 @@ import kotlinx.coroutines.withContext
 private val migrationLock = Mutex()
 
 @Composable
-fun EncryptionMigrationGate(migrate: MigrateEncryptionUseCase, content: @Composable () -> Unit) {
+fun EncryptionMigrationGate(
+    migrate: MigrateEncryptionUseCase,
+    migrateDatabase: () -> DatabaseMigrationResult,
+    content: @Composable () -> Unit,
+) {
     val cacheDir = LocalContext.current.cacheDir
     var attempt by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<MigrationResult?>(null) }
@@ -56,7 +62,12 @@ fun EncryptionMigrationGate(migrate: MigrateEncryptionUseCase, content: @Composa
             migrationLock.withLock {
                 // Decrypted PDFs left by a viewer that was killed before it closed.
                 File(cacheDir, "viewer").deleteRecursively()
-                migrate { d, t -> progress.value = d to t }
+                when (migrateDatabase()) {
+                    DatabaseMigrationResult.NotEnoughSpace -> MigrationResult.NotEnoughSpace
+                    DatabaseMigrationResult.Interrupted -> MigrationResult.Interrupted(migrated = 0)
+                    DatabaseMigrationResult.Migrated, DatabaseMigrationResult.AlreadyEncrypted ->
+                        migrate { d, t -> progress.value = d to t }
+                }
             }
         }
     }

@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.applications.toms.misdocsseguros.core.data.migration.DatabaseCipherMigration
+import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
 import com.applications.toms.misdocsseguros.core.security.migration.MigrateEncryptionUseCase
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.lock.AppLockViewModel
@@ -25,6 +27,8 @@ import org.koin.android.ext.android.inject
 class MainActivity : FragmentActivity() {
 
     private val migrateEncryption: MigrateEncryptionUseCase by inject()
+    private val migrateDatabase: DatabaseCipherMigration by inject()
+    private val databaseKeys: DatabaseKeyProvider by inject()
     private val lockViewModel: AppLockViewModel by viewModels()
     private var locked by mutableStateOf(true)
     private var showError by mutableStateOf(false)
@@ -50,7 +54,10 @@ class MainActivity : FragmentActivity() {
                 if (locked) {
                     LockContent(showError = showError, onUnlock = ::authenticate)
                 } else {
-                    EncryptionMigrationGate(migrateEncryption) {
+                    EncryptionMigrationGate(
+                        migrate = migrateEncryption,
+                        migrateDatabase = { migrateDatabase(databaseKeys.passphrase()) },
+                    ) {
                         AppNavigationHost(showScreenLockBanner = showScreenLockBanner)
                     }
                 }

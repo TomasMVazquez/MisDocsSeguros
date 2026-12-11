@@ -24,6 +24,7 @@ turbine = "1.2.1"
 kover = "0.9.11" # Framework v1.2.1 coverage gates; approved by Toms 2026-12-08
 coil = "3.7.0" # HU-10: local images only (no coil-network-*); approved by Toms 2026-12-08
 konsist = "0.18.1" # Framework v1.3 ArchitectureBoundaryTest; approved by Toms 2026-12-09
+sqlcipher = "4.21.0" # HU-27, approved by Toms 2026-12-11; docs/specs/HU-27-sqlcipher/spec.md
 
 [libraries]
 # Build-logic classpath
@@ -61,6 +62,9 @@ androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graph
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+
+# Database encryption (HU-27, ADR-0003)
+sqlcipher-android = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher" }
 
 # Images (local files only, ADR-0002)
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }

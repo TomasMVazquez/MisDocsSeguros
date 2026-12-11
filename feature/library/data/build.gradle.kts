@@ -10,4 +10,5 @@ android {
 dependencies {
     implementation(projects.feature.library.domain)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.sqlcipher.android) // HU-27: SupportOpenHelperFactory of the encrypted LibraryDatabase
 }
