@@ -28,6 +28,10 @@ internal fun LibraryTopMenu(expanded: Boolean, onAction: (LibraryUiAction) -> Un
                 text = { Text(stringResource(R.string.library_menu_categories)) },
                 onClick = { onAction(LibraryUiAction.OnCategoriesClick) },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.library_menu_settings)) },
+                onClick = { onAction(LibraryUiAction.OnSettingsClick) },
+            )
         }
     }
 }

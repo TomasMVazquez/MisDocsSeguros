@@ -33,6 +33,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiState
 import kotlin.time.Instant
 
@@ -42,7 +43,7 @@ fun LibraryContent(
     onAction: (LibraryUiAction) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    showScreenLockBanner: Boolean = false,
+    banner: LibraryBanner = LibraryBanner.None,
 ) {
     Scaffold(
         modifier = modifier,
@@ -55,7 +56,11 @@ fun LibraryContent(
                     isMenuVisible = state.isTopMenuVisible,
                     onAction = onAction,
                 )
-                if (showScreenLockBanner) NoScreenLockBanner()
+                when (banner) {
+                    LibraryBanner.None -> Unit
+                    LibraryBanner.NoScreenLock -> NoScreenLockBanner(text = stringResource(R.string.library_no_screen_lock_banner))
+                    LibraryBanner.UnlockOff -> NoScreenLockBanner(text = stringResource(R.string.library_unlock_off_banner))
+                }
             }
         },
         floatingActionButton = {

@@ -46,26 +46,34 @@ class AppLockTest {
     }
 
     @Test
-    fun `given a phone without screen lock, when the app opens, then the warning banner shows`() {
+    fun `given the app unlocked, when a picker it opened stops and returns the app, then it stays unlocked`() {
         // Given
         val lock = AppLock()
+        lock.onUnlocked()
+        lock.onExternalLaunch()
 
         // When
-        val showBanner = lock.bannerFor(deviceCredentialAvailable = false)
+        lock.onBackground()
+        lock.onForeground()
 
         // Then
-        assertTrue(showBanner)
+        assertFalse(lock.isLocked)
     }
 
     @Test
-    fun `given a phone with screen lock, when the app opens, then no banner shows`() {
+    fun `given the picker already returned, when the app goes to background later, then it is locked again`() {
         // Given
         val lock = AppLock()
+        lock.onUnlocked()
+        lock.onExternalLaunch()
+        lock.onBackground()
+        lock.onForeground()
 
         // When
-        val showBanner = lock.bannerFor(deviceCredentialAvailable = true)
+        lock.onBackground()
+        lock.onForeground()
 
         // Then
-        assertFalse(showBanner)
+        assertTrue(lock.isLocked)
     }
 }
