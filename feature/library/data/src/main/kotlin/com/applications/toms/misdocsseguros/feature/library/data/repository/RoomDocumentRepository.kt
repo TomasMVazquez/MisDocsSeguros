@@ -125,6 +125,8 @@ class RoomDocumentRepository(
         // PDFs need a seekable plain file for PdfRenderer; images are decrypted by Coil in memory.
         if (document.type != DocumentType.PDF) {
             val path = fileStorage.pathOf(document.filePath) ?: return Result.Failure(DataError.Local.PERMISSION_DENIED)
+            val exists = withContext(dispatchers.io) { fileStorage.exists(document.filePath) }
+            if (!exists) return Result.Failure(DataError.Local.NOT_FOUND)
             return Result.Success(DocumentFile(document, path))
         }
         return fileStorage.readablePath(document.filePath).map { path -> DocumentFile(document, path) }
