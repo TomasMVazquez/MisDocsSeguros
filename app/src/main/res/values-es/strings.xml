@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Desbloquea para ver tus documentos</string>
+    <string name="lock_body">Usa tu huella o el bloqueo del móvil.</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_error">No se pudo verificar. Inténtalo de nuevo.</string>
+</resources>
