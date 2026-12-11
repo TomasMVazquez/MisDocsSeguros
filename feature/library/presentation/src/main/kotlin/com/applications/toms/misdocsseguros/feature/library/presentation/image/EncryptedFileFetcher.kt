@@ -8,7 +8,6 @@ import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
-import coil3.util.SCHEME_FILE
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
@@ -84,7 +83,9 @@ class EncryptedFileFetcher(
  */
 class EncryptedFileFactory(private val decrypter: DocumentDecrypter) : Fetcher.Factory<Uri> {
     override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
-        val path = data.path?.takeIf { data.scheme == SCHEME_FILE } ?: return null
+        val path = data.path?.takeIf { data.scheme == FILE_SCHEME } ?: return null
         return EncryptedFileFetcher(File(path), decrypter, options)
     }
 }
+
+private const val FILE_SCHEME = "file"
