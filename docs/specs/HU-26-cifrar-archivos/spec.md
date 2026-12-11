@@ -30,7 +30,7 @@ Los archivos de los documentos (imágenes y PDF) están en claro en `filesDir`. 
 - **Escritura**: se escribe `<nombre>.enc.part`, se verifica (se descifra y compara el tamaño y un hash), se renombra a `<nombre>.enc` y solo entonces se borra el original en claro. Así un corte no pierde nada.
 - **Lectura**: `FileStorage` descifra en memoria. Los visores (HU-18, HU-19) reciben bytes o un archivo temporal descifrado; el temporal se borra al cerrar el visor. Decisión: la lectura va por flujo, sin copia persistente.
 - **Migración (AC4)**: `MigrateEncryptionUseCase` recorre los archivos sin `.enc`, los cifra uno a uno y guarda el progreso en DataStore (`:core:data`). No usa WorkManager (ADR-0002). Se ejecuta en un corrutina de `:app` al arrancar, con una pantalla de progreso bloqueante hasta terminar. Si se corta, arranca de nuevo desde el último archivo verificado.
-- **Espacio**: antes de empezar se comprueba espacio libre ≥ tamaño total de la biblioteca. Si no hay, se para con un aviso «No hay espacio para cifrar tus documentos» y se reintenta en el siguiente arranque (propuesta de la spec, pendiente de confirmar por Toms).
+- **Espacio**: antes de empezar se comprueba espacio libre ≥ tamaño total de la biblioteca. Si no hay, se para con un aviso «No hay espacio para cifrar tus documentos» y se reintenta en el siguiente arranque (confirmado por Toms, 2026-12-11).
 - **Errores**: `DataError.Local` (ENOSPC, Keystore no disponible); se mapean a `UiText` (`:core:ui`).
 - **Cancelación**: `CancellationException` se relanza, nunca se traga.
 

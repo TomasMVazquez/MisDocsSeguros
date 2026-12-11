@@ -22,7 +22,7 @@ Cualquiera con el móvil desbloqueado puede abrir la app y ver el DNI o las nóm
 - [ ] AC1: Al abrir la app sin desbloquear, se ve la pantalla de desbloqueo y no el contenido.
 - [ ] AC2: Al volver de segundo plano, se pide el desbloqueo otra vez, siempre (respuesta de Toms, 2026-12-11).
 - [ ] AC3: Si la huella falla o se cancela, se queda en la pantalla de desbloqueo con un aviso; no se ve contenido.
-- [ ] AC4: Si el móvil no tiene bloqueo de pantalla, la app deja entrar y muestra un banner en la primera pantalla sobre el riesgo de seguridad (respuesta de Toms, 2026-12-11). No bloquea.
+- [ ] AC4: Si el móvil no tiene bloqueo de pantalla, la app deja entrar y muestra un banner en la pantalla principal de la biblioteca sobre el riesgo de seguridad. El banner no se puede cerrar y se muestra mientras el móvil no tenga bloqueo de pantalla (respuestas de Toms, 2026-12-11). No bloquea.
 
 ## 3. Decisiones de la spec (ambigüedades resueltas)
 
@@ -31,7 +31,7 @@ Cualquiera con el móvil desbloqueado puede abrir la app y ver el DNI o las nóm
 - **Sin bloqueo de pantalla (AC4)**: `canAuthenticate(DEVICE_CREDENTIAL)` devuelve `ERROR_NONE_ENROLLED`. La app entra, muestra el banner y no pide nada. Confirmado por Toms.
 - **Estado**: `LockState` en `MainActivity` (o un holder de ciclo de vida en `:app`), no en el ViewModel: el bloqueo es de la app entera. Se marca como bloqueado en `onStop`, y se pide el desbloqueo en `onStart`/`onResume` si está bloqueado.
 - **Cancelar**: el aviso de error sale como `UiText`; el botón «Desbloquear» vuelve a lanzar el prompt.
-- **Banner**: solo en la primera pantalla de la biblioteca, cerrable. Se muestra en cada arranque sin bloqueo de pantalla (no se guarda que se ha cerrado). Pendiente de confirmar por Toms si el banner se repite o se recuerda (ver §7).
+- **Banner**: solo en la pantalla principal de la biblioteca (Toms, 2026-12-11: no en la bienvenida). No se puede cerrar. Se muestra mientras no haya bloqueo de pantalla, en cada arranque.
 
 ## 4. Otras pantallas con el mismo control
 
@@ -53,10 +53,10 @@ Según la retro del sprint 8 (regla nueva): el banner y la pantalla de desbloque
 - Compose (pantalla y banner): no se compila en la nube; se valida en el build local de Toms y en la prueba manual.
 - Manual conjunto (sprint 9): desbloqueo con huella, con PIN del móvil, cancelado, al volver de otra app, móvil sin bloqueo (banner).
 
-## 7. Preguntas abiertas para Toms (antes de la aprobación)
+## 7. Preguntas resueltas por Toms (2026-12-11)
 
-1. ¿El banner de «sin bloqueo de pantalla» se repite en cada arranque o se puede cerrar y no vuelve a salir? (propuesta: se repite en cada arranque mientras no haya bloqueo, porque el riesgo sigue).
-2. ¿El banner también va en la bienvenida de HU-28? (propuesta: no, la bienvenida tiene su propio aviso).
+1. El banner no se puede cerrar y se muestra mientras no haya bloqueo de pantalla.
+2. El banner solo va en la biblioteca, no en la bienvenida (HU-28).
 
 ## 8. Fuera de alcance
 
