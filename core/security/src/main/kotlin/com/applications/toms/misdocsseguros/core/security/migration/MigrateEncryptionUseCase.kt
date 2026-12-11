@@ -9,10 +9,13 @@ class MigrateEncryptionUseCase(
     private val cipher: FileCipher,
 ) {
 
-    operator fun invoke(): MigrationResult {
+    /** [onProgress] gets (files done, files total) before each file, so an interrupted run resumes from the first plain file. */
+    operator fun invoke(onProgress: (done: Int, total: Int) -> Unit = { _, _ -> }): MigrationResult {
         if (store.freeBytes() < store.totalPlainBytes()) return MigrationResult.NotEnoughSpace
+        val names = store.plainNames()
         var migrated = 0
-        for (name in store.plainNames()) {
+        for (name in names) {
+            onProgress(migrated, names.size)
             val plain = store.readPlain(name)
             try {
                 val encrypted = encrypt(plain)
@@ -24,6 +27,7 @@ class MigrateEncryptionUseCase(
             store.deletePlain(name)
             migrated++
         }
+        onProgress(migrated, names.size)
         return MigrationResult.Done(migrated)
     }
 

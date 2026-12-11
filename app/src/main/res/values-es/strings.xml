@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="encryption_migration_title">Cifrando tus documentos</string>
+    <string name="encryption_migration_progress">%1$d de %2$d documentos</string>
+    <string name="encryption_migration_no_space">No hay espacio para cifrar tus documentos. Libera espacio y vuelve a intentarlo.</string>
+    <string name="encryption_migration_failed">No pudimos cifrar tus documentos.</string>
+    <string name="encryption_migration_retry">Reintentar</string>
+</resources>

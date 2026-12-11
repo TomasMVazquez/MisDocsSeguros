@@ -56,6 +56,19 @@ class MigrateEncryptionTest {
         assertEquals(listOf("a.jpg"), store.plainNames())
     }
 
+    @Test
+    fun `given two plain files, when migrating, then progress is reported before each file and at the end`() {
+        // Given
+        val store = InMemoryFileStore(mapOf("a.jpg" to "uno".toByteArray(), "b.jpg" to "dos".toByteArray()))
+        val progress = mutableListOf<Pair<Int, Int>>()
+
+        // When
+        MigrateEncryptionUseCase(store, cipher).invoke { done, total -> progress += done to total }
+
+        // Then
+        assertEquals(listOf(0 to 2, 1 to 2, 2 to 2), progress)
+    }
+
     private fun decryptStored(store: InMemoryFileStore, name: String): ByteArray {
         val out = java.io.ByteArrayOutputStream()
         cipher.decrypt(java.io.ByteArrayInputStream(store.read("$name.enc")), out)
