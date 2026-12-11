@@ -91,13 +91,11 @@ class FileStorage(
             }
         }
 
-    suspend fun deleteTemporary(path: String): EmptyResult<DataError.Local> =
-        withContext(dispatchers.io) {
-            safeLocalCall(errorReporter) {
-                val file = File(path).canonicalFile
-                if (file.parentFile?.canonicalFile == tempDir.canonicalFile) file.delete()
-            }
-        }
+    /** Removes a file made by [readablePath]; anything outside the temporary folder is left alone. */
+    fun discardTemporary(path: String) {
+        val file = File(path).canonicalFile
+        if (file.parentFile == tempDir.canonicalFile) file.delete()
+    }
 
     /** Encrypts [input] into [file] and checks by decrypting it that the plain bytes match before returning. */
     private fun encryptVerified(file: File, input: java.io.InputStream) {

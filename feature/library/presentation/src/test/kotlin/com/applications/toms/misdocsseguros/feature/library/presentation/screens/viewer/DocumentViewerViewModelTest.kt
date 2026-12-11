@@ -6,7 +6,9 @@ import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ReleaseDocumentFileUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
@@ -35,7 +37,14 @@ class DocumentViewerViewModelTest {
         "/data/files/documents/abc.pdf",
     )
 
-    private fun viewModel() = DocumentViewerViewModel("abc", OpenDocumentUseCase(repository))
+    private fun viewModel() = DocumentViewerViewModel(
+        "abc",
+        OpenDocumentUseCase(repository),
+        ReleaseDocumentFileUseCase(object : DocumentFileLocator {
+            override fun localPathOf(relativePath: String): String? = null
+            override fun discardTemporary(localPath: String) = Unit
+        }),
+    )
 
     @Test
     fun `given the document is still being read, when the viewer opens, then it shows loading without a name`() = runTest {
