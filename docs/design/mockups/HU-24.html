@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HU-24 · Bloquear la app al abrirla y al volver</title><style>
+:root{--primary:#3F6B50;--onPrimary:#FFFFFF;--pc:#CFE6D5;--onPc:#0F2A1A;--surface:#FBF8F1;--sv:#E6E2D6;--onS:#1D1C18;--onSv:#4A473E;--outline:#7A776D;--error:#B3261E}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,"Segoe UI",system-ui,sans-serif;background:#EFEBE1;color:#1D1C18}
+main{max-width:1000px;margin:0 auto;padding:24px 20px 48px}h1{font-size:24px;margin:0 0 4px}.lead{color:#4A473E;margin:0 0 20px;font-size:14px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}.cap{font-size:13px;color:#4A473E;margin-top:8px;max-width:300px}
+.phone{width:300px;height:600px;border-radius:36px;border:10px solid #2a2a27;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surface)}
+.bar{background:var(--surface);padding:18px 16px 10px;font-size:20px;font-weight:500}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
+.lock{width:72px;height:72px;border-radius:50%;background:var(--pc);color:var(--onPc);display:flex;align-items:center;justify-content:center;font-size:32px}
+.title{font-size:20px;font-weight:500}.body{font-size:14px;color:var(--onSv)}
+.btn{background:var(--primary);color:var(--onPrimary);border:0;border-radius:20px;padding:12px 24px;font-size:15px;width:100%}
+.btn.ghost{background:transparent;color:var(--primary)}
+.err{font-size:13px;color:var(--error)}
+.nobar{background:var(--sv);color:var(--onS);font-size:13px;padding:10px 14px;border-radius:12px}
+</style></head><body><main>
+<h1>HU-24 · Bloquear la app al abrirla y al volver</h1>
+<p class="lead">Estados de la pantalla de desbloqueo. Huella o la credencial del móvil (PIN, patrón o contraseña); la app no ofrece PIN propio (ADR-0004). Sin mockup de «Activar desbloqueo», que es HU-28.</p>
+<div class="row">
+  <div>
+    <div class="phone"><div class="bar">MisDocsSeguros</div>
+      <div class="center"><div class="lock">🔒</div><div class="title">Desbloquea para ver tus documentos</div>
+      <div class="body">Usa tu huella o el bloqueo del móvil.</div>
+      <button class="btn">Desbloquear</button></div></div>
+    <p class="cap">Estado 1 · Al abrir la app o al volver de segundo plano. Se pide el desbloqueo antes de mostrar nada.</p>
+  </div>
+  <div>
+    <div class="phone"><div class="bar">MisDocsSeguros</div>
+      <div class="center"><div class="lock">🔒</div><div class="title">Desbloquea para ver tus documentos</div>
+      <div class="err" role="alert">No se pudo verificar. Inténtalo de nuevo.</div>
+      <button class="btn">Desbloquear</button></div></div>
+    <p class="cap">Estado 2 · Huella no reconocida o cancelada. Se queda en esta pantalla; el contenido no se ve.</p>
+  </div>
+  <div>
+    <div class="phone"><div class="bar">MisDocsSeguros</div>
+      <div class="center"><div class="lock">⚠</div><div class="title">Activa un bloqueo de pantalla</div>
+      <div class="body">MisDocsSeguros necesita que tu móvil tenga PIN, patrón o contraseña.</div>
+      <div class="nobar">Ajustes del móvil › Seguridad</div>
+      <button class="btn ghost">Cerrar</button></div></div>
+    <p class="cap">Estado 3 · El móvil no tiene bloqueo de pantalla. Comportamiento a confirmar por Toms (pregunta 2 del planning).</p>
+  </div>
+</div>
+</main></body></html>
