@@ -16,5 +16,5 @@ val coreDataModule = module {
     singleOf(::LogErrorReporter) { bind<ErrorReporter>() }
     // Lambda overloads: these need platform Context or a factory call.
     single { DataStoreFactory.createPreferences(androidContext()) }
-    single { FileStorage(rootDir = androidContext().filesDir, dispatchers = get(), errorReporter = get()) }
+    single { FileStorage(rootDir = androidContext().filesDir, dispatchers = get(), errorReporter = get(), cipher = get(), tempDir = androidContext().cacheDir.resolve("viewer")) }
 }

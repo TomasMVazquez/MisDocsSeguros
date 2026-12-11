@@ -8,6 +8,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import com.applications.toms.misdocsseguros.core.security.cipher.FileCipher
+import javax.crypto.KeyGenerator
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +33,8 @@ class FileStorageTest {
             override val default: CoroutineDispatcher = dispatcher
             override val main: CoroutineDispatcher = dispatcher
         }
-        return FileStorage(tempFolder.root, dispatchers, FakeErrorReporter()) { usableSpace }
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        return FileStorage(tempFolder.root, dispatchers, FakeErrorReporter(), FileCipher(key), tempFolder.newFolder("tmp")) { usableSpace }
     }
 
     @Test

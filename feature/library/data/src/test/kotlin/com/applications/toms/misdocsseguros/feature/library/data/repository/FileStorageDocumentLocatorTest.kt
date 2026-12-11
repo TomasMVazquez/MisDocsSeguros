@@ -1,5 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.data.repository
 
+import com.applications.toms.misdocsseguros.core.security.cipher.FileCipher
+import javax.crypto.KeyGenerator
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.feature.library.data.fake.FakeErrorReporter
 import com.applications.toms.misdocsseguros.feature.library.data.fake.TestAppDispatchers
@@ -17,7 +19,7 @@ class FileStorageDocumentLocatorTest {
     val tempFolder = TemporaryFolder()
 
     private fun locator() = FileStorageDocumentLocator(
-        FileStorage(tempFolder.root, TestAppDispatchers(StandardTestDispatcher()), FakeErrorReporter()),
+        FileStorage(tempFolder.root, TestAppDispatchers(StandardTestDispatcher()), FakeErrorReporter(), FileCipher(KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()), tempFolder.newFolder("tmp")),
     )
 
     @Test

@@ -1,5 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.data.repository
 
+import com.applications.toms.misdocsseguros.core.security.cipher.FileCipher
+import javax.crypto.KeyGenerator
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
@@ -51,7 +53,7 @@ class RoomDocumentRepositoryTest {
         val dispatchers = TestAppDispatchers(StandardTestDispatcher(testScheduler))
         return RoomDocumentRepository(
             documentDao = dao,
-            fileStorage = FileStorage(tempFolder.root, dispatchers, FakeErrorReporter()) { usableSpace },
+            fileStorage = FileStorage(tempFolder.root, dispatchers, FakeErrorReporter(), FileCipher(KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()), tempFolder.newFolder("tmp")) { usableSpace },
             sourceReader = reader,
             pdfInspector = pdfInspector,
             idGenerator = { "abc" },
