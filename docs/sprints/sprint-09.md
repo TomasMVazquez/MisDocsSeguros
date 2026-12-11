@@ -21,15 +21,15 @@
 - Zona YELLOW prevista: HU-24 (dependencia AndroidX Biometric), HU-25 (manifiesto: `FLAG_SECURE` y `allowBackup`, reglas de extracción) y HU-26 (nuevo módulo de cifrado en `:core:security`). Cada cambio pide aprobación antes del push.
 - Pruebas (retro del sprint 5): cada historia se fusiona con su revisión y el QA (a) automático; la compilación local y las pruebas manuales se hacen juntas en `sprint/09`.
 - Retro del sprint 8: al añadir un control nuevo, la spec lista las otras pantallas con el mismo tipo de control y pregunta a Toms si también va allí. Aplica a HU-24 (pantalla de desbloqueo) y HU-28 (aviso de bienvenida).
-- Mockups (Diseñador): `docs/design/mockups/HU-24.html` (desbloqueo: tres estados) y `HU-28.html` (bienvenida: dos estados), pendientes de aprobación.
+- Mockups (Diseñador): `docs/design/mockups/HU-24.html` (desbloqueo: tres estados, el tercero con el banner en la primera pantalla) y `HU-28.html` (bienvenida: dos estados), pendientes de aprobación.
 
 ## Preguntas para Toms (antes de las specs)
 
-Están en `docs/historias/INI-2.md`. Con propuesta por defecto:
-1. **HU-24 · Al volver de segundo plano**: ¿siempre pide el desbloqueo? (propuesta: sí, sin plazo de gracia).
-2. **HU-24 · Móvil sin bloqueo de pantalla**: ¿no deja entrar y muestra el aviso? (propuesta: sí, según ADR-0004).
-3. **HU-28 · Bienvenida**: ¿se puede saltar con «Ahora no»? (propuesta: sí).
-4. **HU-26 · Documentos ya guardados**: ¿se cifran solos al actualizar? (propuesta: sí, sin pedir nada).
+Están en `docs/historias/INI-2.md`. Respondidas por Toms el 2026-12-11:
+1. **HU-24 · Al volver de segundo plano**: siempre pide el desbloqueo. Sí.
+2. **HU-24 · Móvil sin bloqueo de pantalla**: deja entrar con un banner de riesgo en la primera pantalla. No bloquea.
+3. **HU-28 · Bienvenida**: «Ahora no» salta la bienvenida. Sí.
+4. **HU-26 · Documentos ya guardados**: PENDIENTE. Opciones A (migración automática al primer arranque, recomendada), B (cifrado al abrir cada documento) y C (botón «Cifrar ahora»). Detalle en `docs/historias/INI-2.md`.
 
 ## Tablero (Trello «MisDocsSeguros»)
 

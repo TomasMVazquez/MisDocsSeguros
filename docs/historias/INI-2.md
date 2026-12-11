@@ -10,13 +10,13 @@
 Como usuario, quiero que la app me pida la huella o la credencial del móvil al abrirla y al volver de otra app, para que nadie vea mis documentos con el móvil desbloqueado.
 Criterios de aceptación (borrador):
 - Dado que abro la app, cuando no está desbloqueada, entonces veo la pantalla de desbloqueo y no el contenido.
-- Dado que vuelvo de segundo plano, cuando la app se reanuda, entonces vuelve a pedir el desbloqueo (pregunta 1 del planning: sin plazo de gracia, por defecto).
+- Dado que vuelvo de segundo plano, cuando la app se reanuda, entonces vuelve a pedir el desbloqueo (respuesta de Toms, 2026-12-11: siempre, sin plazo de gracia).
 - Dado que cancelo o fallo la huella, cuando sale el aviso, entonces sigo en la pantalla de desbloqueo sin ver nada.
-- Dado que el móvil no tiene bloqueo de pantalla, cuando abro la app, entonces veo el aviso para activarlo y no entro (pregunta 2 del planning).
+- Dado que el móvil no tiene bloqueo de pantalla, cuando abro la app, entonces entro igual y veo en la primera pantalla un banner que avisa del posible riesgo de seguridad (respuesta de Toms, 2026-12-11).
 Estimación: 3 puntos (propuesta) · Diseño: `docs/design/mockups/HU-24.html` · Datos de prueba: móvil con huella y otro con solo PIN; móvil sin bloqueo.
 Dependencias: ninguna dentro de INI-2. Toca `MainActivity` y el ciclo de vida: va antes que HU-25. Usa `BiometricPrompt` con `DEVICE_CREDENTIAL` (ADR-0004); la nueva dependencia de AndroidX Biometric es zona YELLOW.
 Notas: la pantalla de desbloqueo y el aviso son UI nueva: otras pantallas con el mismo control se listan en la spec (regla de la retro del sprint 8).
-DOR: [x] redactada [ ] criterios (pendientes de preguntas 1 y 2) [ ] estimada [x] sin bloqueos [ ] diseño (borrador) [x] datos
+DOR: [x] redactada [x] criterios [ ] estimada [x] sin bloqueos [ ] diseño (borrador, con el banner) [x] datos
 
 ### HU-25: Ocultar la app en recientes y excluir la copia de seguridad (épica EP-5)
 Como usuario, quiero que el contenido de mis documentos no aparezca en la vista de apps recientes ni se copie al sistema, para que nadie lo vea al mirar las apps abiertas.
@@ -55,19 +55,22 @@ DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño (no a
 ### HU-28: Bienvenida y activar el desbloqueo (épica EP-4)
 Como usuario nuevo, quiero una pantalla de bienvenida que me explique cómo se protege la app y me deje activar el desbloqueo, para empezar sabiendo qué pasa si pierdo el acceso.
 Criterios de aceptación (borrador):
-- Dado que abro la app por primera vez, cuando aparece la bienvenida, entonces puedo activar el desbloqueo o dejarlo para luego (pregunta 3 del planning).
+- Dado que abro la app por primera vez, cuando aparece la bienvenida, entonces puedo activar el desbloqueo o saltarlo con «Ahora no» (respuesta de Toms, 2026-12-11).
 - Dado que voy a activarlo, cuando veo el aviso, entonces leo que los documentos no se recuperan si se borra el bloqueo de pantalla o se restablece el móvil.
 - Dado que lo activo, cuando vuelvo a la app, entonces se entra con el desbloqueo.
 Estimación: 1 punto (propuesta) · Diseño: `docs/design/mockups/HU-28.html` (borrador) · Datos de prueba: instalación limpia.
 Dependencias: HU-24 y HU-26. Sustituye al «Crear PIN» del flujo F1 (ADR-0004).
 DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño (borrador, pendiente de aprobación) [x] datos
 
-## Preguntas para Toms (antes de aprobar)
+## Decisiones de Toms (2026-12-11)
 
-1. **Al volver de segundo plano**: ¿pedir siempre el desbloqueo, o dar un plazo (p. ej. 1 minuto) para no pedirlo si solo cambias de app un momento? Propuesta: siempre.
-2. **Móvil sin bloqueo de pantalla**: ¿la app no deja entrar y muestra el aviso (propuesta, según ADR-0004), o deja entrar sin bloqueo con un aviso?
-3. **Bienvenida**: ¿se puede saltar el desbloqueo con «Ahora no» (propuesta), o es obligatorio activarlo?
-4. **Documentos ya guardados**: ¿se cifran solos al actualizar (propuesta), sin pedir nada?
+1. **Al volver de segundo plano**: siempre pide el desbloqueo. Aprobado.
+2. **Móvil sin bloqueo de pantalla**: la app deja entrar y muestra un banner en la primera pantalla sobre el posible riesgo de seguridad. No bloquea. Aprobado.
+3. **Bienvenida**: «Ahora no» salta la bienvenida. Aprobado.
+4. **Documentos ya guardados**: PENDIENTE. Opciones:
+   - **A · Migración automática al primer arranque tras actualizar** (recomendada): cifra todos los archivos y la base de datos, con progreso y reanudable. Cada archivo se escribe cifrado en un archivo nuevo, se verifica y solo entonces se borra el original, para no perder nada si se corta. Necesita espacio libre temporal, aproximadamente el tamaño de la biblioteca (ver HU-10 M4).
+   - **B · Cifrado perezoso**: cada documento se cifra la primera vez que se abre. Hasta entonces, los no abiertos quedan en claro en el móvil. Es el punto más débil.
+   - **C · Botón «Cifrar ahora»**: el usuario decide cuándo. Lo que no pulse se queda sin cifrar.
 
 ## Plan de entrega
 
