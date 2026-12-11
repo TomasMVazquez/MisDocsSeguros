@@ -17,7 +17,7 @@
 
 Los documentos están cifrados desde HU-26, pero su nombre, sus categorías y la lista de documentos siguen en claro en `LibraryDatabase` (Room). Quien lea el archivo de la base de datos ve esos datos. Esta historia cifra la base de datos con SQLCipher y guarda su clave envuelta por el Keystore, la misma clave maestra que usa HU-26.
 
-## 2. Criterios de aceptación (de HU-26… HU-27)
+## 2. Criterios de aceptación (de HU-27)
 
 - Dado que la app arranca, cuando abre Room, entonces la base de datos usa SQLCipher con una clave guardada cifrada por el Keystore.
 - Dado que la base de datos ya existe sin cifrar, cuando se actualiza la app, entonces se migra a cifrada sin perder datos.
