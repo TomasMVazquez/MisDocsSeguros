@@ -17,7 +17,7 @@ class SqlCipherDatabaseStore(private val databaseFile: File) : EncryptedDatabase
         return header.contentEquals(SQLITE_HEADER)
     }
 
-    override fun freeBytes(): Long = databaseFile.parentFile.usableSpace
+    override fun freeBytes(): Long = databaseFile.parentFile?.usableSpace ?: 0L
 
     override fun databaseBytes(): Long = sidecars(databaseFile).fold(databaseFile.length()) { total, file -> total + file.length() }
 
