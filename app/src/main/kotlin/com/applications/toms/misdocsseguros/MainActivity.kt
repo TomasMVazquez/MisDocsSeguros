@@ -109,7 +109,7 @@ class MainActivity : FragmentActivity() {
     /** HU-28: the screen-lock warning wins; without it, an off unlock asks the user to turn it on. */
     private fun libraryBannerFor(lockEnabled: Boolean): LibraryBanner = when {
         !deviceHasCredential -> LibraryBanner.NoScreenLock
-        !lockViewModel.appLock.bannerFor(lockEnabled, deviceHasCredential) -> LibraryBanner.None
+        lockEnabled -> LibraryBanner.None
         else -> LibraryBanner.UnlockOff
     }
 

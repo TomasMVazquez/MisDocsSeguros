@@ -19,8 +19,4 @@ class AppLock {
     fun onForeground() {
         isLocked = isLocked || !unlockedInForeground
     }
-
-    /** Without an unlock on entry (HU-28: off, or no screen lock on the phone) the library shows the banner. */
-    fun bannerFor(lockEnabled: Boolean, deviceCredentialAvailable: Boolean): Boolean =
-        !lockEnabled || !deviceCredentialAvailable
 }

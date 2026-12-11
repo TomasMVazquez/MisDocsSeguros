@@ -39,9 +39,9 @@ class SettingsViewModel(
         when (action) {
             is SettingsUiAction.OnUnlockToggle ->
                 if (action.checked) enableNoticeShown.update { true } else requestDisable()
-            SettingsUiAction.OnEnableConfirm -> {
+            is SettingsUiAction.OnEnableConfirm -> {
                 enableNoticeShown.update { false }
-                viewModelScope.launch { setAppLockEnabled(true) }
+                if (action.hasScreenLock) viewModelScope.launch { setAppLockEnabled(true) }
             }
             SettingsUiAction.OnEnableDismiss -> enableNoticeShown.update { false }
             SettingsUiAction.OnDisableConfirmed -> viewModelScope.launch { setAppLockEnabled(false) }
@@ -49,7 +49,6 @@ class SettingsViewModel(
         }
     }
 
-    /** Turning the unlock off asks for the phone's unlock first; the screen runs the prompt. */
     private fun requestDisable() {
         viewModelScope.launch { _effects.send(SettingsUiEffect.RequestDeviceConfirmation) }
     }

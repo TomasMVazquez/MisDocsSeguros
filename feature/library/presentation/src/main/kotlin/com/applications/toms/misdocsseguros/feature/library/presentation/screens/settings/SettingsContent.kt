@@ -27,7 +27,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.components.EnableUnlockDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiState
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.components.UnlockAvailability
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.unlock.components.UnlockAvailability
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,7 +101,7 @@ fun SettingsContent(
 
     if (state.showEnableNotice) {
         EnableUnlockDialog(
-            onConfirm = { onAction(SettingsUiAction.OnEnableConfirm) },
+            onConfirm = { onAction(SettingsUiAction.OnEnableConfirm(hasScreenLock)) },
             onDismiss = { onAction(SettingsUiAction.OnEnableDismiss) },
         )
     }
