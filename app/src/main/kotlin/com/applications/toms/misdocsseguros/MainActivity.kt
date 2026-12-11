@@ -21,7 +21,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewmodel.initializer
 import com.applications.toms.misdocsseguros.core.domain.lock.ObserveAppLockSettingsUseCase
+import com.applications.toms.misdocsseguros.core.data.migration.DatabaseCipherMigration
 import com.applications.toms.misdocsseguros.core.domain.lock.AppLockSettings
+import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
 import com.applications.toms.misdocsseguros.core.security.migration.MigrateEncryptionUseCase
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.device.DeviceAuthentication
@@ -39,6 +41,8 @@ import org.koin.android.ext.android.inject
 class MainActivity : FragmentActivity() {
 
     private val migrateEncryption: MigrateEncryptionUseCase by inject()
+    private val migrateDatabase: DatabaseCipherMigration by inject()
+    private val databaseKeys: DatabaseKeyProvider by inject()
     private val observeAppLockSettings: ObserveAppLockSettingsUseCase by inject()
     private val lockViewModel: AppLockViewModel by viewModels {
         viewModelFactory { initializer { AppLockViewModel(observeAppLockSettings) } }
@@ -90,7 +94,10 @@ class MainActivity : FragmentActivity() {
         if (locked) {
             LockContent(showError = showError, onUnlock = ::authenticate)
         } else {
-            EncryptionMigrationGate(migrateEncryption) {
+            EncryptionMigrationGate(
+                migrate = migrateEncryption,
+                migrateDatabase = { migrateDatabase(databaseKeys.passphrase()) },
+            ) {
                 AppNavigationHost(
                     startWithWelcome = !current.welcomeSeen,
                     banner = libraryBannerFor(current.lockEnabled),
