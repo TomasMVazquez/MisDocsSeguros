@@ -11,14 +11,18 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.navigat
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentViewerKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.EditDocumentKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.SettingsKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.WelcomeKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
 
 @Composable
 fun AppNavigationHost(
     modifier: Modifier = Modifier,
-    showScreenLockBanner: Boolean = false,
+    startWithWelcome: Boolean = false,
+    banner: LibraryBanner = LibraryBanner.None,
 ) {
-    val backStack = rememberNavBackStack(LibraryKey)
+    val backStack = rememberNavBackStack(if (startWithWelcome) WelcomeKey else LibraryKey)
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -29,7 +33,7 @@ fun AppNavigationHost(
         ),
         entryProvider = entryProvider {
             libraryEntries(
-                showScreenLockBanner = showScreenLockBanner,
+                banner = banner,
                 onOpenDocumentDetails = { key -> backStack.add(key) },
                 onOpenDocument = { documentId ->
                     // A quick double tap on a card must not stack the same viewer twice.
@@ -42,6 +46,14 @@ fun AppNavigationHost(
                 onEditDocument = { documentId ->
                     val key = EditDocumentKey(documentId)
                     if (backStack.lastOrNull() != key) backStack.add(key)
+                },
+                onOpenSettings = {
+                    if (backStack.lastOrNull() != SettingsKey) backStack.add(SettingsKey)
+                },
+                onWelcomeFinished = {
+                    // The welcome is not a place to come back to: the library replaces it.
+                    backStack.clear()
+                    backStack.add(LibraryKey)
                 },
                 onBack = { backStack.removeLastOrNull() },
             )

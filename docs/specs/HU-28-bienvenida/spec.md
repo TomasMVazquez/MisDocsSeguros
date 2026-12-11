@@ -1,6 +1,6 @@
 # Feature Spec: HU-28 · Bienvenida y activar el desbloqueo
 
-- **Status**: `PENDIENTE DE APROBACIÓN` (borrador del 2026-12-11; mockups aprobados por Toms el 2026-12-11)
+- **Status**: `APROBADA` (spec aprobada por Toms el 2026-12-11; mockups aprobados el mismo día)
 - **Slug**: `HU-28-bienvenida`
 - **Historia**: HU-28 (épica EP-4, iniciativa INI-2) — `docs/historias/INI-2.md`
 - **Feature Footprint**: `FULL_STACK` (pantalla de bienvenida, Ajustes y preferencia) · **Data Archetype**: `LOCAL_ONLY`
@@ -68,10 +68,11 @@ No hay más pantallas en el mapa de `docs/design/flujos.md` con este control. Av
 
 ## Decisiones de Toms (2026-12-11)
 
-1. Sin bloqueo de pantalla: el botón y el interruptor aparecen desactivados con el texto de configurar el bloqueo, y el banner de HU-24 es el aviso. Propuesta de la spec, pendiente de confirmar por Toms.
+1. Sin bloqueo de pantalla: el botón y el interruptor aparecen desactivados con el texto de configurar el bloqueo, y el banner de HU-24 es el aviso. Confirmado por Toms («desactivado con texto»).
 2. «Ahora no» y móvil sin bloqueo: el banner se muestra en ambos casos.
 3. Apagar el interruptor en Ajustes: pide el desbloqueo antes.
+4. Banner con el desbloqueo apagado y móvil con bloqueo de pantalla (decisión de Toms, «Texto distinto»): se mantiene el aviso de HU-24 cuando el móvil no tiene bloqueo; con bloqueo pero desbloqueo apagado se muestra `library_unlock_off_banner`: «El desbloqueo está apagado: cualquiera que abra tu móvil puede ver tus documentos. Actívalo en Ajustes.» (en: «Unlock is off: anyone who opens your phone can see your documents. Turn it on in Settings.»).
 
-## Pendiente de aprobación
+## Aprobación
 
-Toms debe confirmar el punto 1 (botón desactivado con texto, en lugar de ocultarlo) antes de aprobar la spec.
+Spec aprobada por Toms: el punto 1 y el texto del banner del punto 4 se confirmaron con tarjeta el 2026-12-11.

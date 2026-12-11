@@ -129,6 +129,10 @@ class LibraryViewModel(
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToCategories)
             }
+            LibraryUiAction.OnSettingsClick -> {
+                localState.update { it.copy(isTopMenuVisible = false) }
+                send(LibraryUiEffect.NavigateToSettings)
+            }
         }
     }
 

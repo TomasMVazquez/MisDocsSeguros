@@ -1,0 +1,126 @@
+package com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
+import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.components.EnableUnlockDialog
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiAction
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.components.UnlockAvailability
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsContent(
+    state: SettingsUiState,
+    hasScreenLock: Boolean,
+    onAction: (SettingsUiAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = {
+                    IconButton(onClick = { onAction(SettingsUiAction.OnBackClick) }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.settings_back),
+                        )
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(innerPadding)
+                .padding(MaterialTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = state.lockEnabled,
+                        enabled = hasScreenLock,
+                        role = Role.Switch,
+                        onValueChange = { onAction(SettingsUiAction.OnUnlockToggle(it)) },
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.unlock_activate),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = stringResource(R.string.unlock_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                // The row owns the tap and the focus; the switch only shows the state.
+                Switch(
+                    checked = state.lockEnabled,
+                    onCheckedChange = null,
+                    enabled = hasScreenLock,
+                )
+            }
+            UnlockAvailability(hasScreenLock = hasScreenLock)
+            Text(
+                text = stringResource(R.string.unlock_notice_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+
+    if (state.showEnableNotice) {
+        EnableUnlockDialog(
+            onConfirm = { onAction(SettingsUiAction.OnEnableConfirm) },
+            onDismiss = { onAction(SettingsUiAction.OnEnableDismiss) },
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsOffPreview() {
+    AppTheme { SettingsContent(state = SettingsUiState(), hasScreenLock = true, onAction = {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsOnPreview() {
+    AppTheme { SettingsContent(state = SettingsUiState(lockEnabled = true), hasScreenLock = true, onAction = {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsNoScreenLockPreview() {
+    AppTheme { SettingsContent(state = SettingsUiState(), hasScreenLock = false, onAction = {}) }
+}

@@ -1,6 +1,8 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.di
 
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.CategoriesViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryViewModel
@@ -47,4 +49,6 @@ val libraryPresentationModule = module {
     viewModelOf(::EditDocumentViewModel)
     viewModelOf(::DocumentViewerViewModel)
     viewModelOf(::CategoriesViewModel)
+    viewModelOf(::WelcomeViewModel)
+    viewModelOf(::SettingsViewModel)
 }
