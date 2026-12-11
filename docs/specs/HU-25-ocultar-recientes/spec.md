@@ -26,7 +26,7 @@ La vista de apps recientes muestra una miniatura de la app con el último docume
 
 - **FLAG_SECURE**: se aplica en `MainActivity.onCreate` con `window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, ...)`, antes de `setContent`. Va en la ventana principal, no en cada pantalla, porque las pantallas comparten la ventana.
 - **Alcance de la protección**: también cubre la pantalla de desbloqueo de HU-24 (es la misma ventana).
-- **Manifiesto**: `android:allowBackup="false"` y `android:dataExtractionRules="@xml/data_extraction_rules"` en `<application>`. Las reglas excluyen `cloud-backup` y `device-transfer` para todo el contenido (`<exclude domain="root" path="." />`), coherente con ADR-0007: los datos no se copian a Google Drive ni a un móvil nuevo.
+- **Manifiesto**: ya cumple desde HU-8 (`allowBackup="false"`, `dataExtractionRules` y `fullBackupContent` excluyen todos los dominios, ADR-0007). HU-25 no cambia el manifiesto.
 - **Clave del Keystore**: tampoco se transfiere (coherente con ADR-0007 y ADR-0003).
 
 ## 4. Otras pantallas con el mismo control
