@@ -20,12 +20,23 @@ class FileCipher(
     }
 
     fun decrypt(input: InputStream, output: OutputStream) {
-        val iv = ByteArray(IV_BYTES)
-        check(input.readNBytes(iv, 0, IV_BYTES) == IV_BYTES) { "Archivo cifrado incompleto" }
+        val iv = readIv(input)
         val cipher = Cipher.getInstance(TRANSFORMATION).apply {
             init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, iv))
         }
         CipherInputStream(input, cipher).use { it.copyTo(output) }
+    }
+
+    private fun readIv(input: InputStream): ByteArray {
+        val iv = ByteArray(IV_BYTES)
+        var read = 0
+        while (read < IV_BYTES) {
+            val count = input.read(iv, read, IV_BYTES - read)
+            if (count < 0) break
+            read += count
+        }
+        check(read == IV_BYTES) { "Archivo cifrado incompleto" }
+        return iv
     }
 
     private companion object {

@@ -73,4 +73,10 @@ class FileCipherTest {
         // When / Then
         assertThrows(Exception::class.java) { decrypt(encrypted) }
     }
+
+    @Test
+    fun `given input shorter than the iv, when decrypting, then it fails`() {
+        // When / Then
+        assertThrows(IllegalStateException::class.java) { decrypt(ByteArray(5)) }
+    }
 }
