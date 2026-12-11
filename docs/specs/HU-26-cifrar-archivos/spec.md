@@ -8,7 +8,7 @@
 - **Rama**: `HU-26-cifrar-archivos` (sale de `sprint/09`)
 - **ADR**: ADR-0003 (Keystore + AES-256-GCM para archivos; SQLCipher en HU-27)
 - **Skills**: `spec-driven-development`, `android-security`, `android-error-handling`, `android-testing`, `android-data-local`
-- **Last Updated**: `2026-12-11`
+- **Last Updated**: `2026-12-11` (nombres `.enc` confirmados por Toms)
 
 ---
 
@@ -42,6 +42,10 @@ Las miniaturas de la biblioteca, la vista previa de «Editar» y el visor de PDF
 - **Escritura**: `FileStorage.copyFrom` y `write` cifran antes de escribir (`.part` → verificar → renombrar, como en §3).
 - **Pruebas**: cifrado y descifrado en JVM (ya en la nube). Coil y `PdfRenderer` solo en el móvil de Toms.
 
+## 3c. Nombres (decisión de Toms, 2026-12-11)
+
+Los archivos cifrados se llaman `<nombre>.enc`. La migración de Room actualiza `filePath` en cada fila. Los archivos en claro antiguos se detectan porque no descifran.
+
 ## 4. Otras pantallas con el mismo control
 
 - La pantalla de progreso de la migración es nueva. Ninguna otra pantalla muestra progreso de cifrado. Sin duplicados: si HU-27 necesita la misma pantalla, la reutiliza (nivel 2 de v1.3.6).
@@ -50,7 +54,7 @@ Las miniaturas de la biblioteca, la vista previa de «Editar» y el visor de PDF
 
 - `:core:security`: `EncryptionKeyProvider` (Keystore), `FileCipher` (AES-GCM sobre `InputStream`/`OutputStream`). Puro `javax.crypto` salvo la clave.
 - `:core:data`: `FileStorage` pasa a escribir y leer cifrado (contrato igual).
-- `:feature:library:data`: sin cambios de esquema Room (versión 2). Los nombres de archivo no cambian; solo el contenido.
+- `:feature:library:data`: Room sube de versión 2 a 3 con una migración que añade `.enc` a `filePath` de cada fila (decisión de Toms, 2026-12-11: renombrar a `.enc`, la app no está en producción). El esquema se valida con el build local de Toms.
 - Zona YELLOW: nuevo módulo de contenido en `:core:security` (ya existe vacío) y dependencias si hacen falta. Confirmar con Toms antes de añadir ninguna dependencia.
 
 ## 6. Pruebas
