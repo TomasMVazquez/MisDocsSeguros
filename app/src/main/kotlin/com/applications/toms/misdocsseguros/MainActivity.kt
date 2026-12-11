@@ -29,6 +29,7 @@ import com.applications.toms.misdocsseguros.core.ui.device.LocalDeviceAuthentica
 import com.applications.toms.misdocsseguros.lock.AppLockViewModel
 import com.applications.toms.misdocsseguros.lock.LockContent
 import com.applications.toms.misdocsseguros.migration.EncryptionMigrationGate
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
 import com.applications.toms.misdocsseguros.navigation.AppNavigationHost
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -92,10 +93,17 @@ class MainActivity : FragmentActivity() {
             EncryptionMigrationGate(migrateEncryption) {
                 AppNavigationHost(
                     startWithWelcome = !current.welcomeSeen,
-                    showScreenLockBanner = lockViewModel.appLock.bannerFor(current.lockEnabled, deviceHasCredential),
+                    banner = libraryBannerFor(current.lockEnabled),
                 )
             }
         }
+    }
+
+    /** HU-28: the screen-lock warning wins; without it, an off unlock asks the user to turn it on. */
+    private fun libraryBannerFor(lockEnabled: Boolean): LibraryBanner = when {
+        !deviceHasCredential -> LibraryBanner.NoScreenLock
+        !lockViewModel.appLock.bannerFor(lockEnabled, deviceHasCredential) -> LibraryBanner.None
+        else -> LibraryBanner.UnlockOff
     }
 
     override fun onStart() {

@@ -14,12 +14,13 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.navigat
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.SettingsKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.WelcomeKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
 
 @Composable
 fun AppNavigationHost(
     modifier: Modifier = Modifier,
     startWithWelcome: Boolean = false,
-    showScreenLockBanner: Boolean = false,
+    banner: LibraryBanner = LibraryBanner.None,
 ) {
     val backStack = rememberNavBackStack(if (startWithWelcome) WelcomeKey else LibraryKey)
     NavDisplay(
@@ -32,7 +33,7 @@ fun AppNavigationHost(
         ),
         entryProvider = entryProvider {
             libraryEntries(
-                showScreenLockBanner = showScreenLockBanner,
+                banner = banner,
                 onOpenDocumentDetails = { key -> backStack.add(key) },
                 onOpenDocument = { documentId ->
                     // A quick double tap on a card must not stack the same viewer twice.

@@ -1,11 +1,11 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
@@ -26,7 +27,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.components.EnableUnlockDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiState
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.UnlockAvailability
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.components.UnlockAvailability
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +63,12 @@ fun SettingsContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(enabled = hasScreenLock) { onAction(SettingsUiAction.OnUnlockToggle(!state.lockEnabled)) },
+                    .toggleable(
+                        value = state.lockEnabled,
+                        enabled = hasScreenLock,
+                        role = Role.Switch,
+                        onValueChange = { onAction(SettingsUiAction.OnUnlockToggle(it)) },
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
             ) {
@@ -77,9 +83,10 @@ fun SettingsContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                // The row owns the tap and the focus; the switch only shows the state.
                 Switch(
                     checked = state.lockEnabled,
-                    onCheckedChange = { onAction(SettingsUiAction.OnUnlockToggle(it)) },
+                    onCheckedChange = null,
                     enabled = hasScreenLock,
                 )
             }

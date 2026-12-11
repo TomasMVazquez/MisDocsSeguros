@@ -13,12 +13,13 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.OnSettingsNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.OnWelcomeNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.OnLibraryNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.OnDocumentViewerNavigation
 
 fun EntryProviderScope<NavKey>.libraryEntries(
-    showScreenLockBanner: Boolean,
+    banner: LibraryBanner,
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
     onOpenCategories: () -> Unit,
@@ -29,7 +30,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
 ) {
     entry<LibraryKey> {
         LibraryScreen(
-            showScreenLockBanner = showScreenLockBanner,
+            banner = banner,
             onNavigation = { navigation ->
                 when (navigation) {
                     is OnLibraryNavigation.OnOpenDocumentDetails ->

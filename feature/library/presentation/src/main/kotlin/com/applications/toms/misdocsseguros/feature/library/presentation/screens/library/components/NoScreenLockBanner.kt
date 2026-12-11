@@ -19,7 +19,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 @Composable
-fun NoScreenLockBanner(modifier: Modifier = Modifier) {
+fun NoScreenLockBanner(text: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -35,7 +35,7 @@ fun NoScreenLockBanner(modifier: Modifier = Modifier) {
             tint = MaterialTheme.colorScheme.error,
         )
         Text(
-            text = stringResource(R.string.library_no_screen_lock_banner),
+            text = text,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -45,5 +45,5 @@ fun NoScreenLockBanner(modifier: Modifier = Modifier) {
 @PreviewLightDark
 @Composable
 private fun NoScreenLockBannerPreview() {
-    AppTheme { NoScreenLockBanner() }
+    AppTheme { NoScreenLockBanner(text = stringResource(R.string.library_no_screen_lock_banner)) }
 }

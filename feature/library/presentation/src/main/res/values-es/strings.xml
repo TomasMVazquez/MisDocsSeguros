@@ -99,6 +99,7 @@
     <string name="category_move_down">Bajar</string>
     <string name="category_position">Posición %1$d de %2$d</string>
     <string name="library_no_screen_lock_banner">Tu móvil no tiene bloqueo de pantalla. Cualquiera que lo tenga en las manos puede ver tus documentos. Activa un PIN, patrón o contraseña en los ajustes del móvil.</string>
+    <string name="library_unlock_off_banner">El desbloqueo está apagado: cualquiera que abra tu móvil puede ver tus documentos. Actívalo en Ajustes.</string>
     <string name="welcome_title">Tus documentos, protegidos</string>
     <string name="welcome_not_now">Ahora no</string>
     <string name="welcome_back">Volver</string>

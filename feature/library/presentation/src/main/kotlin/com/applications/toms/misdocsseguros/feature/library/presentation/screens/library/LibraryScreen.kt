@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.applications.toms.misdocsseguros.core.ui.ObserveAsEvents
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.LocalDocumentImageLoader
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.OnLibraryNavigation
@@ -21,7 +22,7 @@ fun LibraryScreen(
     onNavigation: (OnLibraryNavigation) -> Unit,
     screenState: LibraryState = rememberLibraryState(),
     viewModel: LibraryViewModel = koinViewModel(),
-    showScreenLockBanner: Boolean = false,
+    banner: LibraryBanner = LibraryBanner.None,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     BackHandler(enabled = state.searchQuery != null) { viewModel.onAction(LibraryUiAction.OnSearchClose) }
@@ -52,7 +53,7 @@ fun LibraryScreen(
             state = state,
             onAction = viewModel::onAction,
             snackbarHostState = screenState.snackbarHostState,
-            showScreenLockBanner = showScreenLockBanner,
+            banner = banner,
         )
     }
 }
