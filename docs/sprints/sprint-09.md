@@ -1,6 +1,6 @@
 # Sprint 09 · 2026-12-11 → 2026-12-17
 
-- Estado: PROPUESTO el 2026-12-11. Planning, mockups y preguntas pendientes de aprobación de Toms. Rama `sprint/09` sin subir hasta su «todo ok».
+- Estado: PROPUESTO el 2026-12-11. Preguntas 1 a 4 respondidas por Toms el 2026-12-11. Pendiente: «todo ok» de la planning y de los mockups, y aprobación de la revisión del framework (`docs/framework/revision-v1.3.6.md`). Rama `sprint/09` sin subir hasta su «todo ok».
 - Objetivo del sprint: el proyecto sigue la última versión del framework, y la app pide tu huella o el bloqueo del móvil al abrirla y al volver, oculta su contenido en recientes y cifra los archivos de los documentos (INI-2, parte 1 de 2).
 - Capacidad: 4 h por semana (más horas extra si Toms las suma) · Compromiso propuesto: 7 puntos más la tarea del framework (HU-24 3, HU-26 3, HU-25 1).
 - Velocidad de referencia: sprints 1 a 8 = 3, 8, 4, 6, 9, 7, 9 y 6 puntos (media 6,5).
@@ -29,7 +29,7 @@ Están en `docs/historias/INI-2.md`. Respondidas por Toms el 2026-12-11:
 1. **HU-24 · Al volver de segundo plano**: siempre pide el desbloqueo. Sí.
 2. **HU-24 · Móvil sin bloqueo de pantalla**: deja entrar con un banner de riesgo en la primera pantalla. No bloquea.
 3. **HU-28 · Bienvenida**: «Ahora no» salta la bienvenida. Sí.
-4. **HU-26 · Documentos ya guardados**: PENDIENTE. Opciones A (migración automática al primer arranque, recomendada), B (cifrado al abrir cada documento) y C (botón «Cifrar ahora»). Detalle en `docs/historias/INI-2.md`.
+4. **HU-26 · Documentos ya guardados**: opción A, migración automática al primer arranque con progreso y reanudable (Toms, 2026-12-11).
 
 ## Tablero (Trello «MisDocsSeguros»)
 

@@ -34,7 +34,7 @@ Criterios de aceptación (borrador):
 - Dado que guardo un documento nuevo, cuando se escribe el archivo, entonces queda cifrado con AES-256-GCM y la clave maestra del Android Keystore.
 - Dado que abro un documento, cuando la app lo lee, entonces lo descifra en memoria y lo muestra igual que hoy.
 - Dado que se copia el archivo cifrado a otro sitio, cuando se intenta abrir fuera de la app, entonces no se puede leer.
-- Dado que hay documentos ya guardados sin cifrar, cuando se actualiza la app, entonces se cifran sin perder ninguno (pregunta 4 del planning).
+- Dado que hay documentos ya guardados sin cifrar, cuando se actualiza la app, entonces se cifran solos al primer arranque, con progreso y sin perder ninguno; si se corta, se reanuda donde se quedó (opción A, Toms 2026-12-11).
 Estimación: 3 puntos (propuesta) · Diseño: no aplica · Datos de prueba: un JPG y un PDF de 3 páginas guardados antes del cambio.
 Dependencias: ninguna dentro de INI-2. Nuevo módulo `:core:security` (creado vacío en HU-8). Sin librería extra (ADR-0003).
 Notas: en la nube no se puede compilar Android: la lógica de cifrado se prueba con JUnit y el Keystore se comprueba en el móvil de Toms.
@@ -67,8 +67,8 @@ DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño (borr
 1. **Al volver de segundo plano**: siempre pide el desbloqueo. Aprobado.
 2. **Móvil sin bloqueo de pantalla**: la app deja entrar y muestra un banner en la primera pantalla sobre el posible riesgo de seguridad. No bloquea. Aprobado.
 3. **Bienvenida**: «Ahora no» salta la bienvenida. Aprobado.
-4. **Documentos ya guardados**: PENDIENTE. Opciones:
-   - **A · Migración automática al primer arranque tras actualizar** (recomendada): cifra todos los archivos y la base de datos, con progreso y reanudable. Cada archivo se escribe cifrado en un archivo nuevo, se verifica y solo entonces se borra el original, para no perder nada si se corta. Necesita espacio libre temporal, aproximadamente el tamaño de la biblioteca (ver HU-10 M4).
+4. **Documentos ya guardados**: APROBADA la opción A (Toms, 2026-12-11). Opciones consideradas:
+   - **A · Migración automática al primer arranque tras actualizar** (elegida): cifra todos los archivos y la base de datos, con progreso y reanudable. Cada archivo se escribe cifrado en un archivo nuevo, se verifica y solo entonces se borra el original, para no perder nada si se corta. Necesita espacio libre temporal, aproximadamente el tamaño de la biblioteca (ver HU-10 M4).
    - **B · Cifrado perezoso**: cada documento se cifra la primera vez que se abre. Hasta entonces, los no abiertos quedan en claro en el móvil. Es el punto más débil.
    - **C · Botón «Cifrar ahora»**: el usuario decide cuándo. Lo que no pulse se queda sin cifrar.
 
