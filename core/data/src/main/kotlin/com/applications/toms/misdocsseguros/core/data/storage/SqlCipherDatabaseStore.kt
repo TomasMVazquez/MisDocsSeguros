@@ -83,7 +83,7 @@ class SqlCipherDatabaseStore(private val databaseFile: File) : EncryptedDatabase
         if (!source.hasTable(SEQUENCE_TABLE)) return
         source.rawQuery("SELECT name, seq FROM $SEQUENCE_TABLE", emptyArray<String>()).use { cursor ->
             while (cursor.moveToNext()) {
-                target.execSQL("UPDATE $SEQUENCE_TABLE SET seq = ? WHERE name = ?", arrayOf(cursor.getLong(1), cursor.getString(0)))
+                target.execSQL("UPDATE $SEQUENCE_TABLE SET seq = ? WHERE name = ?", arrayOf<Any?>(cursor.getLong(1), cursor.getString(0)))
             }
         }
     }
