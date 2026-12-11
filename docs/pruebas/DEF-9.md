@@ -15,4 +15,4 @@
 | `WelcomeStep` en su archivo | Código |
 | `AppLock.bannerFor` eliminado (sin uso) | `AppLockTest` sin los 3 casos de banner |
 
-Pendiente: compilación local de Toms sobre la rama DEF-9.
+Compilación local de Toms sobre `sprint/10` (`b195be5`) en verde; prueba conjunta PASA.

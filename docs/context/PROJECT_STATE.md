@@ -16,7 +16,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
-- **Active sprint**: sprint 9 closed in `sprint/09` (689a673) on 2026-12-11: HU-24, HU-25, HU-26 (7 pts), framework v1.3.6 (PR 45, 46) and DEF-5 to DEF-8; manual joint test all PASA. Waiting for Toms' OK to open `sprint/09` → `develop`. Next: sprint 10 (HU-27, HU-28).
+- **Active sprint**: sprint 10 closed in `sprint/10` (b195be5) on 2026-12-11: HU-27 and HU-28 (5 pts) plus DEF-9 to DEF-13; manual joint test all PASA. INI-2 is complete. Waiting for Toms' OK to open `sprint/10` → `develop`. Next: sprint 11 planning (INI-4 or the next initiative by roadmap).
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
   - Fase actual: Fase 3 · sprint 7 cerrado el 2026-12-09 (PR #39); sprint 8 cerrado el 2026-12-10 (PR #44).
@@ -28,7 +28,8 @@
   - HU-14 (editar un documento): spec aprobado por Toms (2026-12-09), RED → GREEN en la nube (dominio 24, datos 36, presentación 54), en revisión en la rama `HU-14-editar-documento`.
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Sprint 9 (INI-2 parte 1): framework v1.3.6, HU-24, HU-25 y HU-26 fusionadas; prueba manual conjunta PASA en `689a673` (2026-12-11). DEF-5 a DEF-8 cerrados. Pendiente: PR `sprint/09` → `develop`.
+  - Sprint 9 (INI-2 parte 1): framework v1.3.6, HU-24, HU-25 y HU-26 fusionadas; prueba manual conjunta PASA en `689a673` (2026-12-11). DEF-5 a DEF-8 cerrados; PR 54 → `develop` fusionado.
+  - Sprint 10 (INI-2 parte 2): HU-27 (PR 55) y HU-28 (PR 56) fusionadas con DEF-9 a DEF-13 (PR 57 a 61); prueba manual conjunta PASA en `b195be5` (2026-12-11). Pendiente: PR `sprint/10` → `develop`.
   - Pendientes menores de sprints anteriores: HU-10 TC-7 (móvil casi lleno), HU-11 TC-4 y TC-5 (aceptados sin probar), HU-18 TC-4 y TC-5.
 
 ---
@@ -61,6 +62,8 @@
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-28-bienvenida** (2026-12-11): `docs/specs/HU-28-bienvenida/` — welcome screen on first launch («Ahora no» skips it) and Settings (⋮ in the library) to turn the unlock on or off with a notice; without a screen lock the toggles are disabled and the library shows a banner. PR 56 via `sprint/10`; review fixes in DEF-9 (PR 57).
+- **HU-27-sqlcipher** (2026-12-11): `docs/specs/HU-27-sqlcipher/` — `LibraryDatabase` encrypted with SQLCipher (`net.zetetic:sqlcipher-android` 4.21.0, Room still v3). `DatabaseKeyProvider` (`:core:security`) keeps a random 256-bit key wrapped by the Keystore key in `noBackupFilesDir/database.key`; the passphrase is its hex text. `DatabaseCipherMigration` (`:core:data`) copies a plain `library.db` table by table into an encrypted copy, verifies row counts and swaps the file, before the file migration in `EncryptionMigrationGate`. PR 55 via `sprint/10`; DEF-10 to DEF-13 (PR 58 to 61).
 - **HU-26-cifrar-archivos** (2026-12-11): `docs/specs/HU-26-cifrar-archivos/` — AES-256-GCM per file (`:core:security`, Keystore key), files as `<nombre>.enc`, `.part` → verify → rename, decrypt on display (Coil fetcher, PDF temp file), automatic migration on first start (`MigrateEncryptionUseCase`). PR 48 via `sprint/09`.
 - **HU-25-ocultar-recientes** (2026-12-11): `docs/specs/HU-25-ocultar-recientes/` — `FLAG_SECURE` in `MainActivity` before `setContent`; manifest already compliant since HU-8. PR 49 via `sprint/09`.
 - **HU-24-bloqueo-al-abrir** (2026-12-11): `docs/specs/HU-24-bloqueo-al-abrir/` — app lock on open and on return from background (`AppLock`, `BiometricPrompt` BIOMETRIC_STRONG or DEVICE_CREDENTIAL), banner without screen lock. PR 47 via `sprint/09`.
@@ -100,6 +103,8 @@
 - **Test names** (retro sprint 3, format updated to the framework's on 2026-12-08): `given …, when …, then …` + `// Given/When/Then` blocks; existing tests are renamed when touched.
 - **Kover follow-ups** (review of PR #17): extract the exclusion list into a shared `configureKoverExclusions()` when feature modules gain logic; make `LogErrorReporter`'s log text a pure function and test that the exception message (PII) is never logged; `koverVerify` on Android modules also runs release unit tests (accepted).
 - **HU-4 TC-2** (Android vitals shows the crash rate): run after the first internal-testing upload (INI-6), record in `docs/pruebas/HU-4.md`.
+- **SQLCipher** (HU-27, sprint 10): `libsqlcipher.so` is loaded in `MisDocsSegurosApp.onCreate` (the AAR does not load it; DEF-10). `androidx.sqlite` 2.7.0 is a compile dependency of `:core:data` and `:feature:library:data` because the SQLCipher POM declares it as runtime only. The passphrase never travels in SQL: the encrypted copy opens with the key through the API (DEF-13). Lost Keystore key = database cannot be opened (HU-28 notice).
+- **KSP cache** (sprint 10 retro): `Number of loaded files in snapshots differs` in `kspReleaseKotlin` failed three times in local builds; workaround `./gradlew --stop` and `:feature:library:data:clean`. Permanent fix: `ksp.incremental=false` in `gradle.properties` (approved by Toms, 2026-12-11); if it persists, bump KSP.
 - **FLAG_SECURE** (ADR-0007): not in HU-8 criteria; planned with INI-2 lock.
 - **App icon**: INI-6.
 - **HU-18 review M3** (backlog, Toms 2026-12-08): in error/title bars (`TopAppBar`) a long document name is cut at large font scales; same pattern in every screen (HU-7 debt).
