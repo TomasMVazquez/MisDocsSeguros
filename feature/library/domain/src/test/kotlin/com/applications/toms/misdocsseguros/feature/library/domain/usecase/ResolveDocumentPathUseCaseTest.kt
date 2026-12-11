@@ -10,6 +10,7 @@ class ResolveDocumentPathUseCaseTest {
     private val locator = object : DocumentFileLocator {
         override fun localPathOf(relativePath: String): String? =
             if (relativePath.startsWith("..")) null else "/root/$relativePath"
+        override fun discardTemporary(localPath: String) = Unit
     }
 
     @Test
