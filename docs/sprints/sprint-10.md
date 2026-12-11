@@ -46,7 +46,7 @@
 - Esquema de Room sin cambios (versión 3). Dependencias nuevas aprobadas: `net.zetetic:sqlcipher-android` 4.21.0 y `androidx.sqlite` 2.7.0 (necesaria en compilación; el POM de SQLCipher la declara solo en tiempo de ejecución).
 - Velocidad: 5 puntos. Sprints 1 a 10 = 3, 8, 4, 6, 9, 7, 9, 6, 7 y 5.
 
-### Retro propuesta (borrador, a confirmar por Toms)
+### Retro (acordada por Toms el 2026-12-11)
 
 Bien:
 - Cada defecto tuvo su rama DEF-n, su PR y su registro; los cuatro ciclos de la prueba conjunta se resolvieron el mismo día.
@@ -58,10 +58,10 @@ A mejorar:
 - La caché de KSP (`Number of loaded files in snapshots differs`) falló tres veces en el build local y hubo que limpiar a mano.
 - En HU-28 el Reviewer en contexto limpio se ejecutó después del merge (DEF-9), no antes.
 
-Acciones propuestas (a aprobar por Toms):
+Acciones acordadas por Toms (2026-12-11), aplicadas en `AGENTS.md`, `docs/dod.md`, `docs/prompts/reviewer.md` y `gradle.properties`:
 1. Revisar a mano, antes de pedir el merge, cada `when` y cada lambda de los Composables que la nube no compila (llaves, ramas, exhaustividad, imports).
 2. Las historias con librerías nativas (JNI, SQLite, SQLCipher) se prueban en el móvil antes de fusionarlas en `sprint/NN`, no solo al final en la prueba conjunta.
-3. Solución permanente a la caché de KSP: probar `ksp.incremental=false` en `gradle.properties` (YELLOW: toca Gradle; pedir ok a Toms antes de subir) y, si persiste, subir KSP a la versión siguiente.
+3. Solución permanente a la caché de KSP: `ksp.incremental=false` en `gradle.properties` (YELLOW, aprobado por Toms); si persiste, subir KSP a la versión siguiente.
 4. Ejecutar el Reviewer en contexto limpio siempre antes de pedir la fusión de una historia.
 
 ## Checklist de cierre
@@ -70,5 +70,5 @@ Acciones propuestas (a aprobar por Toms):
 - [x] QA de cada historia registrado (`docs/pruebas/HU-27.md`, `HU-28.md`, `DEF-9.md` a `DEF-13.md`)
 - [ ] QA del sprint sobre `sprint/10` (regresión ligera con CI en verde): pendiente del PR a `develop`
 - [ ] PR `sprint/10` → `develop` aprobado y fusionado
-- [ ] Retrospectiva registrada: borrador arriba, pendiente de Toms
+- [x] Retrospectiva registrada (acordada por Toms, 2026-12-11)
 - [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello lo cierra Toms
