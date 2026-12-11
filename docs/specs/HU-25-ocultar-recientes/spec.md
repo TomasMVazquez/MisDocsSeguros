@@ -28,7 +28,6 @@ La vista de apps recientes muestra una miniatura de la app con el último docume
 - **Alcance de la protección**: también cubre la pantalla de desbloqueo de HU-24 (es la misma ventana).
 - **Manifiesto**: `android:allowBackup="false"` y `android:dataExtractionRules="@xml/data_extraction_rules"` en `<application>`. Las reglas excluyen `cloud-backup` y `device-transfer` para todo el contenido (`<exclude domain="root" path="." />`), coherente con ADR-0007: los datos no se copian a Google Drive ni a un móvil nuevo.
 - **Clave del Keystore**: tampoco se transfiere (coherente con ADR-0007 y ADR-0003).
-- **Reglas**: se usan las dos reglas (`cloud-backup` y `device-transfer`) porque `dataExtractionRules` las necesita en Android 12 o superior; `allowBackup="false"` cubre Android 11 o inferior.
 
 ## 4. Otras pantallas con el mismo control
 
@@ -36,10 +35,9 @@ La vista de apps recientes muestra una miniatura de la app con el último docume
 
 ## 5. Arquitectura y cambios
 
-- `app/src/main/AndroidManifest.xml`: `allowBackup` y `dataExtractionRules`. **Zona YELLOW**: cambio de manifiesto, pedir ok antes del push.
-- `app/src/main/res/xml/data_extraction_rules.xml`: nuevo recurso.
-- `MainActivity.kt`: una línea de `window.setFlags`.
-- Sin dependencias ni Room.
+- `MainActivity.kt`: `window.setFlags(FLAG_SECURE, FLAG_SECURE)` antes de `setContent`.
+- Comentario del manifiesto actualizado (sin cambios de atributos).
+- Sin dependencias, Room ni recursos nuevos.
 
 ## 6. Pruebas
 
