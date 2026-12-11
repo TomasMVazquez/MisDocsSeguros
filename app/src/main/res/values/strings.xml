@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">Unlock to see your documents</string>
+    <string name="lock_body">Use your fingerprint or your phone lock.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_error">Could not verify. Try again.</string>
+</resources>

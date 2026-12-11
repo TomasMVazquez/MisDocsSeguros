@@ -28,6 +28,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DocumentList
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryTopBar
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.NoScreenLockBanner
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SearchEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
@@ -41,17 +42,21 @@ fun LibraryContent(
     onAction: (LibraryUiAction) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    showScreenLockBanner: Boolean = false,
 ) {
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            LibraryTopBar(
-                searchQuery = state.searchQuery,
-                canSearch = state.canSearch,
-                isMenuVisible = state.isTopMenuVisible,
-                onAction = onAction,
-            )
+            Column {
+                LibraryTopBar(
+                    searchQuery = state.searchQuery,
+                    canSearch = state.canSearch,
+                    isMenuVisible = state.isTopMenuVisible,
+                    onAction = onAction,
+                )
+                if (showScreenLockBanner) NoScreenLockBanner()
+            }
         },
         floatingActionButton = {
             if (!state.isLoading && state.searchQuery == null) {
