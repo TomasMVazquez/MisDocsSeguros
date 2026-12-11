@@ -18,6 +18,7 @@
 
 - Sprint 10 (INI-2, parte 2): HU-27 (3 pts, cifrar la base de datos; después de HU-26) y HU-28 (1 pt, bienvenida; después de HU-24). Con la prueba manual conjunta de INI-2 al final.
 - Si la planning ve el sprint 9 demasiado cargado, HU-25 (1 pt) pasa al sprint 10 sin afectar al resto.
+- HU-26, excepción aceptada por Toms (2026-12-11): la miniatura de un PDF escribe una copia en claro en la caché de Coil mientras carga y la borra al cerrarla. El visor de PDF borra su temporal al cerrarse. Riesgo conocido: los `.part` de la versión 2 a medias siguen en claro hasta borrarlos a mano.
 - Zona YELLOW prevista: HU-24 (dependencia AndroidX Biometric), HU-25 (manifiesto: `FLAG_SECURE` y `allowBackup`, reglas de extracción) y HU-26 (nuevo módulo de cifrado en `:core:security`). Cada cambio pide aprobación antes del push.
 - Pruebas (retro del sprint 5): cada historia se fusiona con su revisión y el QA (a) automático; la compilación local y las pruebas manuales se hacen juntas en `sprint/09`.
 - Retro del sprint 8: al añadir un control nuevo, la spec lista las otras pantallas con el mismo tipo de control y pregunta a Toms si también va allí. Aplica a HU-24 (pantalla de desbloqueo) y HU-28 (aviso de bienvenida).
