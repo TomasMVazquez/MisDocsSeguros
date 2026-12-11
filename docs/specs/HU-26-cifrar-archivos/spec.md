@@ -34,6 +34,14 @@ Los archivos de los documentos (imágenes y PDF) están en claro en `filesDir`. 
 - **Errores**: `DataError.Local` (ENOSPC, Keystore no disponible); se mapean a `UiText` (`:core:ui`).
 - **Cancelación**: `CancellationException` se relanza, nunca se traga.
 
+## 3b. Decisión de Toms (2026-12-11): descifrar al mostrar
+
+Las miniaturas de la biblioteca, la vista previa de «Editar» y el visor de PDF leían el archivo en claro. Toms eligió «Descifrar al mostrar»:
+- **Miniaturas y vista previa**: un `Fetcher` de Coil descifra los bytes en memoria al mostrarlas. Nada en claro en disco.
+- **Visor de imagen y de PDF**: el archivo descifrado va a un temporal en la caché de la app, que se borra al cerrar el visor. `PdfRenderer` necesita un archivo seekable, así que el temporal es obligatorio para el PDF.
+- **Escritura**: `FileStorage.copyFrom` y `write` cifran antes de escribir (`.part` → verificar → renombrar, como en §3).
+- **Pruebas**: cifrado y descifrado en JVM (ya en la nube). Coil y `PdfRenderer` solo en el móvil de Toms.
+
 ## 4. Otras pantallas con el mismo control
 
 - La pantalla de progreso de la migración es nueva. Ninguna otra pantalla muestra progreso de cifrado. Sin duplicados: si HU-27 necesita la misma pantalla, la reutiliza (nivel 2 de v1.3.6).
