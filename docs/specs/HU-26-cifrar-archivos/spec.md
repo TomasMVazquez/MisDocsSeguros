@@ -40,6 +40,8 @@ Las miniaturas de la biblioteca, la vista previa de «Editar» y el visor de PDF
 - **Miniaturas y vista previa**: un `Fetcher` de Coil descifra los bytes en memoria al mostrarlas. Nada en claro en disco.
 - **Visor de imagen y de PDF**: el archivo descifrado va a un temporal en la caché de la app, que se borra al cerrar el visor. `PdfRenderer` necesita un archivo seekable, así que el temporal es obligatorio para el PDF.
 - **Escritura**: `FileStorage.copyFrom` y `write` cifran antes de escribir (`.part` → verificar → renombrar, como en §3).
+- **Excepción aceptada (decisión de Toms, 2026-12-11, «Aceptar y documentar»)**: la miniatura de un PDF se muestra con `PdfPageDecoder`, que necesita un archivo seekable. Coil escribe la copia en claro en su caché mientras carga la miniatura y la borra al cerrar la fuente. Así que un PDF en claro existe en disco un instante por cada miniatura de PDF. El visor de PDF usa el mismo mecanismo y borra su temporal al cerrarse; al arrancar, la migración limpia la carpeta `viewer` de la caché.
+- **Riesgo conocido**: los `.part` de la versión 2 que quedaron a medias en `documents/` (archivos en claro sin `.enc`) no los encuentra la migración y siguen en claro hasta que se borren a mano. Pendiente de decidir si se borran en una tanda posterior.
 - **Pruebas**: cifrado y descifrado en JVM (ya en la nube). Coil y `PdfRenderer` solo en el móvil de Toms.
 
 ## 3c. Nombres (decisión de Toms, 2026-12-11)
