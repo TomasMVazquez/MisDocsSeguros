@@ -16,7 +16,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
-- **Active sprint**: none. Sprint 8 CLOSED 2026-12-10 (PR #44 → develop): HU-20, HU-21, HU-22 (6 pts) and DEF-4; framework still v1.3.5. Next: sprint 9 planning.
+- **Active sprint**: sprint 9 closed in `sprint/09` (689a673) on 2026-12-11: HU-24, HU-25, HU-26 (7 pts), framework v1.3.6 (PR 45, 46) and DEF-5 to DEF-8; manual joint test all PASA. Waiting for Toms' OK to open `sprint/09` → `develop`. Next: sprint 10 (HU-27, HU-28).
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
   - Fase actual: Fase 3 · sprint 7 cerrado el 2026-12-09 (PR #39); sprint 8 cerrado el 2026-12-10 (PR #44).
@@ -28,7 +28,8 @@
   - HU-14 (editar un documento): spec aprobado por Toms (2026-12-09), RED → GREEN en la nube (dominio 24, datos 36, presentación 54), en revisión en la rama `HU-14-editar-documento`.
   - QA del sprint (momento b) sobre `sprint/02`: aprobado el 2026-12-07 (CI en verde en PR #11; HU-9 TC-2 y TC-3 confirmados por Toms).
   - PR `sprint/02 → develop` (PR #11) fusionado el 2026-12-07 antes de cerrar el QA del sprint (desviación anotada en sprint-02.md).
-  - Pendiente: planning del sprint 9. Pendientes menores de sprints anteriores: HU-10 TC-7 (móvil casi lleno), HU-11 TC-4 y TC-5 (aceptados sin probar), HU-18 TC-4 y TC-5.
+  - Sprint 9 (INI-2 parte 1): framework v1.3.6, HU-24, HU-25 y HU-26 fusionadas; prueba manual conjunta PASA en `689a673` (2026-12-11). DEF-5 a DEF-8 cerrados. Pendiente: PR `sprint/09` → `develop`.
+  - Pendientes menores de sprints anteriores: HU-10 TC-7 (móvil casi lleno), HU-11 TC-4 y TC-5 (aceptados sin probar), HU-18 TC-4 y TC-5.
 
 ---
 
@@ -60,6 +61,9 @@
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-26-cifrar-archivos** (2026-12-11): `docs/specs/HU-26-cifrar-archivos/` — AES-256-GCM per file (`:core:security`, Keystore key), files as `<nombre>.enc`, `.part` → verify → rename, decrypt on display (Coil fetcher, PDF temp file), automatic migration on first start (`MigrateEncryptionUseCase`). PR 48 via `sprint/09`.
+- **HU-25-ocultar-recientes** (2026-12-11): `docs/specs/HU-25-ocultar-recientes/` — `FLAG_SECURE` in `MainActivity` before `setContent`; manifest already compliant since HU-8. PR 49 via `sprint/09`.
+- **HU-24-bloqueo-al-abrir** (2026-12-11): `docs/specs/HU-24-bloqueo-al-abrir/` — app lock on open and on return from background (`AppLock`, `BiometricPrompt` BIOMETRIC_STRONG or DEVICE_CREDENTIAL), banner without screen lock. PR 47 via `sprint/09`.
 - **HU-13-buscar-por-nombre** (2026-12-09): `docs/specs/HU-13-buscar-por-nombre/` — lupa en la barra de la biblioteca, campo de búsqueda que filtra sin mayúsculas ni tildes (`SearchDocumentsByNameUseCase`) y se combina con el chip de categoría; búsqueda en `SavedStateHandle`, mensaje sin resultados. Sin cambios en `:data`, Room ni Gradle (build local y casos manuales en la prueba conjunta de `sprint/07`).
 - **HU-12-filtrar-por-categoria** (2026-12-09): `docs/specs/HU-12-filtrar-por-categoria/` — chips «Todos» + categorías en la biblioteca (filtro en `SavedStateHandle`, vuelve a «Todos» si la biblioteca se vacía), estado vacío propio de la categoría, la categoría filtrada llega marcada a «Datos del documento» (`DocumentDetailsKey.categoryId`). Solo `:presentation` (via `sprint/06`; build y pruebas manuales en la prueba conjunta).
 - **HU-18-visor-imagen** (2026-12-08): `docs/specs/HU-18-visor-imagen/` — full-screen image viewer (`viewer/`, black `MaterialTheme.viewerColors`), pinch/double-tap zoom up to ×5 kept on screen (`ZoomMath`), `OpenDocumentUseCase`; readable paths resolved in `:data` (`FileStorage.pathOf`/`readablePath`, `DocumentFileLocator`; HU-10 review M3); PDF cards not tappable until HU-19 (PR #23, via `sprint/05`).
