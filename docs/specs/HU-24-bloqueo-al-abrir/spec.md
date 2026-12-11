@@ -38,7 +38,7 @@ Cualquiera con el móvil desbloqueado puede abrir la app y ver el DNI o las nóm
 Según la retro del sprint 8 (regla nueva): el banner y la pantalla de desbloqueo son controles nuevos. Otras pantallas que podrían mostrar un aviso parecido:
 - **HU-28** (bienvenida, sprint 10): usa su propio aviso del riesgo de la clave; no reutiliza el banner.
 - **Visor de documentos** (HU-18/HU-19): hereda el bloqueo de la app; no tiene control nuevo.
-- **Pregunta a Toms**: ¿el banner va también en la pantalla de bienvenida (HU-28) o solo en la biblioteca?
+- **Bienvenida (HU-28)**: no lleva el banner (Toms, 2026-12-11).
 
 ## 5. Arquitectura y cambios
 
