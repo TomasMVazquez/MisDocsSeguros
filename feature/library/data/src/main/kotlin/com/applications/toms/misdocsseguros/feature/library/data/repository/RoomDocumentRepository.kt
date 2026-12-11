@@ -74,7 +74,7 @@ class RoomDocumentRepository(
         }
 
         val id = idGenerator.next()
-        val filePath = "$DOCUMENTS_DIR/$id.${extensionForMimeType(mimeType)}"
+        val filePath = "$DOCUMENTS_DIR/$id.${extensionForMimeType(mimeType)}$ENCRYPTED_SUFFIX"
         // Copy to a temporary name first so an interrupted copy never looks like a saved document.
         val partialPath = "$filePath$PARTIAL_SUFFIX"
         var rowInserted = false
@@ -160,6 +160,7 @@ class RoomDocumentRepository(
     private companion object {
         const val DOCUMENTS_DIR = "documents"
         const val PARTIAL_SUFFIX = ".part"
+        const val ENCRYPTED_SUFFIX = ".enc"
 
         /** Free space must cover the file plus 10 %, so the phone is not left completely full. */
         const val SPACE_MARGIN_DIVISOR = 10

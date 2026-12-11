@@ -31,8 +31,12 @@ class EncryptedFileFetcher(
 ) : Fetcher {
 
     override suspend fun fetch(): FetchResult {
-        return if (file.extension.equals(PDF_EXTENSION, ignoreCase = true)) fetchPdf() else fetchImage()
+        return if (isPdf()) fetchPdf() else fetchImage()
     }
+
+    // Stored names end in `.enc` (`<id>.pdf.enc`), so the document type is the extension before it.
+    private fun isPdf(): Boolean =
+        file.name.removeSuffix(ENCRYPTED_SUFFIX).substringAfterLast('.').equals(PDF_EXTENSION, ignoreCase = true)
 
     private fun fetchImage(): FetchResult {
         val plain = ByteArrayOutputStream().also { out -> file.inputStream().use { decrypter.decrypt(it, out) } }
@@ -45,7 +49,7 @@ class EncryptedFileFetcher(
 
     private fun fetchPdf(): FetchResult {
         val directory = File(options.context.cacheDir, VIEWER_DIRECTORY).apply { mkdirs() }
-        val temp = File(directory, "${file.nameWithoutExtension}-${System.nanoTime()}.$PDF_EXTENSION")
+        val temp = File(directory, "${System.nanoTime()}.$PDF_EXTENSION")
         try {
             file.inputStream().use { input -> temp.outputStream().use { decrypter.decrypt(input, it) } }
         } catch (e: Exception) {
@@ -65,6 +69,7 @@ class EncryptedFileFetcher(
 
     private companion object {
         const val PDF_EXTENSION = "pdf"
+        const val ENCRYPTED_SUFFIX = ".enc"
         const val PDF_MIME_TYPE = "application/pdf"
         const val VIEWER_DIRECTORY = "viewer"
     }
