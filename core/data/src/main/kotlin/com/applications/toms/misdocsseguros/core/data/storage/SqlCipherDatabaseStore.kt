@@ -24,7 +24,7 @@ class SqlCipherDatabaseStore(private val databaseFile: File) : EncryptedDatabase
     override fun plainRowCounts(): Map<String, Long> = rowCounts(databaseFile, NO_PASSPHRASE)
 
     override fun copyEncrypted(passphrase: ByteArray) {
-        SQLiteDatabase.openDatabase(databaseFile.path, NO_PASSPHRASE, null, SQLiteDatabase.OPEN_READWRITE, null).use { db ->
+        SQLiteDatabase.openDatabase(databaseFile.path, NO_PASSPHRASE, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.CREATE_IF_NECESSARY, null).use { db ->
             db.scalar("PRAGMA wal_checkpoint(TRUNCATE)")
             val userVersion = db.scalar("PRAGMA user_version")
             val key = String(passphrase, Charsets.US_ASCII).replace("'", "''")
