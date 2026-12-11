@@ -11,4 +11,5 @@ dependencies {
     implementation(projects.feature.library.domain)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.sqlcipher.android) // HU-27: SupportOpenHelperFactory of the encrypted LibraryDatabase
+    implementation(libs.androidx.sqlite) // HU-27: SupportSQLiteOpenHelper.Factory, supertype of SupportOpenHelperFactory
 }
