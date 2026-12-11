@@ -36,9 +36,10 @@ fun LibraryScreen(
     }
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
-            LibraryUiEffect.LaunchPhotoPicker ->
+            LibraryUiEffect.LaunchPhotoPicker -> {
                 externalLaunches.beforeLaunch()
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
             LibraryUiEffect.LaunchFilePicker -> {
                 externalLaunches.beforeLaunch()
                 filePicker.launch(IMPORTABLE_MIME_TYPES)
