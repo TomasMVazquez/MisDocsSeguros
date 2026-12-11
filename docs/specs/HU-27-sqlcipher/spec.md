@@ -1,6 +1,6 @@
 # Feature Spec: HU-27 · Cifrar la base de datos con SQLCipher
 
-- **Status**: `PENDIENTE DE APROBACIÓN` (borrador del 2026-12-11)
+- **Status**: `APROBADA` (spec aprobada por Toms el 2026-12-11; implementada en `sprint/10`, PR 55 y DEF-10 a DEF-13)
 - **Slug**: `HU-27-sqlcipher`
 - **Historia**: HU-27 (épica EP-17, iniciativa INI-2) — `docs/historias/INI-2.md`
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY` (ADR-0002, ADR-0003)
