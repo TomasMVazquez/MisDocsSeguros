@@ -14,8 +14,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.R
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
+import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 
 @Composable
 internal fun LockContent(
@@ -40,4 +43,17 @@ internal fun LockContent(
             Text(text = stringResource(R.string.lock_unlock))
         }
     }
+}
+
+@PreviewLightDark
+@FontScalePreviews
+@Composable
+private fun LockContentPreview() {
+    AppTheme { LockContent(showError = false, onUnlock = {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun LockContentErrorPreview() {
+    AppTheme { LockContent(showError = true, onUnlock = {}) }
 }
