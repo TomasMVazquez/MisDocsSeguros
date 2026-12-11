@@ -8,7 +8,7 @@ android {
 
 dependencies {
     api(projects.core.domain)
-    implementation(projects.core.security) // D1: data --> security (SQLCipher key, file cipher)
+    api(projects.core.security) // D1: data --> security (SQLCipher key, file cipher; FileStorage exposes FileCipher)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
     implementation(platform(libs.koin.bom))
