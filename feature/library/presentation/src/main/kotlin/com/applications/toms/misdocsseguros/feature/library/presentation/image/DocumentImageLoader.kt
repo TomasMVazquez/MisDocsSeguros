@@ -8,9 +8,12 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 
-fun documentImageLoader(context: Context): ImageLoader =
+fun documentImageLoader(context: Context, decrypter: DocumentDecrypter): ImageLoader =
     ImageLoader.Builder(context)
-        .components { add(PdfPageDecoder.Factory()) }
+        .components {
+            add(EncryptedFileFactory(decrypter))
+            add(PdfPageDecoder.Factory())
+        }
         .build()
 
 /** Provided by the routes from Koin; previews have none and fall back to Coil's default loader. */

@@ -74,7 +74,7 @@ class RoomDocumentRepository(
         }
 
         val id = idGenerator.next()
-        val filePath = "$DOCUMENTS_DIR/$id.${extensionForMimeType(mimeType)}"
+        val filePath = "$DOCUMENTS_DIR/$id.${extensionForMimeType(mimeType)}$ENCRYPTED_SUFFIX"
         // Copy to a temporary name first so an interrupted copy never looks like a saved document.
         val partialPath = "$filePath$PARTIAL_SUFFIX"
         var rowInserted = false
@@ -122,6 +122,11 @@ class RoomDocumentRepository(
         val row = withContext(dispatchers.io) { safeLocalCall(errorReporter) { documentDao.findById(id.value) } }
         if (row is Result.Failure) return Result.Failure(row.error)
         val document = (row as Result.Success).data?.toDomain() ?: return Result.Failure(DataError.Local.NOT_FOUND)
+        // PDFs need a seekable plain file for PdfRenderer; images are decrypted by Coil in memory.
+        if (document.type != DocumentType.PDF) {
+            val path = fileStorage.pathOf(document.filePath) ?: return Result.Failure(DataError.Local.PERMISSION_DENIED)
+            return Result.Success(DocumentFile(document, path))
+        }
         return fileStorage.readablePath(document.filePath).map { path -> DocumentFile(document, path) }
     }
 
@@ -155,6 +160,7 @@ class RoomDocumentRepository(
     private companion object {
         const val DOCUMENTS_DIR = "documents"
         const val PARTIAL_SUFFIX = ".part"
+        const val ENCRYPTED_SUFFIX = ".enc"
 
         /** Free space must cover the file plus 10 %, so the phone is not left completely full. */
         const val SPACE_MARGIN_DIVISOR = 10

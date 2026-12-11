@@ -8,6 +8,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import com.applications.toms.misdocsseguros.core.security.cipher.FileCipher
+import javax.crypto.KeyGenerator
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +33,8 @@ class FileStorageTest {
             override val default: CoroutineDispatcher = dispatcher
             override val main: CoroutineDispatcher = dispatcher
         }
-        return FileStorage(tempFolder.root, dispatchers, FakeErrorReporter()) { usableSpace }
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        return FileStorage(tempFolder.root, dispatchers, FakeErrorReporter(), FileCipher(key), tempFolder.newFolder("tmp")) { usableSpace }
     }
 
     @Test
@@ -192,16 +195,33 @@ class FileStorageTest {
     }
 
     @Test
-    fun `given a stored file, when asking for its readable path, then the absolute path comes back`() = runTest {
+    fun `given a stored file, when asking for its readable path, then a plain copy comes back and the stored bytes stay encrypted`() = runTest {
+        // Given
+        val storage = storage()
+        storage.write("documents/a.jpg", byteArrayOf(1, 2, 3))
+
+        // When
+        val path = (storage.readablePath("documents/a.jpg") as Result.Success).data
+
+        // Then
+        assertArrayEquals(byteArrayOf(1, 2, 3), java.io.File(path).readBytes())
+        assertFalse(java.io.File(tempFolder.root, "documents/a.jpg").readBytes().contentEquals(byteArrayOf(1, 2, 3)))
+    }
+
+    @Test
+    fun `given a plain copy from readable path, when discarding it, then the copy is removed and the stored file stays`() = runTest {
         // Given
         val storage = storage()
         storage.write("documents/a.jpg", byteArrayOf(1))
+        val copy = (storage.readablePath("documents/a.jpg") as Result.Success).data
 
         // When
-        val result = storage.readablePath("documents/a.jpg")
+        storage.discardTemporary(copy)
+        storage.discardTemporary(java.io.File(tempFolder.root, "documents/a.jpg").path)
 
         // Then
-        assertEquals(Result.Success(java.io.File(tempFolder.root.canonicalFile, "documents/a.jpg").path), result)
+        assertFalse(java.io.File(copy).exists())
+        assertTrue(storage.exists("documents/a.jpg"))
     }
 
     @Test

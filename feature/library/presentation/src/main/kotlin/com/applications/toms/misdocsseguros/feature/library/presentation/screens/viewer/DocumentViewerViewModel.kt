@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ReleaseDocumentFileUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiState
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class DocumentViewerViewModel(
     documentId: String,
     private val openDocument: OpenDocumentUseCase,
+    private val releaseDocument: ReleaseDocumentFileUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DocumentViewerUiState())
@@ -45,6 +47,12 @@ class DocumentViewerViewModel(
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        // A decrypted PDF exists only while the viewer is open.
+        (_uiState.value.content as? ViewerContent.Pdf)?.let { releaseDocument(it.path) }
+        super.onCleared()
     }
 
     fun onAction(action: DocumentViewerUiAction) {

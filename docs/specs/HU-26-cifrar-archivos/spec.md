@@ -8,7 +8,7 @@
 - **Rama**: `HU-26-cifrar-archivos` (sale de `sprint/09`)
 - **ADR**: ADR-0003 (Keystore + AES-256-GCM para archivos; SQLCipher en HU-27)
 - **Skills**: `spec-driven-development`, `android-security`, `android-error-handling`, `android-testing`, `android-data-local`
-- **Last Updated**: `2026-12-11`
+- **Last Updated**: `2026-12-11` (nombres `.enc` confirmados por Toms)
 
 ---
 
@@ -34,6 +34,20 @@ Los archivos de los documentos (imágenes y PDF) están en claro en `filesDir`. 
 - **Errores**: `DataError.Local` (ENOSPC, Keystore no disponible); se mapean a `UiText` (`:core:ui`).
 - **Cancelación**: `CancellationException` se relanza, nunca se traga.
 
+## 3b. Decisión de Toms (2026-12-11): descifrar al mostrar
+
+Las miniaturas de la biblioteca, la vista previa de «Editar» y el visor de PDF leían el archivo en claro. Toms eligió «Descifrar al mostrar»:
+- **Miniaturas y vista previa**: un `Fetcher` de Coil descifra los bytes en memoria al mostrarlas. Nada en claro en disco.
+- **Visor de imagen y de PDF**: el archivo descifrado va a un temporal en la caché de la app, que se borra al cerrar el visor. `PdfRenderer` necesita un archivo seekable, así que el temporal es obligatorio para el PDF.
+- **Escritura**: `FileStorage.copyFrom` y `write` cifran antes de escribir (`.part` → verificar → renombrar, como en §3).
+- **Excepción aceptada (decisión de Toms, 2026-12-11, «Aceptar y documentar»)**: la miniatura de un PDF se muestra con `PdfPageDecoder`, que necesita un archivo seekable. Coil escribe la copia en claro en su caché mientras carga la miniatura y la borra al cerrar la fuente. Así que un PDF en claro existe en disco un instante por cada miniatura de PDF. El visor de PDF usa el mismo mecanismo y borra su temporal al cerrarse; al arrancar, la migración limpia la carpeta `viewer` de la caché.
+- **Riesgo conocido**: los `.part` de la versión 2 que quedaron a medias en `documents/` (archivos en claro sin `.enc`) no los encuentra la migración y siguen en claro hasta que se borren a mano. Pendiente de decidir si se borran en una tanda posterior.
+- **Pruebas**: cifrado y descifrado en JVM (ya en la nube). Coil y `PdfRenderer` solo en el móvil de Toms.
+
+## 3c. Nombres (decisión de Toms, 2026-12-11)
+
+Los archivos cifrados se llaman `<nombre>.enc`. La migración de Room actualiza `filePath` en cada fila. Los archivos en claro antiguos se detectan porque no descifran.
+
 ## 4. Otras pantallas con el mismo control
 
 - La pantalla de progreso de la migración es nueva. Ninguna otra pantalla muestra progreso de cifrado. Sin duplicados: si HU-27 necesita la misma pantalla, la reutiliza (nivel 2 de v1.3.6).
@@ -42,7 +56,7 @@ Los archivos de los documentos (imágenes y PDF) están en claro en `filesDir`. 
 
 - `:core:security`: `EncryptionKeyProvider` (Keystore), `FileCipher` (AES-GCM sobre `InputStream`/`OutputStream`). Puro `javax.crypto` salvo la clave.
 - `:core:data`: `FileStorage` pasa a escribir y leer cifrado (contrato igual).
-- `:feature:library:data`: sin cambios de esquema Room (versión 2). Los nombres de archivo no cambian; solo el contenido.
+- `:feature:library:data`: Room sube de versión 2 a 3 con una migración que añade `.enc` a `filePath` de cada fila (decisión de Toms, 2026-12-11: renombrar a `.enc`, la app no está en producción). El esquema se valida con el build local de Toms.
 - Zona YELLOW: nuevo módulo de contenido en `:core:security` (ya existe vacío) y dependencias si hacen falta. Confirmar con Toms antes de añadir ninguna dependencia.
 
 ## 6. Pruebas

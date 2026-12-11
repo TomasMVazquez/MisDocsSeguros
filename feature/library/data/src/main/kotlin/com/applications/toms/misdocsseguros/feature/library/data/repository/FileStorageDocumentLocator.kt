@@ -5,4 +5,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Do
 
 class FileStorageDocumentLocator(private val fileStorage: FileStorage) : DocumentFileLocator {
     override fun localPathOf(relativePath: String): String? = fileStorage.pathOf(relativePath)
+
+    override fun discardTemporary(localPath: String) = fileStorage.discardTemporary(localPath)
 }

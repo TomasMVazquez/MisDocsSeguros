@@ -9,3 +9,10 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("ALTER TABLE categories ADD COLUMN icon_key TEXT")
     }
 }
+
+/** Files are stored encrypted under a `.enc` name (HU-26); the startup migration renames the files to match. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("UPDATE documents SET file_path = file_path || '.enc'")
+    }
+}
