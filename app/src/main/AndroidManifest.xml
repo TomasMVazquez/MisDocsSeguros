@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- No permissions: no INTERNET (ADR-0002).
-         No system backup or device transfer (ADR-0007, HU-8). FLAG_SECURE comes with INI-2. -->
+         No system backup or device transfer (ADR-0007, HU-8). FLAG_SECURE is set in MainActivity (HU-25). -->
     <application
         android:name=".MisDocsSegurosApp"
         android:allowBackup="false"
