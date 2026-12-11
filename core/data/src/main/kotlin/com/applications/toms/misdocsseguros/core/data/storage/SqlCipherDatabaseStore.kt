@@ -1,6 +1,10 @@
 package com.applications.toms.misdocsseguros.core.data.storage
 
 import android.database.Cursor
+import com.applications.toms.misdocsseguros.core.data.migration.SchemaCopyPlan
+import com.applications.toms.misdocsseguros.core.data.migration.SchemaEntry
+import com.applications.toms.misdocsseguros.core.data.migration.insertStatement
+import com.applications.toms.misdocsseguros.core.data.migration.quoteIdentifier
 import java.io.DataInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -51,28 +55,21 @@ class SqlCipherDatabaseStore(private val databaseFile: File) : EncryptedDatabase
         (listOf(copyFile) + sidecars(copyFile)).forEach { it.delete() }
     }
 
-    /**
-     * Tables first, then their rows, then indexes, triggers and views: a trigger created before the
-     * rows would fire on every insert. The passphrase only travels through the open call, never in SQL.
-     */
     private fun copySchemaAndRows(source: SQLiteDatabase, target: SQLiteDatabase) {
-        val schema = source.rawQuery(
-            "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid",
+        val plan = source.rawQuery(
+            "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY rowid",
             emptyArray<String>(),
-        ).use { cursor -> cursor.schemaEntries() }
-        val tables = schema.filter { it.type == "table" }
-        tables.forEach { target.execSQL(it.sql) }
-        tables.forEach { copyRows(source, target, it.name) }
+        ).use { cursor -> SchemaCopyPlan(cursor.schemaEntries()) }
+        plan.tables.forEach { target.execSQL(it.sql) }
+        plan.tables.forEach { copyRows(source, target, it.name) }
         copySequenceCounters(source, target)
-        schema.filter { it.type != "table" }.forEach { target.execSQL(it.sql) }
+        plan.dependents.forEach { target.execSQL(it.sql) }
     }
 
     private fun copyRows(source: SQLiteDatabase, target: SQLiteDatabase, table: String) {
-        val quotedTable = quote(table)
-        source.rawQuery("SELECT * FROM $quotedTable", emptyArray<String>()).use { cursor ->
-            val columns = cursor.columnNames
-            val insert = "INSERT INTO $quotedTable (${columns.joinToString(",") { quote(it) }}) " +
-                "VALUES (${columns.joinToString(",") { "?" }})"
+        source.rawQuery("SELECT * FROM ${quoteIdentifier(table)}", emptyArray<String>()).use { cursor ->
+            val columns = cursor.columnNames.toList()
+            val insert = insertStatement(table, columns)
             while (cursor.moveToNext()) {
                 target.execSQL(insert, Array(columns.size) { index -> cursor.valueAt(index) })
             }
@@ -97,7 +94,7 @@ class SqlCipherDatabaseStore(private val databaseFile: File) : EncryptedDatabase
                 "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
                 emptyArray<String>(),
             ).use { cursor -> cursor.column(0) }
-            tables.associateWith { table -> db.scalar("SELECT COUNT(*) FROM ${quote(table)}") }
+            tables.associateWith { table -> db.scalar("SELECT COUNT(*) FROM ${quoteIdentifier(table)}") }
         }
 
     private fun SQLiteDatabase.scalar(sql: String): Long =
@@ -122,15 +119,11 @@ class SqlCipherDatabaseStore(private val databaseFile: File) : EncryptedDatabase
         else -> getString(index)
     }
 
-    private fun quote(identifier: String): String = "\"${identifier.replace("\"", "\"\"")}\""
-
     private fun syncFile(file: File) {
         FileOutputStream(file, true).use { it.fd.sync() }
     }
 
     private fun sidecars(file: File): List<File> = SIDECAR_SUFFIXES.map { File("${file.path}$it") }
-
-    private data class SchemaEntry(val type: String, val name: String, val sql: String)
 
     private companion object {
         val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
