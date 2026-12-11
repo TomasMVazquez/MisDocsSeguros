@@ -23,7 +23,8 @@
 ## Preguntas abiertas para Toms
 
 - Respondidas por Toms (2026-12-11): mockup de HU-28 aprobado; `net.zetetic:sqlcipher-android` aprobada (YELLOW); el desbloqueo se puede activar más tarde desde Ajustes.
-- Abierta: Ajustes no existe todavía en la app. ¿Entrada desde el ⋮ de la barra de la biblioteca (junto a «Categorías»)?
+- Confirmada por Toms: la entrada a Ajustes va en el ⋮ de la biblioteca, junto a «Categorías». Mockup nuevo de Ajustes pendiente de aprobación: `docs/design/mockups/HU-28-ajustes.html`.
+- Revisión del framework: la última versión publicada es v1.3.6 (`FRAMEWORK_STATE.md`, commit 7886045 en develop del framework), la misma que ya adoptamos. Nada que adoptar.
 
 ## Pruebas
 

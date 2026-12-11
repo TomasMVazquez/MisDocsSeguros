@@ -60,7 +60,7 @@ Criterios de aceptación (borrador):
 - Dado que lo activo, cuando vuelvo a la app, entonces se entra con el desbloqueo.
 - Dado que «Ahora no» saltó la bienvenida, cuando quiero activar el desbloqueo más tarde, entonces lo puedo hacer desde Ajustes con el mismo aviso y el mismo interruptor (decisión de Toms, 2026-12-11).
 Estimación: 2 puntos (propuesta; antes 1, sube por la pantalla de Ajustes) · Diseño: `docs/design/mockups/HU-28.html` (aprobado por Toms, 2026-12-11) · Datos de prueba: instalación limpia.
-Dependencias: HU-24 y HU-26. Sustituye al «Crear PIN» del flujo F1 (ADR-0004). Ajustes (mapa de pantallas de `docs/design/flujos.md`) aún no existe en la app: la historia la crea con un solo interruptor «Activar desbloqueo» y la entrada desde la biblioteca (propuesta: ⋮ de la barra superior, junto a «Categorías»; pendiente de confirmar). Pantallas con el mismo control (retro del sprint 8): la bienvenida (botón «Activar desbloqueo») y Ajustes (interruptor); no hay más en el mapa.
+Dependencias: HU-24 y HU-26. Sustituye al «Crear PIN» del flujo F1 (ADR-0004). Ajustes (mapa de pantallas de `docs/design/flujos.md`) aún no existe en la app: la historia la crea con un solo interruptor «Activar desbloqueo» y la entrada desde el ⋮ de la barra de la biblioteca, junto a «Categorías» (confirmado por Toms, 2026-12-11). Mockup: `docs/design/mockups/HU-28-ajustes.html` (borrador pendiente de aprobación). Pantallas con el mismo control (retro del sprint 8): la bienvenida (botón «Activar desbloqueo») y Ajustes (interruptor); no hay más en el mapa.
 DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [ ] diseño (borrador, pendiente de aprobación) [x] datos
 
 ## Decisiones de Toms (2026-12-11)
