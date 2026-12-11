@@ -69,6 +69,7 @@
 Agents collaborate exclusively via versioned files (`spec.md`, `tasks.md`, `PROJECT_STATE.md`), never hidden chat state:
 - **Planner / Architect**: Authors `spec.md`, `tasks.md`, ADRs, and `:domain` contracts. Never writes `:data` or `:presentation` implementation code.
 - **Implementer**: Executes assigned slices in `tasks.md` inside target modules strictly via **`RED → GREEN → REFACTOR` TDD** and passes local unit tests. Escalates to Planner/Human if spec changes are needed.
+- **Orchestrator (retro sprint 9)**: keeps going until it has a result or a real blocker; it does not send progress reports in between, and it does not wait for a prompt to take the next step.
 - **Reviewer / QA**: Audits diffs in fresh context against `spec.md`, SOLID/YAGNI/KISS/DRY rules, Onion boundaries, error safety, theming rules, TDD discipline, and test coverage.
 
 ---
