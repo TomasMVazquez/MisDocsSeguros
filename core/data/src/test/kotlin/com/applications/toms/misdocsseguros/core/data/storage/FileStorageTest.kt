@@ -195,16 +195,33 @@ class FileStorageTest {
     }
 
     @Test
-    fun `given a stored file, when asking for its readable path, then the absolute path comes back`() = runTest {
+    fun `given a stored file, when asking for its readable path, then a plain copy comes back and the stored bytes stay encrypted`() = runTest {
+        // Given
+        val storage = storage()
+        storage.write("documents/a.jpg", byteArrayOf(1, 2, 3))
+
+        // When
+        val path = (storage.readablePath("documents/a.jpg") as Result.Success).data
+
+        // Then
+        assertArrayEquals(byteArrayOf(1, 2, 3), java.io.File(path).readBytes())
+        assertFalse(java.io.File(tempFolder.root, "documents/a.jpg").readBytes().contentEquals(byteArrayOf(1, 2, 3)))
+    }
+
+    @Test
+    fun `given a plain copy from readable path, when discarding it, then the copy is removed and the stored file stays`() = runTest {
         // Given
         val storage = storage()
         storage.write("documents/a.jpg", byteArrayOf(1))
+        val copy = (storage.readablePath("documents/a.jpg") as Result.Success).data
 
         // When
-        val result = storage.readablePath("documents/a.jpg")
+        storage.discardTemporary(copy)
+        storage.discardTemporary(java.io.File(tempFolder.root, "documents/a.jpg").path)
 
         // Then
-        assertEquals(Result.Success(java.io.File(tempFolder.root.canonicalFile, "documents/a.jpg").path), result)
+        assertFalse(java.io.File(copy).exists())
+        assertTrue(storage.exists("documents/a.jpg"))
     }
 
     @Test
