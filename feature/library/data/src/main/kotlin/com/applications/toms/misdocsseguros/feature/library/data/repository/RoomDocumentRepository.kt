@@ -122,6 +122,11 @@ class RoomDocumentRepository(
         val row = withContext(dispatchers.io) { safeLocalCall(errorReporter) { documentDao.findById(id.value) } }
         if (row is Result.Failure) return Result.Failure(row.error)
         val document = (row as Result.Success).data?.toDomain() ?: return Result.Failure(DataError.Local.NOT_FOUND)
+        // PDFs need a seekable plain file for PdfRenderer; images are decrypted by Coil in memory.
+        if (document.type != DocumentType.PDF) {
+            val path = fileStorage.pathOf(document.filePath) ?: return Result.Failure(DataError.Local.PERMISSION_DENIED)
+            return Result.Success(DocumentFile(document, path))
+        }
         return fileStorage.readablePath(document.filePath).map { path -> DocumentFile(document, path) }
     }
 
