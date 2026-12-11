@@ -12,6 +12,7 @@ Una historia solo pasa a «Hecho» si cumple todo lo siguiente.
 - [ ] En la nube, cada módulo compilado por separado contra las clases de los módulos de los que depende, como Gradle (retro del sprint 7, DEF-2)
 - [ ] La spec no da por supuesto ningún comportamiento visible para el usuario: lo dudoso se preguntó a Toms antes de aprobarla (retro del sprint 7, DEF-3)
 - [ ] Si la historia añade un patrón de interfaz (un botón, un aviso, un gesto), la spec lista las otras pantallas con el mismo tipo de control y se preguntó a Toms si también va allí (retro del sprint 8, DEF-4)
+- [ ] Auditoría de reutilización (framework v1.3.6): antes de crear un `@Composable`, la spec revisa `core.ui.designsystem.components`, `feature/<nombre>/presentation/components/` y `screens/<pantalla>/components/`; un componente usado en 2 pantallas de la misma feature se promueve a `feature/<nombre>/presentation/components/`, y uno usado en 2 o más features, a `:core:ui`. Sin duplicados en la revisión (retro del sprint 9, adopción de v1.3.6)
 - [ ] Integración continua en verde en el PR `sprint/NN → develop` (en los PR de historia la sustituyen las pruebas JVM y la compilación local conjunta en `sprint/NN`)
 - [ ] Criterios de aceptación verificados
 - [ ] Casos de QA registrados en `docs/pruebas/HU-n.md`, con un caso por criterio de aceptación y el resultado (QA momento a, antes de fusionar en `sprint/NN`)
