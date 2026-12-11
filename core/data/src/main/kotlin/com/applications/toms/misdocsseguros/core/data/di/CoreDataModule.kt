@@ -4,7 +4,11 @@ import com.applications.toms.misdocsseguros.core.data.dispatchers.DefaultAppDisp
 import com.applications.toms.misdocsseguros.core.data.error.ErrorReporter
 import com.applications.toms.misdocsseguros.core.data.error.LogErrorReporter
 import com.applications.toms.misdocsseguros.core.data.storage.DataStoreFactory
+import com.applications.toms.misdocsseguros.core.data.storage.DocumentsEncryptionStore
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
+import com.applications.toms.misdocsseguros.core.security.cipher.FileCipher
+import com.applications.toms.misdocsseguros.core.security.migration.EncryptionFileStore
+import com.applications.toms.misdocsseguros.core.security.migration.MigrateEncryptionUseCase
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.bind
@@ -16,5 +20,7 @@ val coreDataModule = module {
     singleOf(::LogErrorReporter) { bind<ErrorReporter>() }
     // Lambda overloads: these need platform Context or a factory call.
     single { DataStoreFactory.createPreferences(androidContext()) }
+    single<EncryptionFileStore> { DocumentsEncryptionStore(androidContext().filesDir) }
+    factory { MigrateEncryptionUseCase(store = get(), cipher = get<FileCipher>()) }
     single { FileStorage(rootDir = androidContext().filesDir, dispatchers = get(), errorReporter = get(), cipher = get(), tempDir = androidContext().cacheDir.resolve("viewer")) }
 }
