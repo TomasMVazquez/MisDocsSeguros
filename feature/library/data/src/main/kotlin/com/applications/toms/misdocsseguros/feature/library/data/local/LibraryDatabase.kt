@@ -12,7 +12,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.local.entity.Do
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 
 // Not encrypted yet: SQLCipher arrives with INI-2 (Toms, 2026-12-08), which decides how to move existing data.
-@Database(entities = [CategoryEntity::class, DocumentEntity::class], version = 2, exportSchema = true)
+@Database(entities = [CategoryEntity::class, DocumentEntity::class], version = 3, exportSchema = true)
 abstract class LibraryDatabase : RoomDatabase() {
     abstract fun documentDao(): DocumentDao
 
@@ -23,7 +23,7 @@ abstract class LibraryDatabase : RoomDatabase() {
 
         fun build(context: Context): LibraryDatabase =
             Room.databaseBuilder(context, LibraryDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(SeedPredefinedCategories)
                 .build()
     }

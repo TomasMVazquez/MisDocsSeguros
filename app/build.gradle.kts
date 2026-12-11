@@ -23,6 +23,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.ui)
     implementation(projects.core.security)
+    implementation(libs.androidx.biometric)
     implementation(projects.feature.library.domain)
     implementation(projects.feature.library.data)
     implementation(projects.feature.library.presentation)

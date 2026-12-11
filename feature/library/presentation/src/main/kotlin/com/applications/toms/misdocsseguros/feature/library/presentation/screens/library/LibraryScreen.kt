@@ -21,6 +21,7 @@ fun LibraryScreen(
     onNavigation: (OnLibraryNavigation) -> Unit,
     screenState: LibraryState = rememberLibraryState(),
     viewModel: LibraryViewModel = koinViewModel(),
+    showScreenLockBanner: Boolean = false,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     BackHandler(enabled = state.searchQuery != null) { viewModel.onAction(LibraryUiAction.OnSearchClose) }
@@ -46,7 +47,12 @@ fun LibraryScreen(
         }
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
-        LibraryContent(state = state, onAction = viewModel::onAction, snackbarHostState = screenState.snackbarHostState)
+        LibraryContent(
+            state = state,
+            onAction = viewModel::onAction,
+            snackbarHostState = screenState.snackbarHostState,
+            showScreenLockBanner = showScreenLockBanner,
+        )
     }
 }
 

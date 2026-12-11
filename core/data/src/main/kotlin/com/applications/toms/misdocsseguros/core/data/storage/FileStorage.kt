@@ -6,10 +6,17 @@ import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatche
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.core.security.cipher.FileCipher
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.InputStream
+import java.io.OutputStream
 import java.nio.file.InvalidPathException
+import java.security.DigestInputStream
+import java.security.DigestOutputStream
+import java.security.MessageDigest
+import java.util.UUID
 import kotlinx.coroutines.withContext
 
 /**
@@ -20,6 +27,8 @@ class FileStorage(
     private val rootDir: File,
     private val dispatchers: AppDispatchers,
     private val errorReporter: ErrorReporter,
+    private val cipher: FileCipher,
+    private val tempDir: File,
     private val usableSpace: () -> Long = { rootDir.usableSpace },
 ) {
     fun hasSpaceFor(bytes: Long): Boolean = usableSpace() >= bytes
@@ -30,7 +39,7 @@ class FileStorage(
             val result = safeLocalCall(errorReporter) {
                 val file = resolve(relativePath)
                 file.parentFile?.mkdirs()
-                openInput().use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+                openInput().use { input -> encryptVerified(file, input) }
                 Unit
             }
             // A rejected path never created a file, and resolving it again would throw.
@@ -60,15 +69,55 @@ class FileStorage(
         return path.takeIf { it.startsWith(root) && it != root }?.toString()
     }
 
-    /** NOT_FOUND when the file is missing or unreadable; PERMISSION_DENIED outside the root. */
+    /**
+     * Decrypts [relativePath] into a temporary file for viewers that need a real file (PdfRenderer).
+     * The caller deletes it with [deleteTemporary] when the viewer closes.
+     * NOT_FOUND when the file is missing or unreadable; PERMISSION_DENIED outside the root.
+     */
     suspend fun readablePath(relativePath: String): Result<String, DataError.Local> =
         withContext(dispatchers.io) {
             safeLocalCall(errorReporter) {
                 val file = resolve(relativePath)
                 if (!file.isFile || !file.canRead()) throw FileNotFoundException(relativePath)
-                file.path
+                tempDir.mkdirs()
+                val temp = File(tempDir, "${UUID.randomUUID()}.${file.name.removeSuffix(ENCRYPTED_SUFFIX).substringAfterLast('.')}")
+                try {
+                    file.inputStream().use { input -> temp.outputStream().use { cipher.decrypt(input, it) } }
+                } catch (e: Exception) {
+                    temp.delete()
+                    throw e
+                }
+                temp.path
             }
         }
+
+    /** Removes a file made by [readablePath]; anything outside the temporary folder is left alone. */
+    fun discardTemporary(path: String) {
+        val file = File(path).canonicalFile
+        if (file.parentFile == tempDir.canonicalFile) file.delete()
+    }
+
+    /** Decrypting the written file, not the buffer, is what proves the bytes on disk are the input. */
+    private fun encryptVerified(file: File, input: java.io.InputStream) {
+        val plainDigest = MessageDigest.getInstance("SHA-256")
+        file.outputStream().use { output ->
+            DigestInputStream(input, plainDigest).use { cipher.encrypt(it, output) }
+        }
+        val check = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { encrypted ->
+            cipher.decrypt(encrypted, DigestOutputStream(DiscardOutput, check))
+        }
+        check(check.digest().contentEquals(plainDigest.digest())) { "La verificación del cifrado falló" }
+    }
+
+    private companion object {
+        const val ENCRYPTED_SUFFIX = ".enc"
+    }
+
+    private object DiscardOutput : OutputStream() {
+        override fun write(b: Int) = Unit
+        override fun write(b: ByteArray, off: Int, len: Int) = Unit
+    }
 
     fun exists(relativePath: String): Boolean = resolve(relativePath).exists()
 
@@ -77,13 +126,16 @@ class FileStorage(
             safeLocalCall(errorReporter) {
                 val file = resolve(relativePath)
                 file.parentFile?.mkdirs()
-                file.writeBytes(bytes)
+                encryptVerified(file, bytes.inputStream())
             }
         }
 
     suspend fun read(relativePath: String): Result<ByteArray, DataError.Local> =
         withContext(dispatchers.io) {
-            safeLocalCall(errorReporter) { resolve(relativePath).readBytes() }
+            safeLocalCall(errorReporter) {
+                ByteArrayOutputStream().also { out -> resolve(relativePath).inputStream().use { cipher.decrypt(it, out) } }
+                    .toByteArray()
+            }
         }
 
     suspend fun delete(relativePath: String): EmptyResult<DataError.Local> =

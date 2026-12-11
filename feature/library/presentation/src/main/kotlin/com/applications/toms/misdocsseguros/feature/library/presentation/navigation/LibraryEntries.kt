@@ -14,6 +14,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.OnDocumentViewerNavigation
 
 fun EntryProviderScope<NavKey>.libraryEntries(
+    showScreenLockBanner: Boolean,
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
     onOpenCategories: () -> Unit,
@@ -22,6 +23,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
 ) {
     entry<LibraryKey> {
         LibraryScreen(
+            showScreenLockBanner = showScreenLockBanner,
             onNavigation = { navigation ->
                 when (navigation) {
                     is OnLibraryNavigation.OnOpenDocumentDetails ->

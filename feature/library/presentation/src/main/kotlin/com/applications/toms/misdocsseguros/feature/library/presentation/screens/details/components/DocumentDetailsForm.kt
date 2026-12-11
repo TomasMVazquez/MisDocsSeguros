@@ -14,8 +14,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -37,6 +35,7 @@ import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.presentation.components.ClearNameButton
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiState
@@ -80,17 +79,13 @@ internal fun DocumentDetailsForm(
             },
             trailingIcon = if (state.canClearName) {
                 {
-                    IconButton(
+                    ClearNameButton(
+                        contentDescription = stringResource(R.string.document_details_name_clear),
                         onClick = {
                             onAction(DocumentDetailsUiAction.OnNameChange(""))
                             nameFocusRequester.requestFocus()
                         },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_close),
-                            contentDescription = stringResource(R.string.document_details_name_clear),
-                        )
-                    }
+                    )
                 }
             } else {
                 null

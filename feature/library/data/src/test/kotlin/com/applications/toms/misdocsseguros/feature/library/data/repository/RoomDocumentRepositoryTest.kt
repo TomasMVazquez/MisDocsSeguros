@@ -1,5 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.data.repository
 
+import com.applications.toms.misdocsseguros.core.security.cipher.FileCipher
+import javax.crypto.KeyGenerator
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.Result
@@ -17,10 +19,12 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
@@ -43,6 +47,7 @@ class RoomDocumentRepositoryTest {
 
     private val now = Instant.fromEpochMilliseconds(1_765_180_800_000)
     private val source = ImportSource("content://media/picker/0/42")
+    private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
     private val dao = FakeDocumentDao()
     private val reader = FakeSourceReader()
     private val pdfInspector = FakePdfInspector()
@@ -51,7 +56,7 @@ class RoomDocumentRepositoryTest {
         val dispatchers = TestAppDispatchers(StandardTestDispatcher(testScheduler))
         return RoomDocumentRepository(
             documentDao = dao,
-            fileStorage = FileStorage(tempFolder.root, dispatchers, FakeErrorReporter()) { usableSpace },
+            fileStorage = FileStorage(tempFolder.root, dispatchers, FakeErrorReporter(), FileCipher(key), tempFolder.newFolder("tmp")) { usableSpace },
             sourceReader = reader,
             pdfInspector = pdfInspector,
             idGenerator = { "abc" },
@@ -62,6 +67,9 @@ class RoomDocumentRepositoryTest {
             errorReporter = FakeErrorReporter(),
         )
     }
+
+    private fun decrypted(file: File): ByteArray =
+        ByteArrayOutputStream().also { out -> file.inputStream().use { FileCipher(key).decrypt(it, out) } }.toByteArray()
 
     private fun storedFiles(): List<String> =
         tempFolder.root.walkTopDown().filter { it.isFile }.map { it.relativeTo(tempFolder.root).path }.toList()
@@ -75,12 +83,12 @@ class RoomDocumentRepositoryTest {
         val result = repository.importDocument(source, "DNI", CategoryId(1))
 
         // Then
-        val expected = Document(DocumentId("abc"), "DNI", CategoryId(1), DocumentType.IMAGE, "documents/abc.jpg", now)
+        val expected = Document(DocumentId("abc"), "DNI", CategoryId(1), DocumentType.IMAGE, "documents/abc.jpg.enc", now)
         assertEquals(Result.Success(expected), result)
-        assertEquals(listOf("documents" + File.separator + "abc.jpg"), storedFiles())
-        assertArrayEquals(reader.bytes, File(tempFolder.root, "documents/abc.jpg").readBytes())
+        assertEquals(listOf("documents" + File.separator + "abc.jpg.enc"), storedFiles())
+        assertArrayEquals(reader.bytes, decrypted(File(tempFolder.root, "documents/abc.jpg.enc")))
         assertEquals(
-            DocumentEntity("abc", "DNI", 1, "IMAGE", "documents/abc.jpg", now.toEpochMilliseconds()),
+            DocumentEntity("abc", "DNI", 1, "IMAGE", "documents/abc.jpg.enc", now.toEpochMilliseconds()),
             dao.rows.value.single(),
         )
     }
@@ -151,7 +159,7 @@ class RoomDocumentRepositoryTest {
         val result = repository.importDocument(source, "DNI", CategoryId(1))
 
         // Then
-        assertEquals("documents/abc.img", (result as Result.Success).data.filePath)
+        assertEquals("documents/abc.img.enc", (result as Result.Success).data.filePath)
     }
 
     @Test
@@ -186,6 +194,7 @@ class RoomDocumentRepositoryTest {
         assertTrue(dao.rows.value.isEmpty())
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `given the import is cancelled while the row is saved, when it stops, then no file is left behind`() = runTest {
         // Given
@@ -232,7 +241,7 @@ class RoomDocumentRepositoryTest {
     fun `given a saved row whose file is gone, when opening it, then NOT_FOUND is returned`() = runTest {
         // Given
         val repository = repository()
-        dao.rows.value = listOf(DocumentEntity("abc", "DNI", 1, "IMAGE", "documents/abc.jpg", now.toEpochMilliseconds()))
+        dao.rows.value = listOf(DocumentEntity("abc", "DNI", 1, "IMAGE", "documents/abc.jpg.enc", now.toEpochMilliseconds()))
 
         // When
         val result = repository.openDocument(DocumentId("abc"))
@@ -251,7 +260,7 @@ class RoomDocumentRepositoryTest {
         val result = repository.openDocument(DocumentId("abc"))
 
         // Then
-        val expectedPath = File(tempFolder.root.canonicalFile, "documents/abc.jpg").path
+        val expectedPath = File(tempFolder.root.canonicalFile, "documents/abc.jpg.enc").path
         assertEquals(Result.Success(DocumentFile(imported, expectedPath)), result)
     }
 
@@ -267,7 +276,7 @@ class RoomDocumentRepositoryTest {
         // Then
         val document = (result as Result.Success).data
         assertEquals(DocumentType.PDF, document.type)
-        assertEquals("documents/abc.pdf", document.filePath)
+        assertEquals("documents/abc.pdf.enc", document.filePath)
         assertEquals("PDF", dao.rows.value.single().type)
     }
 
@@ -342,7 +351,7 @@ class RoomDocumentRepositoryTest {
         assertEquals(Result.Failure(InspectSourceError.Storage(DataError.Local.NOT_FOUND)), result)
     }
 
-    private fun savedRow(filePath: String = "documents/abc.jpg") =
+    private fun savedRow(filePath: String = "documents/abc.jpg.enc") =
         DocumentEntity("abc", "DNI", 1, "IMAGE", filePath, now.toEpochMilliseconds())
 
     @Test
@@ -371,7 +380,7 @@ class RoomDocumentRepositoryTest {
 
         // Then
         assertEquals(Result.Success(Unit), result)
-        assertEquals(listOf("documents" + File.separator + "abc.jpg"), storedFiles())
+        assertEquals(listOf("documents" + File.separator + "abc.jpg.enc"), storedFiles())
         assertEquals(1, dao.rows.value.size)
     }
 
@@ -393,8 +402,8 @@ class RoomDocumentRepositoryTest {
     fun `given the file can't be removed, when deleting, then the error comes back and the row stays`() = runTest {
         // Given
         dao.rows.value = listOf(savedRow())
-        File(tempFolder.root, "documents/abc.jpg").mkdirs()
-        File(tempFolder.root, "documents/abc.jpg/inside").writeBytes(byteArrayOf(1))
+        File(tempFolder.root, "documents/abc.jpg.enc").mkdirs()
+        File(tempFolder.root, "documents/abc.jpg.enc/inside").writeBytes(byteArrayOf(1))
         val repository = repository()
 
         // When
@@ -443,8 +452,8 @@ class RoomDocumentRepositoryTest {
         // Given
         dao.rows.value = listOf(savedRow())
         File(tempFolder.root, "documents").mkdirs()
-        File(tempFolder.root, "documents/abc.jpg").writeBytes(byteArrayOf(1))
-        File(tempFolder.root, "documents/abc.jpg.part").writeBytes(byteArrayOf(1))
+        File(tempFolder.root, "documents/abc.jpg.enc").writeBytes(byteArrayOf(1))
+        File(tempFolder.root, "documents/abc.jpg.enc.part").writeBytes(byteArrayOf(1))
         val repository = repository()
 
         // When
@@ -467,7 +476,7 @@ class RoomDocumentRepositoryTest {
 
         // Then
         assertEquals(Result.Success(Unit), result)
-        assertEquals(DocumentEntity("abc", "Pasaporte", 2, "IMAGE", "documents/abc.jpg", now.toEpochMilliseconds()), dao.rows.value.single())
+        assertEquals(DocumentEntity("abc", "Pasaporte", 2, "IMAGE", "documents/abc.jpg.enc", now.toEpochMilliseconds()), dao.rows.value.single())
         assertEquals(fileBefore, storedFiles())
     }
 

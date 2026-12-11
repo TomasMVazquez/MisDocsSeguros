@@ -110,6 +110,8 @@ class FakeDocumentRepository : DocumentRepository {
 class FakeDocumentFileLocator : DocumentFileLocator {
     override fun localPathOf(relativePath: String): String? =
         if (relativePath.startsWith("..")) null else "/data/files/$relativePath"
+
+    override fun discardTemporary(localPath: String) = Unit
 }
 
 class FakeCategoryRepository(categories: List<Category> = predefinedCategories) : CategoryRepository {
