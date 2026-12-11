@@ -22,16 +22,21 @@ Hoy la primera vez no pide nada: la app entra sin bloqueo. Esta historia añade 
 - Dado que voy a activarlo, cuando veo el aviso, entonces leo que los documentos no se recuperan si se borra el bloqueo de pantalla o se restablece el móvil.
 - Dado que lo activo, cuando vuelvo a la app, entonces se entra con el desbloqueo.
 - Dado que «Ahora no» saltó la bienvenida, cuando quiero activar el desbloqueo más tarde, entonces lo puedo hacer desde Ajustes con el mismo aviso y el mismo interruptor (decisión de Toms, 2026-12-11).
+- Dado que el móvil no tiene bloqueo de pantalla, cuando veo la bienvenida o Ajustes, entonces el botón e interruptor de activar aparecen desactivados con el texto que pide configurar el bloqueo (propuesta de la spec, pendiente de confirmar).
+- Dado que el desbloqueo está apagado o el móvil no tiene bloqueo, cuando entro a la biblioteca, entonces veo el banner de HU-24 (cambio de HU-24 acordado por Toms, 2026-12-11).
+- Dado que el desbloqueo está activo, cuando lo quiero apagar en Ajustes, entonces tengo que confirmar con mi huella o credencial antes de apagarlo.
 
 ## 3. Decisiones de la spec
 
 - **Primera vez**: la bienvenida aparece cuando la preferencia «bienvenida vista» no existe en DataStore. Cualquiera de los dos botones la marca como vista.
-- **«Ahora no»**: deja el desbloqueo desactivado y entra a la biblioteca (decisión de Toms, 2026-12-11).
+- **«Ahora no»**: deja el desbloqueo desactivado, entra a la biblioteca y muestra el banner de HU-24 (respuesta de Toms, 2026-12-11).
 - **«Activar desbloqueo»**: muestra el estado 2 («Antes de empezar»). «Volver» regresa al estado 1. «Entendido, activar» guarda la preferencia activada y entra a la biblioteca con el desbloqueo.
 - **Texto del aviso**: «Los documentos se cifran en este móvil. Si borras el bloqueo de pantalla o restableces el móvil, no podrás recuperarlos. Próximamente tendremos copia en la nube.» (aprobado en el mockup).
-- **Ajustes**: entrada «Ajustes» en el ⋮ de la biblioteca, junto a «Categorías» (confirmado por Toms, 2026-12-11). Pantalla con un único interruptor «Activar desbloqueo» y el mismo aviso. Si se activa, se muestra el mismo aviso antes de guardar.
+- **Ajustes**: entrada «Ajustes» en el ⋮ de la biblioteca, junto a «Categorías» (confirmado por Toms, 2026-12-11). Pantalla con un único interruptor «Activar desbloqueo» y el mismo aviso. Si se activa, se muestra el mismo aviso antes de guardar. Si se apaga, se pide el desbloqueo primero.
 - **Título y descripciones centrados**, como en el mockup aprobado.
-- **Sin bloqueo de pantalla en el móvil**: la activación no se puede completar porque el prompt no tiene credencial; ver preguntas.
+- **Sin bloqueo de pantalla en el móvil** (respuesta de Toms, 2026-12-11; propuesta de la spec, pendiente de confirmar): la bienvenida explica el cifrado igual, pero el botón «Activar desbloqueo» aparece desactivado con el texto «Configura un bloqueo de pantalla en los ajustes del móvil para activar el desbloqueo». El interruptor de Ajustes aparece desactivado con el mismo texto. El aviso que sí se muestra es el banner de HU-24 en la biblioteca.
+- **Banner de HU-24 (cambio sobre HU-24, respuesta de Toms, 2026-12-11)**: el banner «Tu móvil no tiene bloqueo de pantalla…» se muestra en la biblioteca siempre que la app no tenga un desbloqueo de entrada, es decir, con el desbloqueo desactivado («Ahora no») o con el móvil sin bloqueo de pantalla. Hoy HU-24 solo lo muestra en el segundo caso; esta historia lo amplía. Sin botón de cerrar.
+- **Desactivar el interruptor en Ajustes** (respuesta de Toms, 2026-12-11): pide el desbloqueo antes de apagarlo. Si falla o se cancela, el interruptor queda encendido.
 - **Sin texto nuevo fuera de `strings.xml`**: todo el texto nuevo va en `values/` y `values-es/`.
 
 ## 4. Otras pantallas con el mismo control
@@ -54,15 +59,19 @@ No hay más pantallas en el mapa de `docs/design/flujos.md` con este control. Av
 - RED → GREEN en la nube (ViewModels y casos de uso con fakes): `WelcomeViewModelTest` (cada botón marca la bienvenida; «Activar» guarda la preferencia; «Ahora no» no la activa), `SettingsViewModelTest` (interruptor encendido y apagado guardan la preferencia).
 - Konsist: la regla de tema y la de texto fijo siguen pasando.
 - Compilación local de Toms: composables y navegación (no se compilan en la nube).
-- Manual (QA a, con su build): instalación limpia → bienvenida; «Ahora no» entra sin bloqueo; activar desde Ajustes pide el desbloqueo al volver; el aviso se lee completo en español e inglés.
+- Manual (QA a, con su build): instalación limpia → bienvenida; «Ahora no» entra sin bloqueo y con banner; activar desde Ajustes pide el desbloqueo al volver; apagar desde Ajustes pide el desbloqueo antes; sin bloqueo de pantalla, activar aparece desactivado y el banner se ve; el aviso se lee completo en español e inglés.
 
 ## 7. Fuera de alcance
 
 - Copia de seguridad en la nube (solo el texto «próximamente»).
 - Cambiar el PIN o la clave de la base de datos (HU-27).
 
-## Preguntas abiertas para Toms (antes de aprobar esta spec)
+## Decisiones de Toms (2026-12-11)
 
-1. Móvil sin bloqueo de pantalla: si pulsa «Activar desbloqueo» (bienvenida o Ajustes), ¿lo dejamos activar igualmente (el desbloqueo pediría el bloqueo al volver, y no habría prompt), mostramos un aviso que dice que hay que configurar el bloqueo primero, o desactivamos el botón?
-2. «Ahora no»: con el desbloqueo desactivado, ¿debe mostrarse el banner de HU-24 («Tu móvil no tiene bloqueo de pantalla…») o solo cuando el móvil no tiene bloqueo? Hoy la spec de HU-24 lo muestra solo si el móvil no tiene bloqueo de pantalla.
-3. Desactivar el interruptor en Ajustes: ¿pedimos el desbloqueo antes de apagarlo (para que alguien con el móvil desbloqueado no apague la protección), o se apaga sin pedir nada?
+1. Sin bloqueo de pantalla: el botón y el interruptor aparecen desactivados con el texto de configurar el bloqueo, y el banner de HU-24 es el aviso. Propuesta de la spec, pendiente de confirmar por Toms.
+2. «Ahora no» y móvil sin bloqueo: el banner se muestra en ambos casos.
+3. Apagar el interruptor en Ajustes: pide el desbloqueo antes.
+
+## Pendiente de aprobación
+
+Toms debe confirmar el punto 1 (botón desactivado con texto, en lugar de ocultarlo) antes de aprobar la spec.
