@@ -8,6 +8,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.applications.toms.misdocsseguros.R
@@ -24,9 +24,7 @@ import com.applications.toms.misdocsseguros.core.security.migration.MigrateEncry
 import com.applications.toms.misdocsseguros.core.security.migration.MigrationResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.runtime.LaunchedEffect
 
 /**
  * Blocks the app until the documents saved before HU-26 are encrypted: the list and the viewer
@@ -37,7 +35,7 @@ fun EncryptionMigrationGate(migrate: MigrateEncryptionUseCase, content: @Composa
     var attempt by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<MigrationResult?>(null) }
     val progress = remember { MutableStateFlow(0 to 0) }
-    val (done, total) by progress.collectAsState()
+    val progressValue by progress.collectAsState()
 
     LaunchedEffect(attempt) {
         result = null
@@ -45,8 +43,8 @@ fun EncryptionMigrationGate(migrate: MigrateEncryptionUseCase, content: @Composa
         result = withContext(Dispatchers.IO) { migrate { d, t -> progress.value = d to t } }
     }
 
-    when (val current = result) {
-        null -> Progress(done = done, total = total)
+    when (result) {
+        null -> Progress(done = progressValue.first, total = progressValue.second)
         is MigrationResult.Done -> content()
         is MigrationResult.NotEnoughSpace -> Failure(
             message = stringResource(R.string.encryption_migration_no_space),
