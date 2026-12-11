@@ -1,16 +1,19 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.image
 
 import coil3.ImageLoader
+import coil3.Uri
 import coil3.decode.DataSource
 import coil3.decode.ImageSource
 import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
+import coil3.util.SCHEME_FILE
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.UUID
 import okio.Buffer
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
@@ -49,7 +52,7 @@ class EncryptedFileFetcher(
 
     private fun fetchPdf(): FetchResult {
         val directory = File(options.context.cacheDir, VIEWER_DIRECTORY).apply { mkdirs() }
-        val temp = File(directory, "${System.nanoTime()}.$PDF_EXTENSION")
+        val temp = File(directory, "${UUID.randomUUID()}.$PDF_EXTENSION")
         try {
             file.inputStream().use { input -> temp.outputStream().use { decrypter.decrypt(input, it) } }
         } catch (e: Exception) {
@@ -75,20 +78,13 @@ class EncryptedFileFetcher(
     }
 }
 
-/** Thumbnails and viewer images are passed as [File]s, so every one of them is decrypted on the way. */
-class EncryptedFileFactory(private val decrypter: DocumentDecrypter) : Fetcher.Factory<File> {
-    override fun create(data: File, options: Options, imageLoader: ImageLoader): Fetcher =
-        EncryptedFileFetcher(data, decrypter, options)
-}
-
-/** The edit screen previews a stored file by its `file://` URI. Other URIs (content://) keep Coil's own fetchers. */
-class EncryptedFilePreviewFactory(private val decrypter: DocumentDecrypter) : Fetcher.Factory<String> {
-    override fun create(data: String, options: Options, imageLoader: ImageLoader): Fetcher? {
-        if (!data.startsWith(FILE_PREFIX)) return null
-        return EncryptedFileFetcher(File(data.removePrefix(FILE_PREFIX)), decrypter, options)
-    }
-
-    private companion object {
-        const val FILE_PREFIX = "file://"
+/**
+ * Coil maps `File` and `file://` models to a [Uri] before it looks for a fetcher, so this factory sees
+ * every stored document that is shown. Other schemes (content://) keep Coil's own fetchers.
+ */
+class EncryptedFileFactory(private val decrypter: DocumentDecrypter) : Fetcher.Factory<Uri> {
+    override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
+        val path = data.path?.takeIf { data.scheme == SCHEME_FILE } ?: return null
+        return EncryptedFileFetcher(File(path), decrypter, options)
     }
 }

@@ -12,7 +12,6 @@ fun documentImageLoader(context: Context, decrypter: DocumentDecrypter): ImageLo
     ImageLoader.Builder(context)
         .components {
             add(EncryptedFileFactory(decrypter))
-            add(EncryptedFilePreviewFactory(decrypter))
             add(PdfPageDecoder.Factory())
         }
         .build()

@@ -2,6 +2,7 @@ package com.applications.toms.misdocsseguros.core.data.storage
 
 import com.applications.toms.misdocsseguros.core.security.migration.EncryptionFileStore
 import java.io.File
+import java.io.FileOutputStream
 
 /**
  * Plain documents from before HU-26 sit in `documents/` under [rootDir] with no `.enc` suffix.
@@ -20,7 +21,11 @@ class DocumentsEncryptionStore(private val rootDir: File) : EncryptionFileStore 
 
     override fun writeEncrypted(name: String, bytes: ByteArray) {
         val partial = File(rootDir, "$name$ENCRYPTED_SUFFIX$PARTIAL_SUFFIX")
-        partial.writeBytes(bytes)
+        // Sync before the rename: a power cut must not leave a named file whose bytes never reached the disk.
+        FileOutputStream(partial).use { out ->
+            out.write(bytes)
+            out.fd.sync()
+        }
         check(partial.renameTo(File(rootDir, "$name$ENCRYPTED_SUFFIX"))) { "No se pudo renombrar el archivo cifrado" }
     }
 

@@ -16,8 +16,8 @@ class MigrateEncryptionUseCase(
         var migrated = 0
         for (name in names) {
             onProgress(migrated, names.size)
-            val plain = store.readPlain(name)
             try {
+                val plain = store.readPlain(name)
                 val encrypted = encrypt(plain)
                 check(decrypt(encrypted).contentEquals(plain)) { "La verificación del cifrado falló" }
                 store.writeEncrypted(name, encrypted)

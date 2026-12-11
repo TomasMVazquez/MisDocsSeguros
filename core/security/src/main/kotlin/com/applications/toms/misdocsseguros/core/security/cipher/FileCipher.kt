@@ -2,7 +2,6 @@ package com.applications.toms.misdocsseguros.core.security.cipher
 
 import java.io.InputStream
 import java.io.OutputStream
-import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
 import javax.crypto.CipherInputStream
@@ -11,15 +10,12 @@ import javax.crypto.spec.GCMParameterSpec
 
 class FileCipher(
     private val key: SecretKey,
-    private val random: SecureRandom = SecureRandom(),
 ) {
 
     fun encrypt(input: InputStream, output: OutputStream) {
-        val iv = ByteArray(IV_BYTES).also(random::nextBytes)
-        val cipher = Cipher.getInstance(TRANSFORMATION).apply {
-            init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(TAG_BITS, iv))
-        }
-        output.write(iv)
+        // The Keystore picks the IV itself (randomized encryption is required by default) and refuses one we pass in.
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key) }
+        output.write(cipher.iv)
         CipherOutputStream(output, cipher).use { input.copyTo(it) }
     }
 

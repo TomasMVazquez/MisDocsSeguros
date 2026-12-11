@@ -80,7 +80,7 @@ class FileStorage(
                 val file = resolve(relativePath)
                 if (!file.isFile || !file.canRead()) throw FileNotFoundException(relativePath)
                 tempDir.mkdirs()
-                val temp = File(tempDir, "${UUID.randomUUID()}.${file.extension}")
+                val temp = File(tempDir, "${UUID.randomUUID()}.${file.name.removeSuffix(ENCRYPTED_SUFFIX).substringAfterLast('.')}")
                 try {
                     file.inputStream().use { input -> temp.outputStream().use { cipher.decrypt(input, it) } }
                 } catch (e: Exception) {
@@ -97,7 +97,7 @@ class FileStorage(
         if (file.parentFile == tempDir.canonicalFile) file.delete()
     }
 
-    /** Encrypts [input] into [file] and checks by decrypting it that the plain bytes match before returning. */
+    /** Decrypting the written file, not the buffer, is what proves the bytes on disk are the input. */
     private fun encryptVerified(file: File, input: java.io.InputStream) {
         val plainDigest = MessageDigest.getInstance("SHA-256")
         file.outputStream().use { output ->
@@ -108,6 +108,10 @@ class FileStorage(
             cipher.decrypt(encrypted, DigestOutputStream(DiscardOutput, check))
         }
         check(check.digest().contentEquals(plainDigest.digest())) { "La verificación del cifrado falló" }
+    }
+
+    private companion object {
+        const val ENCRYPTED_SUFFIX = ".enc"
     }
 
     private object DiscardOutput : OutputStream() {
