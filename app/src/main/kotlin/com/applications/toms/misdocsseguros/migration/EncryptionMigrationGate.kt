@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,8 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.applications.toms.misdocsseguros.R
+import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import java.io.File
 import com.applications.toms.misdocsseguros.core.security.migration.MigrateEncryptionUseCase
 import com.applications.toms.misdocsseguros.core.security.migration.MigrationResult
@@ -77,14 +78,14 @@ fun EncryptionMigrationGate(migrate: MigrateEncryptionUseCase, content: @Composa
 @Composable
 private fun Progress(done: Int, total: Int) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(MaterialTheme.spacing.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         CircularProgressIndicator()
         Text(
             text = stringResource(R.string.encryption_migration_title),
-            modifier = Modifier.padding(top = 24.dp),
+            modifier = Modifier.padding(top = MaterialTheme.spacing.large),
         )
         Text(text = stringResource(R.string.encryption_migration_progress, done, total))
     }
@@ -93,12 +94,12 @@ private fun Progress(done: Int, total: Int) {
 @Composable
 private fun Failure(message: String, onRetry: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(MaterialTheme.spacing.large),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(text = message)
-        Button(onClick = onRetry, modifier = Modifier.padding(top = 24.dp)) {
+        Button(onClick = onRetry, modifier = Modifier.padding(top = MaterialTheme.spacing.large)) {
             Text(text = stringResource(R.string.encryption_migration_retry))
         }
     }
