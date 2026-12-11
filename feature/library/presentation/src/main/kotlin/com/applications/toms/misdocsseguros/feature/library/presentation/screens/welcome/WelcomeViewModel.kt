@@ -22,6 +22,7 @@ class WelcomeViewModel(
     private val markWelcomeSeen: MarkWelcomeSeenUseCase,
 ) : ViewModel() {
 
+    private var finishing = false
     private val _uiState = MutableStateFlow(WelcomeUiState())
     val uiState: StateFlow<WelcomeUiState> = _uiState.asStateFlow()
 
@@ -33,11 +34,14 @@ class WelcomeViewModel(
             WelcomeUiAction.OnActivateClick -> _uiState.update { it.copy(step = WelcomeStep.Notice) }
             WelcomeUiAction.OnBackClick -> _uiState.update { it.copy(step = WelcomeStep.Intro) }
             WelcomeUiAction.OnNotNowClick -> finish(lockEnabled = false)
-            WelcomeUiAction.OnConfirmActivateClick -> finish(lockEnabled = true)
+            is WelcomeUiAction.OnConfirmActivateClick ->
+                if (action.hasScreenLock) finish(lockEnabled = true)
         }
     }
 
     private fun finish(lockEnabled: Boolean) {
+        if (finishing) return
+        finishing = true
         viewModelScope.launch {
             if (lockEnabled) setAppLockEnabled(true)
             markWelcomeSeen()

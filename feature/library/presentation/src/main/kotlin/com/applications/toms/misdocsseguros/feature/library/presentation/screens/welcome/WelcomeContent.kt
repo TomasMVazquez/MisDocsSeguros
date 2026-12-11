@@ -18,7 +18,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.components.UnlockAvailability
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.unlock.components.UnlockAvailability
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.WelcomeStep
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.WelcomeUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.WelcomeUiState
@@ -74,7 +74,7 @@ fun WelcomeContent(
                         textAlign = TextAlign.Center,
                     )
                     Button(
-                        onClick = { onAction(WelcomeUiAction.OnConfirmActivateClick) },
+                        onClick = { onAction(WelcomeUiAction.OnConfirmActivateClick(hasScreenLock)) },
                         enabled = hasScreenLock,
                     ) {
                         Text(text = stringResource(R.string.unlock_confirm_activate))

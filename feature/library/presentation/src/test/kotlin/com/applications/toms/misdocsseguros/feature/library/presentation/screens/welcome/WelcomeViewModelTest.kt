@@ -67,13 +67,27 @@ class WelcomeViewModelTest {
     }
 
     @Test
+    fun `given the notice step and no screen lock, when the user confirms, then the unlock stays off`() {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(WelcomeUiAction.OnActivateClick)
+
+        // When
+        viewModel.onAction(WelcomeUiAction.OnConfirmActivateClick(hasScreenLock = false))
+
+        // Then
+        assertFalse(repository.current().lockEnabled)
+        assertFalse(repository.current().welcomeSeen)
+    }
+
+    @Test
     fun `given the notice step, when the user confirms, then the unlock is on and the welcome is seen`() = runTest {
         // Given
         val viewModel = viewModel()
         viewModel.onAction(WelcomeUiAction.OnActivateClick)
 
         // When
-        viewModel.onAction(WelcomeUiAction.OnConfirmActivateClick)
+        viewModel.onAction(WelcomeUiAction.OnConfirmActivateClick(hasScreenLock = true))
 
         // Then
         assertTrue(repository.current().lockEnabled)

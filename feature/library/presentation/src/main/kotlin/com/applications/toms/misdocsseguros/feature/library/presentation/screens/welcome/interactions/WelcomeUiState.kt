@@ -3,5 +3,3 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 data class WelcomeUiState(
     val step: WelcomeStep = WelcomeStep.Intro,
 )
-
-enum class WelcomeStep { Intro, Notice }

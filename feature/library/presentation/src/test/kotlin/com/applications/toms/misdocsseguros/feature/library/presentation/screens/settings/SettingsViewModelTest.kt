@@ -46,11 +46,25 @@ class SettingsViewModelTest {
         viewModel.onAction(SettingsUiAction.OnUnlockToggle(checked = true))
 
         // When
-        viewModel.onAction(SettingsUiAction.OnEnableConfirm)
+        viewModel.onAction(SettingsUiAction.OnEnableConfirm(hasScreenLock = true))
 
         // Then
         assertTrue(repository.current().lockEnabled)
         assertFalse(viewModel.uiState.value.showEnableNotice)
+    }
+
+    @Test
+    fun `given the notice is shown and no screen lock, when the user confirms, then the unlock stays off`() {
+        // Given
+        val repository = FakeAppLockSettingsRepository(AppLockSettings(lockEnabled = false, welcomeSeen = true))
+        val viewModel = viewModel(repository)
+        viewModel.onAction(SettingsUiAction.OnUnlockToggle(checked = true))
+
+        // When
+        viewModel.onAction(SettingsUiAction.OnEnableConfirm(hasScreenLock = false))
+
+        // Then
+        assertFalse(repository.current().lockEnabled)
     }
 
     @Test

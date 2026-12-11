@@ -1,4 +1,4 @@
-package com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.components
+package com.applications.toms.misdocsseguros.feature.library.presentation.screens.unlock.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
