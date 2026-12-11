@@ -9,6 +9,10 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.interactions.OnEditDocumentNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.OnSettingsNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.OnWelcomeNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.OnLibraryNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.OnDocumentViewerNavigation
@@ -19,6 +23,8 @@ fun EntryProviderScope<NavKey>.libraryEntries(
     onOpenDocument: (documentId: String) -> Unit,
     onOpenCategories: () -> Unit,
     onEditDocument: (documentId: String) -> Unit,
+    onOpenSettings: () -> Unit,
+    onWelcomeFinished: () -> Unit,
     onBack: () -> Unit,
 ) {
     entry<LibraryKey> {
@@ -32,6 +38,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                         )
                     is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
                     OnLibraryNavigation.OnOpenCategories -> onOpenCategories()
+                    OnLibraryNavigation.OnOpenSettings -> onOpenSettings()
                     is OnLibraryNavigation.OnEditDocument -> onEditDocument(navigation.documentId)
                 }
             },
@@ -54,6 +61,24 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             onNavigation = { navigation ->
                 when (navigation) {
                     OnCategoriesNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<SettingsKey> {
+        SettingsScreen(
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnSettingsNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<WelcomeKey> {
+        WelcomeScreen(
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnWelcomeNavigation.OnFinished -> onWelcomeFinished()
                 }
             },
         )

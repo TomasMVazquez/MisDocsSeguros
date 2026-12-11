@@ -99,4 +99,17 @@
     <string name="category_move_down">Move down</string>
     <string name="category_position">Position %1$d of %2$d</string>
     <string name="library_no_screen_lock_banner">Your phone has no screen lock. Anyone holding it can see your documents. Set up a PIN, pattern or password in your phone settings.</string>
+    <string name="welcome_title">Your documents, protected</string>
+    <string name="welcome_not_now">Not now</string>
+    <string name="welcome_back">Back</string>
+    <string name="unlock_activate">Activate unlock</string>
+    <string name="unlock_description">Ask for your fingerprint or phone lock each time you open the app.</string>
+    <string name="unlock_notice_title">Before you start</string>
+    <string name="unlock_notice_body">Documents are encrypted on this phone. If you delete the screen lock or reset the phone, you won\'t be able to recover them. Cloud backup is coming soon.</string>
+    <string name="unlock_confirm_activate">Got it, activate</string>
+    <string name="unlock_requires_screen_lock">Set up a screen lock in your phone settings to activate unlock.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="library_menu_settings">Settings</string>
 </resources>

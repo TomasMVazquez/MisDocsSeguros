@@ -11,14 +11,17 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.navigat
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentViewerKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.EditDocumentKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.SettingsKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.WelcomeKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
 
 @Composable
 fun AppNavigationHost(
     modifier: Modifier = Modifier,
+    startWithWelcome: Boolean = false,
     showScreenLockBanner: Boolean = false,
 ) {
-    val backStack = rememberNavBackStack(LibraryKey)
+    val backStack = rememberNavBackStack(if (startWithWelcome) WelcomeKey else LibraryKey)
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -42,6 +45,14 @@ fun AppNavigationHost(
                 onEditDocument = { documentId ->
                     val key = EditDocumentKey(documentId)
                     if (backStack.lastOrNull() != key) backStack.add(key)
+                },
+                onOpenSettings = {
+                    if (backStack.lastOrNull() != SettingsKey) backStack.add(SettingsKey)
+                },
+                onWelcomeFinished = {
+                    // The welcome is not a place to come back to: the library replaces it.
+                    backStack.clear()
+                    backStack.add(LibraryKey)
                 },
                 onBack = { backStack.removeLastOrNull() },
             )
