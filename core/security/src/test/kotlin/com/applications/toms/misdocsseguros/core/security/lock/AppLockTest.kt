@@ -44,4 +44,36 @@ class AppLockTest {
         // Then
         assertFalse(lock.isLocked)
     }
+
+    @Test
+    fun `given the app unlocked, when a picker it opened stops and returns the app, then it stays unlocked`() {
+        // Given
+        val lock = AppLock()
+        lock.onUnlocked()
+        lock.onExternalLaunch()
+
+        // When
+        lock.onBackground()
+        lock.onForeground()
+
+        // Then
+        assertFalse(lock.isLocked)
+    }
+
+    @Test
+    fun `given the picker already returned, when the app goes to background later, then it is locked again`() {
+        // Given
+        val lock = AppLock()
+        lock.onUnlocked()
+        lock.onExternalLaunch()
+        lock.onBackground()
+        lock.onForeground()
+
+        // When
+        lock.onBackground()
+        lock.onForeground()
+
+        // Then
+        assertTrue(lock.isLocked)
+    }
 }

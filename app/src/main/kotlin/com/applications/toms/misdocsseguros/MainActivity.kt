@@ -27,7 +27,9 @@ import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyPr
 import com.applications.toms.misdocsseguros.core.security.migration.MigrateEncryptionUseCase
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.device.DeviceAuthentication
+import com.applications.toms.misdocsseguros.core.ui.device.ExternalActivityLaunches
 import com.applications.toms.misdocsseguros.core.ui.device.LocalDeviceAuthentication
+import com.applications.toms.misdocsseguros.core.ui.device.LocalExternalActivityLaunches
 import com.applications.toms.misdocsseguros.lock.AppLockViewModel
 import com.applications.toms.misdocsseguros.lock.LockContent
 import com.applications.toms.misdocsseguros.migration.EncryptionMigrationGate
@@ -81,7 +83,10 @@ class MainActivity : FragmentActivity() {
         setContent {
             val settings by lockViewModel.settings.collectAsState()
             AppTheme {
-                CompositionLocalProvider(LocalDeviceAuthentication provides deviceAuthentication) {
+                CompositionLocalProvider(
+                    LocalDeviceAuthentication provides deviceAuthentication,
+                    LocalExternalActivityLaunches provides ExternalActivityLaunches { lockViewModel.appLock.onExternalLaunch() },
+                ) {
                     // Nothing until DataStore answers, so the library never flashes before the welcome.
                     settings?.let { current -> AppContent(current) }
                 }
