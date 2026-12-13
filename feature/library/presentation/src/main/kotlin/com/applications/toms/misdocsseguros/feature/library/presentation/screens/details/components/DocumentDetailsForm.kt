@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.components.ClearNameButton
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiAction
@@ -60,7 +59,7 @@ internal fun DocumentDetailsForm(
             imageLoader = currentDocumentImageLoader(),
             contentDescription = stringResource(CoreUiR.string.document_details_preview_description),
             contentScale = ContentScale.Fit,
-            error = painterResource(R.drawable.ic_document),
+            error = painterResource(CoreUiR.drawable.ic_document),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(MaterialTheme.sizes.documentPreviewHeight)

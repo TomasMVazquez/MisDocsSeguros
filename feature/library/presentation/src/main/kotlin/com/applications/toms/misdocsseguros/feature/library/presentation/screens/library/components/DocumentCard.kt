@@ -28,7 +28,6 @@ import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
@@ -75,8 +74,8 @@ internal fun DocumentCard(
                 imageLoader = currentDocumentImageLoader(),
                 contentDescription = stringResource(CoreUiR.string.document_card_thumbnail_description, document.name),
                 contentScale = ContentScale.Crop,
-                error = painterResource(R.drawable.ic_document),
-                fallback = painterResource(R.drawable.ic_document),
+                error = painterResource(CoreUiR.drawable.ic_document),
+                fallback = painterResource(CoreUiR.drawable.ic_document),
                 modifier = Modifier
                     .size(width = MaterialTheme.sizes.documentThumbnailWidth, height = MaterialTheme.sizes.documentThumbnailHeight)
                     .clip(MaterialTheme.shapes.small),
@@ -96,7 +95,7 @@ internal fun DocumentCard(
             Box {
                 IconButton(onClick = onMoreClick) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_more_vert),
+                        painter = painterResource(CoreUiR.drawable.ic_more_vert),
                         contentDescription = stringResource(CoreUiR.string.document_card_more_options, document.name),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

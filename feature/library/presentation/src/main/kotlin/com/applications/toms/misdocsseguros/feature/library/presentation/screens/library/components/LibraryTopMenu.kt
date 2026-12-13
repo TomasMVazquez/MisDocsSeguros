@@ -11,7 +11,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
@@ -20,7 +19,7 @@ internal fun LibraryTopMenu(expanded: Boolean, onAction: (LibraryUiAction) -> Un
     Box {
         IconButton(onClick = { onAction(LibraryUiAction.OnTopMenuClick) }) {
             Icon(
-                painter = painterResource(R.drawable.ic_more_vert),
+                painter = painterResource(CoreUiR.drawable.ic_more_vert),
                 contentDescription = stringResource(CoreUiR.string.document_card_more_options_action),
             )
         }
