@@ -10,10 +10,15 @@ import org.w3c.dom.Element
 /**
  * HU-6: English lives in `values/` (default for any unsupported language) and Spanish in
  * `values-es/`. Every translatable string, plural and string array of each module exists in both,
- * with no orphan keys, and non-translatable strings (e.g. the brand) are never translated. Gradle
- * runs JVM unit tests with the :app directory as working dir, so the project root is its parent.
+ * with no orphan keys, and non-translatable strings (e.g. the brand) are never translated. All
+ * texts live in `:core:ui`. Gradle runs JVM unit tests with the :app directory as working dir, so
+ * the project root is its parent.
  */
 class TranslationsPolicyTest {
+
+    private companion object {
+        const val CORE_UI_RES = "core/ui/src/main/res"
+    }
 
     @Test
     fun `every translatable text exists in English and Spanish`() {
@@ -33,6 +38,22 @@ class TranslationsPolicyTest {
             )
         }
         assertTrue("Fix the translations:\n${problems.joinToString("\n")}", problems.isEmpty())
+    }
+
+    @Test
+    fun `given the project modules, when listing the texts, then they all live in core ui`() {
+        val root = File("..").canonicalFile
+        val outsideCoreUi = root.walkTopDown()
+            .onEnter { it.name !in setOf("build", ".git", ".gradle", "build-logic") }
+            .filter { it.isDirectory && it.invariantPath().endsWith("/src/main/res") }
+            .filterNot { it.relativeTo(root).invariantPath() == CORE_UI_RES }
+            .flatMap { res ->
+                res.listFiles { f -> f.isDirectory && f.name.startsWith("values") }.orEmpty().flatMap { values ->
+                    readTexts(values).keys.map { "${values.relativeTo(root).invariantPath()}: '$it'" }
+                }
+            }
+            .toList()
+        assertTrue("Move these texts to $CORE_UI_RES:\n${outsideCoreUi.joinToString("\n")}", outsideCoreUi.isEmpty())
     }
 
     @Test
