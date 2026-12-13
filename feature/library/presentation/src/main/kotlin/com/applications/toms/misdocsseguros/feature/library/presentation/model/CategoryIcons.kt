@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @DrawableRes
 fun Category.iconRes(): Int = when (this) {
@@ -31,18 +32,18 @@ fun CategoryIcon.drawableRes(): Int = when (this) {
 
 @StringRes
 fun CategoryIcon.descriptionRes(): Int = when (this) {
-    CategoryIcon.HOME -> R.string.category_icon_home
-    CategoryIcon.PETS -> R.string.category_icon_pets
-    CategoryIcon.TRAVEL -> R.string.category_icon_travel
-    CategoryIcon.EDUCATION -> R.string.category_icon_education
-    CategoryIcon.BANK -> R.string.category_icon_bank
-    CategoryIcon.DOCUMENT -> R.string.category_icon_document
-    CategoryIcon.RECEIPT -> R.string.category_icon_receipt
-    CategoryIcon.CARD -> R.string.category_icon_card
-    CategoryIcon.CLINIC -> R.string.category_icon_clinic
-    CategoryIcon.KEY -> R.string.category_icon_key
-    CategoryIcon.CAMERA -> R.string.category_icon_camera
-    CategoryIcon.STAR -> R.string.category_icon_star
+    CategoryIcon.HOME -> CoreUiR.string.category_icon_home
+    CategoryIcon.PETS -> CoreUiR.string.category_icon_pets
+    CategoryIcon.TRAVEL -> CoreUiR.string.category_icon_travel
+    CategoryIcon.EDUCATION -> CoreUiR.string.category_icon_education
+    CategoryIcon.BANK -> CoreUiR.string.category_icon_bank
+    CategoryIcon.DOCUMENT -> CoreUiR.string.category_icon_document
+    CategoryIcon.RECEIPT -> CoreUiR.string.category_icon_receipt
+    CategoryIcon.CARD -> CoreUiR.string.category_icon_card
+    CategoryIcon.CLINIC -> CoreUiR.string.category_icon_clinic
+    CategoryIcon.KEY -> CoreUiR.string.category_icon_key
+    CategoryIcon.CAMERA -> CoreUiR.string.category_icon_camera
+    CategoryIcon.STAR -> CoreUiR.string.category_icon_star
 }
 
 @DrawableRes

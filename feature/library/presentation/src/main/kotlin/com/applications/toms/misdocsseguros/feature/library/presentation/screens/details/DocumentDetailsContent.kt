@@ -26,6 +26,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.CategoryChipUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiState
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,13 +45,13 @@ fun DocumentDetailsContent(
                     IconButton(onClick = { onAction(DocumentDetailsUiAction.OnCloseClick) }, enabled = !state.isSaving) {
                         Icon(
                             painter = painterResource(R.drawable.ic_close),
-                            contentDescription = stringResource(R.string.document_details_close),
+                            contentDescription = stringResource(CoreUiR.string.document_details_close),
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = stringResource(if (state.isEditing) R.string.edit_document_title else R.string.document_details_title),
+                        text = stringResource(if (state.isEditing) CoreUiR.string.edit_document_title else CoreUiR.string.document_details_title),
                         modifier = Modifier.semantics { heading() },
                     )
                 },
@@ -75,8 +76,8 @@ private fun DocumentDetailsContentPreview() {
                 sourceUri = "",
                 name = "DNI",
                 categories = listOf(
-                    CategoryChipUi(1, UiText.StringResource(R.string.category_identity)),
-                    CategoryChipUi(5, UiText.StringResource(R.string.category_other)),
+                    CategoryChipUi(1, UiText.StringResource(CoreUiR.string.category_identity)),
+                    CategoryChipUi(5, UiText.StringResource(CoreUiR.string.category_other)),
                 ),
                 selectedCategoryId = 1,
             ),
@@ -93,7 +94,7 @@ private fun DocumentDetailsContentErrorPreview() {
             state = DocumentDetailsUiState(
                 sourceUri = "",
                 name = "",
-                nameError = UiText.StringResource(R.string.document_name_required),
+                nameError = UiText.StringResource(CoreUiR.string.document_name_required),
                 selectedCategoryId = 5,
             ),
             onAction = {},

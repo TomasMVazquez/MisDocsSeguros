@@ -22,7 +22,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.components.Empt
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun CategoryEmptyState(categoryLabel: UiText, onAddClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -38,11 +38,11 @@ internal fun CategoryEmptyState(categoryLabel: UiText, onAddClick: () -> Unit, m
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             EmptyState(
-                title = stringResource(R.string.library_category_empty_title, categoryLabel.asString()),
-                message = stringResource(R.string.library_category_empty_message),
+                title = stringResource(CoreUiR.string.library_category_empty_title, categoryLabel.asString()),
+                message = stringResource(CoreUiR.string.library_category_empty_message),
             )
             Button(onClick = onAddClick) {
-                Text(text = stringResource(R.string.library_add_document))
+                Text(text = stringResource(CoreUiR.string.library_add_document))
             }
         }
     }
@@ -52,5 +52,5 @@ internal fun CategoryEmptyState(categoryLabel: UiText, onAddClick: () -> Unit, m
 @FontScalePreviews
 @Composable
 private fun CategoryEmptyStatePreview() {
-    AppTheme { CategoryEmptyState(categoryLabel = UiText.StringResource(R.string.category_health), onAddClick = {}) }
+    AppTheme { CategoryEmptyState(categoryLabel = UiText.StringResource(CoreUiR.string.category_health), onAddClick = {}) }
 }

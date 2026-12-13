@@ -12,7 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun SavingIndicator(modifier: Modifier = Modifier) {
@@ -22,7 +22,7 @@ internal fun SavingIndicator(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.mediumSmall),
         ) {
             CircularProgressIndicator()
-            Text(text = stringResource(R.string.document_details_saving))
+            Text(text = stringResource(CoreUiR.string.document_details_saving))
         }
     }
 }

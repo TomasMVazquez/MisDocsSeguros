@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.applications.toms.misdocsseguros.core.ui.designsystem.components.EmptyState
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun LibraryEmptyState(onAddClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -35,11 +35,11 @@ internal fun LibraryEmptyState(onAddClick: () -> Unit, modifier: Modifier = Modi
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             EmptyState(
-                title = stringResource(R.string.library_empty_title),
-                message = stringResource(R.string.library_empty_message),
+                title = stringResource(CoreUiR.string.library_empty_title),
+                message = stringResource(CoreUiR.string.library_empty_message),
             )
             Button(onClick = onAddClick) {
-                Text(text = stringResource(R.string.library_add_document))
+                Text(text = stringResource(CoreUiR.string.library_add_document))
             }
         }
     }

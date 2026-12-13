@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.applications.toms.misdocsseguros.R
 import com.applications.toms.misdocsseguros.core.data.migration.DatabaseMigrationResult
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import java.io.File
@@ -31,6 +30,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 /**
  * Blocks the app until the database (HU-27) and the documents saved before HU-26 are encrypted: the
@@ -76,11 +76,11 @@ fun EncryptionMigrationGate(
         null -> Progress(done = progressValue.first, total = progressValue.second)
         is MigrationResult.Done -> content()
         is MigrationResult.NotEnoughSpace -> Failure(
-            message = stringResource(R.string.encryption_migration_no_space),
+            message = stringResource(CoreUiR.string.encryption_migration_no_space),
             onRetry = { attempt++ },
         )
         is MigrationResult.Interrupted -> Failure(
-            message = stringResource(R.string.encryption_migration_failed),
+            message = stringResource(CoreUiR.string.encryption_migration_failed),
             onRetry = { attempt++ },
         )
     }
@@ -95,10 +95,10 @@ private fun Progress(done: Int, total: Int) {
     ) {
         CircularProgressIndicator()
         Text(
-            text = stringResource(R.string.encryption_migration_title),
+            text = stringResource(CoreUiR.string.encryption_migration_title),
             modifier = Modifier.padding(top = MaterialTheme.spacing.large),
         )
-        Text(text = stringResource(R.string.encryption_migration_progress, done, total))
+        Text(text = stringResource(CoreUiR.string.encryption_migration_progress, done, total))
     }
 }
 
@@ -111,7 +111,7 @@ private fun Failure(message: String, onRetry: () -> Unit) {
     ) {
         Text(text = message)
         Button(onClick = onRetry, modifier = Modifier.padding(top = MaterialTheme.spacing.large)) {
-            Text(text = stringResource(R.string.encryption_migration_retry))
+            Text(text = stringResource(CoreUiR.string.encryption_migration_retry))
         }
     }
 }

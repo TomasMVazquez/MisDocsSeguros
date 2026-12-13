@@ -15,10 +15,10 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.applications.toms.misdocsseguros.R
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun LockContent(
@@ -30,17 +30,17 @@ internal fun LockContent(
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = stringResource(R.string.lock_title), style = MaterialTheme.typography.titleLarge)
-        Text(text = stringResource(R.string.lock_body), style = MaterialTheme.typography.bodyMedium)
+        Text(text = stringResource(CoreUiR.string.lock_title), style = MaterialTheme.typography.titleLarge)
+        Text(text = stringResource(CoreUiR.string.lock_body), style = MaterialTheme.typography.bodyMedium)
         if (showError) {
             Text(
-                text = stringResource(R.string.lock_error),
+                text = stringResource(CoreUiR.string.lock_error),
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         Button(onClick = onUnlock) {
-            Text(text = stringResource(R.string.lock_unlock))
+            Text(text = stringResource(CoreUiR.string.lock_unlock))
         }
     }
 }

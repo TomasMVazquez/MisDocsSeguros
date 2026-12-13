@@ -30,6 +30,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun CategoryFilterRow(
@@ -80,10 +81,10 @@ private fun CategoryFilterRowPreview() {
     AppTheme {
         CategoryFilterRow(
             filters = listOf(
-                CategoryFilterUi(null, UiText.StringResource(R.string.library_filter_all), isSelected = false),
-                CategoryFilterUi(1, UiText.StringResource(R.string.category_identity), isSelected = false),
-                CategoryFilterUi(2, UiText.StringResource(R.string.category_work), isSelected = true),
-                CategoryFilterUi(3, UiText.StringResource(R.string.category_vehicle), isSelected = false),
+                CategoryFilterUi(null, UiText.StringResource(CoreUiR.string.library_filter_all), isSelected = false),
+                CategoryFilterUi(1, UiText.StringResource(CoreUiR.string.category_identity), isSelected = false),
+                CategoryFilterUi(2, UiText.StringResource(CoreUiR.string.category_work), isSelected = true),
+                CategoryFilterUi(3, UiText.StringResource(CoreUiR.string.category_vehicle), isSelected = false),
             ),
             onFilterClick = {},
         )

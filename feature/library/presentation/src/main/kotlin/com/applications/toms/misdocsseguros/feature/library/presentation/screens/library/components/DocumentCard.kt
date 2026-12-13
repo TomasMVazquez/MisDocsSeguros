@@ -34,6 +34,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.model.f
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import java.io.File
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -46,8 +47,8 @@ internal fun DocumentCard(
     val locale = LocalConfiguration.current.locales[0]
     val date = remember(document.createdAt, locale) { formatDocumentDate(document.createdAt, locale) }
     val file = remember(document.thumbnailPath) { document.thumbnailPath?.let(::File) }
-    val openLabel = stringResource(R.string.document_card_open)
-    val moreLabel = stringResource(R.string.document_card_more_options_action)
+    val openLabel = stringResource(CoreUiR.string.document_card_open)
+    val moreLabel = stringResource(CoreUiR.string.document_card_more_options_action)
     val onMoreClick = { onAction(LibraryUiAction.OnDocumentMenuClick(document.id)) }
     Surface(
         modifier = modifier
@@ -72,7 +73,7 @@ internal fun DocumentCard(
             AsyncImage(
                 model = file,
                 imageLoader = currentDocumentImageLoader(),
-                contentDescription = stringResource(R.string.document_card_thumbnail_description, document.name),
+                contentDescription = stringResource(CoreUiR.string.document_card_thumbnail_description, document.name),
                 contentScale = ContentScale.Crop,
                 error = painterResource(R.drawable.ic_document),
                 fallback = painterResource(R.drawable.ic_document),
@@ -87,7 +88,7 @@ internal fun DocumentCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = stringResource(R.string.document_card_subtitle, document.categoryLabel.asString(), date),
+                    text = stringResource(CoreUiR.string.document_card_subtitle, document.categoryLabel.asString(), date),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -96,7 +97,7 @@ internal fun DocumentCard(
                 IconButton(onClick = onMoreClick) {
                     Icon(
                         painter = painterResource(R.drawable.ic_more_vert),
-                        contentDescription = stringResource(R.string.document_card_more_options, document.name),
+                        contentDescription = stringResource(CoreUiR.string.document_card_more_options, document.name),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

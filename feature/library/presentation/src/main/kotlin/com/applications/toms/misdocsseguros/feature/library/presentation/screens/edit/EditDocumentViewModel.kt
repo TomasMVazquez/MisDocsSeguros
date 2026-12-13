@@ -14,7 +14,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateDocumentUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiState
@@ -30,6 +29,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class EditDocumentViewModel(
     private val documentId: String,
@@ -105,7 +105,7 @@ class EditDocumentViewModel(
     }
 
     private fun nameErrorFor(name: String): UiText? =
-        if (name.isBlank()) UiText.StringResource(R.string.document_name_required) else null
+        if (name.isBlank()) UiText.StringResource(CoreUiR.string.document_name_required) else null
 
     private fun save() {
         val form = formState.value
@@ -132,7 +132,7 @@ class EditDocumentViewModel(
         if (error == DataError.Local.NOT_FOUND) {
             DocumentDetailsUiEffect.NavigateBack
         } else {
-            DocumentDetailsUiEffect.ShowError(UiText.StringResource(R.string.edit_document_error))
+            DocumentDetailsUiEffect.ShowError(UiText.StringResource(CoreUiR.string.edit_document_error))
         }
 
     private fun send(effect: DocumentDetailsUiEffect) {

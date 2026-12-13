@@ -10,7 +10,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiState
@@ -27,6 +26,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class DocumentDetailsViewModel(
     sourceUri: String,
@@ -76,7 +76,7 @@ class DocumentDetailsViewModel(
     private fun updateName(name: String) {
         savedStateHandle[KEY_NAME] = name
         formState.update {
-            it.copy(name = name, nameError = if (name.isBlank()) UiText.StringResource(R.string.document_name_required) else null)
+            it.copy(name = name, nameError = if (name.isBlank()) UiText.StringResource(CoreUiR.string.document_name_required) else null)
         }
     }
 
@@ -93,7 +93,7 @@ class DocumentDetailsViewModel(
                     formState.update { it.copy(isSaving = false) }
                     when (val error = result.error) {
                         ImportDocumentError.EmptyName -> formState.update {
-                            it.copy(nameError = UiText.StringResource(R.string.document_name_required))
+                            it.copy(nameError = UiText.StringResource(CoreUiR.string.document_name_required))
                         }
                         is ImportDocumentError.Storage -> _effects.send(DocumentDetailsUiEffect.ShowError(error.error.toImportMessage()))
                     }
