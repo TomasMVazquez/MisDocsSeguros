@@ -18,17 +18,18 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun CategoryMenu(category: CategoryRowUi, expanded: Boolean, onAction: (CategoriesUiAction) -> Unit) {
     DropdownMenu(expanded = expanded, onDismissRequest = { onAction(CategoriesUiAction.OnCategoryMenuDismiss) }) {
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.category_menu_rename)) },
+            text = { Text(stringResource(CoreUiR.string.category_menu_rename)) },
             onClick = { onAction(CategoriesUiAction.OnRenameClick(category.id)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
         )
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.category_menu_delete)) },
+            text = { Text(stringResource(CoreUiR.string.category_menu_delete)) },
             onClick = { onAction(CategoriesUiAction.OnDeleteClick(category.id)) },
             enabled = category.deleteBlockedReason == null,
             leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
@@ -61,9 +62,9 @@ private fun CategoryMenuDeleteBlockedPreview() {
         CategoryMenu(
             category = CategoryRowUi(
                 id = 5,
-                label = UiText.StringResource(R.string.category_other),
+                label = UiText.StringResource(CoreUiR.string.category_other),
                 icon = R.drawable.ic_category_other,
-                deleteBlockedReason = UiText.StringResource(R.string.category_delete_blocked_other_with_documents),
+                deleteBlockedReason = UiText.StringResource(CoreUiR.string.category_delete_blocked_other_with_documents),
             ),
             expanded = true,
             onAction = {},

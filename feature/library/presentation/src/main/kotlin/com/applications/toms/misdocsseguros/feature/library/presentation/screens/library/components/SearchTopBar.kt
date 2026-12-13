@@ -13,6 +13,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,7 +24,7 @@ internal fun SearchTopBar(query: String, onAction: (LibraryUiAction) -> Unit, mo
             IconButton(onClick = { onAction(LibraryUiAction.OnSearchClose) }) {
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = stringResource(R.string.library_search_close),
+                    contentDescription = stringResource(CoreUiR.string.library_search_close),
                 )
             }
         },
@@ -35,7 +36,7 @@ internal fun SearchTopBar(query: String, onAction: (LibraryUiAction) -> Unit, mo
                 IconButton(onClick = { onAction(LibraryUiAction.OnSearchQueryChange("")) }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_close),
-                        contentDescription = stringResource(R.string.library_search_clear),
+                        contentDescription = stringResource(CoreUiR.string.library_search_clear),
                     )
                 }
             }

@@ -17,11 +17,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.unlock.components.UnlockAvailability
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.WelcomeStep
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.WelcomeUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.WelcomeUiState
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 fun WelcomeContent(
@@ -42,12 +42,12 @@ fun WelcomeContent(
             when (state.step) {
                 WelcomeStep.Intro -> {
                     Text(
-                        text = stringResource(R.string.welcome_title),
+                        text = stringResource(CoreUiR.string.welcome_title),
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = stringResource(R.string.unlock_description),
+                        text = stringResource(CoreUiR.string.unlock_description),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                     )
@@ -56,20 +56,20 @@ fun WelcomeContent(
                         onClick = { onAction(WelcomeUiAction.OnActivateClick) },
                         enabled = hasScreenLock,
                     ) {
-                        Text(text = stringResource(R.string.unlock_activate))
+                        Text(text = stringResource(CoreUiR.string.unlock_activate))
                     }
                     TextButton(onClick = { onAction(WelcomeUiAction.OnNotNowClick) }) {
-                        Text(text = stringResource(R.string.welcome_not_now))
+                        Text(text = stringResource(CoreUiR.string.welcome_not_now))
                     }
                 }
                 WelcomeStep.Notice -> {
                     Text(
-                        text = stringResource(R.string.unlock_notice_title),
+                        text = stringResource(CoreUiR.string.unlock_notice_title),
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = stringResource(R.string.unlock_notice_body),
+                        text = stringResource(CoreUiR.string.unlock_notice_body),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                     )
@@ -77,10 +77,10 @@ fun WelcomeContent(
                         onClick = { onAction(WelcomeUiAction.OnConfirmActivateClick(hasScreenLock)) },
                         enabled = hasScreenLock,
                     ) {
-                        Text(text = stringResource(R.string.unlock_confirm_activate))
+                        Text(text = stringResource(CoreUiR.string.unlock_confirm_activate))
                     }
                     TextButton(onClick = { onAction(WelcomeUiAction.OnBackClick) }) {
-                        Text(text = stringResource(R.string.welcome_back))
+                        Text(text = stringResource(CoreUiR.string.welcome_back))
                     }
                 }
             }

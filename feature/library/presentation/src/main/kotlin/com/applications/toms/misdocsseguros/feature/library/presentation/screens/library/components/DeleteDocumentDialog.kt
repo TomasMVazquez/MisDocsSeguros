@@ -10,7 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun DeleteDocumentDialog(
@@ -21,12 +21,12 @@ internal fun DeleteDocumentDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.delete_document_title, name)) },
-        text = { Text(stringResource(R.string.delete_document_message)) },
+        title = { Text(stringResource(CoreUiR.string.delete_document_title, name)) },
+        text = { Text(stringResource(CoreUiR.string.delete_document_message)) },
         // Material places dismiss before confirm, so «Cancelar» comes first for TalkBack too.
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = !isDeleting) {
-                Text(stringResource(R.string.action_cancel))
+                Text(stringResource(CoreUiR.string.action_cancel))
             }
         },
         confirmButton = {
@@ -35,7 +35,7 @@ internal fun DeleteDocumentDialog(
                 enabled = !isDeleting,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Text(stringResource(R.string.document_menu_delete))
+                Text(stringResource(CoreUiR.string.document_menu_delete))
             }
         },
     )

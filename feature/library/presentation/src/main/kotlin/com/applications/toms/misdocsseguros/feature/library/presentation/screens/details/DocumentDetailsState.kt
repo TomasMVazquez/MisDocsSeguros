@@ -9,12 +9,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.applications.toms.misdocsseguros.core.ui.UiText
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
 import java.util.Locale
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 fun rememberDocumentDetailsState(
@@ -34,13 +34,13 @@ class DocumentDetailsState(
 ) {
     /** The default name needs string resources and today's date, so the screen provides it. */
     fun defaultName(): String =
-        context.getString(R.string.document_default_name, formatDocumentDate(Clock.System.now(), locale))
+        context.getString(CoreUiR.string.document_default_name, formatDocumentDate(Clock.System.now(), locale))
 
     fun showError(message: UiText, onRetry: () -> Unit) {
         scope.launch {
             val result = snackbarHostState.showSnackbar(
                 message = message.asString(context),
-                actionLabel = context.getString(R.string.action_retry),
+                actionLabel = context.getString(CoreUiR.string.action_retry),
             )
             if (result == SnackbarResult.ActionPerformed) onRetry()
         }

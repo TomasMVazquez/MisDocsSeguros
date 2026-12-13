@@ -22,7 +22,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Prepa
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentFileLocator
@@ -41,6 +40,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class LibraryViewModelTest {
 
@@ -114,8 +114,8 @@ class LibraryViewModelTest {
             // Then
             val cards = awaitItem().documents
             assertEquals(listOf("DNI", "Nómina"), cards.map { it.name })
-            assertEquals(UiText.StringResource(R.string.category_identity), cards[0].categoryLabel)
-            assertEquals(UiText.StringResource(R.string.category_work), cards[1].categoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_identity), cards[0].categoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_work), cards[1].categoryLabel)
             assertEquals(Instant.fromEpochMilliseconds(2_000), cards[0].createdAt)
         }
     }
@@ -280,7 +280,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/8"))
 
             // Then
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.import_error_pdf)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.import_error_pdf)), awaitItem())
             expectNoEvents()
         }
     }
@@ -296,7 +296,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/9"))
 
             // Then
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.import_error_unreadable_file)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.import_error_unreadable_file)), awaitItem())
         }
     }
 
@@ -339,12 +339,12 @@ class LibraryViewModelTest {
             val filters = awaitItem().filters
             assertEquals(
                 listOf(
-                    R.string.library_filter_all,
-                    R.string.category_identity,
-                    R.string.category_work,
-                    R.string.category_vehicle,
-                    R.string.category_health,
-                    R.string.category_other,
+                    CoreUiR.string.library_filter_all,
+                    CoreUiR.string.category_identity,
+                    CoreUiR.string.category_work,
+                    CoreUiR.string.category_vehicle,
+                    CoreUiR.string.category_health,
+                    CoreUiR.string.category_other,
                 ),
                 filters.map { (it.label as UiText.StringResource).id },
             )
@@ -426,7 +426,7 @@ class LibraryViewModelTest {
             // Then
             val state = expectMostRecentItem()
             assertTrue(state.documents.isEmpty())
-            assertEquals(UiText.StringResource(R.string.category_health), state.emptyCategoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_health), state.emptyCategoryLabel)
             assertEquals(6, state.filters.size)
         }
     }
@@ -635,7 +635,7 @@ class LibraryViewModelTest {
                 assertFalse(state.isDeleting)
                 assertEquals(listOf("a", "b"), state.documents.map { it.id })
             }
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.delete_document_error)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.delete_document_error)), awaitItem())
         }
     }
 
@@ -906,7 +906,7 @@ class LibraryViewModelTest {
 
             // Then
             val state = expectMostRecentItem()
-            assertEquals(UiText.StringResource(R.string.category_health), state.emptyCategoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_health), state.emptyCategoryLabel)
             assertFalse(state.noSearchResults)
         }
     }
@@ -1130,7 +1130,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
 
             // Then
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.library_camera_unavailable)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_camera_unavailable)), awaitItem())
             expectNoEvents()
         }
     }
@@ -1150,7 +1150,7 @@ class LibraryViewModelTest {
             assertFalse(expectMostRecentItem().isCameraSettingsDialogVisible)
         }
         viewModel.effects.test {
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.camera_permission_denied)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.camera_permission_denied)), awaitItem())
             assertTrue(captureStore.discarded.isEmpty())
         }
     }
@@ -1294,7 +1294,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnCameraLaunchFailed)
 
             // Then
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.library_camera_unavailable)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_camera_unavailable)), awaitItem())
             assertEquals(listOf(photoUri), captureStore.discarded)
         }
     }

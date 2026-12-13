@@ -15,7 +15,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.MoveC
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiEffect
@@ -37,6 +36,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class CategoriesViewModel(
     observeCategories: ObserveCategoriesUseCase,
@@ -116,9 +116,9 @@ class CategoriesViewModel(
     private fun category(id: Long): Category? = categories.value.firstOrNull { it.id.value == id }
 
     private fun deleteBlockedReason(category: Category, all: List<Category>, documents: List<Document>): UiText? = when {
-        all.size == 1 -> UiText.StringResource(R.string.category_delete_blocked_last)
+        all.size == 1 -> UiText.StringResource(CoreUiR.string.category_delete_blocked_last)
         category.isOther() && documents.any { it.categoryId == category.id } ->
-            UiText.StringResource(R.string.category_delete_blocked_other_with_documents)
+            UiText.StringResource(CoreUiR.string.category_delete_blocked_other_with_documents)
         else -> null
     }
 
@@ -177,11 +177,11 @@ class CategoriesViewModel(
                     is SaveCategoryError.Rejected -> updateDialog { it.copy(error = error.toUiText(), isSaving = false) }
                     SaveCategoryError.NotFound -> {
                         dialog.value = null
-                        _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_rename_error)))
+                        _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_rename_error)))
                     }
                     is SaveCategoryError.Storage -> {
                         updateDialog { it.copy(isSaving = false) }
-                        val message = if (editingId == null) R.string.category_create_error else R.string.category_rename_error
+                        val message = if (editingId == null) CoreUiR.string.category_create_error else CoreUiR.string.category_rename_error
                         _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(message)))
                     }
                 }
@@ -199,7 +199,7 @@ class CategoriesViewModel(
                 is Result.Success -> deletion.value = null
                 is Result.Failure -> {
                     deletion.update { it?.copy(isDeleting = false, frozenCount = null, frozenRecreates = null) }
-                    _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_delete_error)))
+                    _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_delete_error)))
                 }
             }
         }
@@ -218,7 +218,7 @@ class CategoriesViewModel(
             val result = savingMoves.withLock { moveCategory(CategoryId(id), targetIndex) }
             movesInFlight--
             if (result is Result.Failure || movesInFlight == 0) shownOrder.value = null
-            if (result is Result.Failure) _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_reorder_error)))
+            if (result is Result.Failure) _effects.send(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_reorder_error)))
         }
     }
 

@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
 import android.Manifest
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -15,7 +16,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.applications.toms.misdocsseguros.core.ui.UiText
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
 import java.util.Locale
 import kotlin.time.Clock
@@ -47,7 +47,7 @@ class LibraryState(
         context.findActivity()?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) ?: false
 
     fun photoName(): String =
-        context.getString(R.string.document_default_photo_name, formatDocumentDate(Clock.System.now(), locale))
+        context.getString(CoreUiR.string.document_default_photo_name, formatDocumentDate(Clock.System.now(), locale))
 
     fun openAppSettings() {
         context.startActivity(

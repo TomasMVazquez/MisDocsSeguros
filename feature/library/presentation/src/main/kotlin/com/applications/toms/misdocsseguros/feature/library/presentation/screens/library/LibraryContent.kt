@@ -37,6 +37,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiState
 import kotlin.time.Instant
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 fun LibraryContent(
@@ -59,8 +60,8 @@ fun LibraryContent(
                 )
                 when (banner) {
                     LibraryBanner.None -> Unit
-                    LibraryBanner.NoScreenLock -> NoScreenLockBanner(text = stringResource(R.string.library_no_screen_lock_banner))
-                    LibraryBanner.UnlockOff -> NoScreenLockBanner(text = stringResource(R.string.library_unlock_off_banner))
+                    LibraryBanner.NoScreenLock -> NoScreenLockBanner(text = stringResource(CoreUiR.string.library_no_screen_lock_banner))
+                    LibraryBanner.UnlockOff -> NoScreenLockBanner(text = stringResource(CoreUiR.string.library_unlock_off_banner))
                 }
             }
         },
@@ -69,7 +70,7 @@ fun LibraryContent(
                 FloatingActionButton(onClick = { onAction(LibraryUiAction.OnAddClick) }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.library_add_document),
+                        contentDescription = stringResource(CoreUiR.string.library_add_document),
                     )
                 }
             }
@@ -148,13 +149,13 @@ private fun LibraryContentPreview() {
             state = LibraryUiState(
                 isLoading = false,
                 filters = listOf(
-                    CategoryFilterUi(null, UiText.StringResource(R.string.library_filter_all), isSelected = true),
-                    CategoryFilterUi(1, UiText.StringResource(R.string.category_identity), isSelected = false),
-                    CategoryFilterUi(2, UiText.StringResource(R.string.category_work), isSelected = false),
+                    CategoryFilterUi(null, UiText.StringResource(CoreUiR.string.library_filter_all), isSelected = true),
+                    CategoryFilterUi(1, UiText.StringResource(CoreUiR.string.category_identity), isSelected = false),
+                    CategoryFilterUi(2, UiText.StringResource(CoreUiR.string.category_work), isSelected = false),
                 ),
                 documents = listOf(
-                    DocumentCardUi("1", "DNI", UiText.StringResource(R.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null),
-                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(R.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null),
+                    DocumentCardUi("1", "DNI", UiText.StringResource(CoreUiR.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null),
+                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(CoreUiR.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null),
                 ),
             ),
             onAction = {},
@@ -170,10 +171,10 @@ private fun LibraryContentEmptyCategoryPreview() {
             state = LibraryUiState(
                 isLoading = false,
                 filters = listOf(
-                    CategoryFilterUi(null, UiText.StringResource(R.string.library_filter_all), isSelected = false),
-                    CategoryFilterUi(4, UiText.StringResource(R.string.category_health), isSelected = true),
+                    CategoryFilterUi(null, UiText.StringResource(CoreUiR.string.library_filter_all), isSelected = false),
+                    CategoryFilterUi(4, UiText.StringResource(CoreUiR.string.category_health), isSelected = true),
                 ),
-                emptyCategoryLabel = UiText.StringResource(R.string.category_health),
+                emptyCategoryLabel = UiText.StringResource(CoreUiR.string.category_health),
             ),
             onAction = {},
         )
@@ -190,7 +191,7 @@ private fun LibraryContentNoSearchResultsPreview() {
                 searchQuery = "pasaporte",
                 canSearch = true,
                 noSearchResults = true,
-                filters = listOf(CategoryFilterUi(null, UiText.StringResource(R.string.library_filter_all), isSelected = true)),
+                filters = listOf(CategoryFilterUi(null, UiText.StringResource(CoreUiR.string.library_filter_all), isSelected = true)),
             ),
             onAction = {},
         )

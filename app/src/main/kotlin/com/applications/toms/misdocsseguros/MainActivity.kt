@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class MainActivity : FragmentActivity() {
 
@@ -71,7 +72,7 @@ class MainActivity : FragmentActivity() {
 
     private val promptInfo by lazy {
         BiometricPrompt.PromptInfo.Builder()
-            .setTitle(getString(R.string.lock_title))
+            .setTitle(getString(CoreUiR.string.lock_title))
             .applyAuthenticators()
             .build()
     }

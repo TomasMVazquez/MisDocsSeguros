@@ -13,7 +13,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.MoveC
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
@@ -27,6 +26,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class CategoriesViewModelReorderTest {
 
@@ -194,7 +194,7 @@ class CategoriesViewModelReorderTest {
             viewModel.onAction(CategoriesUiAction.OnCategoryMoved(id = 5, toIndex = 0))
 
             // Then
-            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_reorder_error)), awaitItem())
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_reorder_error)), awaitItem())
         }
         viewModel.uiState.test {
             assertEquals(listOf(1L, 2L, 3L, 4L, 5L), expectMostRecentItem().categories.map { it.id })
@@ -212,7 +212,7 @@ class CategoriesViewModelReorderTest {
             viewModel.onAction(CategoriesUiAction.OnCategoryMoved(id = 5, toIndex = 0))
 
             // Then
-            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_reorder_error)), awaitItem())
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_reorder_error)), awaitItem())
         }
         viewModel.uiState.test {
             assertEquals(listOf(1L, 2L, 3L, 4L, 5L), expectMostRecentItem().categories.map { it.id })

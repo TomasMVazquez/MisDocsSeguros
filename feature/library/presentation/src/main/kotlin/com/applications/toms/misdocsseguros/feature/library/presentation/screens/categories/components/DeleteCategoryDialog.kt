@@ -11,9 +11,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.PendingCategoryDeletionUi
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun DeleteCategoryDialog(
@@ -22,19 +22,19 @@ internal fun DeleteCategoryDialog(
 ) {
     val destination = pending.destinationName.asString()
     val message = when {
-        pending.documentCount == 0 -> stringResource(R.string.category_delete_message_none)
-        pending.documentCount == 1 && pending.recreatesDestination -> stringResource(R.string.category_delete_message_recreate_one, destination)
-        pending.recreatesDestination -> stringResource(R.string.category_delete_message_recreate_many, pending.documentCount, destination)
-        pending.documentCount == 1 -> stringResource(R.string.category_delete_message_one, destination)
-        else -> stringResource(R.string.category_delete_message_many, pending.documentCount, destination)
+        pending.documentCount == 0 -> stringResource(CoreUiR.string.category_delete_message_none)
+        pending.documentCount == 1 && pending.recreatesDestination -> stringResource(CoreUiR.string.category_delete_message_recreate_one, destination)
+        pending.recreatesDestination -> stringResource(CoreUiR.string.category_delete_message_recreate_many, pending.documentCount, destination)
+        pending.documentCount == 1 -> stringResource(CoreUiR.string.category_delete_message_one, destination)
+        else -> stringResource(CoreUiR.string.category_delete_message_many, pending.documentCount, destination)
     }
     AlertDialog(
         onDismissRequest = { onAction(CategoriesUiAction.OnDeleteDismiss) },
-        title = { Text(stringResource(R.string.category_delete_title, pending.name.asString())) },
+        title = { Text(stringResource(CoreUiR.string.category_delete_title, pending.name.asString())) },
         text = { Text(message) },
         dismissButton = {
             TextButton(onClick = { onAction(CategoriesUiAction.OnDeleteDismiss) }, enabled = !pending.isDeleting) {
-                Text(stringResource(R.string.action_cancel))
+                Text(stringResource(CoreUiR.string.action_cancel))
             }
         },
         confirmButton = {
@@ -43,7 +43,7 @@ internal fun DeleteCategoryDialog(
                 enabled = !pending.isDeleting,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Text(stringResource(R.string.category_menu_delete))
+                Text(stringResource(CoreUiR.string.category_menu_delete))
             }
         },
     )
@@ -53,7 +53,7 @@ private val previewPending = PendingCategoryDeletionUi(
     id = 6,
     name = UiText.DynamicString("Hogar"),
     documentCount = 2,
-    destinationName = UiText.StringResource(R.string.category_other),
+    destinationName = UiText.StringResource(CoreUiR.string.category_other),
     recreatesDestination = false,
 )
 

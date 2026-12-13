@@ -17,7 +17,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Prepa
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
@@ -36,6 +35,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class LibraryViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -130,7 +130,7 @@ class LibraryViewModel(
             is LibraryUiAction.OnPhotoTaken -> onPhotoTaken(action)
             LibraryUiAction.OnCameraLaunchFailed -> {
                 discardPendingCapture()
-                send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.library_camera_unavailable)))
+                send(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_camera_unavailable)))
             }
             LibraryUiAction.OnOpenAppSettingsClick -> {
                 localState.update { it.copy(isCameraSettingsDialogVisible = false) }
@@ -172,7 +172,7 @@ class LibraryViewModel(
     private fun onCameraPermissionResult(result: LibraryUiAction.OnCameraPermissionResult) {
         when {
             result.granted -> launchCamera()
-            result.canAskAgain -> send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.camera_permission_denied)))
+            result.canAskAgain -> send(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.camera_permission_denied)))
             else -> localState.update { it.copy(isCameraSettingsDialogVisible = true) }
         }
     }
@@ -184,7 +184,7 @@ class LibraryViewModel(
                     pendingCapture = target.data
                     _effects.send(LibraryUiEffect.LaunchCamera(target.data))
                 }
-                is Result.Failure -> _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.library_camera_unavailable)))
+                is Result.Failure -> _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_camera_unavailable)))
             }
         }
     }
@@ -232,7 +232,7 @@ class LibraryViewModel(
             val result = deleteDocument(DocumentId(pending.id))
             localState.update { it.copy(pendingDeletion = null, isDeleting = false) }
             if (result is Result.Failure) {
-                _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.delete_document_error)))
+                _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.delete_document_error)))
             }
         }
     }
