@@ -1,12 +1,12 @@
 # Feature Spec: HU-29 · Recortar la foto antes de guardarla
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-13: solo cámara, marco libre, sin girar, pantalla propia, JPEG 95 y se guarda solo el recorte)
 - **User Story & Branch**: `HU-29` → `HU-29-recortar-foto` (sale de `sprint/12`, PR hacia `sprint/12`). En paralelo con `chore-iconos-core-ui` (tocan archivos distintos salvo los `R.drawable` de las pantallas).
 - **Slug**: `HU-29-recortar-foto`
 - **Feature Footprint**: `FULL_STACK`
 - **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation`
-- **Diseño**: `docs/design/mockups/HU-29.html` (pendiente de aprobación)
+- **Diseño**: `docs/design/mockups/HU-29.html` (aprobado)
 - **Last Updated**: `2026-12-13`
 
 ---
@@ -78,3 +78,11 @@ class CropPhotoUseCase(cropper, discardStore)   // rect.isFull → devuelve el m
 - Fotos de 12 a 50 MP: se decodifica solo la región y, para mostrarla, una versión reducida (`inSampleSize`); nunca la imagen completa en memoria.
 - Orientación EXIF: error típico (recorte desplazado 90°). Se cubre con una prueba manual en el móvil con el dispositivo girado.
 - Gestos de arrastre sobre las asas: APIs de Compose a verificar contra el código de androidx (`detectDragGestures`, `pointerInput`, `semantics { customActions }`), porque la nube no compila Compose.
+
+## 8. Ajustes de implementación (sin cambiar el alcance)
+- `PhotoCropper.crop` y `CropPhotoUseCase` devuelven el `uri` (`String`) del recorte, igual que `CameraCaptureStore`; no hay `CaptureTarget`. El recorte lo escribe `BitmapPhotoCropper` con `CameraCaptureStore.createTarget()` y descarta el original con `discard`, sin una `discardStore` aparte en el caso de uso.
+- `CropRect.MIN_SIDE = 0,1`; `CropMath.NUDGE_STEP = 0,05`; `nudge` con delta positivo agranda el marco y negativo lo encoge.
+- Añadida `CropUiAction.OnPhotoLoadFailed`: si el sistema borró la foto de la caché tras matar la app, el recorte se cierra y vuelve a la biblioteca (AC8).
+- El área táctil de las asas y los tamaños salen de `MaterialTheme.sizes` (`cropTouchTarget` 48 dp) y el atenuado de `viewerColors.cropScrim`.
+- Textos nuevos en `:core:ui` (`strings_library.xml`, es y en); «Cancelar» de la flecha reutiliza `action_cancel`.
+

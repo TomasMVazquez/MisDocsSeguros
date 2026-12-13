@@ -1,6 +1,5 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.crop
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,15 +52,13 @@ fun CropContent(
         },
         bottomBar = { CropBottomBar(frame = state.frame, isSaving = state.isSaving, onAction = onAction) },
     ) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            CropStage(
-                photoUri = state.photoUri,
-                frame = state.frame,
-                screenState = screenState,
-                onAction = onAction,
-                modifier = Modifier.weight(1f).fillMaxSize(),
-            )
-        }
+        CropStage(
+            photoUri = state.photoUri,
+            frame = state.frame,
+            screenState = screenState,
+            onAction = onAction,
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+        )
     }
 }
 

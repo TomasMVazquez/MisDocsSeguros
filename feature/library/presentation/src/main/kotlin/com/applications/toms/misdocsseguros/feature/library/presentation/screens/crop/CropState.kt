@@ -44,7 +44,7 @@ class CropState(
     }
 
     /** [touch] is in stage pixels, where the photo sits centred. */
-    fun handleAt(frame: CropFrameUi, touch: Offset, touchTarget: Dp): CropHandle? {
+    fun grabbedHandle(frame: CropFrameUi, touch: Offset, touchTarget: Dp): CropHandle? {
         val x = touch.x - (stageSize.width - photoSize.width) / 2f
         val y = touch.y - (stageSize.height - photoSize.height) / 2f
         val radius = with(density) { touchTarget.toPx() } / 2f

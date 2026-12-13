@@ -65,7 +65,7 @@ internal fun CropStage(
             .pointerInput(screenState) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val handle = screenState.handleAt(currentFrame.value, down.position, touchTarget) ?: return@awaitEachGesture
+                    val handle = screenState.grabbedHandle(currentFrame.value, down.position, touchTarget) ?: return@awaitEachGesture
                     down.consume()
                     drag(down.id) { change ->
                         val movement = screenState.fractionOf(change.positionChange())
