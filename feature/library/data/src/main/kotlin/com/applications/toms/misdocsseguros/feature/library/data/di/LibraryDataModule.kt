@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.core.data.storage.EncryptedDatabaseS
 import com.applications.toms.misdocsseguros.core.data.storage.SqlCipherDatabaseStore
 import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
 import com.applications.toms.misdocsseguros.feature.library.data.local.LibraryDatabase
+import com.applications.toms.misdocsseguros.feature.library.data.image.BitmapPhotoCropper
 import com.applications.toms.misdocsseguros.feature.library.data.repository.DocumentIdGenerator
 import com.applications.toms.misdocsseguros.feature.library.data.repository.FileProviderCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.data.repository.FileStorageDocumentLocator
@@ -19,6 +20,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Ca
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.PhotoCropper
 import androidx.core.content.FileProvider
 import kotlin.time.Clock
 import org.koin.android.ext.koin.androidContext
@@ -51,5 +53,6 @@ val libraryDataModule = module {
             uriFor = { file -> FileProvider.getUriForFile(context, authority, file).toString() },
         )
     }
+    single<PhotoCropper> { BitmapPhotoCropper(androidContext().contentResolver, get(), get(), get()) }
     singleOf(::FileStorageDocumentLocator) { bind<DocumentFileLocator>() }
 }
