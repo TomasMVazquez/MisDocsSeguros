@@ -2,8 +2,6 @@ package com.applications.toms.misdocsseguros.feature.library.data.image
 
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CropRect
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExifOrientationTest {
@@ -72,11 +70,5 @@ class ExifOrientationTest {
 
         // Then
         assertEquals(PixelRegion(99, 49, 100, 50), result)
-    }
-
-    @Test
-    fun `given each orientation, when asking if axes swap, then only the four turned ones do`() {
-        assertTrue(listOf(5, 6, 7, 8).all(ExifOrientation::swapsAxes))
-        assertFalse(listOf(0, 1, 2, 3, 4).any(ExifOrientation::swapsAxes))
     }
 }

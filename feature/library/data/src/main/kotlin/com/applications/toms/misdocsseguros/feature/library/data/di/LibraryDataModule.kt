@@ -4,8 +4,8 @@ import com.applications.toms.misdocsseguros.core.data.migration.DatabaseCipherMi
 import com.applications.toms.misdocsseguros.core.data.storage.EncryptedDatabaseStore
 import com.applications.toms.misdocsseguros.core.data.storage.SqlCipherDatabaseStore
 import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
-import com.applications.toms.misdocsseguros.feature.library.data.local.LibraryDatabase
 import com.applications.toms.misdocsseguros.feature.library.data.image.BitmapPhotoCropper
+import com.applications.toms.misdocsseguros.feature.library.data.local.LibraryDatabase
 import com.applications.toms.misdocsseguros.feature.library.data.repository.DocumentIdGenerator
 import com.applications.toms.misdocsseguros.feature.library.data.repository.FileProviderCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.data.repository.FileStorageDocumentLocator

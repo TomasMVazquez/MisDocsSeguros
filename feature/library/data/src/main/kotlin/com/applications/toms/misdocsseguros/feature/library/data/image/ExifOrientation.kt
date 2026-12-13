@@ -16,9 +16,6 @@ internal object ExifOrientation {
     const val TRANSVERSE = 7
     const val ROTATE_270 = 8
 
-    fun swapsAxes(orientation: Int): Boolean =
-        orientation == TRANSPOSE || orientation == ROTATE_90 || orientation == TRANSVERSE || orientation == ROTATE_270
-
     /** Where [rect], drawn on the upright photo, sits in the stored pixels of [rawWidth] x [rawHeight]. */
     fun toRawRegion(rect: CropRect, orientation: Int, rawWidth: Int, rawHeight: Int): PixelRegion {
         val (x0, y0, x1, y1) = when (orientation) {

@@ -69,8 +69,10 @@ class BitmapPhotoCropper(
         return true
     }
 
+    // The single-argument newInstance(InputStream) only exists since API 31.
+    @Suppress("DEPRECATION")
     private fun decodeUpright(source: Uri, rect: CropRect, orientation: Int): Bitmap? {
-        val decoder = contentResolver.openInputStream(source)?.use { BitmapRegionDecoder.newInstance(it) } ?: return null
+        val decoder = contentResolver.openInputStream(source)?.use { BitmapRegionDecoder.newInstance(it, false) } ?: return null
         val raw: Bitmap? = try {
             val region = ExifOrientation.toRawRegion(rect, orientation, decoder.width, decoder.height)
             decoder.decodeRegion(Rect(region.left, region.top, region.right, region.bottom), BitmapFactory.Options())
