@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -37,7 +36,7 @@ internal fun ViewerError(name: String?, onBack: () -> Unit, modifier: Modifier =
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
+                            painter = painterResource(CoreUiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(CoreUiR.string.action_back),
                         )
                     }
@@ -65,7 +64,7 @@ internal fun ViewerError(name: String?, onBack: () -> Unit, modifier: Modifier =
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_warning),
+                    painter = painterResource(CoreUiR.drawable.ic_warning),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                 )

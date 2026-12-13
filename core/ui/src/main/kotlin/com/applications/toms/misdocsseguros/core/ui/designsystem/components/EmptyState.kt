@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.applications.toms.misdocsseguros.core.ui.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
@@ -35,7 +35,7 @@ fun EmptyState(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
-    illustration: Painter = painterResource(R.drawable.ic_empty_folder),
+    illustration: Painter = painterResource(CoreUiR.drawable.ic_empty_folder),
 ) {
     // One TalkBack stop for title and message: they only make sense read together.
     Column(

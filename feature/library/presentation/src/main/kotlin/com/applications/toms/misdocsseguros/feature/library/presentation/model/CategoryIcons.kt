@@ -2,7 +2,6 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.model
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
@@ -16,18 +15,18 @@ fun Category.iconRes(): Int = when (this) {
 
 @DrawableRes
 fun CategoryIcon.drawableRes(): Int = when (this) {
-    CategoryIcon.HOME -> R.drawable.ic_category_home
-    CategoryIcon.PETS -> R.drawable.ic_category_pets
-    CategoryIcon.TRAVEL -> R.drawable.ic_category_travel
-    CategoryIcon.EDUCATION -> R.drawable.ic_category_education
-    CategoryIcon.BANK -> R.drawable.ic_category_bank
-    CategoryIcon.DOCUMENT -> R.drawable.ic_category_document
-    CategoryIcon.RECEIPT -> R.drawable.ic_category_receipt
-    CategoryIcon.CARD -> R.drawable.ic_category_card
-    CategoryIcon.CLINIC -> R.drawable.ic_category_clinic
-    CategoryIcon.KEY -> R.drawable.ic_category_key
-    CategoryIcon.CAMERA -> R.drawable.ic_category_camera
-    CategoryIcon.STAR -> R.drawable.ic_category_star
+    CategoryIcon.HOME -> CoreUiR.drawable.ic_category_home
+    CategoryIcon.PETS -> CoreUiR.drawable.ic_category_pets
+    CategoryIcon.TRAVEL -> CoreUiR.drawable.ic_category_travel
+    CategoryIcon.EDUCATION -> CoreUiR.drawable.ic_category_education
+    CategoryIcon.BANK -> CoreUiR.drawable.ic_category_bank
+    CategoryIcon.DOCUMENT -> CoreUiR.drawable.ic_category_document
+    CategoryIcon.RECEIPT -> CoreUiR.drawable.ic_category_receipt
+    CategoryIcon.CARD -> CoreUiR.drawable.ic_category_card
+    CategoryIcon.CLINIC -> CoreUiR.drawable.ic_category_clinic
+    CategoryIcon.KEY -> CoreUiR.drawable.ic_category_key
+    CategoryIcon.CAMERA -> CoreUiR.drawable.ic_category_camera
+    CategoryIcon.STAR -> CoreUiR.drawable.ic_category_star
 }
 
 @StringRes
@@ -48,9 +47,9 @@ fun CategoryIcon.descriptionRes(): Int = when (this) {
 
 @DrawableRes
 private fun PredefinedCategory.iconRes(): Int = when (this) {
-    PredefinedCategory.IDENTITY -> R.drawable.ic_category_identity
-    PredefinedCategory.WORK -> R.drawable.ic_category_work
-    PredefinedCategory.VEHICLE -> R.drawable.ic_category_vehicle
-    PredefinedCategory.HEALTH -> R.drawable.ic_category_health
-    PredefinedCategory.OTHER -> R.drawable.ic_category_other
+    PredefinedCategory.IDENTITY -> CoreUiR.drawable.ic_category_identity
+    PredefinedCategory.WORK -> CoreUiR.drawable.ic_category_work
+    PredefinedCategory.VEHICLE -> CoreUiR.drawable.ic_category_vehicle
+    PredefinedCategory.HEALTH -> CoreUiR.drawable.ic_category_health
+    PredefinedCategory.OTHER -> CoreUiR.drawable.ic_category_other
 }
