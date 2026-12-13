@@ -123,7 +123,6 @@
     <string name="crop_title">Recortar foto</string>
     <string name="crop_confirm">Recortar</string>
     <string name="crop_skip">Sin recortar</string>
-    <string name="crop_cancel">Cancelar</string>
     <string name="crop_error">No se pudo recortar la foto</string>
     <string name="crop_frame_description">Recorte: %1$d %% del ancho, %2$d %% del alto</string>
     <string name="crop_move_left_in">Mover borde izquierdo hacia dentro</string>

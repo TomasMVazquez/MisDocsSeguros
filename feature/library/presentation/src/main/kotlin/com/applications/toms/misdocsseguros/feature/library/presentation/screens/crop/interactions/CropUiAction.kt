@@ -10,4 +10,7 @@ sealed interface CropUiAction {
     data object OnCropClick : CropUiAction
     data object OnSkipClick : CropUiAction
     data object OnCancelClick : CropUiAction
+
+    /** The photo is gone (the system cleared the cache after the app was killed), so there is nothing to crop. */
+    data object OnPhotoLoadFailed : CropUiAction
 }

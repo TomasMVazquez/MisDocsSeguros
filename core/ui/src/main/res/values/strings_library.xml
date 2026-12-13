@@ -123,7 +123,6 @@
     <string name="crop_title">Crop photo</string>
     <string name="crop_confirm">Crop</string>
     <string name="crop_skip">Skip crop</string>
-    <string name="crop_cancel">Cancel</string>
     <string name="crop_error">Couldn\'t crop the photo</string>
     <string name="crop_frame_description">Crop: %1$d %% of the width, %2$d %% of the height</string>
     <string name="crop_move_left_in">Move left edge in</string>

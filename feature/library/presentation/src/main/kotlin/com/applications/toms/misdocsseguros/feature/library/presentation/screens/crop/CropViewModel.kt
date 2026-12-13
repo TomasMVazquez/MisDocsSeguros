@@ -49,6 +49,7 @@ class CropViewModel(
             is CropUiAction.OnNudge -> frame = CropMath.nudge(frame, action.edge, action.delta)
             CropUiAction.OnCropClick -> crop()
             CropUiAction.OnSkipClick -> send(CropUiEffect.NavigateToDetails(photoUri))
+            CropUiAction.OnPhotoLoadFailed -> Unit
             CropUiAction.OnCancelClick -> {
                 discardCameraCapture(photoUri)
                 send(CropUiEffect.NavigateBack)

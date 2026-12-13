@@ -226,4 +226,19 @@ class CropViewModelTest {
         }
         assertEquals(listOf(photoUri), captureStore.discarded)
     }
+
+    @Test
+    fun `given the photo can't be loaded, when the screen reports it, then the crop closes and nothing is left behind`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(CropUiAction.OnPhotoLoadFailed)
+
+            // Then
+            assertEquals(CropUiEffect.NavigateBack, awaitItem())
+        }
+        assertEquals(listOf(photoUri), captureStore.discarded)
+    }
 }
