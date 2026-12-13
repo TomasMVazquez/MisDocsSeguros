@@ -77,6 +77,8 @@ fun LibraryScreen(
                 onNavigation(OnLibraryNavigation.OnEditDocument(effect.documentId))
             is LibraryUiEffect.NavigateToDocumentDetails ->
                 onNavigation(OnLibraryNavigation.OnOpenDocumentDetails(effect.sourceUri, effect.suggestedName, effect.categoryId))
+            is LibraryUiEffect.NavigateToCrop ->
+                onNavigation(OnLibraryNavigation.OnOpenCrop(effect.photoUri, effect.suggestedName, effect.categoryId))
             LibraryUiEffect.NavigateToCategories -> onNavigation(OnLibraryNavigation.OnOpenCategories)
             LibraryUiEffect.NavigateToSettings -> onNavigation(OnLibraryNavigation.OnOpenSettings)
             is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message)

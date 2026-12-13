@@ -4,6 +4,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.CategoriesScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.OnCategoriesNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.crop.CropScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.crop.interactions.OnCropNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.OnDocumentDetailsNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentScreen
@@ -21,6 +23,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 fun EntryProviderScope<NavKey>.libraryEntries(
     banner: LibraryBanner,
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
+    onOpenCrop: (CropKey) -> Unit,
+    onCropFinished: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
     onOpenCategories: () -> Unit,
     onEditDocument: (documentId: String) -> Unit,
@@ -37,10 +41,24 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                         onOpenDocumentDetails(
                             DocumentDetailsKey(navigation.sourceUri, navigation.suggestedName, navigation.categoryId),
                         )
+                    is OnLibraryNavigation.OnOpenCrop ->
+                        onOpenCrop(CropKey(navigation.photoUri, navigation.suggestedName, navigation.categoryId))
                     is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
                     OnLibraryNavigation.OnOpenCategories -> onOpenCategories()
                     OnLibraryNavigation.OnOpenSettings -> onOpenSettings()
                     is OnLibraryNavigation.OnEditDocument -> onEditDocument(navigation.documentId)
+                }
+            },
+        )
+    }
+    entry<CropKey> { key ->
+        CropScreen(
+            photoUri = key.photoUri,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    is OnCropNavigation.OnOpenDetails ->
+                        onCropFinished(DocumentDetailsKey(navigation.photoUri, key.suggestedName, key.categoryId))
+                    OnCropNavigation.OnBack -> onBack()
                 }
             },
         )

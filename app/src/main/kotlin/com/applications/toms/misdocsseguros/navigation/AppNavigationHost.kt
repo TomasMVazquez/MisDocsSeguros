@@ -35,6 +35,12 @@ fun AppNavigationHost(
             libraryEntries(
                 banner = banner,
                 onOpenDocumentDetails = { key -> backStack.add(key) },
+                onOpenCrop = { key -> backStack.add(key) },
+                onCropFinished = { key ->
+                    // Back from the details must reach the library, not a crop of a photo that is gone.
+                    backStack.removeLastOrNull()
+                    backStack.add(key)
+                },
                 onOpenDocument = { documentId ->
                     // A quick double tap on a card must not stack the same viewer twice.
                     val key = DocumentViewerKey(documentId)
