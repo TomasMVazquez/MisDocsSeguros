@@ -62,6 +62,7 @@
 - Committing directly to protected trunk branches (`main`, `master`, `develop`), force-pushing, or executing destructive filesystem/git commands.
 - Reading, printing, modifying, or staging `.env`, `local.properties`, `*.jks`, `*.keystore`, signing configs, or raw credentials.
 - Hardcoding API keys, tokens, base URLs, UI hex colors (`Color(0x...)`), or user-facing strings in Kotlin code.
+- Strings and UI icons outside `:core:ui` (framework v1.3.7): every `<string>`, `<plurals>`, `<string-array>` and `res/drawable*/` lives in `:core:ui/src/main/res/` (`strings_core.xml`, `strings_<feature>.xml`); features import `<package>.core.ui.R as CoreUiR`. Launcher `mipmap` stays in `:app`; `res/xml` and `res/raw` may stay in each module.
 - Catching and swallowing `CancellationException`, or exposing raw exceptions, SQL errors, or HTTP 5xx payloads to `:presentation`.
 - Enabling cleartext HTTP traffic in release, installing trust-all `X509TrustManager` / `HostnameVerifier` bypasses, logging auth tokens/PII, or creating mutable `PendingIntent`s (`FLAG_MUTABLE` without an explicit OS requirement).
 

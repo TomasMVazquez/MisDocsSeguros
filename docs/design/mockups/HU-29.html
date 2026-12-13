@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HU-29 · Recortar la foto</title><style>
+:root{--primary:#3F6B50;--onPrimary:#fff;--pc:#CFE6D5;--onPc:#0F2A1A;--surface:#FBF8F1;--onS:#1D1C18;--onSv:#4A473E;--outline:#7A776D}
+.dark{--primary:#A6D1B3;--onPrimary:#0F3720;--pc:#27503A;--onPc:#CFE6D5;--surface:#141512;--onS:#E6E2D9;--onSv:#C6C4B9;--outline:#908F86}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#EFEBE1;color:#1D1C18}main{max-width:1200px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:24px;margin:0 0 4px}.status{font-size:13px;padding:4px 10px;border-radius:999px;background:#F1E3C8}.row{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.phone{width:300px;height:560px;border-radius:36px;border:10px solid #2a2a27;overflow:hidden;position:relative;background:#000;color:#fff}.phone.l{background:var(--surface);color:var(--onS)}
+.cap{font-size:13px;color:#4A473E;margin-top:8px;text-align:center;width:300px}.top{padding:34px 16px 8px;font-size:18px;display:flex;gap:12px}
+.stage{position:absolute;left:20px;right:20px;top:90px;height:340px}.img{position:absolute;inset:0;background:linear-gradient(135deg,#d9d3c3,#f2ecda);border-radius:2px}
+.img::after{content:"DNI\A 12345678Z";white-space:pre;position:absolute;left:30px;top:50px;font:bold 14px monospace;color:#333;line-height:20px}
+.dim{position:absolute;background:rgba(0,0,0,.55)}.frame{position:absolute;border:2px solid #fff}
+.h{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--primary);transform:translate(-50%,-50%)}
+.e{position:absolute;width:26px;height:6px;border-radius:3px;background:#fff;transform:translate(-50%,-50%)}.ev{width:6px;height:26px}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 20px;display:flex;justify-content:space-between;align-items:center;background:#111}
+.btn{border-radius:999px;padding:12px 22px;font-size:14px;background:var(--primary);color:var(--onPrimary)}.txt{font-size:14px;color:#A6D1B3;padding:12px}
+.info{position:absolute;left:0;right:0;top:442px;text-align:center;font-size:13px;color:#ccc}
+.snack{position:absolute;left:12px;right:12px;bottom:84px;border-radius:8px;padding:14px;font-size:14px;background:#E6E2D9;color:#32302A}
+.form{padding:8px 16px;display:flex;flex-direction:column;gap:14px}.preview{height:150px;border-radius:16px;border:1px solid var(--outline);background:linear-gradient(135deg,#d9d3c3,#f2ecda);position:relative}
+.preview::after{content:"DNI\A 12345678Z";white-space:pre;position:absolute;left:20px;top:30px;font:bold 14px monospace;color:#333;line-height:20px}
+.field{border-radius:8px;padding:12px;font-size:15px;border:1px solid var(--outline)}.lbl{font-size:12px;color:var(--onSv);margin-bottom:-8px}
+</style></head><body><main><h1>HU-29 · Recortar la foto antes de guardarla</h1>
+<p style="font-size:14px;color:#4A473E">La cámara es la del sistema. El recorte aparece solo tras hacer una foto con la cámara, antes de «Datos del documento». Galería y archivos no cambian.</p><span class="status">Borrador pendiente de aprobación</span>
+<div class="row">
+<div><div class="phone"><div class="top">← Recortar foto</div><div class="stage"><div class="img"></div><div class="frame" style="inset:0"></div>
+<div class="h" style="left:0;top:0"></div><div class="h" style="left:100%;top:0"></div><div class="h" style="left:0;top:100%"></div><div class="h" style="left:100%;top:100%"></div>
+<div class="e" style="left:50%;top:0"></div><div class="e" style="left:50%;top:100%"></div><div class="e ev" style="left:0;top:50%"></div><div class="e ev" style="left:100%;top:50%"></div></div>
+<div class="info">Recorte: 100 % del ancho, 100 % del alto</div><div class="bar"><span class="txt">Sin recortar</span><span class="btn">Recortar</span></div></div><div class="cap">1 · Al llegar: el marco cubre toda la foto</div></div>
+<div><div class="phone"><div class="top">← Recortar foto</div><div class="stage"><div class="img"></div>
+<div class="dim" style="left:0;top:0;right:0;height:14%"></div><div class="dim" style="left:0;bottom:0;right:0;height:22%"></div><div class="dim" style="left:0;top:14%;bottom:22%;width:10%"></div><div class="dim" style="right:0;top:14%;bottom:22%;width:18%"></div>
+<div class="frame" style="left:10%;top:14%;right:18%;bottom:22%"></div>
+<div class="h" style="left:10%;top:14%"></div><div class="h" style="left:82%;top:14%"></div><div class="h" style="left:10%;top:78%"></div><div class="h" style="left:82%;top:78%"></div>
+<div class="e" style="left:46%;top:14%"></div><div class="e" style="left:46%;top:78%"></div><div class="e ev" style="left:10%;top:46%"></div><div class="e ev" style="left:82%;top:46%"></div></div>
+<div class="info">Recorte: 72 % del ancho, 64 % del alto</div><div class="bar"><span class="txt">Sin recortar</span><span class="btn">Recortar</span></div></div><div class="cap">2 · Marco ajustado: lo de fuera se atenúa</div></div>
+<div><div class="phone l"><div class="top">Datos del documento</div><div class="form"><div class="preview"></div><div class="lbl">Nombre</div><div class="field">Foto 13 dic 2026</div></div></div><div class="cap">3 · «Recortar» o «Sin recortar»: Datos con la vista previa</div></div>
+<div><div class="phone"><div class="top">← Recortar foto</div><div class="stage"><div class="img"></div><div class="frame" style="inset:0"></div></div><div class="snack">No se pudo recortar la foto</div><div class="bar"><span class="txt">Sin recortar</span><span class="btn">Recortar</span></div></div><div class="cap">4 · Error: aviso; «Sin recortar» sigue disponible</div></div>
+</div>
+<ul style="font-size:13px;color:#4A473E"><li>Asas de 48 dp de zona táctil; se pueden arrastrar esquinas, bordes y el interior del marco.</li><li>TalkBack: acciones «Mover borde izquierdo hacia dentro / hacia fuera» (y los otros tres bordes), pasos del 5 %, y anuncia el tamaño del recorte.</li><li>Atrás o «Cancelar» (la flecha) vuelve a la biblioteca sin guardar nada.</li><li>Inglés: «Crop photo», «Crop», «Skip crop», «Couldn't crop the photo».</li></ul></main></body></html>

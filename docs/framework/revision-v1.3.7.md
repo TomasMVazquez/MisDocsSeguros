@@ -1,6 +1,6 @@
 # Revisión del framework v1.3.7 (sprint 12)
 
-- Fecha: 2026-12-13 · Estado: PROPUESTA, pendiente de aprobación de Toms
+- Fecha: 2026-12-13 · Estado: APROBADA por Toms (2026-12-13, «Adoptar y migrar»)
 - Origen: General Framework IA en el PC de Toms (`FRAMEWORK_STATE.md`, v1.3.7 del 2026-12-13, rama `feat/core-ui-centralized-resources`). Versión actual del proyecto: v1.3.6.
 - Tarea: `chore-revisar-framework-6` (sprint 12, primera en orden).
 
@@ -29,4 +29,4 @@
 2. Hacer la migración de iconos, el renombrado de archivos de textos y el alias `CoreUiR` en una rama `chore-iconos-core-ui` (Tier M), con spec y compilación local de Toms. Propuesta de puntos: 1.
 3. Ampliar el test de vigilancia dentro de la misma rama (RED primero: falla con los 30 iconos en la feature, luego verde).
 
-Pendiente: aprobación de Toms.
+Aprobada. Reglas adoptadas en `AGENTS.md`, `docs/dod.md` y `PROJECT_STATE.md`; la migración va en `chore-iconos-core-ui`.
