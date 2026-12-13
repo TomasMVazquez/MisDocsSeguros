@@ -1,6 +1,6 @@
 # Feature Spec: HU-23 · Hacer una foto a un documento y guardarla
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `DRAFT` v2 (permiso de cámara añadido por Toms, 2026-12-13; pendiente de aprobación)
 - **User Story & Branch**: `HU-23` → `HU-23-foto-documento` (sale de `sprint/11`, PR hacia `sprint/11`). En paralelo con `chore-textos-core-ui`.
 - **Slug**: `HU-23-foto-documento`
 - **Feature Footprint**: `FULL_STACK`
@@ -16,13 +16,17 @@
 Hoy, para guardar un documento en papel hay que hacerle la foto con otra app e importarla. HU-23 añade «Hacer foto» a la hoja «Añadir»: abre la cámara del sistema, y la foto aceptada sigue el mismo camino que una imagen de la galería (HU-10): «Datos del documento» → guardar como imagen dentro de la app.
 
 ### Criterios de aceptación *(siembran las pruebas RED)*
-- [ ] AC1: Biblioteca → «Añadir» → «Hacer foto» abre la cámara del sistema, sin pedir permisos propios.
+- [ ] AC1: Biblioteca → «Añadir» → «Hacer foto» pide el permiso de cámara si aún no está concedido y, con el permiso, abre la cámara del sistema.
 - [ ] AC2: Con la foto aceptada, se abre «Datos del documento» con la vista previa de la foto y el nombre propuesto «Foto <fecha>» (por ejemplo «Foto 13 dic 2026»; en inglés «Photo Dec 13, 2026»). Se puede editar y sigue siendo obligatorio.
 - [ ] AC3: Al guardar, la foto queda como imagen cifrada dentro de la app (igual que HU-10/HU-26) y su tarjeta aparece en la biblioteca.
 - [ ] AC4: Si cancelo la cámara, vuelvo a la biblioteca sin cambios y sin archivos sobrantes.
 - [ ] AC5: La foto no aparece en la galería del móvil. Tras guardar, cancelar o abandonar «Datos del documento», no queda ninguna copia temporal sin cifrar.
 - [ ] AC6: Si el móvil no tiene cámara, la opción «Hacer foto» no aparece. Si tiene cámara pero no hay app de cámara que responda, se muestra el aviso «No se puede abrir la cámara» y no se guarda nada.
-- [ ] AC7: Volver de la cámara no bloquea la app (misma regla que los selectores, DEF-11).
+- [ ] AC7: Volver de la cámara, del diálogo de permiso o de Ajustes no bloquea la app (misma regla que los selectores, DEF-11).
+- [ ] AC8: Primera vez: «Hacer foto» muestra el diálogo del sistema de permiso de cámara. Si lo concedo, se abre la cámara directamente. Las veces siguientes, con el permiso ya concedido, no se vuelve a pedir.
+- [ ] AC9: Si lo deniego, vuelvo a la biblioteca con el aviso «Necesito el permiso de cámara para hacer la foto» y no pasa nada más. Al tocar «Hacer foto» otra vez, se vuelve a pedir.
+- [ ] AC10: Si lo denegué de forma permanente (el sistema ya no muestra el diálogo), «Hacer foto» muestra un diálogo «El permiso de cámara está desactivado» con «Abrir ajustes» y «Cancelar». «Abrir ajustes» lleva a la pantalla de la app en Ajustes del sistema; al volver sin concederlo no pasa nada.
+- [ ] AC11: Si el permiso se concede desde Ajustes y vuelvo, tocar «Hacer foto» abre la cámara sin pedir nada.
 
 ### Fuera de alcance (YAGNI)
 - Recorte de bordes, corrección de perspectiva y PDF: es el escaneo (otra historia de INI-4).
@@ -34,9 +38,11 @@ Hoy, para guardar un documento en papel hay que hacerle la foto con otra app e i
 ## 2. Aprobaciones YELLOW y decisiones para Toms
 
 - **Manifiesto (YELLOW)**: se añaden en `:feature:library:presentation` (se fusionan en la app):
+  - `<uses-permission android:name="android.permission.CAMERA"/>` (decisión de Toms: el permiso se pide siempre). Importante: con `CAMERA` declarado en el manifiesto, `ACTION_IMAGE_CAPTURE` lanza `SecurityException` si la app no lo tiene concedido, así que la app nunca lanza la cámara sin comprobarlo antes.
   - `<provider>` de `androidx.core.content.FileProvider` (`exported=false`, `grantUriPermissions=true`, autoridad `${applicationId}.camerafiles`) con `res/xml/camera_paths.xml` que expone solo `cache/camera/`.
   - `<uses-feature android:name="android.hardware.camera.any" android:required="false"/>` para que Play Store no oculte la app a móviles sin cámara.
-  - **Sin** permiso `CAMERA` (la cámara del sistema hace la captura). `ManifestPolicyTest` se amplía para fijarlo: ningún `uses-permission` salvo los ya existentes.
+  - `ManifestPolicyTest` se amplía: el único `uses-permission` permitido es `CAMERA` (sigue sin `INTERNET`). `ThirdPartySdkPolicyTest` y `docs/vision.md`/README (apartado de permisos) se actualizan: la app pasa de «sin permisos» a «solo cámara, pedido al hacer una foto».
+- **Historia previa para el permiso**: no hace falta. El permiso solo se usa aquí, es parte del mismo flujo y no se puede probar sin él. Va dentro de HU-23, que sube a **3 puntos**.
 - **Gradle / dependencias**: ninguna nueva. `FileProvider` ya viene en `androidx.core`.
 - **Room**: sin cambios (versión 3).
 - **Decisión 1 (privacidad)**: la cámara escribe la foto en claro en `cache/camera/` (almacenamiento privado de la app, no visible para otras apps ni en la galería). Se borra al guardar, al cancelar, al abandonar «Datos» y, por si la app muere a mitad, al abrir la biblioteca (barrido de `cache/camera/`). Hay unos segundos en que existe sin cifrar. Es la misma clase de excepción que la miniatura del PDF en HU-26. ¿Lo aceptas?
@@ -66,19 +72,20 @@ class DiscardCameraCaptureUseCase(store)    // idem discard / clearAll
 - `importDocument` ya copia a `.part`, cifra y renombra (HU-26): sin cambios.
 
 ## 5. `:presentation` (MVI-Lite)
-- `LibraryUiAction`: `OnTakePhotoClick`, `OnPhotoTaken(success: Boolean)`.
-- `LibraryUiEffect`: `LaunchCamera(uri: String)`; `NavigateToDocumentDetails(sourceUri, suggestedName = «Foto <fecha>», categoryId)` reutilizado.
+- `LibraryUiAction`: `OnTakePhotoClick`, `OnCameraPermissionResult(granted: Boolean)`, `OnPhotoTaken(success: Boolean)`, `OnOpenAppSettingsClick`, `OnPermissionDialogDismiss`.
+- `LibraryUiEffect`: `RequestCameraPermission`, `LaunchCamera(uri: String)`, `OpenAppSettings`; `NavigateToDocumentDetails(sourceUri, suggestedName = «Foto <fecha>», categoryId)` reutilizado.
 - `LibraryState` guarda el destino pendiente en `SavedStateHandle` (sobrevive a que Android mate el proceso mientras la cámara está abierta).
-- `LibraryScreen`: lanzador `ActivityResultContracts.TakePicture()` con `externalLaunches.beforeLaunch()` (AC7). La disponibilidad de cámara (`FEATURE_CAMERA_ANY`) y el `Locale` de la fecha viven en `rememberLibraryState`, no en la pantalla (regla de Toms).
+- Flujo del permiso (en el ViewModel, lógica pura): `OnTakePhotoClick` → si está concedido, prepara el destino y emite `LaunchCamera`; si no, `RequestCameraPermission`. Resultado denegado: si el sistema aún permite pedirlo (`shouldShowRequestPermissionRationale`), aviso de AC9; si no, estado `showCameraSettingsDialog = true` (AC10). El estado del permiso lo lee `rememberLibraryState` (`checkSelfPermission`, `shouldShowRequestPermissionRationale`), no la pantalla.
+- `LibraryScreen`: lanzadores `RequestPermission()` y `TakePicture()`, y `OpenAppSettings` con `Settings.ACTION_APPLICATION_DETAILS_SETTINGS` (`package:` de la app); los tres llaman a `externalLaunches.beforeLaunch()`. Lanzador `ActivityResultContracts.TakePicture()` con `externalLaunches.beforeLaunch()` (AC7). La disponibilidad de cámara (`FEATURE_CAMERA_ANY`) y el `Locale` de la fecha viven en `rememberLibraryState`, no en la pantalla (regla de Toms).
 - `ActivityNotFoundException` al lanzar → `ShowError(«No se puede abrir la cámara»)`.
-- `AddDocumentSheet`: opción «Hacer foto» (icono nuevo `ic_camera`), primera de la lista, oculta si no hay cámara. Textos nuevos en es/en: `library_take_photo`, `library_camera_unavailable`, `document_default_photo_name`.
+- `AddDocumentSheet`: opción «Hacer foto» (icono nuevo `ic_camera`), primera de la lista, oculta si no hay cámara. Textos nuevos en es/en: `library_take_photo`, `library_camera_unavailable`, `document_default_photo_name`, `camera_permission_denied`, `camera_permission_settings_title`, `camera_permission_settings_body`, `camera_open_settings`.
 - «Datos del documento»: al cancelar o guardar con éxito pide descartar el temporal (`DiscardCameraCaptureUseCase`).
 
 ## 6. Pruebas
-- Cloud (JVM): casos de uso, `LibraryViewModelTest` (AC1, AC2, AC4, AC6, AC7), Konsist, `ManifestPolicyTest` ampliada.
-- Local (Toms, obligatorio antes de fusionar por el manifiesto): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`, y en el móvil: foto y guardar, cancelar cámara, que no salga en la galería, matar la app con la cámara abierta, biblioteca sin sobrantes.
+- Cloud (JVM): casos de uso, `LibraryViewModelTest` (AC1, AC2, AC4, AC6 a AC11, con un permiso simulado), Konsist, `ManifestPolicyTest` ampliada.
+- Local (Toms, obligatorio antes de fusionar por el manifiesto): `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug`, y en el móvil: primera vez con permiso concedido, denegado, denegado permanente y Abrir ajustes, foto y guardar, cancelar cámara, que no salga en la galería, matar la app con la cámara abierta, biblioteca sin sobrantes.
 - QA (a) en `docs/pruebas/HU-23.md`, un caso por AC.
 
 ## 7. Riesgos
 - Cámaras de algunos fabricantes devuelven `RESULT_OK` sin escribir el archivo: se trata como cancelación si el archivo mide 0 bytes.
-- API nuevas a verificar contra el código de androidx antes de fusionar: `TakePicture`, `FileProvider.getUriForFile`, `FEATURE_CAMERA_ANY` (API 17+, minSdk 26 ok).
+- API nuevas a verificar contra el código de androidx antes de fusionar: `TakePicture`, `RequestPermission`, `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`, `FileProvider.getUriForFile`, `FEATURE_CAMERA_ANY` (API 17+, minSdk 26 ok).
