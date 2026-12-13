@@ -28,7 +28,6 @@ import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityB
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
@@ -84,7 +83,7 @@ internal fun CategoryRow(
         Box {
             IconButton(onClick = openMenu) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_more_vert),
+                    painter = painterResource(CoreUiR.drawable.ic_more_vert),
                     contentDescription = stringResource(CoreUiR.string.category_more_options, category.label.asString()),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -99,7 +98,7 @@ internal fun CategoryRow(
 private fun CategoryRowPreview() {
     AppTheme {
         CategoryRow(
-            category = CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home),
+            category = CategoryRowUi(6, UiText.DynamicString("Hogar"), CoreUiR.drawable.ic_category_home),
             isMenuOpen = false,
             onAction = {},
         )

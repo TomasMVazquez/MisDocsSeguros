@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.components.EnableUnlockDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiState
@@ -46,7 +45,7 @@ fun SettingsContent(
                 navigationIcon = {
                     IconButton(onClick = { onAction(SettingsUiAction.OnBackClick) }) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
+                            painter = painterResource(CoreUiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(CoreUiR.string.settings_back),
                         )
                     }
