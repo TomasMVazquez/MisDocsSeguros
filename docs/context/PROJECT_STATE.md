@@ -62,6 +62,7 @@
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-29-recortar-foto** (2026-12-13): `docs/specs/HU-29-recortar-foto/` — crop screen between the camera and «Datos del documento» (free frame, 8 handles, TalkBack edge actions, JPEG q95 via `BitmapRegionDecoder`, original discarded). Branch `HU-29-recortar-foto` → `sprint/12`; QA (a) in `docs/pruebas/HU-29.md`.
 - **HU-23-foto-documento** (2026-12-13): `docs/specs/HU-23-foto-documento/` — «Hacer foto» in the add sheet (system camera via `FileProvider`, `CAMERA` permission requested with denial and «Abrir ajustes» flows, temp copy in `cache/camera/` deleted after save/cancel, suggested name «Foto <fecha>»). PR 65 via `sprint/11`.
 - **chore-textos-core-ui** (2026-12-13): `docs/specs/chore-textos-core-ui/` — all strings (es/en) live in `:core:ui` (`strings*.xml` by area); no strings in `:app` or the feature modules. PR 64 via `sprint/11`.
 - **HU-28-bienvenida** (2026-12-11): `docs/specs/HU-28-bienvenida/` — welcome screen on first launch («Ahora no» skips it) and Settings (⋮ in the library) to turn the unlock on or off with a notice; without a screen lock the toggles are disabled and the library shows a banner. PR 56 via `sprint/10`; review fixes in DEF-9 (PR 57).

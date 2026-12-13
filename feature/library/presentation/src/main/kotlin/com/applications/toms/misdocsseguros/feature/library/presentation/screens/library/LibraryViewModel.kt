@@ -198,7 +198,7 @@ class LibraryViewModel(
                 !confirmCameraCapture(uri) -> pendingCapture = null
                 else -> {
                     pendingCapture = null
-                    _effects.send(LibraryUiEffect.NavigateToDocumentDetails(uri, result.suggestedName, selectedCategoryId.value))
+                    _effects.send(LibraryUiEffect.NavigateToCrop(uri, result.suggestedName, selectedCategoryId.value))
                 }
             }
         }

@@ -14,6 +14,8 @@ data class AppViewerColors(
     val content: Color = ViewerOnBackground,
     /** Top of the gradient behind the viewer bar, so white text stays readable over light images. */
     val barScrim: Color = ViewerBarScrim,
+    /** Dims the part of a photo that a crop frame leaves out. */
+    val cropScrim: Color = ViewerCropScrim,
 )
 
 internal val LocalAppViewerColors = staticCompositionLocalOf { AppViewerColors() }

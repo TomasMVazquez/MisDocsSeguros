@@ -3,12 +3,14 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.di
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.CategoriesViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.crop.CropViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerViewModel
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CropPhotoUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
@@ -50,10 +52,12 @@ val libraryPresentationModule = module {
     factoryOf(::ConfirmCameraCaptureUseCase)
     factoryOf(::DiscardCameraCaptureUseCase)
     factoryOf(::SweepCameraCapturesUseCase)
+    factoryOf(::CropPhotoUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)
     viewModelOf(::LibraryViewModel)
     viewModelOf(::DocumentDetailsViewModel)
+    viewModelOf(::CropViewModel)
     viewModelOf(::EditDocumentViewModel)
     viewModelOf(::DocumentViewerViewModel)
     viewModelOf(::CategoriesViewModel)
