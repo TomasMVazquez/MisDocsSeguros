@@ -27,6 +27,15 @@ class CropMathTest {
     }
 
     @Test
+    fun `given a frame that differs from the full one only by rounding error, when asking if it is full, then it is`() {
+        // Given
+        val frame = CropRect(0.00001f, 0f, 1f, 0.99999f)
+
+        // When / Then
+        assertTrue(frame.isFull)
+    }
+
+    @Test
     fun `given a frame, when dragging the top left corner, then only the left and top edges move`() {
         // When
         val result = CropMath.drag(frame, CropHandle.TopLeft, 0.1f, -0.05f)
