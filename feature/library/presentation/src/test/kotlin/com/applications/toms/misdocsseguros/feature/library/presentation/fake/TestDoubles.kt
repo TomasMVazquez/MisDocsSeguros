@@ -14,6 +14,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.CameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
@@ -167,5 +168,24 @@ class FakeCategoryRepository(categories: List<Category> = predefinedCategories) 
         val stored = categories.value
         categories.value = orderedIds.map { id -> stored.first { it.id == id } }
         return Result.Success(Unit)
+    }
+}
+
+class FakeCameraCaptureStore : CameraCaptureStore {
+    var createResult: Result<String, DataError.Local> = Result.Success("content://captures/camera/photo_1.jpg")
+    val urisWithContent = mutableSetOf<String>()
+    val discarded = mutableListOf<String>()
+    val sweptKeeping = mutableListOf<String?>()
+
+    override suspend fun createTarget(): Result<String, DataError.Local> = createResult
+
+    override suspend fun hasContent(uri: String): Boolean = uri in urisWithContent
+
+    override fun discard(uri: String) {
+        discarded += uri
+    }
+
+    override suspend fun discardAllExcept(keepUri: String?) {
+        sweptKeeping += keepUri
     }
 }
