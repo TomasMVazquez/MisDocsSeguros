@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun ViewerLoading() {
@@ -26,7 +26,7 @@ internal fun ViewerLoading() {
     ) {
         CircularProgressIndicator(color = MaterialTheme.viewerColors.content)
         Text(
-            text = stringResource(R.string.viewer_loading),
+            text = stringResource(CoreUiR.string.viewer_loading),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.viewerColors.content,
             textAlign = TextAlign.Center,

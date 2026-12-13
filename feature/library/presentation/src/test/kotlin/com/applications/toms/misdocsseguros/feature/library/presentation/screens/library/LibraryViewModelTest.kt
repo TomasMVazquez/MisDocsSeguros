@@ -12,13 +12,17 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
@@ -36,6 +40,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class LibraryViewModelTest {
 
@@ -44,6 +49,7 @@ class LibraryViewModelTest {
 
     private val documents = FakeDocumentRepository()
     private val categories = FakeCategoryRepository()
+    private val captureStore = FakeCameraCaptureStore()
 
     private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = LibraryViewModel(
         savedStateHandle,
@@ -53,6 +59,10 @@ class LibraryViewModelTest {
         InspectImportSourceUseCase(documents),
         ResolveDocumentPathUseCase(FakeDocumentFileLocator()),
         DeleteDocumentUseCase(documents),
+        PrepareCameraCaptureUseCase(captureStore),
+        ConfirmCameraCaptureUseCase(captureStore),
+        DiscardCameraCaptureUseCase(captureStore),
+        SweepCameraCapturesUseCase(captureStore),
     )
 
     @Test
@@ -104,8 +114,8 @@ class LibraryViewModelTest {
             // Then
             val cards = awaitItem().documents
             assertEquals(listOf("DNI", "Nómina"), cards.map { it.name })
-            assertEquals(UiText.StringResource(R.string.category_identity), cards[0].categoryLabel)
-            assertEquals(UiText.StringResource(R.string.category_work), cards[1].categoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_identity), cards[0].categoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_work), cards[1].categoryLabel)
             assertEquals(Instant.fromEpochMilliseconds(2_000), cards[0].createdAt)
         }
     }
@@ -270,7 +280,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/8"))
 
             // Then
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.import_error_pdf)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.import_error_pdf)), awaitItem())
             expectNoEvents()
         }
     }
@@ -286,7 +296,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnFilePicked("content://downloads/9"))
 
             // Then
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.import_error_unreadable_file)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.import_error_unreadable_file)), awaitItem())
         }
     }
 
@@ -329,12 +339,12 @@ class LibraryViewModelTest {
             val filters = awaitItem().filters
             assertEquals(
                 listOf(
-                    R.string.library_filter_all,
-                    R.string.category_identity,
-                    R.string.category_work,
-                    R.string.category_vehicle,
-                    R.string.category_health,
-                    R.string.category_other,
+                    CoreUiR.string.library_filter_all,
+                    CoreUiR.string.category_identity,
+                    CoreUiR.string.category_work,
+                    CoreUiR.string.category_vehicle,
+                    CoreUiR.string.category_health,
+                    CoreUiR.string.category_other,
                 ),
                 filters.map { (it.label as UiText.StringResource).id },
             )
@@ -416,7 +426,7 @@ class LibraryViewModelTest {
             // Then
             val state = expectMostRecentItem()
             assertTrue(state.documents.isEmpty())
-            assertEquals(UiText.StringResource(R.string.category_health), state.emptyCategoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_health), state.emptyCategoryLabel)
             assertEquals(6, state.filters.size)
         }
     }
@@ -625,7 +635,7 @@ class LibraryViewModelTest {
                 assertFalse(state.isDeleting)
                 assertEquals(listOf("a", "b"), state.documents.map { it.id })
             }
-            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.delete_document_error)), awaitItem())
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.delete_document_error)), awaitItem())
         }
     }
 
@@ -896,7 +906,7 @@ class LibraryViewModelTest {
 
             // Then
             val state = expectMostRecentItem()
-            assertEquals(UiText.StringResource(R.string.category_health), state.emptyCategoryLabel)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_health), state.emptyCategoryLabel)
             assertFalse(state.noSearchResults)
         }
     }
@@ -1063,5 +1073,282 @@ class LibraryViewModelTest {
             assertNull(state.filters.single { it.isSelected }.categoryId)
             assertEquals(listOf("Escritura", "DNI"), state.documents.map { it.name })
         }
+    }
+
+    private val photoUri = "content://captures/camera/photo_1.jpg"
+
+    private suspend fun LibraryViewModel.grantCameraAndCapture() {
+        effects.test {
+            onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+            assertEquals(LibraryUiEffect.LaunchCamera(photoUri), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the add sheet, when choosing take a photo, then the sheet closes and the camera permission is requested`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnAddClick)
+            assertTrue(expectMostRecentItem().isAddSheetVisible)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnTakePhotoClick)
+
+            // Then
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
+        }
+        viewModel.effects.test {
+            assertEquals(LibraryUiEffect.RequestCameraPermission, awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the camera permission is granted, when the result arrives, then the camera launches on a fresh capture file`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+
+            // Then
+            assertEquals(LibraryUiEffect.LaunchCamera(photoUri), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the capture file can't be created, when the permission is granted, then the camera error is shown and nothing launches`() = runTest {
+        // Given
+        captureStore.createResult = Result.Failure(DataError.Local.DISK_FULL)
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+
+            // Then
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_camera_unavailable)), awaitItem())
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `given the permission is denied but the system can ask again, when the result arrives, then a message explains it and no dialog opens`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+
+        viewModel.uiState.test {
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = true))
+
+            // Then
+            assertFalse(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.camera_permission_denied)), awaitItem())
+            assertTrue(captureStore.discarded.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the permission is denied for good, when the result arrives, then the settings dialog opens`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+
+        viewModel.uiState.test {
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
+
+            // Then
+            assertTrue(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `given the settings dialog, when tapping Open settings, then it closes and the app settings open`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
+            assertTrue(expectMostRecentItem().isCameraSettingsDialogVisible)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnOpenAppSettingsClick)
+
+            // Then
+            assertFalse(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
+            assertEquals(LibraryUiEffect.OpenAppSettings, awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the settings dialog, when cancelling it, then it closes and nothing else happens`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(emptyList())
+
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
+            assertTrue(expectMostRecentItem().isCameraSettingsDialogVisible)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnCameraSettingsDialogDismiss)
+
+            // Then
+            assertFalse(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `given a photo was taken, when the camera confirms it, then the details open with the photo and the suggested name`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.grantCameraAndCapture()
+        captureStore.urisWithContent += photoUri
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto 13 dic 2026"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails(photoUri, "Foto 13 dic 2026", null), awaitItem())
+            assertTrue(captureStore.discarded.isEmpty())
+        }
+    }
+
+    @Test
+    fun `given the Work filter, when a photo is confirmed, then Work travels to the details`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(listOf(document("a", "DNI", categoryId = 1, createdAtMillis = 1)))
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+        viewModel.grantCameraAndCapture()
+        captureStore.urisWithContent += photoUri
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails(photoUri, "Foto", 2L), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the camera was cancelled, when the result arrives, then nothing opens and the capture file is discarded`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.grantCameraAndCapture()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = false, suggestedName = "Foto"))
+
+            // Then
+            expectNoEvents()
+            assertEquals(listOf(photoUri), captureStore.discarded)
+        }
+    }
+
+    @Test
+    fun `given a camera that reports success without writing the photo, when the result arrives, then it counts as cancelled`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.grantCameraAndCapture()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+
+            // Then
+            expectNoEvents()
+            assertEquals(listOf(photoUri), captureStore.discarded)
+        }
+    }
+
+    @Test
+    fun `given no camera app answers, when the launch fails, then the camera error is shown and the capture file is discarded`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.grantCameraAndCapture()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnCameraLaunchFailed)
+
+            // Then
+            assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_camera_unavailable)), awaitItem())
+            assertEquals(listOf(photoUri), captureStore.discarded)
+        }
+    }
+
+    @Test
+    fun `given the process died with the camera open, when the screen is rebuilt, then the photo still opens the details`() = runTest {
+        // Given
+        val savedState = SavedStateHandle()
+        viewModel(savedState).grantCameraAndCapture()
+        captureStore.urisWithContent += photoUri
+        val rebuilt = viewModel(savedState)
+
+        rebuilt.effects.test {
+            // When
+            rebuilt.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToDocumentDetails(photoUri, "Foto", null), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given a photo result with no capture in progress, when it arrives, then nothing opens`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+
+            // Then
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `given a new screen, when the library opens, then leftovers of earlier captures are swept`() = runTest {
+        // When
+        viewModel()
+
+        // Then
+        assertEquals(listOf<String?>(null), captureStore.sweptKeeping)
+    }
+
+    @Test
+    fun `given a capture in progress, when the screen is rebuilt, then the sweep keeps that capture`() = runTest {
+        // Given
+        val savedState = SavedStateHandle()
+        viewModel(savedState).grantCameraAndCapture()
+
+        // When
+        viewModel(savedState)
+
+        // Then
+        assertEquals(listOf<String?>(null, photoUri), captureStore.sweptKeeping)
     }
 }

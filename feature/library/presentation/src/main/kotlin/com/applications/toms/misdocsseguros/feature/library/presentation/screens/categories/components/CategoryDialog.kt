@@ -26,10 +26,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.components.ClearNameButton
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryDialogUi
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun CategoryDialog(
@@ -39,7 +39,7 @@ internal fun CategoryDialog(
     val isRenaming = dialog.editingId != null
     AlertDialog(
         onDismissRequest = { onAction(CategoriesUiAction.OnDialogDismiss) },
-        title = { Text(stringResource(if (isRenaming) R.string.category_rename_title else R.string.category_create_title)) },
+        title = { Text(stringResource(if (isRenaming) CoreUiR.string.category_rename_title else CoreUiR.string.category_create_title)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
@@ -50,7 +50,7 @@ internal fun CategoryDialog(
                 OutlinedTextField(
                     value = dialog.name,
                     onValueChange = { onAction(CategoriesUiAction.OnNameChanged(it)) },
-                    label = { Text(stringResource(R.string.category_name_label)) },
+                    label = { Text(stringResource(CoreUiR.string.category_name_label)) },
                     isError = error != null,
                     supportingText = error?.let { message ->
                         { Text(text = message.asString(), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
@@ -58,7 +58,7 @@ internal fun CategoryDialog(
                     trailingIcon = if (dialog.canClearName) {
                         {
                             ClearNameButton(
-                                contentDescription = stringResource(R.string.category_name_clear),
+                                contentDescription = stringResource(CoreUiR.string.category_name_clear),
                                 onClick = {
                                     onAction(CategoriesUiAction.OnNameChanged(""))
                                     nameFocusRequester.requestFocus()
@@ -75,7 +75,7 @@ internal fun CategoryDialog(
                 )
                 if (dialog.canPickIcon) {
                     Text(
-                        text = stringResource(R.string.category_icon_label),
+                        text = stringResource(CoreUiR.string.category_icon_label),
                         style = MaterialTheme.typography.labelLarge,
                     )
                     CategoryIconGrid(
@@ -87,12 +87,12 @@ internal fun CategoryDialog(
         },
         dismissButton = {
             TextButton(onClick = { onAction(CategoriesUiAction.OnDialogDismiss) }, enabled = !dialog.isSaving) {
-                Text(stringResource(R.string.action_cancel))
+                Text(stringResource(CoreUiR.string.action_cancel))
             }
         },
         confirmButton = {
             TextButton(onClick = { onAction(CategoriesUiAction.OnSaveConfirm) }, enabled = !dialog.isSaving) {
-                Text(stringResource(if (isRenaming) R.string.category_rename_confirm else R.string.category_create_confirm))
+                Text(stringResource(if (isRenaming) CoreUiR.string.category_rename_confirm else CoreUiR.string.category_create_confirm))
             }
         },
     )

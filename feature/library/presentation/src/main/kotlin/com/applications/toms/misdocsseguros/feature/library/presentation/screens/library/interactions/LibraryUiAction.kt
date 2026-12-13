@@ -8,6 +8,18 @@ sealed interface LibraryUiAction {
     /** Result of the system photo picker; null when the user closed it without choosing. */
     data class OnPhotoPicked(val uri: String?) : LibraryUiAction
     data object OnImportFromFilesClick : LibraryUiAction
+    data object OnTakePhotoClick : LibraryUiAction
+
+    /** [canAskAgain] is false when the system will no longer show the permission dialog. */
+    data class OnCameraPermissionResult(val granted: Boolean, val canAskAgain: Boolean) : LibraryUiAction
+
+    /** Result of the system camera; [suggestedName] is the name «Foto <fecha>» for the details screen. */
+    data class OnPhotoTaken(val success: Boolean, val suggestedName: String) : LibraryUiAction
+
+    /** No camera app answered. */
+    data object OnCameraLaunchFailed : LibraryUiAction
+    data object OnOpenAppSettingsClick : LibraryUiAction
+    data object OnCameraSettingsDialogDismiss : LibraryUiAction
 
     /** Result of the system file picker; null when the user closed it without choosing. */
     data class OnFilePicked(val uri: String?) : LibraryUiAction

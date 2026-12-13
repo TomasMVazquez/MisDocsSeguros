@@ -19,12 +19,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.Viewport
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.ZoomState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.withFittedImage
 import java.io.File
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun ZoomableImage(
@@ -46,13 +46,13 @@ internal fun ZoomableImage(
     )
     val currentOnTap by rememberUpdatedState(onTap)
     val isDecoding = imageSize == null
-    val toggleBarLabel = stringResource(R.string.viewer_toggle_bar)
+    val toggleBarLabel = stringResource(CoreUiR.string.viewer_toggle_bar)
     val file = remember(path) { File(path) }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AsyncImage(
             model = file,
             imageLoader = currentDocumentImageLoader(),
-            contentDescription = stringResource(R.string.viewer_image_description, name),
+            contentDescription = stringResource(CoreUiR.string.viewer_image_description, name),
             contentScale = ContentScale.Fit,
             onSuccess = { success -> imageSize = success.painter.intrinsicSize },
             onError = { onLoadFailed() },

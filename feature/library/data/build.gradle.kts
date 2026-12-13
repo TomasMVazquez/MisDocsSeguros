@@ -12,4 +12,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.sqlcipher.android) // HU-27: SupportOpenHelperFactory of the encrypted LibraryDatabase
     implementation(libs.androidx.sqlite) // HU-27: SupportSQLiteOpenHelper.Factory, supertype of SupportOpenHelperFactory
+    implementation(libs.androidx.core.ktx) // HU-23: FileProvider of the camera capture
 }

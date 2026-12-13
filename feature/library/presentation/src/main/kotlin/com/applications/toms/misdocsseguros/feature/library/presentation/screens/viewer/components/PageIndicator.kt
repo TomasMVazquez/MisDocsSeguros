@@ -22,7 +22,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerCol
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 /** «Page n of N»; hidden from TalkBack because every page already announces it. */
 @Composable
@@ -35,7 +35,7 @@ internal fun PageIndicator(currentPage: Int, pageCount: Int, modifier: Modifier 
         contentAlignment = Alignment.BottomCenter,
     ) {
         Text(
-            text = stringResource(R.string.viewer_page_indicator, currentPage + 1, pageCount),
+            text = stringResource(CoreUiR.string.viewer_page_indicator, currentPage + 1, pageCount),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.viewerColors.content,
             modifier = Modifier

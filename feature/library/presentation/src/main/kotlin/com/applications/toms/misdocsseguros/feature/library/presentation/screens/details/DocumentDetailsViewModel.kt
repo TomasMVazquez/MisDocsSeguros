@@ -8,9 +8,9 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.error.ImportDocumentError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiState
@@ -27,12 +27,14 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class DocumentDetailsViewModel(
     sourceUri: String,
     private val savedStateHandle: SavedStateHandle,
     observeCategories: ObserveCategoriesUseCase,
     private val importDocument: ImportDocumentUseCase,
+    private val discardCameraCapture: DiscardCameraCaptureUseCase,
 ) : ViewModel() {
 
     private val formState = MutableStateFlow(
@@ -64,7 +66,10 @@ class DocumentDetailsViewModel(
             is DocumentDetailsUiAction.OnCategoryClick -> selectCategory(action.categoryId)
             is DocumentDetailsUiAction.OnCategorySuggested -> if (formState.value.selectedCategoryId == null) selectCategory(action.categoryId)
             DocumentDetailsUiAction.OnSaveClick -> save()
-            DocumentDetailsUiAction.OnCloseClick -> send(DocumentDetailsUiEffect.NavigateBack)
+            DocumentDetailsUiAction.OnCloseClick -> {
+                discardCameraCapture(uiState.value.sourceUri)
+                send(DocumentDetailsUiEffect.NavigateBack)
+            }
         }
     }
 
@@ -76,7 +81,7 @@ class DocumentDetailsViewModel(
     private fun updateName(name: String) {
         savedStateHandle[KEY_NAME] = name
         formState.update {
-            it.copy(name = name, nameError = if (name.isBlank()) UiText.StringResource(R.string.document_name_required) else null)
+            it.copy(name = name, nameError = if (name.isBlank()) UiText.StringResource(CoreUiR.string.document_name_required) else null)
         }
     }
 
@@ -88,12 +93,15 @@ class DocumentDetailsViewModel(
         formState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             when (val result = importDocument(ImportSource(state.sourceUri), name, CategoryId(categoryId))) {
-                is Result.Success -> _effects.send(DocumentDetailsUiEffect.NavigateBack)
+                is Result.Success -> {
+                    discardCameraCapture(state.sourceUri)
+                    _effects.send(DocumentDetailsUiEffect.NavigateBack)
+                }
                 is Result.Failure -> {
                     formState.update { it.copy(isSaving = false) }
                     when (val error = result.error) {
                         ImportDocumentError.EmptyName -> formState.update {
-                            it.copy(nameError = UiText.StringResource(R.string.document_name_required))
+                            it.copy(nameError = UiText.StringResource(CoreUiR.string.document_name_required))
                         }
                         is ImportDocumentError.Storage -> _effects.send(DocumentDetailsUiEffect.ShowError(error.error.toImportMessage()))
                     }

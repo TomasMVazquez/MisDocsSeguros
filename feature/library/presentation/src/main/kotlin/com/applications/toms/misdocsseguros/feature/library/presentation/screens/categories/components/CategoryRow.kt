@@ -31,6 +31,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoriesUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun CategoryRow(
@@ -40,11 +41,11 @@ internal fun CategoryRow(
     modifier: Modifier = Modifier,
     dragHandleModifier: Modifier? = null,
 ) {
-    val moreLabel = stringResource(R.string.document_card_more_options_action)
+    val moreLabel = stringResource(CoreUiR.string.document_card_more_options_action)
     val openMenu = { onAction(CategoriesUiAction.OnCategoryMenuClick(category.id)) }
-    val position = stringResource(R.string.category_position, category.position, category.count)
-    val moveUpLabel = stringResource(R.string.category_move_up)
-    val moveDownLabel = stringResource(R.string.category_move_down)
+    val position = stringResource(CoreUiR.string.category_position, category.position, category.count)
+    val moveUpLabel = stringResource(CoreUiR.string.category_move_up)
+    val moveDownLabel = stringResource(CoreUiR.string.category_move_down)
     val index = category.position - 1
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -84,7 +85,7 @@ internal fun CategoryRow(
             IconButton(onClick = openMenu) {
                 Icon(
                     painter = painterResource(R.drawable.ic_more_vert),
-                    contentDescription = stringResource(R.string.category_more_options, category.label.asString()),
+                    contentDescription = stringResource(CoreUiR.string.category_more_options, category.label.asString()),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

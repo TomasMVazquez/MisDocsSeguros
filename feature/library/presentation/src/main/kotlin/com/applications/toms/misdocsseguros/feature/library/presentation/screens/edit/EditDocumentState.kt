@@ -8,9 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.applications.toms.misdocsseguros.core.ui.UiText
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 fun rememberEditDocumentState(
@@ -30,7 +30,7 @@ class EditDocumentState(
         scope.launch {
             val result = snackbarHostState.showSnackbar(
                 message = message.asString(context),
-                actionLabel = context.getString(R.string.action_retry),
+                actionLabel = context.getString(CoreUiR.string.action_retry),
             )
             if (result == SnackbarResult.ActionPerformed) onRetry()
         }

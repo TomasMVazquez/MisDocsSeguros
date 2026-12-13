@@ -5,6 +5,9 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 sealed interface LibraryUiEffect {
     data object LaunchPhotoPicker : LibraryUiEffect
     data object LaunchFilePicker : LibraryUiEffect
+    data object RequestCameraPermission : LibraryUiEffect
+    data class LaunchCamera(val outputUri: String) : LibraryUiEffect
+    data object OpenAppSettings : LibraryUiEffect
 
     /**
      * [suggestedName] is null when the screen should propose its default name; [categoryId] is the

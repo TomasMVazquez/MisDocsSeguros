@@ -13,17 +13,18 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun DocumentMenu(documentId: String, expanded: Boolean, onAction: (LibraryUiAction) -> Unit) {
     DropdownMenu(expanded = expanded, onDismissRequest = { onAction(LibraryUiAction.OnDocumentMenuDismiss) }) {
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.document_menu_edit)) },
+            text = { Text(stringResource(CoreUiR.string.document_menu_edit)) },
             onClick = { onAction(LibraryUiAction.OnEditDocumentClick(documentId)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
         )
         DropdownMenuItem(
-            text = { Text(stringResource(R.string.document_menu_delete)) },
+            text = { Text(stringResource(CoreUiR.string.document_menu_delete)) },
             onClick = { onAction(LibraryUiAction.OnDeleteDocumentClick(documentId)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
             colors = MenuDefaults.itemColors(

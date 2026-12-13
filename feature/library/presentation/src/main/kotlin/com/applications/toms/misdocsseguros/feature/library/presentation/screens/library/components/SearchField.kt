@@ -19,7 +19,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -31,7 +31,7 @@ internal fun SearchField(query: String, onQueryChange: (String) -> Unit, modifie
         modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
         textStyle = MaterialTheme.typography.bodyLarge,
         // The placeholder is the field's TalkBack hint; a contentDescription would hide the typed text.
-        placeholder = { Text(text = stringResource(R.string.library_search_field)) },
+        placeholder = { Text(text = stringResource(CoreUiR.string.library_search_field)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { defaultKeyboardAction(ImeAction.Done) }),

@@ -180,7 +180,7 @@ Cada `:feature:*` se divide en `domain`, `data` y `presentation`, como exige el 
 - Desbloqueo con `BiometricPrompt` (huella) y respaldo con el PIN, patrón o contraseña del propio móvil (ADR-0004, aceptado). La app exige que el móvil tenga bloqueo de pantalla y no guarda ningún PIN.
 - `FLAG_SECURE` en la ventana: oculta la app en la vista de recientes y bloquea capturas de pantalla (ADR-0007).
 - Sin copia de seguridad del sistema ni transferencia entre dispositivos (ADR-0007).
-- Permisos: `USE_BIOMETRIC`. Sin `INTERNET`, sin permisos de almacenamiento (se usa el selector de fotos y de archivos del sistema), sin `CAMERA` si el escáner usa la interfaz de ML Kit (ADR-0005).
+- Permisos: `USE_BIOMETRIC` y `CAMERA` (HU-23: se pide solo al hacer una foto; la cámara es la del sistema y la foto pasa por un `FileProvider` privado de `cache/camera/`). Sin `INTERNET`, sin permisos de almacenamiento (se usa el selector de fotos y de archivos del sistema), sin `CAMERA` si el escáner usa la interfaz de ML Kit (ADR-0005).
 
 ## Dependencias externas permitidas
 
