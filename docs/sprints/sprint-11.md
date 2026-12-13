@@ -40,7 +40,19 @@
 
 ### Retro
 
-Pendiente de acordar con Toms (preguntas en el hilo).
+Acordada por Toms el 2026-12-13 («Retro OK»).
+
+Bien:
+- Las dos historias fueron en paralelo sin choques, y la prueba manual conjunta salió a la primera, sin defectos.
+- El permiso de cámara quedó dentro de HU-23, sin historia aparte.
+
+A mejorar:
+- La spec de HU-23 tuvo que rehacerse al decidir que el permiso se pide siempre.
+- El chore no tenía puntos, lo que dificulta medir la velocidad.
+
+Acciones acordadas:
+1. En la planning, la spec de una historia con cámara, ubicación u otro permiso incluye desde la primera versión el flujo del permiso (pedir, denegado, denegado para siempre).
+2. Estimar con puntos también los chores que tocan muchos archivos.
 
 ## Checklist de cierre
 
@@ -48,5 +60,5 @@ Pendiente de acordar con Toms (preguntas en el hilo).
 - [x] QA de cada historia registrado (`docs/pruebas/HU-23.md`; el chore se cubre en la prueba conjunta)
 - [ ] QA del sprint sobre `sprint/11` (regresión ligera con CI en verde): pendiente del PR a `develop`
 - [ ] PR `sprint/11` → `develop` aprobado y fusionado
-- [ ] Retrospectiva registrada
+- [x] Retrospectiva registrada (acordada por Toms, 2026-12-13)
 - [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello (HU-23, chore, HU-29 en Backlog) lo muevo yo desde el coordinador
