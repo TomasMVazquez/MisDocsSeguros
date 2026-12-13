@@ -16,7 +16,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
-- **Active sprint**: sprint 10 closed in `sprint/10` (b195be5) on 2026-12-11: HU-27 and HU-28 (5 pts) plus DEF-9 to DEF-13; manual joint test all PASA. INI-2 is complete. Waiting for Toms' OK to open `sprint/10` → `develop`. Next: sprint 11 planning (INI-4 or the next initiative by roadmap).
+- **Active sprint**: sprint 11 closed in `sprint/11` (050712e) on 2026-12-13: HU-23 (photo with camera permission, 3 pts) and the chore moving all texts to `:core:ui`; manual joint test all PASA. Waiting for Toms' OK to open `sprint/11` → `develop`. Next: sprint 12 planning (INI-4: HU-29 crop the photo, scan to PDF) after the retro.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
   - Fase actual: Fase 3 · sprint 7 cerrado el 2026-12-09 (PR #39); sprint 8 cerrado el 2026-12-10 (PR #44).
@@ -62,6 +62,8 @@
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-23-foto-documento** (2026-12-13): `docs/specs/HU-23-foto-documento/` — «Hacer foto» in the add sheet (system camera via `FileProvider`, `CAMERA` permission requested with denial and «Abrir ajustes» flows, temp copy in `cache/camera/` deleted after save/cancel, suggested name «Foto <fecha>»). PR 65 via `sprint/11`.
+- **chore-textos-core-ui** (2026-12-13): `docs/specs/chore-textos-core-ui/` — all strings (es/en) live in `:core:ui` (`strings*.xml` by area); no strings in `:app` or the feature modules. PR 64 via `sprint/11`.
 - **HU-28-bienvenida** (2026-12-11): `docs/specs/HU-28-bienvenida/` — welcome screen on first launch («Ahora no» skips it) and Settings (⋮ in the library) to turn the unlock on or off with a notice; without a screen lock the toggles are disabled and the library shows a banner. PR 56 via `sprint/10`; review fixes in DEF-9 (PR 57).
 - **HU-27-sqlcipher** (2026-12-11): `docs/specs/HU-27-sqlcipher/` — `LibraryDatabase` encrypted with SQLCipher (`net.zetetic:sqlcipher-android` 4.21.0, Room still v3). `DatabaseKeyProvider` (`:core:security`) keeps a random 256-bit key wrapped by the Keystore key in `noBackupFilesDir/database.key`; the passphrase is its hex text. `DatabaseCipherMigration` (`:core:data`) copies a plain `library.db` table by table into an encrypted copy, verifies row counts and swaps the file, before the file migration in `EncryptionMigrationGate`. PR 55 via `sprint/10`; DEF-10 to DEF-13 (PR 58 to 61).
 - **HU-26-cifrar-archivos** (2026-12-11): `docs/specs/HU-26-cifrar-archivos/` — AES-256-GCM per file (`:core:security`, Keystore key), files as `<nombre>.enc`, `.part` → verify → rename, decrypt on display (Coil fetcher, PDF temp file), automatic migration on first start (`MigrateEncryptionUseCase`). PR 48 via `sprint/09`.
