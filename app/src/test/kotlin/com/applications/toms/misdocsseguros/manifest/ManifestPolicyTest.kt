@@ -21,7 +21,7 @@ class ManifestPolicyTest {
     )
 
     @Test
-    fun `manifest declares no INTERNET permission`() {
+    fun `given the manifest, when listing permissions, then INTERNET is not one of them`() {
         val permissions = parse("src/main/AndroidManifest.xml").elements("uses-permission")
             .map { it.getAttributeNS(androidNs, "name") }
 
@@ -30,25 +30,36 @@ class ManifestPolicyTest {
 
     @Test
     fun `given the manifest, when listing permissions, then CAMERA is the only one`() {
-        val permissions = parse("src/main/AndroidManifest.xml").elements("uses-permission")
-            .map { it.getAttributeNS(androidNs, "name") }
+        // Given
+        val manifest = parse("src/main/AndroidManifest.xml")
 
+        // When
+        val permissions = manifest.elements("uses-permission").map { it.getAttributeNS(androidNs, "name") }
+
+        // Then
         assertEquals(listOf("android.permission.CAMERA"), permissions)
     }
 
     @Test
     fun `given phones without a camera, when installing from the store, then the camera is not required`() {
-        val camera = parse("src/main/AndroidManifest.xml").elements("uses-feature")
+        // Given
+        val manifest = parse("src/main/AndroidManifest.xml")
+
+        // When
+        val camera = manifest.elements("uses-feature")
             .single { it.getAttributeNS(androidNs, "name") == "android.hardware.camera.any" }
 
+        // Then
         assertEquals("false", camera.getAttributeNS(androidNs, "required"))
     }
 
     @Test
     fun `given the camera file provider, when other apps ask for it, then it is private and shares only the camera folder`() {
+        // Given
         val provider = parse("src/main/AndroidManifest.xml").elements("provider").single()
         val paths = parse("src/main/res/xml/camera_paths.xml")
 
+        // When / Then
         assertEquals("androidx.core.content.FileProvider", provider.getAttributeNS(androidNs, "name"))
         assertEquals("\${applicationId}.camerafiles", provider.getAttributeNS(androidNs, "authorities"))
         assertEquals("false", provider.getAttributeNS(androidNs, "exported"))
