@@ -3,11 +3,13 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.fake
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.error.CropPhotoError
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CropRect
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
@@ -18,6 +20,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Ca
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.PhotoCropper
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -187,5 +190,17 @@ class FakeCameraCaptureStore : CameraCaptureStore {
 
     override suspend fun discardAllExcept(keepUri: String?) {
         sweptKeeping += keepUri
+    }
+}
+
+class FakePhotoCropper : PhotoCropper {
+    var result: Result<String, CropPhotoError> = Result.Success("content://captures/cropped.jpg")
+    var gate: CompletableDeferred<Unit>? = null
+    val calls = mutableListOf<Pair<String, CropRect>>()
+
+    override suspend fun crop(sourceUri: String, rect: CropRect): Result<String, CropPhotoError> {
+        calls += sourceUri to rect
+        gate?.await()
+        return result
     }
 }
