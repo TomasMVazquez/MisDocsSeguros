@@ -38,7 +38,7 @@
 
 ### Retro
 
-Propuesta (pendiente de acordar con Toms):
+Acordada por Toms el 2026-12-13 («Retro OK»).
 
 Bien:
 - La acción de la retro del sprint 11 se aplicó: HU-29 reutilizó el permiso y el flujo de cámara sin rehacer la spec.
@@ -49,7 +49,7 @@ A mejorar:
 - Muchas cosas dependen de la compilación local de Toms (gestos, píxeles, EXIF); un fallo se vería solo en su móvil.
 - El escaneo (EP-9 y EP-10) sigue sin historias escritas: hay que refinarlo antes de planificar el sprint 13.
 
-Acciones propuestas:
+Acciones acordadas:
 1. Refinar las historias del escaneo a PDF (detección de bordes, varias páginas, librería sin red como YELLOW) antes de la planning del sprint 13.
 2. Mantener la revisión a mano de APIs de plataforma por nivel de API (minSdk 26) en cada diff.
 
@@ -59,5 +59,5 @@ Acciones propuestas:
 - [x] QA de cada historia registrado (`docs/pruebas/HU-29.md`; el chore se cubre en la prueba conjunta)
 - [ ] QA del sprint sobre `sprint/12` (regresión ligera con CI en verde): pendiente del PR a `develop`
 - [ ] PR `sprint/12` → `develop` aprobado y fusionado
-- [ ] Retrospectiva registrada (propuesta, pendiente de Toms)
+- [x] Retrospectiva registrada (acordada por Toms, 2026-12-13)
 - [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello lo muevo yo desde el coordinador
