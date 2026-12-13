@@ -38,16 +38,15 @@ class BitmapPhotoCropper(
             store.discard(target)
             return@withContext Result.Failure(CropPhotoError.OutOfMemory)
         }
-        when {
-            written is Result.Failure -> {
+        when (written) {
+            is Result.Failure -> {
                 store.discard(target)
                 Result.Failure(CropPhotoError.Storage(written.error))
             }
-            written is Result.Success && written.data -> {
+            is Result.Success -> if (written.data) {
                 store.discard(sourceUri)
                 Result.Success(target)
-            }
-            else -> {
+            } else {
                 store.discard(target)
                 Result.Failure(CropPhotoError.Unreadable)
             }
