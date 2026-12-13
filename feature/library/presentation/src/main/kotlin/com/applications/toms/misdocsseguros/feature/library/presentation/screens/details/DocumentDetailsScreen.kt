@@ -31,7 +31,8 @@ fun DocumentDetailsScreen(
     }
 
     // Leaving mid-save would cancel the copy; system back is held like the Close button until it ends.
-    BackHandler(enabled = state.isSaving) {}
+    // Otherwise it goes through the Close action, which also discards a camera photo.
+    BackHandler { if (!state.isSaving) viewModel.onAction(DocumentDetailsUiAction.OnCloseClick) }
 
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {

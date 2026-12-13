@@ -1,12 +1,12 @@
 # Feature Spec: HU-23 · Hacer una foto a un documento y guardarla
 
-- **Status**: `DRAFT` v2 (permiso de cámara añadido por Toms, 2026-12-13; pendiente de aprobación)
+- **Status**: `APPROVED` v2 (Toms, 2026-12-13: «vale aprobado todo»; permiso de cámara dentro de HU-23)
 - **User Story & Branch**: `HU-23` → `HU-23-foto-documento` (sale de `sprint/11`, PR hacia `sprint/11`). En paralelo con `chore-textos-core-ui`.
 - **Slug**: `HU-23-foto-documento`
 - **Feature Footprint**: `FULL_STACK`
 - **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation` (manifiesto en `:feature:library:presentation`; sin cambios en Gradle ni en Room)
-- **Diseño**: `docs/design/mockups/HU-23.html` (pendiente de aprobación)
+- **Diseño**: `docs/design/mockups/HU-23.html` (aprobado)
 - **Last Updated**: `2026-12-13`
 
 ---
@@ -89,3 +89,12 @@ class DiscardCameraCaptureUseCase(store)    // idem discard / clearAll
 ## 7. Riesgos
 - Cámaras de algunos fabricantes devuelven `RESULT_OK` sin escribir el archivo: se trata como cancelación si el archivo mide 0 bytes.
 - API nuevas a verificar contra el código de androidx antes de fusionar: `TakePicture`, `RequestPermission`, `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`, `FileProvider.getUriForFile`, `FEATURE_CAMERA_ANY` (API 17+, minSdk 26 ok).
+
+## 8. Ajustes de implementación (sin cambio de alcance)
+
+- El manifiesto va en `:app` (no en `:feature:library:presentation`, que no tiene manifiesto propio): así `ManifestPolicyTest`, que lee el manifiesto de `:app`, vigila el permiso y el `FileProvider`. `camera_paths.xml` está en `app/src/main/res/xml/`.
+- Gradle: `:feature:library:data` añade `libs.androidx.core.ktx` (ya está en el catálogo) para `FileProvider.getUriForFile`.
+- «Datos del documento» descarta la foto temporal en el ViewModel (al guardar y al cerrar). El botón atrás pasa por «Cerrar» para que también la descarte.
+- `externalLaunches.beforeLaunch()` se llama para la cámara y para Ajustes, que paran la actividad. No para el diálogo de permiso: es una ventana translúcida que no la para, y la marca de «vuelta de un selector» se quedaría puesta y saltaría un bloqueo real después. Si en el móvil de Toms ese diálogo bloquea la app al volver (AC7), se revisa en un DEF.
+- «Hacer foto» se oculta con `LibraryUiState.canTakePhoto`, que rellena la pantalla desde `LibraryState` (`FEATURE_CAMERA_ANY`).
+- Límites aceptados (Reviewer): `discard` borra un archivo pequeño en el hilo principal; y el barrido al crear la biblioteca no toca «Datos del documento» porque la biblioteca no se recrea mientras «Datos» está encima. README y `docs/vision.md` no mencionaban «sin permisos», así que solo cambia `docs/architecture.md`.

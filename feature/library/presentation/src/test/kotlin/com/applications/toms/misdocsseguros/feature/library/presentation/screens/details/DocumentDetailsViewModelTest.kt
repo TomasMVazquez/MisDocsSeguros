@@ -9,8 +9,10 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
@@ -34,12 +36,14 @@ class DocumentDetailsViewModelTest {
     private val uri = "content://media/picker/0/42"
     private val documents = FakeDocumentRepository()
     private val categories = FakeCategoryRepository()
+    private val captureStore = FakeCameraCaptureStore()
 
     private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = DocumentDetailsViewModel(
         sourceUri = uri,
         savedStateHandle = savedStateHandle,
         observeCategories = ObserveCategoriesUseCase(categories),
         importDocument = ImportDocumentUseCase(documents),
+        discardCameraCapture = DiscardCameraCaptureUseCase(captureStore),
     )
 
     @Test
@@ -310,6 +314,51 @@ class DocumentDetailsViewModelTest {
         // Then
         restored.uiState.test {
             assertEquals(2L, expectMostRecentItem().selectedCategoryId)
+        }
+    }
+
+    @Test
+    fun `given a saved photo, when the import succeeds, then the source file is discarded`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentDetailsUiAction.OnNameChange("DNI"))
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentDetailsUiAction.OnSaveClick)
+
+            // Then
+            assertEquals(DocumentDetailsUiEffect.NavigateBack, awaitItem())
+            assertEquals(listOf(uri), captureStore.discarded)
+        }
+    }
+
+    @Test
+    fun `given the import fails, when saving, then the source file is kept for the retry`() = runTest {
+        // Given
+        documents.importResult = Result.Failure(DataError.Local.DISK_FULL)
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentDetailsUiAction.OnNameChange("DNI"))
+
+        // When
+        viewModel.onAction(DocumentDetailsUiAction.OnSaveClick)
+
+        // Then
+        assertTrue(captureStore.discarded.isEmpty())
+    }
+
+    @Test
+    fun `given the details screen, when closing it, then the source file is discarded`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentDetailsUiAction.OnCloseClick)
+
+            // Then
+            assertEquals(DocumentDetailsUiEffect.NavigateBack, awaitItem())
+            assertEquals(listOf(uri), captureStore.discarded)
         }
     }
 }

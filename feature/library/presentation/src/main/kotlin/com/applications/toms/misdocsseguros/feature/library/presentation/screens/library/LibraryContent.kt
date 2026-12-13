@@ -22,6 +22,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.AddDocumentSheet
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CameraPermissionSettingsDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CategoryEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CategoryFilterRow
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.DeleteDocumentDialog
@@ -115,7 +116,13 @@ fun LibraryContent(
         }
     }
     if (state.isAddSheetVisible) {
-        AddDocumentSheet(onAction = onAction)
+        AddDocumentSheet(canTakePhoto = state.canTakePhoto, onAction = onAction)
+    }
+    if (state.isCameraSettingsDialogVisible) {
+        CameraPermissionSettingsDialog(
+            onOpenSettings = { onAction(LibraryUiAction.OnOpenAppSettingsClick) },
+            onDismiss = { onAction(LibraryUiAction.OnCameraSettingsDialogDismiss) },
+        )
     }
     state.pendingDeletion?.let { pending ->
         DeleteDocumentDialog(

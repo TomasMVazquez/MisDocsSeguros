@@ -113,4 +113,11 @@
     <string name="settings_back">Back</string>
     <string name="settings_cancel">Cancel</string>
     <string name="library_menu_settings">Settings</string>
+    <string name="library_take_photo">Take photo</string>
+    <string name="library_camera_unavailable">Can\'t open the camera</string>
+    <string name="document_default_photo_name">Photo %1$s</string>
+    <string name="camera_permission_denied">I need camera permission to take the photo</string>
+    <string name="camera_permission_settings_title">Camera permission is turned off</string>
+    <string name="camera_permission_settings_body">To take photos, turn it on in the app settings.</string>
+    <string name="camera_open_settings">Open settings</string>
 </resources>

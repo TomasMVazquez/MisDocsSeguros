@@ -1,11 +1,14 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
+import android.Manifest
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.applications.toms.misdocsseguros.core.ui.ObserveAsEvents
@@ -34,8 +37,32 @@ fun LibraryScreen(
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         viewModel.onAction(LibraryUiAction.OnFilePicked(uri?.toString()))
     }
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted, screenState.canAskCameraPermissionAgain()))
+    }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        viewModel.onAction(LibraryUiAction.OnPhotoTaken(success, screenState.photoName()))
+    }
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
+            LibraryUiEffect.RequestCameraPermission ->
+                if (screenState.hasCameraPermission()) {
+                    viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+                } else {
+                    cameraPermission.launch(Manifest.permission.CAMERA)
+                }
+            is LibraryUiEffect.LaunchCamera -> {
+                externalLaunches.beforeLaunch()
+                try {
+                    camera.launch(Uri.parse(effect.outputUri))
+                } catch (e: ActivityNotFoundException) {
+                    viewModel.onAction(LibraryUiAction.OnCameraLaunchFailed)
+                }
+            }
+            LibraryUiEffect.OpenAppSettings -> {
+                externalLaunches.beforeLaunch()
+                screenState.openAppSettings()
+            }
             LibraryUiEffect.LaunchPhotoPicker -> {
                 externalLaunches.beforeLaunch()
                 photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -57,7 +84,7 @@ fun LibraryScreen(
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
         LibraryContent(
-            state = state,
+            state = state.copy(canTakePhoto = screenState.isCameraAvailable),
             onAction = viewModel::onAction,
             snackbarHostState = screenState.snackbarHostState,
             banner = banner,
