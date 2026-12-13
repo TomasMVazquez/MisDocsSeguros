@@ -1087,15 +1087,19 @@ class LibraryViewModelTest {
         // Given
         val viewModel = viewModel()
         documents.documents.emit(emptyList())
-        viewModel.onAction(LibraryUiAction.OnAddClick)
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnAddClick)
+            assertTrue(expectMostRecentItem().isAddSheetVisible)
+
             // When
             viewModel.onAction(LibraryUiAction.OnTakePhotoClick)
 
             // Then
+            assertFalse(expectMostRecentItem().isAddSheetVisible)
+        }
+        viewModel.effects.test {
             assertEquals(LibraryUiEffect.RequestCameraPermission, awaitItem())
-            assertFalse(viewModel.uiState.value.isAddSheetVisible)
         }
     }
 
@@ -1133,14 +1137,18 @@ class LibraryViewModelTest {
     fun `given the permission is denied but the system can ask again, when the result arrives, then a message explains it and no dialog opens`() = runTest {
         // Given
         val viewModel = viewModel()
+        documents.documents.emit(emptyList())
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+
             // When
             viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = true))
 
             // Then
+            assertFalse(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
             assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(R.string.camera_permission_denied)), awaitItem())
-            assertFalse(viewModel.uiState.value.isCameraSettingsDialogVisible)
             assertTrue(captureStore.discarded.isEmpty())
         }
     }
@@ -1149,13 +1157,17 @@ class LibraryViewModelTest {
     fun `given the permission is denied for good, when the result arrives, then the settings dialog opens`() = runTest {
         // Given
         val viewModel = viewModel()
+        documents.documents.emit(emptyList())
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+
             // When
             viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
 
             // Then
-            assertTrue(viewModel.uiState.value.isCameraSettingsDialogVisible)
+            assertTrue(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
             expectNoEvents()
         }
     }
@@ -1164,15 +1176,20 @@ class LibraryViewModelTest {
     fun `given the settings dialog, when tapping Open settings, then it closes and the app settings open`() = runTest {
         // Given
         val viewModel = viewModel()
-        viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
+        documents.documents.emit(emptyList())
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
+            assertTrue(expectMostRecentItem().isCameraSettingsDialogVisible)
+
             // When
             viewModel.onAction(LibraryUiAction.OnOpenAppSettingsClick)
 
             // Then
+            assertFalse(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
             assertEquals(LibraryUiEffect.OpenAppSettings, awaitItem())
-            assertFalse(viewModel.uiState.value.isCameraSettingsDialogVisible)
         }
     }
 
@@ -1180,14 +1197,19 @@ class LibraryViewModelTest {
     fun `given the settings dialog, when cancelling it, then it closes and nothing else happens`() = runTest {
         // Given
         val viewModel = viewModel()
-        viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
+        documents.documents.emit(emptyList())
 
-        viewModel.effects.test {
+        viewModel.uiState.test {
+            viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = false, canAskAgain = false))
+            assertTrue(expectMostRecentItem().isCameraSettingsDialogVisible)
+
             // When
             viewModel.onAction(LibraryUiAction.OnCameraSettingsDialogDismiss)
 
             // Then
-            assertFalse(viewModel.uiState.value.isCameraSettingsDialogVisible)
+            assertFalse(expectMostRecentItem().isCameraSettingsDialogVisible)
+        }
+        viewModel.effects.test {
             expectNoEvents()
         }
     }

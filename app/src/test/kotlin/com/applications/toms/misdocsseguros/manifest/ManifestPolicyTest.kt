@@ -29,6 +29,36 @@ class ManifestPolicyTest {
     }
 
     @Test
+    fun `given the manifest, when listing permissions, then CAMERA is the only one`() {
+        val permissions = parse("src/main/AndroidManifest.xml").elements("uses-permission")
+            .map { it.getAttributeNS(androidNs, "name") }
+
+        assertEquals(listOf("android.permission.CAMERA"), permissions)
+    }
+
+    @Test
+    fun `given phones without a camera, when installing from the store, then the camera is not required`() {
+        val camera = parse("src/main/AndroidManifest.xml").elements("uses-feature")
+            .single { it.getAttributeNS(androidNs, "name") == "android.hardware.camera.any" }
+
+        assertEquals("false", camera.getAttributeNS(androidNs, "required"))
+    }
+
+    @Test
+    fun `given the camera file provider, when other apps ask for it, then it is private and shares only the camera folder`() {
+        val provider = parse("src/main/AndroidManifest.xml").elements("provider").single()
+        val paths = parse("src/main/res/xml/camera_paths.xml")
+
+        assertEquals("androidx.core.content.FileProvider", provider.getAttributeNS(androidNs, "name"))
+        assertEquals("\${applicationId}.camerafiles", provider.getAttributeNS(androidNs, "authorities"))
+        assertEquals("false", provider.getAttributeNS(androidNs, "exported"))
+        assertEquals("true", provider.getAttributeNS(androidNs, "grantUriPermissions"))
+        val shared = paths.documentElement.childNodes.let { nodes -> (0 until nodes.length).map { nodes.item(it) }.filterIsInstance<Element>() }
+        assertEquals(listOf("cache-path"), shared.map { it.tagName })
+        assertEquals("camera/", shared.single().getAttribute("path"))
+    }
+
+    @Test
     fun `application disables backup and points to exclude-all rules`() {
         val application = parse("src/main/AndroidManifest.xml").elements("application").single()
 

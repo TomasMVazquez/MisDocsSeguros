@@ -7,12 +7,16 @@ import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.InspectImportSourceUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
@@ -41,6 +45,10 @@ class LibraryViewModel(
     private val inspectImportSource: InspectImportSourceUseCase,
     private val resolveDocumentPath: ResolveDocumentPathUseCase,
     private val deleteDocument: DeleteDocumentUseCase,
+    private val prepareCameraCapture: PrepareCameraCaptureUseCase,
+    private val confirmCameraCapture: ConfirmCameraCaptureUseCase,
+    private val discardCameraCapture: DiscardCameraCaptureUseCase,
+    sweepCameraCaptures: SweepCameraCapturesUseCase,
 ) : ViewModel() {
 
     private val localState = MutableStateFlow(LibraryUiState())
@@ -95,6 +103,16 @@ class LibraryViewModel(
         initialValue = LibraryUiState(),
     )
 
+    init {
+        viewModelScope.launch { sweepCameraCaptures(keepUri = pendingCapture) }
+    }
+
+    private var pendingCapture: String?
+        get() = savedStateHandle.get<String>(KEY_PENDING_CAPTURE)
+        set(value) {
+            savedStateHandle[KEY_PENDING_CAPTURE] = value
+        }
+
     fun onAction(action: LibraryUiAction) {
         when (action) {
             LibraryUiAction.OnAddClick -> localState.update { it.copy(isAddSheetVisible = true) }
@@ -104,6 +122,21 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
             is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it, null, selectedCategoryId.value)) }
+            LibraryUiAction.OnTakePhotoClick -> {
+                localState.update { it.copy(isAddSheetVisible = false) }
+                send(LibraryUiEffect.RequestCameraPermission)
+            }
+            is LibraryUiAction.OnCameraPermissionResult -> onCameraPermissionResult(action)
+            is LibraryUiAction.OnPhotoTaken -> onPhotoTaken(action)
+            LibraryUiAction.OnCameraLaunchFailed -> {
+                discardPendingCapture()
+                send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.library_camera_unavailable)))
+            }
+            LibraryUiAction.OnOpenAppSettingsClick -> {
+                localState.update { it.copy(isCameraSettingsDialogVisible = false) }
+                send(LibraryUiEffect.OpenAppSettings)
+            }
+            LibraryUiAction.OnCameraSettingsDialogDismiss -> localState.update { it.copy(isCameraSettingsDialogVisible = false) }
             is LibraryUiAction.OnDocumentClick -> send(LibraryUiEffect.NavigateToDocumentViewer(action.id))
             LibraryUiAction.OnImportFromFilesClick -> {
                 localState.update { it.copy(isAddSheetVisible = false) }
@@ -134,6 +167,46 @@ class LibraryViewModel(
                 send(LibraryUiEffect.NavigateToSettings)
             }
         }
+    }
+
+    private fun onCameraPermissionResult(result: LibraryUiAction.OnCameraPermissionResult) {
+        when {
+            result.granted -> launchCamera()
+            result.canAskAgain -> send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.camera_permission_denied)))
+            else -> localState.update { it.copy(isCameraSettingsDialogVisible = true) }
+        }
+    }
+
+    private fun launchCamera() {
+        viewModelScope.launch {
+            when (val target = prepareCameraCapture()) {
+                is Result.Success -> {
+                    pendingCapture = target.data
+                    _effects.send(LibraryUiEffect.LaunchCamera(target.data))
+                }
+                is Result.Failure -> _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.library_camera_unavailable)))
+            }
+        }
+    }
+
+    private fun onPhotoTaken(result: LibraryUiAction.OnPhotoTaken) {
+        val uri = pendingCapture ?: return
+        viewModelScope.launch {
+            when {
+                !result.success -> discardPendingCapture()
+                // Confirming already removed the empty file.
+                !confirmCameraCapture(uri) -> pendingCapture = null
+                else -> {
+                    pendingCapture = null
+                    _effects.send(LibraryUiEffect.NavigateToDocumentDetails(uri, result.suggestedName, selectedCategoryId.value))
+                }
+            }
+        }
+    }
+
+    private fun discardPendingCapture() {
+        pendingCapture?.let { discardCameraCapture(it) }
+        pendingCapture = null
     }
 
     private fun inspectPickedFile(uri: String) {
@@ -172,5 +245,6 @@ class LibraryViewModel(
         const val STOP_TIMEOUT_MILLIS = 5_000L
         const val KEY_CATEGORY_ID = "categoryId"
         const val KEY_SEARCH_QUERY = "searchQuery"
+        const val KEY_PENDING_CAPTURE = "pendingCapture"
     }
 }

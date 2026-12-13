@@ -17,7 +17,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 /** Only options that already work: «Scan» arrives with INI-4. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AddDocumentSheet(onAction: (LibraryUiAction) -> Unit) {
+internal fun AddDocumentSheet(isCameraAvailable: Boolean, onAction: (LibraryUiAction) -> Unit) {
     ModalBottomSheet(onDismissRequest = { onAction(LibraryUiAction.OnAddSheetDismiss) }) {
         Text(
             text = stringResource(R.string.library_add_sheet_title),
@@ -26,6 +26,13 @@ internal fun AddDocumentSheet(onAction: (LibraryUiAction) -> Unit) {
                 .padding(horizontal = MaterialTheme.spacing.large)
                 .semantics { heading() },
         )
+        if (isCameraAvailable) {
+            AddDocumentOption(
+                label = stringResource(R.string.library_take_photo),
+                iconRes = R.drawable.ic_camera,
+                onClick = { onAction(LibraryUiAction.OnTakePhotoClick) },
+            )
+        }
         AddDocumentOption(
             label = stringResource(R.string.library_import_from_gallery),
             iconRes = R.drawable.ic_photo,

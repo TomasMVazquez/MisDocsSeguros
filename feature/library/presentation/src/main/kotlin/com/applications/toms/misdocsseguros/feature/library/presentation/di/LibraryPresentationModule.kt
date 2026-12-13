@@ -8,7 +8,11 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.DocumentViewerViewModel
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CreateCategoryUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
@@ -42,6 +46,10 @@ val libraryPresentationModule = module {
     factoryOf(::DeleteCategoryUseCase)
     factoryOf(::MoveCategoryUseCase)
     factoryOf(::UpdateDocumentUseCase)
+    factoryOf(::PrepareCameraCaptureUseCase)
+    factoryOf(::ConfirmCameraCaptureUseCase)
+    factoryOf(::DiscardCameraCaptureUseCase)
+    factoryOf(::SweepCameraCapturesUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)
     viewModelOf(::LibraryViewModel)

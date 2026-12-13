@@ -8,6 +8,7 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.error.ImportDocumentError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
@@ -33,6 +34,7 @@ class DocumentDetailsViewModel(
     private val savedStateHandle: SavedStateHandle,
     observeCategories: ObserveCategoriesUseCase,
     private val importDocument: ImportDocumentUseCase,
+    private val discardCameraCapture: DiscardCameraCaptureUseCase,
 ) : ViewModel() {
 
     private val formState = MutableStateFlow(
@@ -64,7 +66,10 @@ class DocumentDetailsViewModel(
             is DocumentDetailsUiAction.OnCategoryClick -> selectCategory(action.categoryId)
             is DocumentDetailsUiAction.OnCategorySuggested -> if (formState.value.selectedCategoryId == null) selectCategory(action.categoryId)
             DocumentDetailsUiAction.OnSaveClick -> save()
-            DocumentDetailsUiAction.OnCloseClick -> send(DocumentDetailsUiEffect.NavigateBack)
+            DocumentDetailsUiAction.OnCloseClick -> {
+                discardCameraCapture(uiState.value.sourceUri)
+                send(DocumentDetailsUiEffect.NavigateBack)
+            }
         }
     }
 
@@ -88,7 +93,10 @@ class DocumentDetailsViewModel(
         formState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             when (val result = importDocument(ImportSource(state.sourceUri), name, CategoryId(categoryId))) {
-                is Result.Success -> _effects.send(DocumentDetailsUiEffect.NavigateBack)
+                is Result.Success -> {
+                    discardCameraCapture(state.sourceUri)
+                    _effects.send(DocumentDetailsUiEffect.NavigateBack)
+                }
                 is Result.Failure -> {
                     formState.update { it.copy(isSaving = false) }
                     when (val error = result.error) {

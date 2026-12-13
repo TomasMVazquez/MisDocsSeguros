@@ -113,4 +113,11 @@
     <string name="settings_back">Atrás</string>
     <string name="settings_cancel">Cancelar</string>
     <string name="library_menu_settings">Ajustes</string>
+    <string name="library_take_photo">Hacer foto</string>
+    <string name="library_camera_unavailable">No se puede abrir la cámara</string>
+    <string name="document_default_photo_name">Foto %1$s</string>
+    <string name="camera_permission_denied">Necesito el permiso de cámara para hacer la foto</string>
+    <string name="camera_permission_settings_title">El permiso de cámara está desactivado</string>
+    <string name="camera_permission_settings_body">Para hacer fotos, actívalo en los ajustes de la app.</string>
+    <string name="camera_open_settings">Abrir ajustes</string>
 </resources>

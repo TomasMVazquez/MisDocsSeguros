@@ -19,6 +19,7 @@ data class LibraryUiState(
     val noSearchResults: Boolean = false,
     val isAddSheetVisible: Boolean = false,
     val isTopMenuVisible: Boolean = false,
+    val isCameraSettingsDialogVisible: Boolean = false,
     /** Card whose ⋮ menu is open. */
     val menuDocumentId: String? = null,
     val pendingDeletion: PendingDeletionUi? = null,

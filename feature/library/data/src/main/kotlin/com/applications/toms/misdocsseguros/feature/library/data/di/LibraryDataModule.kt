@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.core.data.storage.SqlCipherDatabaseS
 import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
 import com.applications.toms.misdocsseguros.feature.library.data.local.LibraryDatabase
 import com.applications.toms.misdocsseguros.feature.library.data.repository.DocumentIdGenerator
+import com.applications.toms.misdocsseguros.feature.library.data.repository.FileProviderCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.data.repository.FileStorageDocumentLocator
 import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomDocumentRepository
@@ -14,9 +15,11 @@ import com.applications.toms.misdocsseguros.feature.library.data.source.ContentR
 import com.applications.toms.misdocsseguros.feature.library.data.source.DocumentSourceReader
 import com.applications.toms.misdocsseguros.feature.library.data.source.PdfInspector
 import com.applications.toms.misdocsseguros.feature.library.data.source.PdfRendererInspector
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.CameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
+import androidx.core.content.FileProvider
 import kotlin.time.Clock
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.bind
@@ -37,5 +40,16 @@ val libraryDataModule = module {
     singleOf(::UuidDocumentIdGenerator) { bind<DocumentIdGenerator>() }
     singleOf(::RoomDocumentRepository) { bind<DocumentRepository>() }
     singleOf(::RoomCategoryRepository) { bind<CategoryRepository>() }
+    single<CameraCaptureStore> {
+        val context = androidContext()
+        val authority = "${context.packageName}.camerafiles"
+        FileProviderCameraCaptureStore(
+            cacheDir = context.cacheDir,
+            authority = authority,
+            dispatchers = get(),
+            errorReporter = get(),
+            uriFor = { file -> FileProvider.getUriForFile(context, authority, file).toString() },
+        )
+    }
     singleOf(::FileStorageDocumentLocator) { bind<DocumentFileLocator>() }
 }
