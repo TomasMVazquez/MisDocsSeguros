@@ -42,7 +42,10 @@ class TranslationsPolicyTest {
 
     @Test
     fun `given the project modules, when listing the texts, then they all live in core ui`() {
+        // Given
         val root = File("..").canonicalFile
+
+        // When
         val outsideCoreUi = root.walkTopDown()
             .onEnter { it.name !in setOf("build", ".git", ".gradle", "build-logic") }
             .filter { it.isDirectory && it.invariantPath().endsWith("/src/main/res") }
@@ -53,6 +56,8 @@ class TranslationsPolicyTest {
                 }
             }
             .toList()
+
+        // Then
         assertTrue("Move these texts to $CORE_UI_RES:\n${outsideCoreUi.joinToString("\n")}", outsideCoreUi.isEmpty())
     }
 

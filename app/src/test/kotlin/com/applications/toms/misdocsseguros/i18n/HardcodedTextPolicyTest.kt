@@ -23,7 +23,7 @@ class HardcodedTextPolicyTest {
         val violations = sources.flatMap { file ->
             hardcodedTextLines(file.readLines()).map { (index, line) -> "${file.path}:${index + 1}: ${line.trim()}" }
         }
-        assertTrue("Move these texts to strings.xml (values + values-es):\n${violations.joinToString("\n")}", violations.isEmpty())
+        assertTrue("Move these texts to :core:ui strings (values + values-es):\n${violations.joinToString("\n")}", violations.isEmpty())
     }
 
     @Test
