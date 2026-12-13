@@ -20,6 +20,11 @@ data class AppSizes(
     val dragElevation: Dp = 8.dp,
     val dragEdgeScrollZone: Dp = 72.dp,
     val dragEdgeScrollStep: Dp = 10.dp,
+    val cropHandle: Dp = 20.dp,
+    val cropTouchTarget: Dp = 48.dp,
+    val cropFrameStroke: Dp = 2.dp,
+    /** Room around the photo so the handles at its borders can still be grabbed. */
+    val cropStagePadding: Dp = 24.dp,
 )
 
 internal val LocalAppSizes = staticCompositionLocalOf { AppSizes() }

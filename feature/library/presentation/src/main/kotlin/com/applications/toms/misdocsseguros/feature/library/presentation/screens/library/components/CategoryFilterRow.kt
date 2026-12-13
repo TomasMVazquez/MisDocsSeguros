@@ -28,7 +28,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
@@ -57,7 +56,7 @@ internal fun CategoryFilterRow(
                 leadingIcon = if (filter.isSelected) {
                     {
                         Icon(
-                            painter = painterResource(R.drawable.ic_check),
+                            painter = painterResource(CoreUiR.drawable.ic_check),
                             contentDescription = null,
                             modifier = Modifier.size(FilterChipDefaults.IconSize),
                         )

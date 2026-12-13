@@ -10,9 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 
 @Composable
 internal fun CategoryDragHandle(modifier: Modifier = Modifier) {
@@ -23,7 +23,7 @@ internal fun CategoryDragHandle(modifier: Modifier = Modifier) {
             .size(MaterialTheme.sizes.categoryIconCell),
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_drag_handle),
+            painter = painterResource(CoreUiR.drawable.ic_drag_handle),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

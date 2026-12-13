@@ -120,4 +120,17 @@
     <string name="camera_permission_settings_title">El permiso de cámara está desactivado</string>
     <string name="camera_permission_settings_body">Para hacer fotos, actívalo en los ajustes de la app.</string>
     <string name="camera_open_settings">Abrir ajustes</string>
+    <string name="crop_title">Recortar foto</string>
+    <string name="crop_confirm">Recortar</string>
+    <string name="crop_skip">Sin recortar</string>
+    <string name="crop_error">No se pudo recortar la foto</string>
+    <string name="crop_frame_description">Recorte: %1$d %% del ancho, %2$d %% del alto</string>
+    <string name="crop_move_left_in">Mover borde izquierdo hacia dentro</string>
+    <string name="crop_move_left_out">Mover borde izquierdo hacia fuera</string>
+    <string name="crop_move_top_in">Mover borde superior hacia dentro</string>
+    <string name="crop_move_top_out">Mover borde superior hacia fuera</string>
+    <string name="crop_move_right_in">Mover borde derecho hacia dentro</string>
+    <string name="crop_move_right_out">Mover borde derecho hacia fuera</string>
+    <string name="crop_move_bottom_in">Mover borde inferior hacia dentro</string>
+    <string name="crop_move_bottom_out">Mover borde inferior hacia fuera</string>
 </resources>

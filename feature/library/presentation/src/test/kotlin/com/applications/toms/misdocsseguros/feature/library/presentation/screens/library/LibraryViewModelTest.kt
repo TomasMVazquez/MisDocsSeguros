@@ -1217,7 +1217,7 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `given a photo was taken, when the camera confirms it, then the details open with the photo and the suggested name`() = runTest {
+    fun `given a photo was taken, when the camera confirms it, then the crop opens with the photo and the suggested name`() = runTest {
         // Given
         val viewModel = viewModel()
         viewModel.grantCameraAndCapture()
@@ -1228,13 +1228,13 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto 13 dic 2026"))
 
             // Then
-            assertEquals(LibraryUiEffect.NavigateToDocumentDetails(photoUri, "Foto 13 dic 2026", null), awaitItem())
+            assertEquals(LibraryUiEffect.NavigateToCrop(photoUri, "Foto 13 dic 2026", null), awaitItem())
             assertTrue(captureStore.discarded.isEmpty())
         }
     }
 
     @Test
-    fun `given the Work filter, when a photo is confirmed, then Work travels to the details`() = runTest {
+    fun `given the Work filter, when a photo is confirmed, then Work travels to the crop`() = runTest {
         // Given
         val viewModel = viewModel()
         documents.documents.emit(listOf(document("a", "DNI", categoryId = 1, createdAtMillis = 1)))
@@ -1247,7 +1247,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
 
             // Then
-            assertEquals(LibraryUiEffect.NavigateToDocumentDetails(photoUri, "Foto", 2L), awaitItem())
+            assertEquals(LibraryUiEffect.NavigateToCrop(photoUri, "Foto", 2L), awaitItem())
         }
     }
 
@@ -1300,7 +1300,7 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `given the process died with the camera open, when the screen is rebuilt, then the photo still opens the details`() = runTest {
+    fun `given the process died with the camera open, when the screen is rebuilt, then the photo still opens the crop`() = runTest {
         // Given
         val savedState = SavedStateHandle()
         viewModel(savedState).grantCameraAndCapture()
@@ -1312,7 +1312,7 @@ class LibraryViewModelTest {
             rebuilt.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
 
             // Then
-            assertEquals(LibraryUiEffect.NavigateToDocumentDetails(photoUri, "Foto", null), awaitItem())
+            assertEquals(LibraryUiEffect.NavigateToCrop(photoUri, "Foto", null), awaitItem())
         }
     }
 

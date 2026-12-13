@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components.CategoriesList
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components.CategoryDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.components.DeleteCategoryDialog
@@ -48,7 +47,7 @@ fun CategoriesContent(
                 navigationIcon = {
                     IconButton(onClick = { onAction(CategoriesUiAction.OnBackClick) }) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
+                            painter = painterResource(CoreUiR.drawable.ic_arrow_back),
                             contentDescription = stringResource(CoreUiR.string.action_back),
                         )
                     }
@@ -64,7 +63,7 @@ fun CategoriesContent(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onAction(CategoriesUiAction.OnCreateClick) },
-                icon = { Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null) },
+                icon = { Icon(painter = painterResource(CoreUiR.drawable.ic_add), contentDescription = null) },
                 text = { Text(stringResource(CoreUiR.string.categories_create)) },
             )
         },
@@ -82,11 +81,11 @@ fun CategoriesContent(
 
 private val previewState = CategoriesUiState(
     categories = listOf(
-        CategoryRowUi(1, UiText.StringResource(CoreUiR.string.category_identity), R.drawable.ic_category_identity),
-        CategoryRowUi(2, UiText.StringResource(CoreUiR.string.category_work), R.drawable.ic_category_work),
-        CategoryRowUi(5, UiText.StringResource(CoreUiR.string.category_other), R.drawable.ic_category_other),
-        CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home),
-        CategoryRowUi(7, UiText.DynamicString("Mascotas"), R.drawable.ic_category_pets),
+        CategoryRowUi(1, UiText.StringResource(CoreUiR.string.category_identity), CoreUiR.drawable.ic_category_identity),
+        CategoryRowUi(2, UiText.StringResource(CoreUiR.string.category_work), CoreUiR.drawable.ic_category_work),
+        CategoryRowUi(5, UiText.StringResource(CoreUiR.string.category_other), CoreUiR.drawable.ic_category_other),
+        CategoryRowUi(6, UiText.DynamicString("Hogar"), CoreUiR.drawable.ic_category_home),
+        CategoryRowUi(7, UiText.DynamicString("Mascotas"), CoreUiR.drawable.ic_category_pets),
     ),
 )
 

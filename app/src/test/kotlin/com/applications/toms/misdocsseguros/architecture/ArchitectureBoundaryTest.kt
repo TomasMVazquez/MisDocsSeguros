@@ -6,6 +6,9 @@ import com.lemonappdev.konsist.api.ext.list.withNameEndingWith
 import com.lemonappdev.konsist.api.ext.list.withPackage
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ArchitectureBoundaryTest {
@@ -79,7 +82,74 @@ class ArchitectureBoundaryTest {
         }
     }
 
+    @Test
+    fun `given feature, core data and app modules, when their resources are inspected, then only core ui owns drawables and texts`() {
+        // Given
+        val modulesOutsideCoreUi = repositoryFiles().filter { file -> !isInsideCoreUi(file) && isMainResource(file) }
+
+        // When
+        val violations = ownershipViolations(modulesOutsideCoreUi.map { it to it.readText() })
+
+        // Then
+        assertTrue("Move these resources to :core:ui:\n${violations.joinToString("\n")}", violations.isEmpty())
+    }
+
+    @Test
+    fun `given resource ownership detector, when sample resources are inspected, then drawables and texts are flagged but technical resources are not`() {
+        // Given
+        val samples = listOf(
+            File("feature/x/src/main/res/drawable/ic_a.xml") to "<vector/>",
+            File("feature/x/src/main/res/drawable-night/ic_b.xml") to "<vector/>",
+            File("feature/x/src/main/res/values/strings.xml") to "<resources><string name=\"a\">A</string></resources>",
+            File("feature/x/src/main/res/values-es/p.xml") to "<resources><plurals name=\"a\"/></resources>",
+            File("feature/x/src/main/res/values/arrays.xml") to "<resources><string-array name=\"a\"/></resources>",
+            File("app/src/main/res/mipmap-hdpi/ic_launcher.xml") to "<adaptive-icon/>",
+            File("app/src/main/res/xml/backup_rules.xml") to "<full-backup-content/>",
+            File("app/src/main/res/values/colors.xml") to "<resources><color name=\"c\">#000</color></resources>",
+            File("feature/x/src/main/res/raw/data.xml") to "<string>raw</string>",
+        )
+
+        // When
+        val flagged = ownershipViolations(samples).map { it.substringBefore(" ") }
+
+        // Then
+        assertEquals(
+            listOf(
+                "feature/x/src/main/res/drawable/ic_a.xml",
+                "feature/x/src/main/res/drawable-night/ic_b.xml",
+                "feature/x/src/main/res/values/strings.xml",
+                "feature/x/src/main/res/values-es/p.xml",
+                "feature/x/src/main/res/values/arrays.xml",
+            ),
+            flagged,
+        )
+    }
+
+    private fun repositoryFiles(): List<File> = File("..").canonicalFile.walkTopDown()
+        .onEnter { directory -> directory.name !in IGNORED_DIRECTORIES }
+        .filter { it.isFile }
+        .toList()
+        .also { assertTrue("No files found: wrong working directory?", it.isNotEmpty()) }
+
+    private fun normalizedPath(file: File) = file.path.replace(File.separatorChar, '/')
+
+    private fun isInsideCoreUi(file: File) = "core/ui/" in normalizedPath(file)
+
+    private fun isMainResource(file: File) = "/src/main/res/" in normalizedPath(file)
+
+    private fun ownershipViolations(resources: List<Pair<File, String>>): List<String> = resources.mapNotNull { (file, text) ->
+        val path = normalizedPath(file)
+        val resourceFolder = path.substringAfter("/res/").substringBefore('/')
+        when {
+            resourceFolder.startsWith("drawable") -> "$path (drawable)"
+            resourceFolder.startsWith("values") && TEXT_TAGS.containsMatchIn(text) -> "$path (text)"
+            else -> null
+        }
+    }
+
     private companion object {
+        val IGNORED_DIRECTORIES = setOf("build", ".git", ".gradle", "build-logic")
+        val TEXT_TAGS = Regex("<(string|plurals|string-array)\\b")
         const val MAX_DATA_PARAMETERS = 3
         const val MAX_EVENT_LAMBDAS = 2
         val SCREEN_INJECTED_PARAMETERS = setOf("screenState", "viewModel")

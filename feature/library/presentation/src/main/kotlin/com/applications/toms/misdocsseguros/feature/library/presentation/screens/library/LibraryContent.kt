@@ -20,7 +20,6 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.AddDocumentSheet
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CameraPermissionSettingsDialog
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.CategoryEmptyState
@@ -69,7 +68,7 @@ fun LibraryContent(
             if (!state.isLoading && state.searchQuery == null) {
                 FloatingActionButton(onClick = { onAction(LibraryUiAction.OnAddClick) }) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_add),
+                        painter = painterResource(CoreUiR.drawable.ic_add),
                         contentDescription = stringResource(CoreUiR.string.library_add_document),
                     )
                 }

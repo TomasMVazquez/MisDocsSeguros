@@ -4,7 +4,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun ClearNameButton(
@@ -13,7 +13,7 @@ internal fun ClearNameButton(
 ) {
     IconButton(onClick = onClick) {
         Icon(
-            painter = painterResource(R.drawable.ic_close),
+            painter = painterResource(CoreUiR.drawable.ic_close),
             contentDescription = contentDescription,
         )
     }

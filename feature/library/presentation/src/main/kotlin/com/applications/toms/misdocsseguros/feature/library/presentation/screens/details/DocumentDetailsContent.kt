@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.components.DocumentDetailsForm
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.components.SavingIndicator
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.CategoryChipUi
@@ -44,7 +43,7 @@ fun DocumentDetailsContent(
                 navigationIcon = {
                     IconButton(onClick = { onAction(DocumentDetailsUiAction.OnCloseClick) }, enabled = !state.isSaving) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_close),
+                            painter = painterResource(CoreUiR.drawable.ic_close),
                             contentDescription = stringResource(CoreUiR.string.document_details_close),
                         )
                     }

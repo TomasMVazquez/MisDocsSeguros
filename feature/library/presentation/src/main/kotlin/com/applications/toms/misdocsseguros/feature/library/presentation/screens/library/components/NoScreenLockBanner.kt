@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
@@ -31,7 +30,7 @@ fun NoScreenLockBanner(text: String, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_warning),
+            painter = painterResource(CoreUiR.drawable.ic_warning),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
         )
