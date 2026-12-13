@@ -84,11 +84,10 @@ fun LibraryScreen(
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
         LibraryContent(
-            state = state,
+            state = state.copy(canTakePhoto = screenState.isCameraAvailable),
             onAction = viewModel::onAction,
             snackbarHostState = screenState.snackbarHostState,
             banner = banner,
-            isCameraAvailable = screenState.isCameraAvailable,
         )
     }
 }

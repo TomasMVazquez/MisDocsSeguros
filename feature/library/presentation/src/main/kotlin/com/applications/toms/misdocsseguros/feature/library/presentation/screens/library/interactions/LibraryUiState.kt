@@ -19,6 +19,8 @@ data class LibraryUiState(
     val noSearchResults: Boolean = false,
     val isAddSheetVisible: Boolean = false,
     val isTopMenuVisible: Boolean = false,
+    /** Filled by the screen: the phone has a camera. */
+    val canTakePhoto: Boolean = false,
     val isCameraSettingsDialogVisible: Boolean = false,
     /** Card whose ⋮ menu is open. */
     val menuDocumentId: String? = null,

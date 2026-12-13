@@ -45,7 +45,6 @@ fun LibraryContent(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     banner: LibraryBanner = LibraryBanner.None,
-    isCameraAvailable: Boolean = false,
 ) {
     Scaffold(
         modifier = modifier,
@@ -116,7 +115,7 @@ fun LibraryContent(
         }
     }
     if (state.isAddSheetVisible) {
-        AddDocumentSheet(isCameraAvailable = isCameraAvailable, onAction = onAction)
+        AddDocumentSheet(canTakePhoto = state.canTakePhoto, onAction = onAction)
     }
     if (state.isCameraSettingsDialogVisible) {
         CameraPermissionSettingsDialog(

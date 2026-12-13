@@ -10,7 +10,7 @@
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Revisar el framework Android (v1.3.6) | Tarea | `chore-revisar-framework-5` | Primero, sola | Hecha: sigue en v1.3.6 (2026-12-10), nada que adoptar |
-| 2 | HU-23 · Hacer foto a un documento y guardarla (con permiso de cámara) | 3 | `HU-23-foto-documento` | En paralelo con el chore | Spec en borrador |
+| 2 | HU-23 · Hacer foto a un documento y guardarla (con permiso de cámara) | 3 | `HU-23-foto-documento` | En paralelo con el chore | Spec aprobada, en curso |
 | 2 | Chore · Todos los textos en `core:ui` | — | `chore-textos-core-ui` | En paralelo con HU-23 | Spec en borrador |
 
 ## Zona YELLOW prevista

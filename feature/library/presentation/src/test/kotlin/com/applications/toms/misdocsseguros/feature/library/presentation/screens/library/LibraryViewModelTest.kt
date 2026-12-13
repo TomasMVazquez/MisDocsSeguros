@@ -1078,8 +1078,10 @@ class LibraryViewModelTest {
     private val photoUri = "content://captures/camera/photo_1.jpg"
 
     private suspend fun LibraryViewModel.grantCameraAndCapture() {
-        onAction(LibraryUiAction.OnTakePhotoClick)
-        onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+        effects.test {
+            onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+            assertEquals(LibraryUiEffect.LaunchCamera(photoUri), awaitItem())
+        }
     }
 
     @Test
