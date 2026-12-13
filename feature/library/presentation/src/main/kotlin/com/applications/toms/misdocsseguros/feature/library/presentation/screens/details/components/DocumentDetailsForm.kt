@@ -39,6 +39,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.compone
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.interactions.DocumentDetailsUiState
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -57,7 +58,7 @@ internal fun DocumentDetailsForm(
         AsyncImage(
             model = state.sourceUri,
             imageLoader = currentDocumentImageLoader(),
-            contentDescription = stringResource(R.string.document_details_preview_description),
+            contentDescription = stringResource(CoreUiR.string.document_details_preview_description),
             contentScale = ContentScale.Fit,
             error = painterResource(R.drawable.ic_document),
             modifier = Modifier
@@ -70,7 +71,7 @@ internal fun DocumentDetailsForm(
         OutlinedTextField(
             value = state.name.orEmpty(),
             onValueChange = { onAction(DocumentDetailsUiAction.OnNameChange(it)) },
-            label = { Text(text = stringResource(R.string.document_details_name)) },
+            label = { Text(text = stringResource(CoreUiR.string.document_details_name)) },
             isError = nameError != null,
             supportingText = if (nameError != null) {
                 { Text(text = nameError.asString()) }
@@ -80,7 +81,7 @@ internal fun DocumentDetailsForm(
             trailingIcon = if (state.canClearName) {
                 {
                     ClearNameButton(
-                        contentDescription = stringResource(R.string.document_details_name_clear),
+                        contentDescription = stringResource(CoreUiR.string.document_details_name_clear),
                         onClick = {
                             onAction(DocumentDetailsUiAction.OnNameChange(""))
                             nameFocusRequester.requestFocus()
@@ -94,7 +95,7 @@ internal fun DocumentDetailsForm(
             modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
         )
         Text(
-            text = stringResource(R.string.document_details_category),
+            text = stringResource(CoreUiR.string.document_details_category),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -118,10 +119,10 @@ internal fun DocumentDetailsForm(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small, Alignment.End),
         ) {
             TextButton(onClick = { onAction(DocumentDetailsUiAction.OnCloseClick) }) {
-                Text(text = stringResource(R.string.document_details_cancel))
+                Text(text = stringResource(CoreUiR.string.document_details_cancel))
             }
             Button(onClick = { onAction(DocumentDetailsUiAction.OnSaveClick) }, enabled = state.canSave) {
-                Text(text = stringResource(R.string.document_details_save))
+                Text(text = stringResource(CoreUiR.string.document_details_save))
             }
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 fun NoScreenLockBanner(text: String, modifier: Modifier = Modifier) {
@@ -45,5 +46,5 @@ fun NoScreenLockBanner(text: String, modifier: Modifier = Modifier) {
 @PreviewLightDark
 @Composable
 private fun NoScreenLockBannerPreview() {
-    AppTheme { NoScreenLockBanner(text = stringResource(R.string.library_no_screen_lock_banner)) }
+    AppTheme { NoScreenLockBanner(text = stringResource(CoreUiR.string.library_no_screen_lock_banner)) }
 }

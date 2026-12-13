@@ -13,7 +13,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.MoveC
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
@@ -31,6 +30,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class CategoriesViewModelTest {
 
@@ -70,11 +70,11 @@ class CategoriesViewModelTest {
             // Then
             assertEquals(
                 listOf(
-                    UiText.StringResource(R.string.category_identity),
-                    UiText.StringResource(R.string.category_work),
-                    UiText.StringResource(R.string.category_vehicle),
-                    UiText.StringResource(R.string.category_health),
-                    UiText.StringResource(R.string.category_other),
+                    UiText.StringResource(CoreUiR.string.category_identity),
+                    UiText.StringResource(CoreUiR.string.category_work),
+                    UiText.StringResource(CoreUiR.string.category_vehicle),
+                    UiText.StringResource(CoreUiR.string.category_health),
+                    UiText.StringResource(CoreUiR.string.category_other),
                 ),
                 state.categories.map { it.label },
             )
@@ -230,7 +230,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_required), expectMostRecentItem().dialog!!.error)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_name_required), expectMostRecentItem().dialog!!.error)
             assertTrue(repository.createCalls.isEmpty())
         }
     }
@@ -250,7 +250,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
             assertTrue(repository.createCalls.isEmpty())
         }
     }
@@ -269,7 +269,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
         }
     }
 
@@ -304,7 +304,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_create_error)), awaitItem())
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_create_error)), awaitItem())
         }
         viewModel.uiState.test {
             val dialog = expectMostRecentItem().dialog!!
@@ -477,7 +477,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
             assertTrue(repository.updateCalls.isEmpty())
         }
     }
@@ -497,7 +497,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_required), expectMostRecentItem().dialog!!.error)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_name_required), expectMostRecentItem().dialog!!.error)
             assertTrue(repository.updateCalls.isEmpty())
         }
     }
@@ -516,7 +516,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_rename_error)), awaitItem())
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_rename_error)), awaitItem())
         }
         viewModel.uiState.test {
             val dialog = expectMostRecentItem().dialog!!
@@ -539,7 +539,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_rename_error)), awaitItem())
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_rename_error)), awaitItem())
         }
         viewModel.uiState.test { assertNull(expectMostRecentItem().dialog) }
     }
@@ -587,7 +587,7 @@ class CategoriesViewModelTest {
                     id = 6,
                     name = UiText.DynamicString("Hogar"),
                     documentCount = 2,
-                    destinationName = UiText.StringResource(R.string.category_other),
+                    destinationName = UiText.StringResource(CoreUiR.string.category_other),
                     recreatesDestination = false,
                 ),
                 state.pendingDeletion,
@@ -683,7 +683,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnDeleteConfirm)
 
             // Then
-            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(R.string.category_delete_error)), awaitItem())
+            assertEquals(CategoriesUiEffect.ShowError(UiText.StringResource(CoreUiR.string.category_delete_error)), awaitItem())
         }
         viewModel.uiState.test {
             val pending = expectMostRecentItem().pendingDeletion!!
@@ -888,7 +888,7 @@ class CategoriesViewModelTest {
             viewModel.onAction(CategoriesUiAction.OnSaveConfirm)
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_name_duplicate), expectMostRecentItem().dialog!!.error)
             assertTrue(repository.updateCalls.isEmpty())
         }
     }
@@ -918,7 +918,7 @@ class CategoriesViewModelTest {
             val state = expectMostRecentItem()
 
             // Then
-            assertEquals(UiText.StringResource(R.string.category_delete_blocked_last), state.categories.single().deleteBlockedReason)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_delete_blocked_last), state.categories.single().deleteBlockedReason)
         }
     }
 
@@ -952,7 +952,7 @@ class CategoriesViewModelTest {
 
             // Then
             assertEquals(
-                UiText.StringResource(R.string.category_delete_blocked_other_with_documents),
+                UiText.StringResource(CoreUiR.string.category_delete_blocked_other_with_documents),
                 state.categories.single { it.id == 5L }.deleteBlockedReason,
             )
             assertTrue(state.categories.filter { it.id != 5L }.all { it.deleteBlockedReason == null })
@@ -1044,7 +1044,7 @@ class CategoriesViewModelTest {
 
             // Then
             val pending = expectMostRecentItem().pendingDeletion!!
-            assertEquals(UiText.StringResource(R.string.category_other), pending.destinationName)
+            assertEquals(UiText.StringResource(CoreUiR.string.category_other), pending.destinationName)
             assertTrue(pending.recreatesDestination)
         }
     }

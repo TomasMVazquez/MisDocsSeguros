@@ -24,9 +24,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageRenderer
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.pdfCallOrNull
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun PdfPage(
@@ -48,8 +48,8 @@ internal fun PdfPage(
     }
 
     val pageSize = renderer.pageSizes[index]
-    val description = stringResource(R.string.viewer_page_description, index + 1, renderer.pageSizes.size, name)
-    val toggleBarLabel = stringResource(R.string.viewer_toggle_bar)
+    val description = stringResource(CoreUiR.string.viewer_page_description, index + 1, renderer.pageSizes.size, name)
+    val toggleBarLabel = stringResource(CoreUiR.string.viewer_toggle_bar)
     Box(
         modifier = modifier
             .fillMaxWidth()

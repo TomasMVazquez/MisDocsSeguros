@@ -29,6 +29,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryRowUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.PendingCategoryDeletionUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.categories.interactions.CategoryDialogUi
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,13 +49,13 @@ fun CategoriesContent(
                     IconButton(onClick = { onAction(CategoriesUiAction.OnBackClick) }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.action_back),
+                            contentDescription = stringResource(CoreUiR.string.action_back),
                         )
                     }
                 },
                 title = {
                     Text(
-                        text = stringResource(R.string.categories_title),
+                        text = stringResource(CoreUiR.string.categories_title),
                         modifier = Modifier.semantics { heading() },
                     )
                 },
@@ -64,7 +65,7 @@ fun CategoriesContent(
             ExtendedFloatingActionButton(
                 onClick = { onAction(CategoriesUiAction.OnCreateClick) },
                 icon = { Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null) },
-                text = { Text(stringResource(R.string.categories_create)) },
+                text = { Text(stringResource(CoreUiR.string.categories_create)) },
             )
         },
     ) { innerPadding ->
@@ -81,9 +82,9 @@ fun CategoriesContent(
 
 private val previewState = CategoriesUiState(
     categories = listOf(
-        CategoryRowUi(1, UiText.StringResource(R.string.category_identity), R.drawable.ic_category_identity),
-        CategoryRowUi(2, UiText.StringResource(R.string.category_work), R.drawable.ic_category_work),
-        CategoryRowUi(5, UiText.StringResource(R.string.category_other), R.drawable.ic_category_other),
+        CategoryRowUi(1, UiText.StringResource(CoreUiR.string.category_identity), R.drawable.ic_category_identity),
+        CategoryRowUi(2, UiText.StringResource(CoreUiR.string.category_work), R.drawable.ic_category_work),
+        CategoryRowUi(5, UiText.StringResource(CoreUiR.string.category_other), R.drawable.ic_category_other),
         CategoryRowUi(6, UiText.DynamicString("Hogar"), R.drawable.ic_category_home),
         CategoryRowUi(7, UiText.DynamicString("Mascotas"), R.drawable.ic_category_pets),
     ),
@@ -104,7 +105,7 @@ private fun CategoriesContentDialogPreview() {
             state = previewState.copy(
                 dialog = CategoryDialogUi(
                     name = "salud",
-                    error = UiText.StringResource(R.string.category_name_duplicate),
+                    error = UiText.StringResource(CoreUiR.string.category_name_duplicate),
                 ),
             ),
             onAction = {},
@@ -122,7 +123,7 @@ private fun CategoriesContentDeletePreview() {
                     id = 6,
                     name = UiText.DynamicString("Hogar"),
                     documentCount = 2,
-                    destinationName = UiText.StringResource(R.string.category_other),
+                    destinationName = UiText.StringResource(CoreUiR.string.category_other),
                     recreatesDestination = false,
                 ),
             ),

@@ -51,7 +51,7 @@ El proyecto fija el JDK con el que corre el daemon de Gradle (*Daemon JVM criter
 
 ### Idiomas
 
-La app está en inglés (`values/strings.xml`, idioma por defecto) y español (`values-es/strings.xml`) y sigue el idioma del móvil; con cualquier otro idioma se muestra en inglés. Cada texto nuevo se añade a la vez en los dos archivos de su módulo y llega a la pantalla con `stringResource` o `UiText`, nunca escrito en Kotlin. `TranslationsPolicyTest` y `HardcodedTextPolicyTest` (en `:app`, dentro de `testDebugUnitTest`) fallan si falta una traducción o hay un texto escrito a mano. El APK solo incluye recursos en inglés y español (`localeFilters` en `app/build.gradle.kts`).
+La app está en inglés (`values/`, idioma por defecto) y español (`values-es/`) y sigue el idioma del móvil; con cualquier otro idioma se muestra en inglés. Todos los textos viven en `:core:ui` (`strings_<área>.xml`) y cada texto nuevo se añade a la vez en `values/` y `values-es/`; llega a la pantalla con `stringResource` o `UiText`, nunca escrito en Kotlin. `TranslationsPolicyTest` y `HardcodedTextPolicyTest` (en `:app`, dentro de `testDebugUnitTest`) fallan si falta una traducción o hay un texto escrito a mano. El APK solo incluye recursos en inglés y español (`localeFilters` en `app/build.gradle.kts`).
 
 ## Estructura
 

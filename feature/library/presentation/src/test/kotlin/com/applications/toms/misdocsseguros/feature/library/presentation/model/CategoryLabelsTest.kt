@@ -5,9 +5,9 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class CategoryLabelsTest {
 
@@ -32,7 +32,7 @@ class CategoryLabelsTest {
         val label = category.label()
 
         // Then
-        assertEquals(UiText.StringResource(R.string.category_work), label)
+        assertEquals(UiText.StringResource(CoreUiR.string.category_work), label)
     }
 
     @Test

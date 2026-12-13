@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun LibraryTopMenu(expanded: Boolean, onAction: (LibraryUiAction) -> Unit) {
@@ -20,16 +21,16 @@ internal fun LibraryTopMenu(expanded: Boolean, onAction: (LibraryUiAction) -> Un
         IconButton(onClick = { onAction(LibraryUiAction.OnTopMenuClick) }) {
             Icon(
                 painter = painterResource(R.drawable.ic_more_vert),
-                contentDescription = stringResource(R.string.document_card_more_options_action),
+                contentDescription = stringResource(CoreUiR.string.document_card_more_options_action),
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { onAction(LibraryUiAction.OnTopMenuDismiss) }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.library_menu_categories)) },
+                text = { Text(stringResource(CoreUiR.string.library_menu_categories)) },
                 onClick = { onAction(LibraryUiAction.OnCategoriesClick) },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.library_menu_settings)) },
+                text = { Text(stringResource(CoreUiR.string.library_menu_settings)) },
                 onClick = { onAction(LibraryUiAction.OnSettingsClick) },
             )
         }

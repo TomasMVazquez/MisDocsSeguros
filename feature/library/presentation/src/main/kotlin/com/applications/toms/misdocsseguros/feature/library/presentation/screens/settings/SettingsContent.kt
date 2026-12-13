@@ -28,6 +28,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.unlock.components.UnlockAvailability
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,12 +42,12 @@ fun SettingsContent(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
+                title = { Text(stringResource(CoreUiR.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = { onAction(SettingsUiAction.OnBackClick) }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.settings_back),
+                            contentDescription = stringResource(CoreUiR.string.settings_back),
                         )
                     }
                 },
@@ -74,11 +75,11 @@ fun SettingsContent(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.unlock_activate),
+                        text = stringResource(CoreUiR.string.unlock_activate),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        text = stringResource(R.string.unlock_description),
+                        text = stringResource(CoreUiR.string.unlock_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -92,7 +93,7 @@ fun SettingsContent(
             }
             UnlockAvailability(hasScreenLock = hasScreenLock)
             Text(
-                text = stringResource(R.string.unlock_notice_body),
+                text = stringResource(CoreUiR.string.unlock_notice_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

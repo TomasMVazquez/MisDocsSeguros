@@ -46,7 +46,7 @@ internal fun LibraryTopBar(
                 IconButton(onClick = { onAction(LibraryUiAction.OnSearchOpen) }) {
                     Icon(
                         painter = painterResource(R.drawable.ic_search),
-                        contentDescription = stringResource(R.string.library_search_open),
+                        contentDescription = stringResource(CoreUiR.string.library_search_open),
                     )
                 }
             }

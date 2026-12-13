@@ -11,7 +11,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ImportDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
@@ -25,6 +24,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class DocumentDetailsViewModelTest {
 
@@ -54,7 +54,7 @@ class DocumentDetailsViewModelTest {
             // Then
             assertEquals(uri, state.sourceUri)
             assertEquals(
-                listOf(R.string.category_identity, R.string.category_work, R.string.category_vehicle, R.string.category_health, R.string.category_other),
+                listOf(CoreUiR.string.category_identity, CoreUiR.string.category_work, CoreUiR.string.category_vehicle, CoreUiR.string.category_health, CoreUiR.string.category_other),
                 state.categories.map { (it.label as UiText.StringResource).id },
             )
             assertEquals(5L, state.selectedCategoryId)
@@ -136,7 +136,7 @@ class DocumentDetailsViewModelTest {
         // Then
         viewModel.uiState.test {
             val state = expectMostRecentItem()
-            assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
+            assertEquals(UiText.StringResource(CoreUiR.string.document_name_required), state.nameError)
             assertFalse(state.canSave)
         }
     }
@@ -154,7 +154,7 @@ class DocumentDetailsViewModelTest {
         viewModel.uiState.test {
             val state = expectMostRecentItem()
             assertEquals("", state.name)
-            assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
+            assertEquals(UiText.StringResource(CoreUiR.string.document_name_required), state.nameError)
             assertFalse(state.canSave)
             assertFalse(state.canClearName)
         }
@@ -219,7 +219,7 @@ class DocumentDetailsViewModelTest {
             viewModel.onAction(DocumentDetailsUiAction.OnSaveClick)
 
             // Then
-            assertEquals(DocumentDetailsUiEffect.ShowError(UiText.StringResource(R.string.import_error_no_space)), awaitItem())
+            assertEquals(DocumentDetailsUiEffect.ShowError(UiText.StringResource(CoreUiR.string.import_error_no_space)), awaitItem())
         }
         viewModel.uiState.test {
             val state = expectMostRecentItem()
@@ -240,7 +240,7 @@ class DocumentDetailsViewModelTest {
             viewModel.onAction(DocumentDetailsUiAction.OnSaveClick)
 
             // Then
-            assertEquals(DocumentDetailsUiEffect.ShowError(UiText.StringResource(R.string.import_error_unreadable)), awaitItem())
+            assertEquals(DocumentDetailsUiEffect.ShowError(UiText.StringResource(CoreUiR.string.import_error_unreadable)), awaitItem())
         }
     }
 

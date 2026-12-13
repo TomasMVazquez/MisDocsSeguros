@@ -11,7 +11,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateDocumentUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
@@ -26,6 +25,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class EditDocumentViewModelTest {
 
@@ -125,7 +125,7 @@ class EditDocumentViewModelTest {
         // Then
         viewModel.uiState.test {
             val state = expectMostRecentItem()
-            assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
+            assertEquals(UiText.StringResource(CoreUiR.string.document_name_required), state.nameError)
             assertFalse(state.canSave)
             assertTrue(documents.updateCalls.isEmpty())
         }
@@ -144,7 +144,7 @@ class EditDocumentViewModelTest {
         viewModel.uiState.test {
             val state = expectMostRecentItem()
             assertEquals("", state.name)
-            assertEquals(UiText.StringResource(R.string.document_name_required), state.nameError)
+            assertEquals(UiText.StringResource(CoreUiR.string.document_name_required), state.nameError)
             assertFalse(state.canSave)
             assertFalse(state.canClearName)
         }
@@ -162,7 +162,7 @@ class EditDocumentViewModelTest {
             viewModel.onAction(DocumentDetailsUiAction.OnSaveClick)
 
             // Then
-            assertEquals(DocumentDetailsUiEffect.ShowError(UiText.StringResource(R.string.edit_document_error)), awaitItem())
+            assertEquals(DocumentDetailsUiEffect.ShowError(UiText.StringResource(CoreUiR.string.edit_document_error)), awaitItem())
             viewModel.uiState.test {
                 val state = expectMostRecentItem()
                 assertEquals("Pasaporte", state.name)
@@ -251,7 +251,7 @@ class EditDocumentViewModelTest {
 
         // Then
         restored.uiState.test {
-            assertEquals(UiText.StringResource(R.string.document_name_required), expectMostRecentItem().nameError)
+            assertEquals(UiText.StringResource(CoreUiR.string.document_name_required), expectMostRecentItem().nameError)
         }
     }
 }

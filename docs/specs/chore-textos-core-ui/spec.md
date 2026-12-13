@@ -1,6 +1,6 @@
 # Feature Spec: chore · Todos los textos en `core:ui`
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-13: todos los textos, un archivo por área)
 - **User Story & Branch**: `N/A` → `chore-textos-core-ui` (sale de `sprint/11`, PR hacia `sprint/11`). En paralelo con HU-23.
 - **Slug**: `chore-textos-core-ui`
 - **Feature Footprint**: `UI_ONLY` (reorganización, sin comportamiento nuevo)

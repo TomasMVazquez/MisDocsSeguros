@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.R
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
 internal fun ViewerBar(name: String?, onBack: () -> Unit) {
@@ -46,7 +47,7 @@ internal fun ViewerBar(name: String?, onBack: () -> Unit) {
         IconButton(onClick = onBack) {
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.action_back),
+                contentDescription = stringResource(CoreUiR.string.action_back),
                 tint = colors.content,
             )
         }

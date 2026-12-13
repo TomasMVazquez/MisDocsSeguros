@@ -13,7 +13,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
-import com.applications.toms.misdocsseguros.feature.library.presentation.R
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
@@ -32,6 +31,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 class LibraryViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -159,7 +159,7 @@ class LibraryViewModel(
             val result = deleteDocument(DocumentId(pending.id))
             localState.update { it.copy(pendingDeletion = null, isDeleting = false) }
             if (result is Result.Failure) {
-                _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(R.string.delete_document_error)))
+                _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.delete_document_error)))
             }
         }
     }
