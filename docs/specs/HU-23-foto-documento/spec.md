@@ -41,7 +41,7 @@ Hoy, para guardar un documento en papel hay que hacerle la foto con otra app e i
   - `<uses-permission android:name="android.permission.CAMERA"/>` (decisión de Toms: el permiso se pide siempre). Importante: con `CAMERA` declarado en el manifiesto, `ACTION_IMAGE_CAPTURE` lanza `SecurityException` si la app no lo tiene concedido, así que la app nunca lanza la cámara sin comprobarlo antes.
   - `<provider>` de `androidx.core.content.FileProvider` (`exported=false`, `grantUriPermissions=true`, autoridad `${applicationId}.camerafiles`) con `res/xml/camera_paths.xml` que expone solo `cache/camera/`.
   - `<uses-feature android:name="android.hardware.camera.any" android:required="false"/>` para que Play Store no oculte la app a móviles sin cámara.
-  - `ManifestPolicyTest` se amplía: el único `uses-permission` permitido es `CAMERA` (sigue sin `INTERNET`). `ThirdPartySdkPolicyTest` y `docs/vision.md`/README (apartado de permisos) se actualizan: la app pasa de «sin permisos» a «solo cámara, pedido al hacer una foto».
+  - `ManifestPolicyTest` se amplía: el único `uses-permission` permitido es `CAMERA` (sigue sin `INTERNET`). El README y `docs/vision.md` (apartado de permisos) se actualizan: la app pasa de «sin permisos» a «solo cámara, pedido al hacer una foto».
 - **Historia previa para el permiso**: no hace falta. El permiso solo se usa aquí, es parte del mismo flujo y no se puede probar sin él. Va dentro de HU-23, que sube a **3 puntos**.
 - **Gradle / dependencias**: ninguna nueva. `FileProvider` ya viene en `androidx.core`.
 - **Room**: sin cambios (versión 3).
