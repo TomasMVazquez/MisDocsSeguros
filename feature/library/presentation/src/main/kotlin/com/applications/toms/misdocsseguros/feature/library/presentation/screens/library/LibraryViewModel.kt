@@ -191,6 +191,7 @@ class LibraryViewModel(
                 send(LibraryUiEffect.NavigateToPdfSelection)
             }
             is LibraryUiAction.OnShareDocumentClick -> localState.update { it.copy(menuDocumentId = null, selection = setOf(action.id)) }
+            LibraryUiAction.OnShareManyClick -> TODO("TDD RED")
             LibraryUiAction.OnSelectionClose -> closeSelection()
             LibraryUiAction.OnShareSelectedClick -> shareSelected()
             LibraryUiAction.OnScreenResumed -> sweepAfterShare()
