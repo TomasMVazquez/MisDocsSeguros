@@ -166,13 +166,16 @@ class PdfSelectionViewModelTest {
         viewModel.onAction(PdfSelectionUiAction.OnCreateClick)
 
         // Then
-        viewModel.uiState.test {
-            val state = expectMostRecentItem()
-            assertTrue(state.isCreating)
-            assertFalse(state.canCreate)
+        try {
+            viewModel.uiState.test {
+                val state = expectMostRecentItem()
+                assertTrue(state.isCreating)
+                assertFalse(state.canCreate)
+            }
+            assertEquals(1, composer.calls.size)
+        } finally {
+            gate.complete(Unit)
         }
-        assertEquals(1, composer.calls.size)
-        gate.complete(Unit)
     }
 
     @Test

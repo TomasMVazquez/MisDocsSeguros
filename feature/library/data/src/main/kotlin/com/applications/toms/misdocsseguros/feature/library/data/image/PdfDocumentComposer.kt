@@ -28,7 +28,6 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import kotlinx.coroutines.withContext
 
-/** Pages are decoded one at a time and recycled, so memory holds a single image however long the list is. */
 class PdfDocumentComposer(
     private val documentDao: DocumentDao,
     private val fileStorage: FileStorage,
@@ -115,8 +114,11 @@ class PdfDocumentComposer(
             inSampleSize = PdfPageLayout.sampleSizeFor(bounds.outWidth, bounds.outHeight)
         }
         val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
-        val orientation = ExifInterface(ByteArrayInputStream(bytes))
-            .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifOrientation.NORMAL)
+        val orientation = try {
+            ExifInterface(ByteArrayInputStream(bytes)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifOrientation.NORMAL)
+        } catch (e: IOException) {
+            ExifOrientation.NORMAL
+        }
         val matrix = uprightMatrix(orientation) ?: return raw
         val upright = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
         if (upright !== raw) raw.recycle()
