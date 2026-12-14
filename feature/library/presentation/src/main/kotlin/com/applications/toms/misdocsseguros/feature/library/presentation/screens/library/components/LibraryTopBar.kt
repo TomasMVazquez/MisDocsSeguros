@@ -23,6 +23,7 @@ import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 internal fun LibraryTopBar(
     searchQuery: String?,
     canSearch: Boolean,
+    canCreatePdf: Boolean,
     isMenuVisible: Boolean,
     onAction: (LibraryUiAction) -> Unit,
     modifier: Modifier = Modifier,
@@ -49,7 +50,7 @@ internal fun LibraryTopBar(
                     )
                 }
             }
-            LibraryTopMenu(expanded = isMenuVisible, onAction = onAction)
+            LibraryTopMenu(expanded = isMenuVisible, canCreatePdf = canCreatePdf, onAction = onAction)
         },
     )
 }
@@ -58,5 +59,5 @@ internal fun LibraryTopBar(
 @FontScalePreviews
 @Composable
 private fun LibraryTopBarPreview() {
-    AppTheme { LibraryTopBar(searchQuery = null, canSearch = true, isMenuVisible = false, onAction = {}) }
+    AppTheme { LibraryTopBar(searchQuery = null, canSearch = true, canCreatePdf = true, isMenuVisible = false, onAction = {}) }
 }

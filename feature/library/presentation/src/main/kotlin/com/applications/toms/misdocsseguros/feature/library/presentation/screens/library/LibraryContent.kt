@@ -54,6 +54,7 @@ fun LibraryContent(
                 LibraryTopBar(
                     searchQuery = state.searchQuery,
                     canSearch = state.canSearch,
+                    canCreatePdf = state.hasImages,
                     isMenuVisible = state.isTopMenuVisible,
                     onAction = onAction,
                 )

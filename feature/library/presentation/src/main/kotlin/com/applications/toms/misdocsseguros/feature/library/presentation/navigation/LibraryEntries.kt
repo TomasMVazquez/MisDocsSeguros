@@ -11,6 +11,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.interactions.OnEditDocumentNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.PdfSelectionScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.interactions.OnPdfSelectionNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.OnSettingsNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeScreen
@@ -29,6 +31,8 @@ fun EntryProviderScope<NavKey>.libraryEntries(
     onOpenCategories: () -> Unit,
     onEditDocument: (documentId: String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenPdfSelection: () -> Unit,
+    onPdfCreated: (DocumentDetailsKey) -> Unit,
     onWelcomeFinished: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -46,6 +50,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                     is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
                     OnLibraryNavigation.OnOpenCategories -> onOpenCategories()
                     OnLibraryNavigation.OnOpenSettings -> onOpenSettings()
+                    OnLibraryNavigation.OnOpenPdfSelection -> onOpenPdfSelection()
                     is OnLibraryNavigation.OnEditDocument -> onEditDocument(navigation.documentId)
                 }
             },
@@ -59,6 +64,17 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                     is OnCropNavigation.OnOpenDetails ->
                         onCropFinished(DocumentDetailsKey(navigation.photoUri, key.suggestedName, key.categoryId))
                     OnCropNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<PdfSelectionKey> {
+        PdfSelectionScreen(
+            onNavigation = { navigation ->
+                when (navigation) {
+                    is OnPdfSelectionNavigation.OnOpenDetails ->
+                        onPdfCreated(DocumentDetailsKey(navigation.pdfUri, navigation.suggestedName))
+                    OnPdfSelectionNavigation.OnBack -> onBack()
                 }
             },
         )

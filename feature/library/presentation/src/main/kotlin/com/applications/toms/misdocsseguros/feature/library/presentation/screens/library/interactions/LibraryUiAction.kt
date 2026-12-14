@@ -45,4 +45,5 @@ sealed interface LibraryUiAction {
     data object OnTopMenuDismiss : LibraryUiAction
     data object OnCategoriesClick : LibraryUiAction
     data object OnSettingsClick : LibraryUiAction
+    data object OnCreatePdfClick : LibraryUiAction
 }

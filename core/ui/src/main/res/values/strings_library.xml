@@ -133,4 +133,14 @@
     <string name="crop_move_right_out">Move right edge out</string>
     <string name="crop_move_bottom_in">Move bottom edge in</string>
     <string name="crop_move_bottom_out">Move bottom edge out</string>
+    <string name="library_menu_create_pdf">Create PDF from images</string>
+    <string name="library_menu_create_pdf_disabled">You have no images</string>
+    <string name="pdf_selection_title">Choose images</string>
+    <string name="pdf_selection_title_count">Choose images · %1$d</string>
+    <string name="pdf_selection_create">Create PDF</string>
+    <string name="pdf_selection_creating">Creating the PDF…</string>
+    <string name="pdf_selection_error">Couldn\'t create the PDF</string>
+    <string name="pdf_selection_state_selected">selected, position %1$d</string>
+    <string name="pdf_selection_state_unselected">not selected</string>
+    <string name="document_default_pdf_name">PDF %1$s</string>
 </resources>

@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.navigat
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentViewerKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.EditDocumentKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.PdfSelectionKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.SettingsKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.WelcomeKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.libraryEntries
@@ -52,6 +53,14 @@ fun AppNavigationHost(
                 onEditDocument = { documentId ->
                     val key = EditDocumentKey(documentId)
                     if (backStack.lastOrNull() != key) backStack.add(key)
+                },
+                onOpenPdfSelection = {
+                    if (backStack.lastOrNull() != PdfSelectionKey) backStack.add(PdfSelectionKey)
+                },
+                onPdfCreated = { key ->
+                    // Back from the details must reach the library, not a selection whose PDF is already made.
+                    backStack.removeLastOrNull()
+                    backStack.add(key)
                 },
                 onOpenSettings = {
                     if (backStack.lastOrNull() != SettingsKey) backStack.add(SettingsKey)

@@ -10,7 +10,7 @@ class FakeCameraCaptureStore : CameraCaptureStore {
     val discarded = mutableListOf<String>()
     val sweptKeeping = mutableListOf<String?>()
 
-    override suspend fun createTarget(): Result<String, DataError.Local> = createResult
+    override suspend fun createTarget(suffix: String): Result<String, DataError.Local> = createResult
 
     override suspend fun hasContent(uri: String): Boolean = contentByUri[uri] ?: false
 
