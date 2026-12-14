@@ -72,8 +72,8 @@ internal fun ViewerBar(name: String?, isPreparingShare: Boolean, onBack: () -> U
                 text = name,
                 style = MaterialTheme.typography.titleLarge.copy(shadow = Shadow(color = colors.barScrim, blurRadius = TEXT_SHADOW_BLUR)),
                 color = colors.content,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1, // a11y: chore-barras-superiores, one-line title over the page; full name in Datos
+                overflow = TextOverflow.Ellipsis, // a11y: chore-barras-superiores, one-line title over the page; full name in Datos
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
         }
