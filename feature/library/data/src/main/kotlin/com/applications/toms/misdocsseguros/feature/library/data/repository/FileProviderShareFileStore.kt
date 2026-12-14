@@ -23,6 +23,7 @@ class FileProviderShareFileStore(
 ) : ShareFileStore {
 
     private val shareDir = File(cacheDir, SHARE_FOLDER)
+    private val workDir = File(cacheDir, WORK_FOLDER)
 
     // Each copy gets its own folder so two documents (or two shares) with the same name never overwrite each other.
     override suspend fun prepare(document: Document, fileName: String): Result<String, DataError.Local> {
@@ -32,13 +33,33 @@ class FileProviderShareFileStore(
     }
 
     override suspend fun prepareWatermarked(document: Document, fileName: String, watermark: Watermark): Result<String, DataError.Local> =
-        TODO("TDD RED")
+        withContext(dispatchers.io) {
+            val plain = File(workDir, UUID.randomUUID().toString())
+            val folder = File(shareDir, UUID.randomUUID().toString())
+            val target = File(folder, fileName)
+            try {
+                val decrypted = fileStorage.decryptTo(document.filePath, plain)
+                val rendered = if (decrypted is Result.Failure) decrypted else {
+                    folder.mkdirs()
+                    renderer.render(document.type, plain, watermark, target)
+                }
+                rendered.map { uriFor(target) }.also { if (it is Result.Failure) folder.deleteRecursively() }
+            } finally {
+                plain.delete()
+            }
+        }
 
     override suspend fun clearAll() {
-        withContext(dispatchers.io) { shareDir.deleteRecursively() }
+        withContext(dispatchers.io) {
+            shareDir.deleteRecursively()
+            workDir.deleteRecursively()
+        }
     }
 
     private companion object {
         const val SHARE_FOLDER = "share"
+
+        // Not under the shared folder: the plain document it holds must never be readable by another app.
+        const val WORK_FOLDER = "share-work"
     }
 }

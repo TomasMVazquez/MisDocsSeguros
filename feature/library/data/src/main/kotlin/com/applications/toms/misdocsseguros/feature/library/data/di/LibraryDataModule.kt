@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.core.data.storage.SqlCipherDatabaseS
 import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
 import com.applications.toms.misdocsseguros.feature.library.data.image.AndroidPdfPlatform
 import com.applications.toms.misdocsseguros.feature.library.data.image.AndroidScanPlatform
+import com.applications.toms.misdocsseguros.feature.library.data.image.AndroidWatermarkRenderer
 import com.applications.toms.misdocsseguros.feature.library.data.image.BitmapPhotoCropper
 import com.applications.toms.misdocsseguros.feature.library.data.image.MatrixPerspectiveCorrector
 import com.applications.toms.misdocsseguros.feature.library.data.image.PdfDocumentComposer
@@ -71,6 +72,7 @@ val libraryDataModule = module {
             cacheDir = context.cacheDir,
             fileStorage = get(),
             dispatchers = get(),
+            renderer = AndroidWatermarkRenderer(get()),
             uriFor = { file -> FileProvider.getUriForFile(context, authority, file).toString() },
         )
     }
