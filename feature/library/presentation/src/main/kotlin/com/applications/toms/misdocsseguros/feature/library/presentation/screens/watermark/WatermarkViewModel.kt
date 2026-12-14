@@ -85,6 +85,11 @@ class WatermarkViewModel(
                 savedStateHandle[KEY_Y] = action.y
             }
             is WatermarkUiAction.OnSizeChanged -> savedStateHandle[KEY_SIZE] = WatermarkLayout.clampSize(action.size)
+            is WatermarkUiAction.OnRotationChanged -> TODO("TDD RED")
+            is WatermarkUiAction.OnTextColorChanged -> TODO("TDD RED")
+            is WatermarkUiAction.OnTextOpacityChanged -> TODO("TDD RED")
+            is WatermarkUiAction.OnSecurityLayerChanged -> TODO("TDD RED")
+            is WatermarkUiAction.OnSecurityLayerIntensityChanged -> TODO("TDD RED")
             WatermarkUiAction.OnPreviousDocumentClick -> moveDocument(-1)
             WatermarkUiAction.OnNextDocumentClick -> moveDocument(1)
             WatermarkUiAction.OnShareClick -> share()

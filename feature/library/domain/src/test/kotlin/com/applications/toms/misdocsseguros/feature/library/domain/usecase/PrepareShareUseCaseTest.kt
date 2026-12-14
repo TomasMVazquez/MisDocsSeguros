@@ -10,6 +10,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
+import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkColor
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -103,6 +104,19 @@ class PrepareShareUseCaseTest {
         )
         assertEquals(listOf(watermark, watermark), store.watermarked.map { it.third })
         assertTrue(store.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given a styled watermark with a security layer, when preparing two documents, then both copies receive the same style and layer`() = runTest {
+        // Given
+        repository.documents.value = listOf(document("a", "DNI", "jpg"), document("b", "Contrato", "pdf", DocumentType.PDF))
+        val styled = Watermark("Solo alquiler", 0.3f, 0.7f, 0.05f, rotation = 15f, color = WatermarkColor.RED, textOpacity = 0.6f, securityLayer = 0.25f)
+
+        // When
+        prepareShare(setOf(DocumentId("a"), DocumentId("b")), styled)
+
+        // Then
+        assertEquals(listOf(styled, styled), store.watermarked.map { it.third })
     }
 
     @Test
