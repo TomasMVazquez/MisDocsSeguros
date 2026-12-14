@@ -33,7 +33,7 @@
 ## Cierre
 
 - Entregado: 8 puntos (HU-31 3 y HU-33 5) más la revisión del framework (sin cambios, v1.3.7). Sin extras a mitad de sprint.
-- Prueba manual conjunta sobre `sprint/14` 33280e5: todo PASA. Toms no informó del tamaño del PDF de 10 páginas (HU-31 AC12): queda **sin medir**; se trata como menor de 8 MB, sin DEF.
+- Prueba manual conjunta sobre `sprint/14` 33280e5: todo PASA. Medición del PDF de 10 páginas (HU-31 AC12): Toms la da por OK y la descarta (2026-12-14); sin DEF.
 
 ### Retro (propuesta, pendiente de «Retro OK»)
 
@@ -42,11 +42,10 @@ Bien:
 - Las decisiones de diseño (rasterizar sin librería, modo selección) se cerraron antes de escribir código.
 
 A mejorar:
-- El tamaño del PDF de 10 páginas sigue sin medirse por segundo sprint: una acción sin responsable ni número se pierde.
+- La medición del PDF de 10 páginas se arrastró dos sprints y Toms la descartó: una acción que pide un dato a Toms se pierde si no va en la lista manual.
 
 Acciones propuestas:
-1. Una medición que pide un número a Toms se pide en la lista manual con casilla propia y se reclama al recibir «todo ok» si falta.
-2. Medir el PDF de 10 páginas en el sprint 15 junto con HU-34 (la marca rasteriza páginas y pesa más), y fijar resolución máxima si pasa de 8 MB.
+1. Una medición que pide un número a Toms va en la lista manual con casilla propia y se reclama al recibir «todo ok» si falta.
 
 ## Checklist de cierre
 

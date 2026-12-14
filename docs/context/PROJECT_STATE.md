@@ -16,7 +16,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
-- **Active sprint**: sprint 14 closing in `sprint/14` (33280e5) on 2026-12-14: HU-31 (scan several pages into one A4 PDF, 3 pts) and HU-33 (share documents as they are, selection mode, 5 pts); manual joint test all PASA; 10-page PDF size not measured. Waiting for Toms' OK to open `sprint/14` → `develop`. Next: sprint 15 (HU-34 watermark rasterized, measure 10-page PDF).
+- **Active sprint**: sprint 14 closing in `sprint/14` (33280e5) on 2026-12-14: HU-31 (scan several pages into one A4 PDF, 3 pts) and HU-33 (share documents as they are, selection mode, 5 pts); manual joint test all PASA; 10-page PDF measurement dropped by Toms (OK). Waiting for Toms' OK to open `sprint/14` → `develop`. Next: sprint 15 (HU-34 watermark rasterized).
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
   - Fase actual: Fase 3 · sprint 7 cerrado el 2026-12-09 (PR #39); sprint 8 cerrado el 2026-12-10 (PR #44).
