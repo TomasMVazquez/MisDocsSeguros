@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkColor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkLayout
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkText
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
@@ -46,6 +47,16 @@ class WatermarkViewModel(
         savedStateHandle.getStateFlow(KEY_SIZE, WatermarkLayout.DEFAULT_SIZE),
     ) { text, includeDate, x, y, size -> WatermarkUiState(text = text, includeDate = includeDate, x = x, y = y, size = size) }
 
+    private val style = combine(
+        savedStateHandle.getStateFlow(KEY_ROTATION, WatermarkLayout.DEFAULT_ROTATION),
+        savedStateHandle.getStateFlow(KEY_COLOR, WatermarkColor.WHITE.name),
+        savedStateHandle.getStateFlow(KEY_TEXT_OPACITY, WatermarkLayout.MAX_TEXT_OPACITY),
+        savedStateHandle.getStateFlow(KEY_LAYER_ENABLED, false),
+        savedStateHandle.getStateFlow(KEY_LAYER_INTENSITY, WatermarkLayout.DEFAULT_SECURITY_LAYER),
+    ) { rotation, color, opacity, layerEnabled, layerIntensity ->
+        Style(rotation, WatermarkColor.valueOf(color), opacity, layerEnabled, layerIntensity)
+    }
+
     private val dateLabel = MutableStateFlow("")
     private val isPreparing = MutableStateFlow(false)
 
@@ -53,7 +64,15 @@ class WatermarkViewModel(
     val effects: Flow<WatermarkUiEffect> = _effects.receiveAsFlow()
 
     val uiState: StateFlow<WatermarkUiState> = combine(
-        draft,
+        combine(draft, style) { content, look ->
+            content.copy(
+                rotation = look.rotation,
+                color = look.color,
+                textOpacity = look.textOpacity,
+                securityLayerEnabled = look.securityLayerEnabled,
+                securityLayerIntensity = look.securityLayerIntensity,
+            )
+        },
         observeDocuments(),
         savedStateHandle.getStateFlow(KEY_INDEX, 0),
         dateLabel,
@@ -85,11 +104,12 @@ class WatermarkViewModel(
                 savedStateHandle[KEY_Y] = action.y
             }
             is WatermarkUiAction.OnSizeChanged -> savedStateHandle[KEY_SIZE] = WatermarkLayout.clampSize(action.size)
-            is WatermarkUiAction.OnRotationChanged -> TODO("TDD RED")
-            is WatermarkUiAction.OnTextColorChanged -> TODO("TDD RED")
-            is WatermarkUiAction.OnTextOpacityChanged -> TODO("TDD RED")
-            is WatermarkUiAction.OnSecurityLayerChanged -> TODO("TDD RED")
-            is WatermarkUiAction.OnSecurityLayerIntensityChanged -> TODO("TDD RED")
+            is WatermarkUiAction.OnRotationChanged -> savedStateHandle[KEY_ROTATION] = WatermarkLayout.clampRotation(action.degrees)
+            is WatermarkUiAction.OnTextColorChanged -> savedStateHandle[KEY_COLOR] = action.color.name
+            is WatermarkUiAction.OnTextOpacityChanged -> savedStateHandle[KEY_TEXT_OPACITY] = WatermarkLayout.clampTextOpacity(action.opacity)
+            is WatermarkUiAction.OnSecurityLayerChanged -> savedStateHandle[KEY_LAYER_ENABLED] = action.enabled
+            is WatermarkUiAction.OnSecurityLayerIntensityChanged ->
+                savedStateHandle[KEY_LAYER_INTENSITY] = WatermarkLayout.clampSecurityLayer(action.intensity)
             WatermarkUiAction.OnPreviousDocumentClick -> moveDocument(-1)
             WatermarkUiAction.OnNextDocumentClick -> moveDocument(1)
             WatermarkUiAction.OnShareClick -> share()
@@ -134,12 +154,25 @@ class WatermarkViewModel(
         viewModelScope.launch { sweepShareFiles() }
     }
 
+    private data class Style(
+        val rotation: Float,
+        val color: WatermarkColor,
+        val textOpacity: Float,
+        val securityLayerEnabled: Boolean,
+        val securityLayerIntensity: Float,
+    )
+
     private companion object {
         const val KEY_TEXT = "text"
         const val KEY_INCLUDE_DATE = "include_date"
         const val KEY_X = "x"
         const val KEY_Y = "y"
         const val KEY_SIZE = "size"
+        const val KEY_ROTATION = "rotation"
+        const val KEY_COLOR = "color"
+        const val KEY_TEXT_OPACITY = "text_opacity"
+        const val KEY_LAYER_ENABLED = "layer_enabled"
+        const val KEY_LAYER_INTENSITY = "layer_intensity"
         const val KEY_INDEX = "index"
     }
 }
