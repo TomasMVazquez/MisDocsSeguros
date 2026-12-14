@@ -35,7 +35,9 @@
 - Entregado: 8 puntos (HU-31 3 y HU-33 5) más la revisión del framework (sin cambios, v1.3.7). Sin extras a mitad de sprint.
 - Prueba manual conjunta sobre `sprint/14` 33280e5: todo PASA. Medición del PDF de 10 páginas (HU-31 AC12): Toms la da por OK y la descarta (2026-12-14); sin DEF.
 
-### Retro (propuesta, pendiente de «Retro OK»)
+### Retro
+
+Acordada por Toms el 2026-12-14 («Retro OK»).
 
 Bien:
 - HU-31 y HU-33 en paralelo se integraron sin choques; el Reviewer corrigió HU-33 antes de fusionar (nombres por bytes, barrido tras confirmar el lanzamiento, cancelar al preparar).
@@ -44,7 +46,7 @@ Bien:
 A mejorar:
 - La medición del PDF de 10 páginas se arrastró dos sprints y Toms la descartó: una acción que pide un dato a Toms se pierde si no va en la lista manual.
 
-Acciones propuestas:
+Acciones acordadas:
 1. Una medición que pide un número a Toms va en la lista manual con casilla propia y se reclama al recibir «todo ok» si falta.
 
 ## Checklist de cierre
@@ -53,5 +55,5 @@ Acciones propuestas:
 - [x] QA de cada historia registrado (`docs/pruebas/HU-31.md` y `HU-33.md`)
 - [ ] QA del sprint sobre `sprint/14` (regresión ligera con CI en verde): pendiente del PR a `develop`
 - [ ] PR `sprint/14` → `develop` aprobado y fusionado
-- [ ] Retrospectiva registrada (propuesta; falta «Retro OK»)
+- [x] Retrospectiva registrada (acordada por Toms, 2026-12-14)
 - [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello lo muevo yo desde el coordinador
