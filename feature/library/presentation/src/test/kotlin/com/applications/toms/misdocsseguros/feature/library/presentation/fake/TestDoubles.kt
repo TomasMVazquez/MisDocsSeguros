@@ -9,7 +9,9 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryIcon
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.error.ScanError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CropRect
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ScanPage
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
@@ -20,6 +22,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Ca
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.PerspectiveCorrector
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PhotoCropper
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -200,6 +203,18 @@ class FakePhotoCropper : PhotoCropper {
 
     override suspend fun crop(sourceUri: String, rect: CropRect): Result<String, CropPhotoError> {
         calls += sourceUri to rect
+        gate?.await()
+        return result
+    }
+}
+
+class FakePerspectiveCorrector : PerspectiveCorrector {
+    var result: Result<String, ScanError> = Result.Success("content://captures/camera/corrected.jpg")
+    var gate: CompletableDeferred<Unit>? = null
+    val calls = mutableListOf<ScanPage>()
+
+    override suspend fun correct(page: ScanPage): Result<String, ScanError> {
+        calls += page
         gate?.await()
         return result
     }

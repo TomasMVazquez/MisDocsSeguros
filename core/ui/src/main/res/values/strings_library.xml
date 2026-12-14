@@ -133,4 +133,19 @@
     <string name="crop_move_right_out">Move right edge out</string>
     <string name="crop_move_bottom_in">Move bottom edge in</string>
     <string name="crop_move_bottom_out">Move bottom edge out</string>
+    <string name="library_scan">Scan</string>
+    <string name="document_default_scan_name">Scan %1$s</string>
+    <string name="scan_title">Adjust corners</string>
+    <string name="scan_confirm">Scan</string>
+    <string name="scan_skip">Skip correction</string>
+    <string name="scan_error">Couldn\'t scan the document</string>
+    <string name="scan_frame_description">Scan area: %1$d %% of the width, %2$d %% of the height</string>
+    <string name="scan_corner_top_left">top left corner</string>
+    <string name="scan_corner_top_right">top right corner</string>
+    <string name="scan_corner_bottom_right">bottom right corner</string>
+    <string name="scan_corner_bottom_left">bottom left corner</string>
+    <string name="scan_move_up">Move %1$s up</string>
+    <string name="scan_move_down">Move %1$s down</string>
+    <string name="scan_move_left">Move %1$s left</string>
+    <string name="scan_move_right">Move %1$s right</string>
 </resources>
