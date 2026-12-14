@@ -35,7 +35,7 @@ HU-31 (varias páginas, 3 puntos) va en el sprint 14, después de HU-30.
 
 - Entregado: HU-32 · juntar imágenes de la biblioteca en un PDF (PR 70, 3 puntos) y HU-30 · escanear una página y guardarla como PDF (PR 71, 5 puntos). Total 8 puntos.
 - Alcance extra aprobado por Toms durante el sprint, sin puntos: bloque gris de carga (esqueleto) en todas las miniaturas (selección, tarjetas de la biblioteca, vista previa de «Datos» y «Editar») y correcciones de cobertura (interfaces para separar la plataforma Android: `PdfPlatform` y `ScanPlatform`, con sus pruebas).
-- Prueba manual conjunta en `5b07444` (21 casos: HU-32 9, HU-30 10, extras 2): todos PASA (Toms, 2026-12-14). Registros: `docs/pruebas/HU-32.md` y `HU-30.md`. Sin defectos. Tamaño del PDF (TC-7), medido por Toms con el explorador de archivos de Android Studio: el PDF creado el 2026-12-14 16:26 ocupa 1,5 MB cifrado (`.pdf.enc`); los PDF importados de antes, 218 KB y 687 KB. No se indicó cuántas páginas tenía; el tamaño es razonable y no se fija una resolución máxima por ahora.
+- Prueba manual conjunta en `5b07444` (21 casos: HU-32 9, HU-30 10, extras 2): todos PASA (Toms, 2026-12-14). Registros: `docs/pruebas/HU-32.md` y `HU-30.md`. Sin defectos. Tamaño del PDF (TC-7), medido por Toms con el explorador de archivos de Android Studio: el PDF creado el 2026-12-14 16:26 ocupa 1,5 MB cifrado (`.pdf.enc`); los PDF importados de antes, 218 KB y 687 KB. Tenía 4 fotos (unos 375 KB por página; proyectado, unos 3,7 MB con 10). El caso de 10 imágenes sigue sin medir.
 - Un fallo se corrigió antes del merge de HU-30: `decodeStream` con `inJustDecodeBounds` devuelve `null` y se tomaba como foto ilegible.
 - Sin YELLOW: sin dependencias, manifiesto, Gradle ni Room (versión 3).
 - Decisiones de Toms: escáner propio (sin ML Kit ni Play services); varias páginas solo añadiendo en el MVP (reordenar y borrar, fase 2, con el modelo ya en forma de lista); páginas A4; originales conservadas; PDF y foto en claro en caché hasta guardar.
@@ -57,7 +57,7 @@ A mejorar:
 
 Acciones acordadas:
 1. Todo extra aprobado a mitad de sprint se anota en `sprint-NN.md` en el momento, con puntos o con «sin puntos» y el motivo.
-2. Medir el tamaño del PDF (TC-7): hecho, 1,5 MB, sin cambios necesarios. Si más adelante un PDF de muchas páginas resulta excesivo, se fija una resolución máxima en un DEF.
+2. Medir el tamaño de un PDF de 10 imágenes (TC-7; con 4 fotos fue 1,5 MB) en el sprint 14 y, si resulta excesivo, fijar una resolución máxima en un DEF o chore.
 
 ## Checklist de cierre
 
