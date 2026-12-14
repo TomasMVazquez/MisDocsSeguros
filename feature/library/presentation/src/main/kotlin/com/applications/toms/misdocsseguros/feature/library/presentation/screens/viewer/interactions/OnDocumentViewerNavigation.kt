@@ -2,4 +2,5 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 
 sealed class OnDocumentViewerNavigation {
     data object OnBack : OnDocumentViewerNavigation()
+    data class OnOpenWatermark(val documentId: String) : OnDocumentViewerNavigation()
 }

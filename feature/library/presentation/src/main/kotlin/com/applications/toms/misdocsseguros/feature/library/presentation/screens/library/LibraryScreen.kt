@@ -80,6 +80,7 @@ fun LibraryScreen(
                 screenState.share(effect.files)
                 viewModel.onAction(LibraryUiAction.OnShareLaunched)
             }
+            is LibraryUiEffect.NavigateToWatermark -> onNavigation(OnLibraryNavigation.OnOpenWatermark(effect.documentIds))
             is LibraryUiEffect.NavigateToDocumentViewer ->
                 onNavigation(OnLibraryNavigation.OnOpenDocument(effect.documentId))
             is LibraryUiEffect.NavigateToEditDocument ->

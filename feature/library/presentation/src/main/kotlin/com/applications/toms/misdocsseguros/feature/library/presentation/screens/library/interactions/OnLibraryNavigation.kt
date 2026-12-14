@@ -12,5 +12,6 @@ sealed class OnLibraryNavigation {
     data object OnOpenCategories : OnLibraryNavigation()
     data object OnOpenSettings : OnLibraryNavigation()
     data object OnOpenPdfSelection : OnLibraryNavigation()
+    data class OnOpenWatermark(val documentIds: List<String>) : OnLibraryNavigation()
     data class OnEditDocument(val documentId: String) : OnLibraryNavigation()
 }
