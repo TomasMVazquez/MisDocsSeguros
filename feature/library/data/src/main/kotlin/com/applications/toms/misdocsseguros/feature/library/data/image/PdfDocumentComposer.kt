@@ -1,14 +1,5 @@
 package com.applications.toms.misdocsseguros.feature.library.data.image
 
-import android.content.ContentResolver
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.pdf.PdfDocument
-import android.media.ExifInterface
-import android.net.Uri
 import com.applications.toms.misdocsseguros.core.data.error.ErrorReporter
 import com.applications.toms.misdocsseguros.core.data.error.safeLocalCall
 import com.applications.toms.misdocsseguros.core.data.storage.FileStorage
@@ -19,19 +10,16 @@ import com.applications.toms.misdocsseguros.feature.library.data.local.dao.Docum
 import com.applications.toms.misdocsseguros.feature.library.domain.error.ComposePdfError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PdfPage
-import com.applications.toms.misdocsseguros.feature.library.domain.model.PdfPageLayout
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PDF_SUFFIX
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PdfComposer
-import java.io.ByteArrayInputStream
-import java.io.FileNotFoundException
 import java.io.IOException
 import kotlinx.coroutines.withContext
 
 class PdfDocumentComposer(
     private val documentDao: DocumentDao,
     private val fileStorage: FileStorage,
-    private val contentResolver: ContentResolver,
+    private val platform: PdfPlatform,
     private val store: CameraCaptureStore,
     private val dispatchers: AppDispatchers,
     private val errorReporter: ErrorReporter,
@@ -58,30 +46,25 @@ class PdfDocumentComposer(
     }
 
     private suspend fun writePdf(pages: List<PdfPage>, targetUri: String): Result<Unit, ComposePdfError> {
-        val pdf = PdfDocument()
+        val builder = platform.newBuilder()
         try {
-            pages.forEachIndexed { index, page ->
+            for (page in pages) {
                 val bytes = when (val read = readBytes(page)) {
                     is Result.Success -> read.data ?: return Result.Failure(ComposePdfError.Unreadable)
                     is Result.Failure -> return Result.Failure(ComposePdfError.Storage(read.error))
                 }
-                val bitmap = decodeUpright(bytes) ?: return Result.Failure(ComposePdfError.Unreadable)
-                try {
-                    drawPage(pdf, pageNumber = index + 1, bitmap = bitmap)
-                } finally {
-                    bitmap.recycle()
-                }
+                if (!builder.addPage(bytes)) return Result.Failure(ComposePdfError.Unreadable)
             }
             val written = safeLocalCall(errorReporter) {
-                val output = contentResolver.openOutputStream(Uri.parse(targetUri), "wt") ?: throw IOException("No output stream")
-                output.use { pdf.writeTo(it) }
+                val output = platform.openOutput(targetUri) ?: throw IOException("No output stream")
+                output.use { builder.writeTo(it) }
             }
             return when (written) {
                 is Result.Success -> Result.Success(Unit)
                 is Result.Failure -> Result.Failure(ComposePdfError.Storage(written.error))
             }
         } finally {
-            pdf.close()
+            builder.close()
         }
     }
 
@@ -97,44 +80,6 @@ class PdfDocumentComposer(
                 }
             }
         }
-        is PdfPage.File -> safeLocalCall(errorReporter) {
-            try {
-                contentResolver.openInputStream(Uri.parse(page.uri))?.use { it.readBytes() }
-            } catch (e: FileNotFoundException) {
-                null
-            }
-        }
-    }
-
-    private fun decodeUpright(bytes: ByteArray): Bitmap? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        val options = BitmapFactory.Options().apply {
-            inSampleSize = PdfPageLayout.sampleSizeFor(bounds.outWidth, bounds.outHeight)
-        }
-        val raw = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
-        val orientation = try {
-            ExifInterface(ByteArrayInputStream(bytes)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifOrientation.NORMAL)
-        } catch (e: IOException) {
-            ExifOrientation.NORMAL
-        }
-        val matrix = uprightMatrix(orientation) ?: return raw
-        val upright = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
-        if (upright !== raw) raw.recycle()
-        return upright
-    }
-
-    private fun drawPage(pdf: PdfDocument, pageNumber: Int, bitmap: Bitmap) {
-        val info = PdfDocument.PageInfo.Builder(PdfPageLayout.PAGE_WIDTH, PdfPageLayout.PAGE_HEIGHT, pageNumber).create()
-        val page = pdf.startPage(info)
-        try {
-            page.canvas.drawColor(Color.WHITE)
-            val place = PdfPageLayout.fit(bitmap.width, bitmap.height)
-            val area = RectF(place.left, place.top, place.left + place.width, place.top + place.height)
-            page.canvas.drawBitmap(bitmap, null, area, Paint(Paint.FILTER_BITMAP_FLAG))
-        } finally {
-            pdf.finishPage(page)
-        }
+        is PdfPage.File -> safeLocalCall(errorReporter) { platform.readExternalImage(page.uri) }
     }
 }
