@@ -52,6 +52,8 @@ class ScanViewModel(
             ScanUiAction.OnScanClick -> scan(quad)
             ScanUiAction.OnSkipClick -> scan(Quad.FULL)
             ScanUiAction.OnCancelClick, ScanUiAction.OnPhotoLoadFailed -> {
+                // Leaving locks the screen, so a double tap can't navigate back twice.
+                _uiState.update { it.copy(isProcessing = true) }
                 discardCameraCapture(photoUri)
                 send(ScanUiEffect.NavigateBack)
             }

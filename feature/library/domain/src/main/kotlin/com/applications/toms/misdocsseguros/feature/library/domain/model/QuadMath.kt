@@ -8,6 +8,7 @@ object QuadMath {
     const val NUDGE_STEP = 0.05f
     const val MIN_SIDE = 0.1f
     private const val DEFAULT_INSET = 0.05f
+    private const val TOLERANCE = 0.0001f
 
     fun default(): Quad = Quad(
         Corner(DEFAULT_INSET, DEFAULT_INSET),
@@ -67,5 +68,4 @@ object QuadMath {
         return convex && longEnough
     }
 
-    private const val TOLERANCE = 0.0001f
 }

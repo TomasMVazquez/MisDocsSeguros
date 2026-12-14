@@ -22,17 +22,17 @@ class ScanDocumentUseCase(
     suspend operator fun invoke(session: ScanSession): Result<String, ScanError> {
         if (session.pages.isEmpty()) return Result.Failure(ScanError.Unreadable)
         val correctedUris = mutableListOf<String>()
-        for (page in session.pages) {
-            when (val corrected = corrector.correct(page)) {
-                is Result.Success -> correctedUris += corrected.data
-                is Result.Failure -> {
-                    correctedUris.forEach(store::discard)
-                    return Result.Failure(corrected.error)
+        val composed = try {
+            for (page in session.pages) {
+                when (val corrected = corrector.correct(page)) {
+                    is Result.Success -> correctedUris += corrected.data
+                    is Result.Failure -> return Result.Failure(corrected.error)
                 }
             }
+            composer.compose(correctedUris.map { PdfPage.File(it) })
+        } finally {
+            correctedUris.forEach(store::discard)
         }
-        val composed = composer.compose(correctedUris.map { PdfPage.File(it) })
-        correctedUris.forEach(store::discard)
         return when (composed) {
             is Result.Success -> {
                 session.pages.forEach { store.discard(it.imageUri) }

@@ -234,6 +234,22 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun `given the adjustment screen, when cancelling twice quickly, then it goes back only once`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(ScanUiAction.OnCancelClick)
+            viewModel.onAction(ScanUiAction.OnCancelClick)
+
+            // Then
+            assertEquals(ScanUiEffect.NavigateBack, awaitItem())
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun `given the photo is gone, when it fails to load, then the screen goes back and the leftover is discarded`() = runTest {
         // Given
         val viewModel = viewModel()

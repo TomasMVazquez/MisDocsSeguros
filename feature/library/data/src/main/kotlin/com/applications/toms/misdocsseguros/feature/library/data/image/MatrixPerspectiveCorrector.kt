@@ -19,6 +19,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Ca
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PerspectiveCorrector
 import java.io.IOException
 import kotlin.math.max
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 
 /** The photo is decoded at most [MAX_LONG_SIDE] px on its long side (A4 at 300 ppi), so memory stays bounded. */
@@ -39,6 +40,9 @@ class MatrixPerspectiveCorrector(
         } catch (e: OutOfMemoryError) {
             store.discard(target)
             return@withContext Result.Failure(ScanError.OutOfMemory)
+        } catch (e: CancellationException) {
+            store.discard(target)
+            throw e
         }
         when (written) {
             is Result.Failure -> {
