@@ -27,6 +27,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Do
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PerspectiveCorrector
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PdfComposer
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PhotoCropper
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.ShareFileStore
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +115,24 @@ class FakeDocumentRepository : DocumentRepository {
         updateCalls += Triple(id, name, categoryId)
         updateGate?.await()
         return updateResult
+    }
+}
+
+class FakeShareFileStore : ShareFileStore {
+    val prepared = mutableListOf<Pair<Document, String>>()
+    var failure: DataError.Local? = null
+    var gate: CompletableDeferred<Unit>? = null
+    var clearCalls = 0
+
+    override suspend fun prepare(document: Document, fileName: String): Result<String, DataError.Local> {
+        gate?.await()
+        failure?.let { return Result.Failure(it) }
+        prepared += document to fileName
+        return Result.Success("content://share/$fileName")
+    }
+
+    override suspend fun clearAll() {
+        clearCalls++
     }
 }
 

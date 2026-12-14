@@ -30,6 +30,15 @@ internal fun LibraryTopBar(
         SearchTopBar(query = state.searchQuery, onAction = onAction, modifier = modifier)
         return
     }
+    if (state.selection != null) {
+        SelectionTopBar(
+            selectedCount = state.selection.size,
+            canShare = state.selection.isNotEmpty() && !state.isPreparingShare,
+            onAction = onAction,
+            modifier = modifier,
+        )
+        return
+    }
     TopAppBar(
         modifier = modifier,
         title = {

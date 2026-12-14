@@ -8,6 +8,7 @@ import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareSelection
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
@@ -15,9 +16,11 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Inspe
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareShareUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
@@ -26,6 +29,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toFilters
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toUiText
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +54,8 @@ class LibraryViewModel(
     private val confirmCameraCapture: ConfirmCameraCaptureUseCase,
     private val discardCameraCapture: DiscardCameraCaptureUseCase,
     sweepCameraCaptures: SweepCameraCapturesUseCase,
+    private val prepareShare: PrepareShareUseCase,
+    private val sweepShareFiles: SweepShareFilesUseCase,
 ) : ViewModel() {
 
     private val localState = MutableStateFlow(LibraryUiState())
@@ -79,11 +85,17 @@ class LibraryViewModel(
         val query = savedQuery.takeIf { documents.isNotEmpty() }
         val inCategory = documents.filter { selectedId == null || it.categoryId.value == selectedId }
         val visible = searchDocumentsByName(inCategory, query.orEmpty())
+        // Marked documents can be hidden by the filter or the search, but not gone from the library.
+        val selection = current.selection?.intersect(documents.mapTo(HashSet()) { it.id.value })
         current.copy(
             isLoading = false,
             documents = visible.mapNotNull { document ->
                 categoriesById[document.categoryId.value]?.let { category ->
-                    document.toCardUi(category, thumbnailPath = resolveDocumentPath(document.filePath))
+                    document.toCardUi(
+                        category,
+                        thumbnailPath = resolveDocumentPath(document.filePath),
+                        isSelected = selection?.contains(document.id.value),
+                    )
                 }
             },
             filters = if (documents.isEmpty()) emptyList() else categories.toFilters(selectedId),
@@ -98,6 +110,7 @@ class LibraryViewModel(
             },
             // A confirmation for a document that is no longer listed would delete nothing the user can see.
             pendingDeletion = current.pendingDeletion?.takeIf { pending -> documents.any { it.id.value == pending.id } },
+            selection = selection,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -107,6 +120,7 @@ class LibraryViewModel(
 
     init {
         viewModelScope.launch { sweepCameraCaptures(keepUri = pendingCapture) }
+        viewModelScope.launch { sweepShareFiles() }
     }
 
     private var pendingCapture: String?
@@ -114,6 +128,9 @@ class LibraryViewModel(
         set(value) {
             savedStateHandle[KEY_PENDING_CAPTURE] = value
         }
+
+    private var shareLaunched = false
+    private var shareJob: Job? = null
 
     private var captureIsForScan: Boolean
         get() = savedStateHandle.get<Boolean>(KEY_CAPTURE_IS_FOR_SCAN) ?: false
@@ -143,7 +160,8 @@ class LibraryViewModel(
                 send(LibraryUiEffect.OpenAppSettings)
             }
             LibraryUiAction.OnCameraSettingsDialogDismiss -> localState.update { it.copy(isCameraSettingsDialogVisible = false) }
-            is LibraryUiAction.OnDocumentClick -> send(LibraryUiEffect.NavigateToDocumentViewer(action.id))
+            is LibraryUiAction.OnDocumentClick ->
+                if (localState.value.selection != null) toggleSelection(action.id) else send(LibraryUiEffect.NavigateToDocumentViewer(action.id))
             LibraryUiAction.OnImportFromFilesClick -> {
                 localState.update { it.copy(isAddSheetVisible = false) }
                 send(LibraryUiEffect.LaunchFilePicker)
@@ -172,11 +190,54 @@ class LibraryViewModel(
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToPdfSelection)
             }
+            is LibraryUiAction.OnShareDocumentClick -> localState.update { it.copy(menuDocumentId = null, selection = setOf(action.id)) }
+            LibraryUiAction.OnSelectionClose -> closeSelection()
+            LibraryUiAction.OnShareSelectedClick -> shareSelected()
+            LibraryUiAction.OnScreenResumed -> sweepAfterShare()
+            LibraryUiAction.OnShareLaunched -> shareLaunched = true
             LibraryUiAction.OnSettingsClick -> {
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToSettings)
             }
         }
+    }
+
+    private fun toggleSelection(id: String) {
+        localState.update { current ->
+            current.selection?.let { current.copy(selection = ShareSelection.toggle(it, id)) } ?: current
+        }
+    }
+
+    private fun shareSelected() {
+        val selection = uiState.value.selection.orEmpty()
+        if (selection.isEmpty() || localState.value.isPreparingShare) return
+        localState.update { it.copy(isPreparingShare = true) }
+        shareJob = viewModelScope.launch {
+            when (val result = prepareShare(selection.mapTo(HashSet()) { DocumentId(it) })) {
+                is Result.Success -> {
+                    localState.update { it.copy(selection = null, isPreparingShare = false) }
+                    _effects.send(LibraryUiEffect.LaunchShare(result.data))
+                }
+                is Result.Failure -> {
+                    localState.update { it.copy(isPreparingShare = false) }
+                    _effects.send(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_share_error)))
+                }
+            }
+        }
+    }
+
+    private fun closeSelection() {
+        val preparing = shareJob?.takeIf { it.isActive }
+        preparing?.cancel()
+        localState.update { it.copy(selection = null, isPreparingShare = false) }
+        // Cancelling mid-copy can leave finished copies behind.
+        if (preparing != null) viewModelScope.launch { sweepShareFiles() }
+    }
+
+    private fun sweepAfterShare() {
+        if (!shareLaunched) return
+        shareLaunched = false
+        viewModelScope.launch { sweepShareFiles() }
     }
 
     private fun startCapture(forScan: Boolean) {

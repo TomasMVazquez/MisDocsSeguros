@@ -30,14 +30,29 @@ fun DocumentViewerContent(
     val onBack = { onAction(DocumentViewerUiAction.OnBackClick) }
     val onTap = { onAction(DocumentViewerUiAction.OnContentTap) }
     val onLoadFailed = { onAction(DocumentViewerUiAction.OnContentLoadFailed) }
+    val onShare = { onAction(DocumentViewerUiAction.OnShareClick) }
     when (val content = state.content) {
-        ViewerContent.Loading -> ViewerFrame(name = state.name, isBarVisible = true, onBack = onBack, modifier = modifier) {
+        ViewerContent.Loading -> ViewerFrame(name = state.name, isBarVisible = true, isPreparingShare = false, onBack = onBack, onShare = null, modifier = modifier) {
             ViewerLoading()
         }
-        is ViewerContent.Image -> ViewerFrame(name = state.name, isBarVisible = state.areBarsVisible, onBack = onBack, modifier = modifier) {
+        is ViewerContent.Image -> ViewerFrame(
+            name = state.name,
+            isBarVisible = state.areBarsVisible,
+            isPreparingShare = state.isPreparingShare,
+            onBack = onBack,
+            onShare = onShare,
+            modifier = modifier,
+        ) {
             ZoomableImage(path = content.path, name = state.name.orEmpty(), onTap = onTap, onLoadFailed = onLoadFailed)
         }
-        is ViewerContent.Pdf -> ViewerFrame(name = state.name, isBarVisible = state.areBarsVisible, onBack = onBack, modifier = modifier) {
+        is ViewerContent.Pdf -> ViewerFrame(
+            name = state.name,
+            isBarVisible = state.areBarsVisible,
+            isPreparingShare = state.isPreparingShare,
+            onBack = onBack,
+            onShare = onShare,
+            modifier = modifier,
+        ) {
             if (pdfRenderer == null || content.pageCount == 0) {
                 ViewerLoading()
             } else {

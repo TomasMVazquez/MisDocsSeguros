@@ -16,7 +16,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.applications.toms.misdocsseguros.core.ui.UiText
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.formatDocumentDate
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.startShareChooser
 import java.util.Locale
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +59,8 @@ class LibraryState(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
         )
     }
+
+    fun share(files: List<ShareFile>) = context.startShareChooser(files)
 
     fun showMessage(message: UiText) {
         scope.launch { snackbarHostState.showSnackbar(message.asString(context)) }

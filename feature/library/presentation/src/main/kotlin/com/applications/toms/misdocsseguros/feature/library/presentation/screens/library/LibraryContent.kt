@@ -30,6 +30,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryTopBar
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.NoScreenLockBanner
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SearchEmptyState
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SharePreparingIndicator
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
@@ -55,6 +56,7 @@ fun LibraryContent(
                     state = state,
                     onAction = onAction,
                 )
+                if (state.isPreparingShare) SharePreparingIndicator()
                 when (banner) {
                     LibraryBanner.None -> Unit
                     LibraryBanner.NoScreenLock -> NoScreenLockBanner(text = stringResource(CoreUiR.string.library_no_screen_lock_banner))
@@ -63,7 +65,7 @@ fun LibraryContent(
             }
         },
         floatingActionButton = {
-            if (!state.isLoading && state.searchQuery == null) {
+            if (!state.isLoading && state.searchQuery == null && state.selection == null) {
                 FloatingActionButton(onClick = { onAction(LibraryUiAction.OnAddClick) }) {
                     Icon(
                         painter = painterResource(CoreUiR.drawable.ic_add),
@@ -189,6 +191,25 @@ private fun LibraryContentNoSearchResultsPreview() {
                 canSearch = true,
                 noSearchResults = true,
                 filters = listOf(CategoryFilterUi(null, UiText.StringResource(CoreUiR.string.library_filter_all), isSelected = true)),
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LibraryContentSelectionPreview() {
+    AppTheme {
+        LibraryContent(
+            state = LibraryUiState(
+                isLoading = false,
+                selection = setOf("1"),
+                filters = listOf(CategoryFilterUi(null, UiText.StringResource(CoreUiR.string.library_filter_all), isSelected = true)),
+                documents = listOf(
+                    DocumentCardUi("1", "DNI", UiText.StringResource(CoreUiR.string.category_identity), Instant.fromEpochMilliseconds(1_765_180_800_000), null, isSelected = true),
+                    DocumentCardUi("2", "Nómina noviembre", UiText.StringResource(CoreUiR.string.category_work), Instant.fromEpochMilliseconds(1_764_662_400_000), null, isSelected = false),
+                ),
             ),
             onAction = {},
         )

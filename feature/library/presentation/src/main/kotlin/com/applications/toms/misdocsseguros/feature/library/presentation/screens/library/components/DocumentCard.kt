@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +26,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
 import com.applications.toms.misdocsseguros.core.ui.designsystem.components.skeletonPainter
@@ -50,17 +54,28 @@ internal fun DocumentCard(
     val openLabel = stringResource(CoreUiR.string.document_card_open)
     val moreLabel = stringResource(CoreUiR.string.document_card_more_options_action)
     val onMoreClick = { onAction(LibraryUiAction.OnDocumentMenuClick(document.id)) }
+    val isMarked = document.isSelected == true
+    val markedState = stringResource(
+        if (isMarked) CoreUiR.string.library_selection_state_selected else CoreUiR.string.library_selection_state_unselected,
+    )
+    val interaction = if (document.isSelected != null) {
+        Modifier
+            .toggleable(value = isMarked, role = Role.Checkbox, onValueChange = { onAction(LibraryUiAction.OnDocumentClick(document.id)) })
+            .semantics { stateDescription = markedState }
+    } else {
+        Modifier.combinedClickable(
+            role = Role.Button,
+            onClickLabel = openLabel,
+            onClick = { onAction(LibraryUiAction.OnDocumentClick(document.id)) },
+            onLongClickLabel = moreLabel,
+            onLongClick = onMoreClick,
+        )
+    }
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
-            .combinedClickable(
-                role = Role.Button,
-                onClickLabel = openLabel,
-                onClick = { onAction(LibraryUiAction.OnDocumentClick(document.id)) },
-                onLongClickLabel = moreLabel,
-                onLongClick = onMoreClick,
-            )
+            .then(interaction)
             .accessibilityBlock(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -94,15 +109,19 @@ internal fun DocumentCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Box {
-                IconButton(onClick = onMoreClick) {
-                    Icon(
-                        painter = painterResource(CoreUiR.drawable.ic_more_vert),
-                        contentDescription = stringResource(CoreUiR.string.document_card_more_options, document.name),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            if (document.isSelected != null) {
+                Checkbox(checked = isMarked, onCheckedChange = null)
+            } else {
+                Box {
+                    IconButton(onClick = onMoreClick) {
+                        Icon(
+                            painter = painterResource(CoreUiR.drawable.ic_more_vert),
+                            contentDescription = stringResource(CoreUiR.string.document_card_more_options, document.name),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    DocumentMenu(documentId = document.id, expanded = isMenuOpen, onAction = onAction)
                 }
-                DocumentMenu(documentId = document.id, expanded = isMenuOpen, onAction = onAction)
             }
         }
     }

@@ -28,4 +28,7 @@ data class LibraryUiState(
     val menuDocumentId: String? = null,
     val pendingDeletion: PendingDeletionUi? = null,
     val isDeleting: Boolean = false,
+    /** Null outside selection mode. */
+    val selection: Set<String>? = null,
+    val isPreparingShare: Boolean = false,
 )

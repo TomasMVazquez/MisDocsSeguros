@@ -12,6 +12,7 @@ import com.applications.toms.misdocsseguros.feature.library.data.image.PdfDocume
 import com.applications.toms.misdocsseguros.feature.library.data.local.LibraryDatabase
 import com.applications.toms.misdocsseguros.feature.library.data.repository.DocumentIdGenerator
 import com.applications.toms.misdocsseguros.feature.library.data.repository.FileProviderCameraCaptureStore
+import com.applications.toms.misdocsseguros.feature.library.data.repository.FileProviderShareFileStore
 import com.applications.toms.misdocsseguros.feature.library.data.repository.FileStorageDocumentLocator
 import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.data.repository.RoomDocumentRepository
@@ -27,6 +28,8 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Do
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PerspectiveCorrector
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PdfComposer
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PhotoCropper
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.ShareFileStore
+import android.content.Context
 import androidx.core.content.FileProvider
 import kotlin.time.Clock
 import org.koin.android.ext.koin.androidContext
@@ -34,6 +37,8 @@ import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
+
+private fun Context.fileProviderAuthority() = "$packageName.camerafiles"
 
 val libraryDataModule = module {
     // Lambda overloads: these need platform objects or a factory call.
@@ -50,12 +55,22 @@ val libraryDataModule = module {
     singleOf(::RoomCategoryRepository) { bind<CategoryRepository>() }
     single<CameraCaptureStore> {
         val context = androidContext()
-        val authority = "${context.packageName}.camerafiles"
+        val authority = context.fileProviderAuthority()
         FileProviderCameraCaptureStore(
             cacheDir = context.cacheDir,
             authority = authority,
             dispatchers = get(),
             errorReporter = get(),
+            uriFor = { file -> FileProvider.getUriForFile(context, authority, file).toString() },
+        )
+    }
+    single<ShareFileStore> {
+        val context = androidContext()
+        val authority = context.fileProviderAuthority()
+        FileProviderShareFileStore(
+            cacheDir = context.cacheDir,
+            fileStorage = get(),
+            dispatchers = get(),
             uriFor = { file -> FileProvider.getUriForFile(context, authority, file).toString() },
         )
     }

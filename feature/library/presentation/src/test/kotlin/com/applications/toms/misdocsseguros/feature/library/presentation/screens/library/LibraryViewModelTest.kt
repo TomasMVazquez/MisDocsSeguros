@@ -19,6 +19,10 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Inspe
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareShareUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeShareFileStore
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
@@ -50,6 +54,7 @@ class LibraryViewModelTest {
     private val documents = FakeDocumentRepository()
     private val categories = FakeCategoryRepository()
     private val captureStore = FakeCameraCaptureStore()
+    private val shareStore = FakeShareFileStore()
 
     private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = LibraryViewModel(
         savedStateHandle,
@@ -63,6 +68,8 @@ class LibraryViewModelTest {
         ConfirmCameraCaptureUseCase(captureStore),
         DiscardCameraCaptureUseCase(captureStore),
         SweepCameraCapturesUseCase(captureStore),
+        PrepareShareUseCase(documents, shareStore),
+        SweepShareFilesUseCase(shareStore),
     )
 
     @Test
@@ -1510,5 +1517,325 @@ class LibraryViewModelTest {
 
         // Then
         assertEquals(listOf<String?>(null, photoUri), captureStore.sweptKeeping)
+    }
+
+    @Test
+    fun `given a card menu, when choosing share, then selection opens with that document marked and the menu closes`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnDocumentMenuClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(setOf("a"), state.selection)
+            assertNull(state.menuDocumentId)
+        }
+    }
+
+    @Test
+    fun `given selection mode, when tapping cards, then they are marked and unmarked without opening the viewer`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("b"))
+
+            // Then
+            assertEquals(setOf("a", "b"), expectMostRecentItem().selection)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("a"))
+
+            // Then
+            assertEquals(setOf("b"), expectMostRecentItem().selection)
+        }
+        viewModel.effects.test { expectNoEvents() }
+    }
+
+    @Test
+    fun `given selection mode, when closing it, then nothing is shared and the selection is gone`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSelectionClose)
+
+            // Then
+            assertNull(expectMostRecentItem().selection)
+        }
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given two documents marked, when sharing, then one share launches with both copies and selection mode closes`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("b"))
+            skipItems(2)
+
+            viewModel.effects.test {
+                // When
+                viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+
+                // Then
+                assertEquals(
+                    LibraryUiEffect.LaunchShare(
+                        listOf(
+                            ShareFile("content://share/DNI.jpg", "DNI.jpg", "image/jpeg"),
+                            ShareFile("content://share/Nómina.jpg", "Nómina.jpg", "image/jpeg"),
+                        ),
+                    ),
+                    awaitItem(),
+                )
+            }
+            val state = expectMostRecentItem()
+            assertNull(state.selection)
+            assertFalse(state.isPreparingShare)
+        }
+    }
+
+    @Test
+    fun `given a copy that fails, when sharing, then the error shows and the selection stays`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        shareStore.failure = DataError.Local.DISK_FULL
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+
+            viewModel.effects.test {
+                // When
+                viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+
+                // Then
+                assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_share_error)), awaitItem())
+            }
+            val state = expectMostRecentItem()
+            assertEquals(setOf("a"), state.selection)
+            assertFalse(state.isPreparingShare)
+        }
+    }
+
+    @Test
+    fun `given everything unmarked, when pressing share, then nothing is prepared`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("a"))
+            skipItems(2)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+
+            // Then
+            expectNoEvents()
+        }
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given copies being prepared, when pressing share again, then it only prepares once and shows progress`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        shareStore.gate = CompletableDeferred()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+
+            // Then
+            assertTrue(expectMostRecentItem().isPreparingShare)
+            shareStore.gate!!.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(1, shareStore.prepared.size)
+    }
+
+    @Test
+    fun `given a marked document that is deleted elsewhere, when the list updates, then it leaves the selection`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("b"))
+            skipItems(2)
+
+            // When
+            documents.documents.emit(listOf(payslip))
+
+            // Then
+            assertEquals(setOf("b"), expectMostRecentItem().selection)
+        }
+    }
+
+    @Test
+    fun `given a marked document, when the category filter hides it, then it stays marked`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(listOf("b"), state.documents.map { it.id })
+            assertEquals(setOf("a"), state.selection)
+        }
+    }
+
+    @Test
+    fun `given a new screen, when the library opens, then leftovers of earlier shares are swept`() = runTest {
+        // When
+        viewModel()
+
+        // Then
+        assertEquals(1, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given a share was launched, when the screen resumes, then the shared copies are swept once`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        // When
+        viewModel.onAction(LibraryUiAction.OnShareLaunched)
+        viewModel.onAction(LibraryUiAction.OnScreenResumed)
+        viewModel.onAction(LibraryUiAction.OnScreenResumed)
+
+        // Then
+        assertEquals(2, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given no share was launched, when the screen resumes, then nothing is swept`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(LibraryUiAction.OnScreenResumed)
+
+        // Then
+        assertEquals(1, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given selection mode, when the list shows, then each card says whether it is marked and outside the mode they say nothing`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            assertEquals(listOf(null, null), awaitItem().documents.map { it.isSelected })
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("b"))
+
+            // Then
+            assertEquals(listOf(false, true), expectMostRecentItem().documents.map { it.isSelected })
+        }
+    }
+
+    @Test
+    fun `given the share sheet not opened yet, when the screen resumes, then the copies are kept`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        // When
+        viewModel.onAction(LibraryUiAction.OnScreenResumed)
+
+        // Then
+        assertEquals(1, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given copies being prepared, when closing the selection, then no share launches and the copies are swept`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        shareStore.gate = CompletableDeferred()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSelectionClose)
+            shareStore.gate!!.complete(Unit)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.selection)
+            assertFalse(state.isPreparingShare)
+        }
+        viewModel.effects.test { expectNoEvents() }
+        assertEquals(2, shareStore.clearCalls)
     }
 }

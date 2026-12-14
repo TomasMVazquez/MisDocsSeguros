@@ -23,6 +23,11 @@ internal fun DocumentMenu(documentId: String, expanded: Boolean, onAction: (Libr
             leadingIcon = { Icon(painterResource(CoreUiR.drawable.ic_edit), contentDescription = null) },
         )
         DropdownMenuItem(
+            text = { Text(stringResource(CoreUiR.string.library_share)) },
+            onClick = { onAction(LibraryUiAction.OnShareDocumentClick(documentId)) },
+            leadingIcon = { Icon(painterResource(CoreUiR.drawable.ic_share), contentDescription = null) },
+        )
+        DropdownMenuItem(
             text = { Text(stringResource(CoreUiR.string.document_menu_delete)) },
             onClick = { onAction(LibraryUiAction.OnDeleteDocumentClick(documentId)) },
             leadingIcon = { Icon(painterResource(CoreUiR.drawable.ic_delete), contentDescription = null) },
