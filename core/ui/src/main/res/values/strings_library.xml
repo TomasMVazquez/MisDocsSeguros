@@ -148,7 +148,6 @@
     <string name="scan_move_down">Move %1$s down</string>
     <string name="scan_move_left">Move %1$s left</string>
     <string name="scan_move_right">Move %1$s right</string>
-    <string name="scan_pages_title">Pages</string>
     <string name="scan_pages_title_count">Pages · %1$d</string>
     <string name="scan_add_page">Add another page</string>
     <string name="scan_finish">Finish</string>

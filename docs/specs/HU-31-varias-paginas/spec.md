@@ -71,3 +71,4 @@ class DiscardScanUseCase(store)                // borra todas las páginas tempo
 - El error del PDF reutiliza `pdf_selection_error` (mismo texto) en lugar de `scan_pdf_error`; el indicador reutiliza `CreatingIndicator` de HU-32.
 - El texto de descarte tiene dos cadenas (`scan_discard_body_one`/`_other`) en vez de `plurals`, para no depender de las reglas de cantidad de lint en español.
 - «Páginas» descarta las páginas cuyo fichero ya no exista (el sistema limpió la caché con la app muerta); si no queda ninguna vuelve a la biblioteca.
+- El estado usa `isWorking` e `isDiscardDialogVisible` (spec §5: `isWorking`, `showDiscardDialog`).

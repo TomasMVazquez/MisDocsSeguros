@@ -79,6 +79,24 @@ class PagesViewModelTest {
     }
 
     @Test
+    fun `given the camera is already opening, when adding another page again, then no second photo target is made`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        store.createResult = Result.Success(newPhoto)
+
+        viewModel.effects.test {
+            viewModel.onAction(PagesUiAction.OnAddPageClick)
+            assertEquals(PagesUiEffect.LaunchCamera(newPhoto), awaitItem())
+
+            // When
+            viewModel.onAction(PagesUiAction.OnAddPageClick)
+
+            // Then
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun `given no room for the photo, when adding another page, then an error is shown and the pages stay`() = runTest {
         // Given
         val viewModel = viewModel()

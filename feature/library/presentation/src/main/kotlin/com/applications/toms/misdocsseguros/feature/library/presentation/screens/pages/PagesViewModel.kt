@@ -72,6 +72,7 @@ class PagesViewModel(
     }
 
     private fun addPage() {
+        if (pendingCapture != null) return
         viewModelScope.launch {
             when (val target = prepareCameraCapture()) {
                 is Result.Success -> {
