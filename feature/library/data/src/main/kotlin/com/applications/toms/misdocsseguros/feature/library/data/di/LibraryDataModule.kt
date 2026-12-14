@@ -4,6 +4,7 @@ import com.applications.toms.misdocsseguros.core.data.migration.DatabaseCipherMi
 import com.applications.toms.misdocsseguros.core.data.storage.EncryptedDatabaseStore
 import com.applications.toms.misdocsseguros.core.data.storage.SqlCipherDatabaseStore
 import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
+import com.applications.toms.misdocsseguros.feature.library.data.image.AndroidPdfPlatform
 import com.applications.toms.misdocsseguros.feature.library.data.image.BitmapPhotoCropper
 import com.applications.toms.misdocsseguros.feature.library.data.image.PdfDocumentComposer
 import com.applications.toms.misdocsseguros.feature.library.data.local.LibraryDatabase
@@ -57,7 +58,7 @@ val libraryDataModule = module {
     }
     single<PhotoCropper> { BitmapPhotoCropper(androidContext().contentResolver, get(), get(), get()) }
     single<PdfComposer> {
-        PdfDocumentComposer(get(), get(), androidContext().contentResolver, get(), get(), get())
+        PdfDocumentComposer(get(), get(), AndroidPdfPlatform(androidContext().contentResolver), get(), get(), get())
     }
     singleOf(::FileStorageDocumentLocator) { bind<DocumentFileLocator>() }
 }
