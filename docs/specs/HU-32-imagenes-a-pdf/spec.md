@@ -48,6 +48,7 @@ object SelectionOrder { fun toggle(order: List<String>, id: String): List<String
 ## 5. `:presentation`
 - Tras crear el PDF la pantalla de selección se sustituye por «Datos» (como el recorte), de modo que «atrás» desde «Datos» llega a la biblioteca. La categoría no se preselecciona (queda «Otros»).
 - `screens/pdfselection/` (`PdfSelectionScreen` + `PdfSelectionContent`, `PdfSelectionViewModel`, `interactions/`, `mappers/`, `components/` con una `@Composable` por archivo: `SelectableImageCell`, `OrderBadge`), `PdfSelectionKey`. Resultado hacia «Datos» por `DocumentDetailsKey(sourceUri, suggestedName «PDF <fecha>», categoryId)`.
+- Esqueleto de carga (pedido por Toms, 2026-12-14): `skeletonPainter()` en `:core:ui` se usa como `placeholder` de las miniaturas de la selección, de las tarjetas de la biblioteca y de la vista previa de «Datos». Ninguna otra pantalla lleva miniaturas.
 - `LibraryTopMenu`: opción «Crear PDF de imágenes» (activada solo si hay imágenes).
 - Estado: `PdfSelectionUiState(isLoading, images, selectedCount, isCreating)` (cada imagen lleva su posición; el error sale como efecto); la selección en `SavedStateHandle`.
 - `Locale` (fecha del nombre) en `rememberPdfSelectionState`, no en la pantalla. Textos en `:core:ui` (`strings_library.xml`, es y en) con `CoreUiR`; iconos en `:core:ui`.
