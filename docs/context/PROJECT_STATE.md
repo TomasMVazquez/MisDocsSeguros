@@ -16,7 +16,7 @@
 - **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
-- **Active sprint**: sprint 12 closed in `sprint/12` (6fb7f83) on 2026-12-13: HU-29 (crop the photo, 5 pts) and the chore moving icons and texts to `:core:ui` (framework v1.3.7, 1 pt); manual joint test all PASA. Waiting for Toms' OK to open `sprint/12` → `develop`. Next: sprint 13 (INI-4 scan to PDF; stories still to be written).
+- **Active sprint**: sprint 13 closed in `sprint/13` (5b07444) on 2026-12-14: HU-32 (join library images into an A4 PDF, 3 pts) and HU-30 (scan one page: 4-corner perspective + PDF, 5 pts), own scanner without libraries; manual joint test all PASA. Waiting for Toms' OK to open `sprint/13` → `develop`. Next: sprint 14 (HU-31 multi-page scan, then INI-5 refinement).
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
   - Fase actual: Fase 3 · sprint 7 cerrado el 2026-12-09 (PR #39); sprint 8 cerrado el 2026-12-10 (PR #44).
@@ -62,6 +62,8 @@
 ## 4. Completed Specs & Accepted ADRs
 
 ### Completed Specs
+- **HU-30-escanear-documento** (2026-12-14): `docs/specs/HU-30-escanear-documento/` — «Escanear» in the add sheet: camera (HU-23 permission flow) → 4 draggable corners with perspective correction (`Matrix.setPolyToPoly`) → one A4 PDF page → «Datos». No library. PR 71 via `sprint/13`.
+- **HU-32-imagenes-a-pdf** (2026-12-14): `docs/specs/HU-32-imagenes-a-pdf/` — ⋮ → «Crear PDF de imágenes»: select library images with order numbers, A4 page each via `PdfDocument`, originals kept. PR 70 via `sprint/13`.
 - **HU-29-recortar-foto** (2026-12-13): `docs/specs/HU-29-recortar-foto/` — crop screen after the camera photo (free frame, own screen, no library; `BitmapRegionDecoder` + EXIF, JPEG 95, original discarded, TalkBack actions per edge). PR 68 via `sprint/12`.
 - **chore-iconos-core-ui** (2026-12-13): `docs/specs/chore-iconos-core-ui/` — icons and texts only in `:core:ui` (framework v1.3.7, `CoreUiR` alias, `strings_core.xml`, vigilance test). PR 67 via `sprint/12`.
 - **HU-29-recortar-foto** (2026-12-13): `docs/specs/HU-29-recortar-foto/` — crop screen between the camera and «Datos del documento» (free frame, 8 handles, TalkBack edge actions, JPEG q95 via `BitmapRegionDecoder`, original discarded). Branch `HU-29-recortar-foto` → `sprint/12`; QA (a) in `docs/pruebas/HU-29.md`.
