@@ -81,6 +81,7 @@ class DocumentViewerViewModel(
             }
             is DocumentViewerUiAction.OnPageZoomChanged -> _uiState.update { it.copy(areBarsVisible = !action.isZoomed) }
             DocumentViewerUiAction.OnShareClick -> share()
+            DocumentViewerUiAction.OnShareAsIsClick, DocumentViewerUiAction.OnShareWithWatermarkClick, DocumentViewerUiAction.OnShareOptionsDismiss -> TODO("TDD RED")
             DocumentViewerUiAction.OnScreenResumed -> sweepAfterShare()
             DocumentViewerUiAction.OnShareLaunched -> shareLaunched = true
             DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }

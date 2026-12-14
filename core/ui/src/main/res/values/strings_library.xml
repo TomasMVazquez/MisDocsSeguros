@@ -181,4 +181,22 @@
     <string name="library_selection_close">Exit selection</string>
     <string name="library_selection_state_selected">selected</string>
     <string name="library_selection_state_unselected">not selected</string>
+    <string name="share_options_title">Share</string>
+    <string name="share_options_as_is">Share as is</string>
+    <string name="share_options_with_watermark">With watermark</string>
+    <string name="watermark_title">Watermark</string>
+    <string name="watermark_text_label">Watermark text</string>
+    <string name="watermark_include_date">Include today\'s date</string>
+    <string name="watermark_size_label">Size</string>
+    <string name="watermark_size_state">%1$d %%</string>
+    <string name="watermark_document_indicator">%1$s · %2$d of %3$d</string>
+    <string name="watermark_previous_document">Previous document</string>
+    <string name="watermark_next_document">Next document</string>
+    <string name="watermark_preview_description">Preview of %1$s with the watermark</string>
+    <string name="watermark_label_description">Watermark: %1$s</string>
+    <string name="watermark_move_up">Move up</string>
+    <string name="watermark_move_down">Move down</string>
+    <string name="watermark_move_left">Move left</string>
+    <string name="watermark_move_right">Move right</string>
+    <string name="watermark_share_error">Couldn\'t prepare the document with the watermark</string>
 </resources>

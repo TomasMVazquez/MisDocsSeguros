@@ -181,4 +181,22 @@
     <string name="library_selection_close">Salir de la selección</string>
     <string name="library_selection_state_selected">seleccionada</string>
     <string name="library_selection_state_unselected">no seleccionada</string>
+    <string name="share_options_title">Compartir</string>
+    <string name="share_options_as_is">Compartir tal cual</string>
+    <string name="share_options_with_watermark">Con marca de agua</string>
+    <string name="watermark_title">Marca de agua</string>
+    <string name="watermark_text_label">Texto de la marca</string>
+    <string name="watermark_include_date">Incluir la fecha de hoy</string>
+    <string name="watermark_size_label">Tamaño</string>
+    <string name="watermark_size_state">%1$d %%</string>
+    <string name="watermark_document_indicator">%1$s · %2$d de %3$d</string>
+    <string name="watermark_previous_document">Documento anterior</string>
+    <string name="watermark_next_document">Documento siguiente</string>
+    <string name="watermark_preview_description">Previsualización de %1$s con la marca de agua</string>
+    <string name="watermark_label_description">Marca de agua: %1$s</string>
+    <string name="watermark_move_up">Mover arriba</string>
+    <string name="watermark_move_down">Mover abajo</string>
+    <string name="watermark_move_left">Mover a la izquierda</string>
+    <string name="watermark_move_right">Mover a la derecha</string>
+    <string name="watermark_share_error">No se pudo preparar el documento con marca de agua</string>
 </resources>

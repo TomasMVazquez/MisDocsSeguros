@@ -195,6 +195,7 @@ class LibraryViewModel(
                 share(setOf(action.id))
             }
             LibraryUiAction.OnShareManyClick -> localState.update { it.copy(isTopMenuVisible = false, selection = emptySet()) }
+            LibraryUiAction.OnShareAsIsClick, LibraryUiAction.OnShareWithWatermarkClick, LibraryUiAction.OnShareOptionsDismiss -> TODO("TDD RED")
             LibraryUiAction.OnSelectionClose -> closeSelection()
             LibraryUiAction.OnShareSelectedClick -> shareSelected()
             LibraryUiAction.OnScreenResumed -> sweepAfterShare()

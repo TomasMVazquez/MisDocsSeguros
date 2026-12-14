@@ -10,6 +10,9 @@ sealed interface DocumentViewerUiAction {
     data class OnPageZoomChanged(val isZoomed: Boolean) : DocumentViewerUiAction
     data object OnBackClick : DocumentViewerUiAction
     data object OnShareClick : DocumentViewerUiAction
+    data object OnShareAsIsClick : DocumentViewerUiAction
+    data object OnShareWithWatermarkClick : DocumentViewerUiAction
+    data object OnShareOptionsDismiss : DocumentViewerUiAction
 
     /** The screen came back to the foreground, possibly from the system share sheet. */
     data object OnScreenResumed : DocumentViewerUiAction
