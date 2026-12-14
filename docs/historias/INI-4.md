@@ -24,3 +24,30 @@ Estimación: 5 puntos (propuesta) · Diseño: `docs/design/mockups/HU-29.html` �
 Dependencias: HU-23.
 Origen: petición de Toms (negocio), 2026-12-13.
 DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño (mockup pendiente de aprobación) [x] datos
+
+## EP-10 · Generación de PDF multipágina (borradores del 2026-12-14, pendientes de la decisión de Toms sobre la librería)
+
+Los criterios dependen de una decisión: **opción A**, el escáner de documentos de ML Kit (detección automática de bordes, varias páginas, filtros; la interfaz y los modelos los entrega Google Play services; el procesamiento es en el móvil) u **opción B**, escáner propio (esquinas marcadas a mano con corrección de perspectiva, PDF con `android.graphics.pdf.PdfDocument`; sin dependencias, sin Play services, sin detección automática). Ver la pregunta en el hilo del sprint 13.
+
+### HU-30: Escanear un documento y guardarlo como PDF (épicas EP-9 y EP-10)
+Como usuario, quiero escanear un documento de una o varias páginas con la cámara y guardarlo como PDF, sin salir de la app.
+Criterios de aceptación (borrador):
+- Dado que estoy en la biblioteca, cuando toco «Añadir» y elijo «Escanear», entonces se abre el escáner con la cámara (la opción se oculta sin cámara).
+- Dado que escaneo una o varias páginas y confirmo, cuando vuelvo a la app, entonces veo «Datos del documento» con la primera página como vista previa y el nombre «Escaneo <fecha>».
+- Dado que guardo, cuando termina, entonces el PDF (todas las páginas, en orden) está cifrado en la app como los demás documentos y su tarjeta muestra la primera página.
+- Dado que cancelo el escáner, cuando vuelvo, entonces sigo en la biblioteca sin cambios y sin archivos sobrantes.
+- Dado que guardo, cancelo o abandono, entonces no queda ningún archivo temporal sin cifrar de las páginas (como HU-23).
+- Opción A: el escáner de ML Kit hace la captura, los bordes y las páginas. Opción B: captura con la cámara, cuatro esquinas ajustables con corrección de perspectiva y «Añadir otra página».
+Estimación: A 3 puntos · B 8 puntos (habría que partirla en HU-30 una página y HU-31 varias páginas, 5 + 3) · Diseño: «Escanear» en la hoja «Añadir» (mockup en el refinamiento)
+Dependencias: HU-23. Notas: la opción A añade una dependencia (YELLOW); `ThirdPartySdkPolicyTest` no la prohíbe (solo Firebase, analítica y anuncios) pero se revisa. La opción A no necesita permiso de cámara propio (lo pide Google Play services); la B usa el que ya tenemos de HU-23.
+
+### HU-32: Convertir imágenes ya guardadas a PDF (épica EP-10)
+Como usuario, quiero convertir una o varias imágenes que ya tengo en la biblioteca en un solo PDF, para tener un documento de varias páginas sin volver a escanear.
+Criterios de aceptación (borrador):
+- Dado que tengo una imagen guardada, cuando abro su menú (⋮) y elijo «Convertir a PDF», entonces se crea un PDF con esa imagen y se pasa a «Datos del documento» con el nombre propuesto.
+- Dado que elijo varias imágenes, cuando confirmo el orden, entonces el PDF las contiene en ese orden.
+- Dado que guardo el PDF, cuando termina, entonces aparece en la biblioteca cifrado; la imagen original se conserva salvo que el usuario elija lo contrario (pregunta abierta).
+Estimación: 3 puntos (propuesta; misma con A o B, usa `PdfDocument`) · Diseño: opción en el menú del documento y selector de imágenes (mockup en el refinamiento)
+Dependencias: HU-10, HU-14. Preguntas abiertas: ¿una imagen o varias? ¿se conserva la original? ¿el tamaño de página es el de la imagen o A4?
+DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos [ ] diseño [x] datos
+
