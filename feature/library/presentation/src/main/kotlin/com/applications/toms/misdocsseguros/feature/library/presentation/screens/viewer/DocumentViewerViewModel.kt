@@ -6,7 +6,9 @@ import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareShareUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ReleaseDocumentFileUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiState
@@ -24,6 +26,8 @@ class DocumentViewerViewModel(
     documentId: String,
     private val openDocument: OpenDocumentUseCase,
     private val releaseDocument: ReleaseDocumentFileUseCase,
+    private val prepareShare: PrepareShareUseCase,
+    private val sweepShareFiles: SweepShareFilesUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DocumentViewerUiState())
@@ -72,6 +76,8 @@ class DocumentViewerViewModel(
                 if (state.content is ViewerContent.Pdf) state.copy(content = state.content.copy(currentPage = action.index)) else state
             }
             is DocumentViewerUiAction.OnPageZoomChanged -> _uiState.update { it.copy(areBarsVisible = !action.isZoomed) }
+            DocumentViewerUiAction.OnShareClick -> Unit
+            DocumentViewerUiAction.OnScreenResumed -> Unit
             DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
         }
     }
