@@ -7,7 +7,7 @@ object ShareFileNames {
     private val forbiddenCharacters = Regex("[\\\\/:*?\"<>|\\p{Cntrl}\\p{Cf}]")
 
     /** One file name per document, in the same order, unique among themselves. */
-    fun of(documents: List<Document>): List<String> {
+    fun of(documents: List<Document>, watermarked: Boolean = false): List<String> {
         val taken = mutableSetOf<String>()
         return documents.map { document ->
             val extension = extensionOf(document)
@@ -18,7 +18,7 @@ object ShareFileNames {
         }
     }
 
-    fun mimeTypeOf(document: Document): String = when (extensionOf(document)) {
+    fun mimeTypeOf(document: Document, watermarked: Boolean = false): String = when (extensionOf(document)) {
         "jpg", "jpeg" -> "image/jpeg"
         "png" -> "image/png"
         "webp" -> "image/webp"
