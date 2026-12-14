@@ -91,6 +91,9 @@ class FileStorage(
             }
         }
 
+    /** Writes the decrypted bytes of [relativePath] to [target]; a failed copy leaves no partial [target]. */
+    suspend fun decryptTo(relativePath: String, target: File): EmptyResult<DataError.Local> = TODO("TDD RED")
+
     /** Removes a file made by [readablePath]; anything outside the temporary folder is left alone. */
     fun discardTemporary(path: String) {
         val file = File(path).canonicalFile
