@@ -1,7 +1,7 @@
 # Feature Spec: HU-34 · Compartir con marca de agua de texto (uno o varios documentos)
 
 - **Status**: `DRAFT` (pendiente de aprobación de Toms)
-- **Branch**: `HU-34-marca-de-agua` (sale de `sprint/15`, PR hacia `sprint/15`). En paralelo con HU-35 salvo el punto de entrada (ver §2).
+- **Branch**: `HU-34-marca-de-agua` (sale de `sprint/15`, PR hacia `sprint/15`). En paralelo con HU-35 y el chore de barras; HU-36 sale de aquí cuando se integre.
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation`, `:core:ui` (textos e iconos)
 - **Diseño**: `docs/design/mockups/HU-34.html` (pendiente de aprobación)
@@ -27,12 +27,11 @@ Al compartir uno o varios documentos, el usuario puede añadir una marca de agua
 
 ### Fuera de alcance (YAGNI)
 - Marca en mosaico o con varias posiciones; recordar el último texto.
-- **Capa de seguridad opcional sobre todo el documento** y **giro del texto**: se separan en HU-36 (sprint 16 propuesto, ver §2).
+- Giro, color y opacidad del texto y la capa de seguridad opcional sobre todo el documento: son HU-36 (mismo sprint 15, empieza cuando HU-34 esté integrada; modifica la misma pantalla). En HU-34 el estilo es fijo: texto blanco al 100 % sobre capa gris al 55 %.
 
 ## 2. Preguntas para Toms
-1. **Qué es «ajustable de forma flexible»**: en esta historia entran el **tamaño** (control deslizante) y la **posición** (arrastrar). ¿Quieres además **giro** (por ejemplo en diagonal), **color** u **opacidad del texto**? Propongo giro y opacidad en HU-36 junto a la capa de seguridad, para no pasar de 8 puntos.
-2. **Hoja «tal cual / con marca de agua»** (explicación en el mockup, pantalla 1): al tocar «Compartir», sube desde abajo una hoja con dos filas, igual que la hoja «Añadir» (fondo, esquinas y filas de 56 dp). «Compartir tal cual» abre el menú de Android al momento, como ahora. «Con marca de agua» abre la pantalla de la marca. Es el único sitio nuevo donde se pregunta algo al compartir.
-3. **Varios documentos**: una sola marca para todos, en la misma posición relativa. ¿Y si un documento es horizontal y otro vertical? La posición es una fracción de la página, así que queda en el mismo punto relativo en cada uno.
+1. **Hoja «tal cual / con marca de agua»** (explicación en el mockup, pantalla 1): al tocar «Compartir», sube desde abajo una hoja con dos filas, igual que la hoja «Añadir» (fondo, esquinas y filas de 56 dp). «Compartir tal cual» abre el menú de Android al momento, como ahora. «Con marca de agua» abre la pantalla de la marca. Es el único sitio nuevo donde se pregunta algo al compartir.
+2. **Varios documentos**: una sola marca para todos, en la misma posición relativa. ¿Y si un documento es horizontal y otro vertical? La posición es una fracción de la página, así que queda en el mismo punto relativo en cada uno.
 
 ## 3. `:domain`
 ```kotlin
