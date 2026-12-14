@@ -1,10 +1,10 @@
 # Feature Spec: HU-32 · Juntar imágenes de la biblioteca en un PDF
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14) · implementada en la rama, pendiente de revisión y prueba conjunta
 - **Branch**: `HU-32-imagenes-a-pdf` (sale de `sprint/13`, PR hacia `sprint/13`). En paralelo con `HU-30-escanear-documento`, que usará el `PdfComposer` de esta historia.
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation`
-- **Diseño**: `docs/design/mockups/HU-32.html` (pendiente de aprobación)
+- **Diseño**: `docs/design/mockups/HU-32.html` (aprobado)
 - **Last Updated**: `2026-12-14`
 
 ## 1. Problema y objetivos
@@ -33,19 +33,20 @@ Toms quiere convertir imágenes que ya están en la biblioteca en un solo PDF. D
 
 ## 3. `:domain`
 ```kotlin
-data class PdfPageSource(val documentId: String)   // imagen de la biblioteca
-interface PdfComposer { suspend fun compose(pages: List<PdfPage>): Result<CaptureTarget, ComposePdfError> }  // A4 por página
-sealed interface PdfPage { data class LibraryImage(val documentId: String); data class File(val uri: String) }   // File lo usará HU-30
-sealed interface ComposePdfError { Unreadable; OutOfMemory; Storage(DataError.Local) }
-class ComposePdfFromDocumentsUseCase(repository, composer)   // lista vacía → error; lee las IMAGE por id en orden
-object PdfPageLayout { fun fit(imageW, imageH): Placement }  // A4 = 595 × 842 pt; escala = min(595/w, 842/h); centrada (AC3)
+interface PdfComposer { suspend fun compose(pages: List<PdfPage>): Result<String, ComposePdfError> }  // uri content:// del PDF en cache/camera; A4 por página
+sealed interface PdfPage { data class LibraryImage(val documentId: DocumentId); data class File(val uri: String) }   // File lo usará HU-30
+sealed interface ComposePdfError { NoPages; Unreadable; OutOfMemory; Storage(DataError.Local) }
+class ComposePdfFromDocumentsUseCase(composer)   // lista vacía → NoPages; una LibraryImage por id, en el orden elegido
+object PdfPageLayout { fit(imageW, imageH): Placement; sampleSizeFor(w, h): Int }  // A4 = 595 × 842 pt; escala = min(595/w, 842/h); centrada (AC3); lado largo ≤ 2339 px
 object SelectionOrder { fun toggle(order: List<String>, id: String): List<String> }  // AC2
 ```
+`CameraCaptureStore.createTarget(suffix = ".jpg")` admite ya `.pdf`: el FileProvider deduce el tipo MIME de la extensión y «Datos» necesita `application/pdf`. La lista de páginas ordenada es lo que permitirá reordenar y borrar en la fase 2 sin tocar el compositor.
 ## 4. `:data`
-- `PdfDocumentComposer`: por página decodifica la imagen con `inSampleSize` para que su lado largo no pase de 2339 px (A4 a 200 ppp), la dibuja con `PdfDocument.startPage`/`finishPage` sobre fondo blanco, recicla el bitmap y escribe en `cache/camera/` (vía `CameraCaptureStore`). Las imágenes cifradas se leen con el flujo de descifrado ya usado por el cargador de Coil (nombres a verificar en el código). `OutOfMemoryError` → `OutOfMemory`.
+- `PdfDocumentComposer`: por página decodifica la imagen con `inSampleSize` para que su lado largo no pase de 2339 px (A4 a 200 ppp), la dibuja con `PdfDocument.startPage`/`finishPage` sobre fondo blanco, recicla el bitmap y escribe en `cache/camera/` (vía `CameraCaptureStore`). Las imágenes cifradas se leen con `FileStorage.read` (descifra en memoria, una por vez); aplica la orientación EXIF con `uprightMatrix`, extraído de `BitmapPhotoCropper`. `OutOfMemoryError` → `OutOfMemory`.
 - Koin: registrado en `libraryDataModule` (constructor DSL).
 
 ## 5. `:presentation`
+- Tras crear el PDF la pantalla de selección se sustituye por «Datos» (como el recorte), de modo que «atrás» desde «Datos» llega a la biblioteca. La categoría no se preselecciona (queda «Otros»).
 - `screens/pdfselection/` (`PdfSelectionScreen` + `PdfSelectionContent`, `PdfSelectionViewModel`, `interactions/`, `mappers/`, `components/` con una `@Composable` por archivo: `SelectableImageCell`, `OrderBadge`), `PdfSelectionKey`. Resultado hacia «Datos» por `DocumentDetailsKey(sourceUri, suggestedName «PDF <fecha>», categoryId)`.
 - `LibraryTopMenu`: opción «Crear PDF de imágenes» (activada solo si hay imágenes).
 - Estado: `PdfSelectionUiState(images, selectedOrder, isCreating, error)`; la selección en `SavedStateHandle`.

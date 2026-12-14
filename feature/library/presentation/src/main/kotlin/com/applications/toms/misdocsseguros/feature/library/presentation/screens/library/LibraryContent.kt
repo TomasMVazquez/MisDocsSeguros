@@ -52,10 +52,7 @@ fun LibraryContent(
         topBar = {
             Column {
                 LibraryTopBar(
-                    searchQuery = state.searchQuery,
-                    canSearch = state.canSearch,
-                    canCreatePdf = state.hasImages,
-                    isMenuVisible = state.isTopMenuVisible,
+                    state = state,
                     onAction = onAction,
                 )
                 when (banner) {

@@ -16,20 +16,18 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiState
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LibraryTopBar(
-    searchQuery: String?,
-    canSearch: Boolean,
-    canCreatePdf: Boolean,
-    isMenuVisible: Boolean,
+    state: LibraryUiState,
     onAction: (LibraryUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (searchQuery != null) {
-        SearchTopBar(query = searchQuery, onAction = onAction, modifier = modifier)
+    if (state.searchQuery != null) {
+        SearchTopBar(query = state.searchQuery, onAction = onAction, modifier = modifier)
         return
     }
     TopAppBar(
@@ -42,7 +40,7 @@ internal fun LibraryTopBar(
             )
         },
         actions = {
-            if (canSearch) {
+            if (state.canSearch) {
                 IconButton(onClick = { onAction(LibraryUiAction.OnSearchOpen) }) {
                     Icon(
                         painter = painterResource(CoreUiR.drawable.ic_search),
@@ -50,7 +48,7 @@ internal fun LibraryTopBar(
                     )
                 }
             }
-            LibraryTopMenu(expanded = isMenuVisible, canCreatePdf = canCreatePdf, onAction = onAction)
+            LibraryTopMenu(expanded = state.isTopMenuVisible, canCreatePdf = state.hasImages, onAction = onAction)
         },
     )
 }
@@ -59,5 +57,5 @@ internal fun LibraryTopBar(
 @FontScalePreviews
 @Composable
 private fun LibraryTopBarPreview() {
-    AppTheme { LibraryTopBar(searchQuery = null, canSearch = true, canCreatePdf = true, isMenuVisible = false, onAction = {}) }
+    AppTheme { LibraryTopBar(state = LibraryUiState(isLoading = false, canSearch = true, hasImages = true), onAction = {}) }
 }
