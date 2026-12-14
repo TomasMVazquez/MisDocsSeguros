@@ -49,6 +49,8 @@ sealed interface LibraryUiAction {
     data object OnCreatePdfClick : LibraryUiAction
 
     data class OnShareDocumentClick(val id: String) : LibraryUiAction
+
+    data object OnShareManyClick : LibraryUiAction
     data object OnSelectionClose : LibraryUiAction
     data object OnShareSelectedClick : LibraryUiAction
 

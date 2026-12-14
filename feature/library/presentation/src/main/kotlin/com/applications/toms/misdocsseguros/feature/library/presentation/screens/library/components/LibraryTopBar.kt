@@ -57,7 +57,12 @@ internal fun LibraryTopBar(
                     )
                 }
             }
-            LibraryTopMenu(expanded = state.isTopMenuVisible, canCreatePdf = state.hasImages, onAction = onAction)
+            LibraryTopMenu(
+                expanded = state.isTopMenuVisible,
+                canShareMany = state.canSearch,
+                canCreatePdf = state.hasImages,
+                onAction = onAction,
+            )
         },
     )
 }
