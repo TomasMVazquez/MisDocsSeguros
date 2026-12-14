@@ -11,6 +11,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.interactions.OnEditDocumentNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.ScanScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.interactions.OnScanNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.PdfSelectionScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.interactions.OnPdfSelectionNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsScreen
@@ -27,6 +29,8 @@ fun EntryProviderScope<NavKey>.libraryEntries(
     onOpenDocumentDetails: (DocumentDetailsKey) -> Unit,
     onOpenCrop: (CropKey) -> Unit,
     onCropFinished: (DocumentDetailsKey) -> Unit,
+    onOpenScan: (ScanKey) -> Unit,
+    onScanFinished: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
     onOpenCategories: () -> Unit,
     onEditDocument: (documentId: String) -> Unit,
@@ -47,6 +51,8 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                         )
                     is OnLibraryNavigation.OnOpenCrop ->
                         onOpenCrop(CropKey(navigation.photoUri, navigation.suggestedName, navigation.categoryId))
+                    is OnLibraryNavigation.OnOpenScan ->
+                        onOpenScan(ScanKey(navigation.photoUri, navigation.suggestedName, navigation.categoryId))
                     is OnLibraryNavigation.OnOpenDocument -> onOpenDocument(navigation.documentId)
                     OnLibraryNavigation.OnOpenCategories -> onOpenCategories()
                     OnLibraryNavigation.OnOpenSettings -> onOpenSettings()
@@ -64,6 +70,18 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                     is OnCropNavigation.OnOpenDetails ->
                         onCropFinished(DocumentDetailsKey(navigation.photoUri, key.suggestedName, key.categoryId))
                     OnCropNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<ScanKey> { key ->
+        ScanScreen(
+            photoUri = key.photoUri,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    is OnScanNavigation.OnOpenDetails ->
+                        onScanFinished(DocumentDetailsKey(navigation.pdfUri, key.suggestedName, key.categoryId))
+                    OnScanNavigation.OnBack -> onBack()
                 }
             },
         )

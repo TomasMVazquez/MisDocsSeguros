@@ -115,6 +115,12 @@ class LibraryViewModel(
             savedStateHandle[KEY_PENDING_CAPTURE] = value
         }
 
+    private var captureIsForScan: Boolean
+        get() = savedStateHandle.get<Boolean>(KEY_CAPTURE_IS_FOR_SCAN) ?: false
+        set(value) {
+            savedStateHandle[KEY_CAPTURE_IS_FOR_SCAN] = value
+        }
+
     fun onAction(action: LibraryUiAction) {
         when (action) {
             LibraryUiAction.OnAddClick -> localState.update { it.copy(isAddSheetVisible = true) }
@@ -124,10 +130,8 @@ class LibraryViewModel(
                 send(LibraryUiEffect.LaunchPhotoPicker)
             }
             is LibraryUiAction.OnPhotoPicked -> action.uri?.let { send(LibraryUiEffect.NavigateToDocumentDetails(it, null, selectedCategoryId.value)) }
-            LibraryUiAction.OnTakePhotoClick -> {
-                localState.update { it.copy(isAddSheetVisible = false) }
-                send(LibraryUiEffect.RequestCameraPermission)
-            }
+            LibraryUiAction.OnTakePhotoClick -> startCapture(forScan = false)
+            LibraryUiAction.OnScanClick -> startCapture(forScan = true)
             is LibraryUiAction.OnCameraPermissionResult -> onCameraPermissionResult(action)
             is LibraryUiAction.OnPhotoTaken -> onPhotoTaken(action)
             LibraryUiAction.OnCameraLaunchFailed -> {
@@ -175,6 +179,12 @@ class LibraryViewModel(
         }
     }
 
+    private fun startCapture(forScan: Boolean) {
+        captureIsForScan = forScan
+        localState.update { it.copy(isAddSheetVisible = false) }
+        send(LibraryUiEffect.RequestCameraPermission)
+    }
+
     private fun onCameraPermissionResult(result: LibraryUiAction.OnCameraPermissionResult) {
         when {
             result.granted -> launchCamera()
@@ -204,7 +214,12 @@ class LibraryViewModel(
                 !confirmCameraCapture(uri) -> pendingCapture = null
                 else -> {
                     pendingCapture = null
-                    _effects.send(LibraryUiEffect.NavigateToCrop(uri, result.suggestedName, selectedCategoryId.value))
+                    val effect = if (captureIsForScan) {
+                        LibraryUiEffect.NavigateToScan(uri, result.suggestedScanName, selectedCategoryId.value)
+                    } else {
+                        LibraryUiEffect.NavigateToCrop(uri, result.suggestedName, selectedCategoryId.value)
+                    }
+                    _effects.send(effect)
                 }
             }
         }
@@ -252,5 +267,6 @@ class LibraryViewModel(
         const val KEY_CATEGORY_ID = "categoryId"
         const val KEY_SEARCH_QUERY = "searchQuery"
         const val KEY_PENDING_CAPTURE = "pendingCapture"
+        const val KEY_CAPTURE_IS_FOR_SCAN = "captureIsForScan"
     }
 }

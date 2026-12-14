@@ -42,6 +42,12 @@ fun AppNavigationHost(
                     backStack.removeLastOrNull()
                     backStack.add(key)
                 },
+                onOpenScan = { key -> backStack.add(key) },
+                onScanFinished = { key ->
+                    // Back from the details must reach the library, not a scan of a photo that is gone.
+                    backStack.removeLastOrNull()
+                    backStack.add(key)
+                },
                 onOpenDocument = { documentId ->
                     // A quick double tap on a card must not stack the same viewer twice.
                     val key = DocumentViewerKey(documentId)

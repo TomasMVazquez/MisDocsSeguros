@@ -1114,6 +1114,24 @@ class LibraryViewModelTest {
 
     private val photoUri = "content://captures/camera/photo_1.jpg"
 
+    private suspend fun LibraryViewModel.scanAndCapture() {
+        effects.test {
+            onAction(LibraryUiAction.OnScanClick)
+            assertEquals(LibraryUiEffect.RequestCameraPermission, awaitItem())
+            onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+            assertEquals(LibraryUiEffect.LaunchCamera(photoUri), awaitItem())
+        }
+    }
+
+    private suspend fun LibraryViewModel.takePhotoAndCapture() {
+        effects.test {
+            onAction(LibraryUiAction.OnTakePhotoClick)
+            assertEquals(LibraryUiEffect.RequestCameraPermission, awaitItem())
+            onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
+            assertEquals(LibraryUiEffect.LaunchCamera(photoUri), awaitItem())
+        }
+    }
+
     private suspend fun LibraryViewModel.grantCameraAndCapture() {
         effects.test {
             onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
@@ -1262,7 +1280,7 @@ class LibraryViewModelTest {
 
         viewModel.effects.test {
             // When
-            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto 13 dic 2026"))
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto 13 dic 2026", suggestedScanName = "Escaneo"))
 
             // Then
             assertEquals(LibraryUiEffect.NavigateToCrop(photoUri, "Foto 13 dic 2026", null), awaitItem())
@@ -1281,7 +1299,7 @@ class LibraryViewModelTest {
 
         viewModel.effects.test {
             // When
-            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
 
             // Then
             assertEquals(LibraryUiEffect.NavigateToCrop(photoUri, "Foto", 2L), awaitItem())
@@ -1296,7 +1314,7 @@ class LibraryViewModelTest {
 
         viewModel.effects.test {
             // When
-            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = false, suggestedName = "Foto"))
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = false, suggestedName = "Foto", suggestedScanName = "Escaneo"))
 
             // Then
             expectNoEvents()
@@ -1312,7 +1330,7 @@ class LibraryViewModelTest {
 
         viewModel.effects.test {
             // When
-            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
 
             // Then
             expectNoEvents()
@@ -1346,10 +1364,115 @@ class LibraryViewModelTest {
 
         rebuilt.effects.test {
             // When
-            rebuilt.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+            rebuilt.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
 
             // Then
             assertEquals(LibraryUiEffect.NavigateToCrop(photoUri, "Foto", null), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the add sheet, when choosing scan, then the sheet closes and the camera permission is requested`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(LibraryUiAction.OnAddClick)
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnScanClick)
+
+            // Then
+            assertEquals(LibraryUiEffect.RequestCameraPermission, awaitItem())
+        }
+        assertFalse(viewModel.uiState.value.isAddSheetVisible)
+    }
+
+    @Test
+    fun `given a scan was started, when the camera confirms the photo, then the scan opens with the photo and the scan name`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.scanAndCapture()
+        captureStore.urisWithContent += photoUri
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo 14 dic 2026"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToScan(photoUri, "Escaneo 14 dic 2026", null), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the Work filter, when a scan photo is confirmed, then Work travels to the scan`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(listOf(document("a", "DNI", categoryId = 1, createdAtMillis = 1)))
+        viewModel.onAction(LibraryUiAction.OnCategoryFilterClick(2L))
+        viewModel.scanAndCapture()
+        captureStore.urisWithContent += photoUri
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToScan(photoUri, "Escaneo", 2L), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given a scan was done before, when taking a plain photo afterwards, then it goes to the crop again`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.scanAndCapture()
+        captureStore.urisWithContent += photoUri
+        viewModel.effects.test {
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
+            assertEquals(LibraryUiEffect.NavigateToScan(photoUri, "Escaneo", null), awaitItem())
+        }
+        viewModel.takePhotoAndCapture()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToCrop(photoUri, "Foto", null), awaitItem())
+        }
+    }
+
+    @Test
+    fun `given the scan camera was cancelled, when the result arrives, then nothing opens and the capture file is discarded`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.scanAndCapture()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = false, suggestedName = "Foto", suggestedScanName = "Escaneo"))
+
+            // Then
+            expectNoEvents()
+            assertEquals(listOf(photoUri), captureStore.discarded)
+        }
+    }
+
+    @Test
+    fun `given the process died with the scan camera open, when the screen is rebuilt, then the photo still opens the scan`() = runTest {
+        // Given
+        val savedState = SavedStateHandle()
+        val original = viewModel(savedState)
+        original.scanAndCapture()
+        captureStore.urisWithContent += photoUri
+        val rebuilt = viewModel(savedState)
+
+        rebuilt.effects.test {
+            // When
+            rebuilt.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToScan(photoUri, "Escaneo", null), awaitItem())
         }
     }
 
@@ -1360,7 +1483,7 @@ class LibraryViewModelTest {
 
         viewModel.effects.test {
             // When
-            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto"))
+            viewModel.onAction(LibraryUiAction.OnPhotoTaken(success = true, suggestedName = "Foto", suggestedScanName = "Escaneo"))
 
             // Then
             expectNoEvents()

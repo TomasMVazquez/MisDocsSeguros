@@ -46,6 +46,9 @@ class LibraryState(
     fun canAskCameraPermissionAgain(): Boolean =
         context.findActivity()?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) ?: false
 
+    fun scanName(): String =
+        context.getString(CoreUiR.string.document_default_scan_name, formatDocumentDate(Clock.System.now(), locale))
+
     fun photoName(): String =
         context.getString(CoreUiR.string.document_default_photo_name, formatDocumentDate(Clock.System.now(), locale))
 

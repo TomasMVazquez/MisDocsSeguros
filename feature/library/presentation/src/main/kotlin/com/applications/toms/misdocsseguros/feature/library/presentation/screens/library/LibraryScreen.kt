@@ -41,7 +41,7 @@ fun LibraryScreen(
         viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted, screenState.canAskCameraPermissionAgain()))
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        viewModel.onAction(LibraryUiAction.OnPhotoTaken(success, screenState.photoName()))
+        viewModel.onAction(LibraryUiAction.OnPhotoTaken(success, screenState.photoName(), screenState.scanName()))
     }
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
@@ -79,6 +79,8 @@ fun LibraryScreen(
                 onNavigation(OnLibraryNavigation.OnOpenDocumentDetails(effect.sourceUri, effect.suggestedName, effect.categoryId))
             is LibraryUiEffect.NavigateToCrop ->
                 onNavigation(OnLibraryNavigation.OnOpenCrop(effect.photoUri, effect.suggestedName, effect.categoryId))
+            is LibraryUiEffect.NavigateToScan ->
+                onNavigation(OnLibraryNavigation.OnOpenScan(effect.photoUri, effect.suggestedName, effect.categoryId))
             LibraryUiEffect.NavigateToCategories -> onNavigation(OnLibraryNavigation.OnOpenCategories)
             LibraryUiEffect.NavigateToSettings -> onNavigation(OnLibraryNavigation.OnOpenSettings)
             LibraryUiEffect.NavigateToPdfSelection -> onNavigation(OnLibraryNavigation.OnOpenPdfSelection)
