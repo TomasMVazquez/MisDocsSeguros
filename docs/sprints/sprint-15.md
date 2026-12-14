@@ -20,6 +20,7 @@
 ## Alcance extra durante el sprint
 (Se anota aquí en el momento, con puntos o «sin puntos» y el motivo.)
 - HU-34 (2026-12-14, sin puntos): iconos nuevos `ic_watermark`, `ic_chevron_left` e `ic_chevron_right` y el token `watermarkPreviewMaxHeight` en `:core:ui`, necesarios para la hoja y la pantalla de marca.
+- HU-36 (2026-12-14, sin puntos): token `colorSwatch` en `:core:ui` para los círculos de color. Decisión mía a confirmar: el blanco lleva el fondo gris oscuro de HU-34 y los otros cuatro colores un fondo claro, para que se lean sobre cualquier documento.
 
 ## Zona YELLOW prevista
 - Ninguna: sin dependencias nuevas (PdfRenderer y PdfDocument son de la plataforma), sin permisos ni manifiesto, sin Room.

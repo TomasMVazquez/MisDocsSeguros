@@ -32,6 +32,7 @@ data class AppSizes(
     val pageBorder: Dp = 1.dp,
     /** Tallest the watermark preview grows, so the controls below stay in reach on a small phone. */
     val watermarkPreviewMaxHeight: Dp = 320.dp,
+    val colorSwatch: Dp = 32.dp,
 )
 
 internal val LocalAppSizes = staticCompositionLocalOf { AppSizes() }
