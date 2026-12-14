@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.navigat
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.DocumentViewerKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.EditDocumentKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.LibraryKey
+import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.PagesKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.PdfSelectionKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.SettingsKey
 import com.applications.toms.misdocsseguros.feature.library.presentation.navigation.WelcomeKey
@@ -43,8 +44,14 @@ fun AppNavigationHost(
                     backStack.add(key)
                 },
                 onOpenScan = { key -> backStack.add(key) },
+                onOpenPages = { key ->
+                    // The corners screen is done, and so is the previous «Pages», which the new one replaces with one more page.
+                    backStack.removeLastOrNull()
+                    if (backStack.lastOrNull() is PagesKey) backStack.removeLastOrNull()
+                    backStack.add(key)
+                },
                 onScanFinished = { key ->
-                    // Back from the details must reach the library, not a scan of a photo that is gone.
+                    // Back from the details must reach the library, not a scan whose pages are gone.
                     backStack.removeLastOrNull()
                     backStack.add(key)
                 },

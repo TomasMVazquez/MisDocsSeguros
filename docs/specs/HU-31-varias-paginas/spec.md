@@ -1,10 +1,10 @@
 # Feature Spec: HU-31 · Escanear varias páginas en un mismo PDF
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14: spec y mockup tal cual)
 - **Branch**: `HU-31-varias-paginas` (sale de `sprint/14`, PR hacia `sprint/14`)
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data` (solo adaptar), `:feature:library:presentation`
-- **Diseño**: `docs/design/mockups/HU-31.html` (pendiente de aprobación)
+- **Diseño**: `docs/design/mockups/HU-31.html` (aprobado)
 - **Last Updated**: `2026-12-14`
 
 ## 1. Problema y objetivos
@@ -65,3 +65,10 @@ class DiscardScanUseCase(store)                // borra todas las páginas tempo
 - Cambiar `ScanViewModel` rompe pruebas de HU-30 (se actualizan, no se borran).
 - Memoria: solo se guarda en memoria la lista de URIs; cada página corregida es un JPEG en disco.
 - Navegación: claves con lista (Navigation 3) y volver desde «Ajustar esquinas» a «Páginas» sin duplicar entradas: a verificar en el código de androidx.
+
+## 8. Desviaciones de implementación (a confirmar por Toms en el PR)
+- `ScanSession` y `ScanPage.id` no se crean: tras corregir cada página, la lista que viaja es la de URIs en `PagesKey`, y en pantalla `ScanPageUi.id` (la URI) ya es estable para reordenar y borrar en fase 2. Sin ellos no hay código sin usar.
+- El error del PDF reutiliza `pdf_selection_error` (mismo texto) en lugar de `scan_pdf_error`; el indicador reutiliza `CreatingIndicator` de HU-32.
+- El texto de descarte tiene dos cadenas (`scan_discard_body_one`/`_other`) en vez de `plurals`, para no depender de las reglas de cantidad de lint en español.
+- «Páginas» descarta las páginas cuyo fichero ya no exista (el sistema limpió la caché con la app muerta); si no queda ninguna vuelve a la biblioteca.
+- El estado usa `isWorking` e `isDiscardDialogVisible` (spec §5: `isWorking`, `showDiscardDialog`).

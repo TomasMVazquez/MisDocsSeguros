@@ -15,8 +15,8 @@ class KoinGraphVerificationTest {
     fun verifyKoinAppGraph() {
         module { includes(appModules) }.verify(
             // Provided by the platform: Context by androidContext(), File by Context.filesDir,
-            // SavedStateHandle by the ViewModel store; String is the NavKey argument (parametersOf).
-            extraTypes = listOf(Context::class, File::class, SavedStateHandle::class, String::class),
+            // SavedStateHandle by the ViewModel store; String and List are NavKey arguments (parametersOf).
+            extraTypes = listOf(Context::class, File::class, SavedStateHandle::class, String::class, List::class),
         )
     }
 }

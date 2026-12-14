@@ -4,17 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
-import com.applications.toms.misdocsseguros.feature.library.domain.error.ComposePdfError
 import com.applications.toms.misdocsseguros.feature.library.domain.error.ScanError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.NudgeDirection
-import com.applications.toms.misdocsseguros.feature.library.domain.model.PdfPage
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Quad
 import com.applications.toms.misdocsseguros.feature.library.domain.model.QuadCorner
 import com.applications.toms.misdocsseguros.feature.library.domain.model.QuadMath
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ScanPage
-import com.applications.toms.misdocsseguros.feature.library.domain.repository.PdfComposer
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
-import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ScanDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CorrectScanPageUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakePerspectiveCorrector
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
@@ -35,25 +32,14 @@ class ScanViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val photoUri = "content://captures/camera/photo_1.jpg"
-    private val pdfUri = "content://captures/camera/scan.pdf"
+    private val correctedUri = "content://captures/camera/corrected.jpg"
     private val corrector = FakePerspectiveCorrector()
-    private val composer = RecordingPdfComposer(pdfUri)
     private val captureStore = FakeCameraCaptureStore()
-
-    private class RecordingPdfComposer(private val uri: String) : PdfComposer {
-        var result: Result<String, ComposePdfError> = Result.Success(uri)
-        val calls = mutableListOf<List<PdfPage>>()
-
-        override suspend fun compose(pages: List<PdfPage>): Result<String, ComposePdfError> {
-            calls += pages
-            return result
-        }
-    }
 
     private fun viewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = ScanViewModel(
         photoUri = photoUri,
         savedStateHandle = savedStateHandle,
-        scanDocument = ScanDocumentUseCase(corrector, composer, captureStore),
+        correctScanPage = CorrectScanPageUseCase(corrector, captureStore),
         discardCameraCapture = DiscardCameraCaptureUseCase(captureStore),
     )
 
@@ -142,7 +128,7 @@ class ScanViewModelTest {
     }
 
     @Test
-    fun `given an adjusted quad, when tapping scan, then the photo and the quad are straightened into a pdf and details open with it`() = runTest {
+    fun `given an adjusted quad, when tapping scan, then the photo and the quad are straightened and the pages screen opens with the result`() = runTest {
         // Given
         val viewModel = viewModel()
         viewModel.onAction(ScanUiAction.OnCornerDrag(QuadCorner.TopLeft, 0.1f, 0.1f))
@@ -153,10 +139,9 @@ class ScanViewModelTest {
             viewModel.onAction(ScanUiAction.OnScanClick)
 
             // Then
-            assertEquals(ScanUiEffect.NavigateToDetails(pdfUri), awaitItem())
+            assertEquals(ScanUiEffect.NavigateToPages(correctedUri), awaitItem())
         }
         assertEquals(listOf(expected), corrector.calls)
-        assertEquals(1, composer.calls.size)
     }
 
     @Test
@@ -170,7 +155,7 @@ class ScanViewModelTest {
             viewModel.onAction(ScanUiAction.OnSkipClick)
 
             // Then
-            assertEquals(ScanUiEffect.NavigateToDetails(pdfUri), awaitItem())
+            assertEquals(ScanUiEffect.NavigateToPages(correctedUri), awaitItem())
         }
         assertEquals(listOf(ScanPage(photoUri, Quad.FULL)), corrector.calls)
     }
@@ -191,9 +176,9 @@ class ScanViewModelTest {
             assertFalse(photoUri in captureStore.discarded)
 
             // And skipping works once the corrector recovers
-            corrector.result = Result.Success("content://captures/camera/corrected.jpg")
+            corrector.result = Result.Success(correctedUri)
             viewModel.onAction(ScanUiAction.OnSkipClick)
-            assertEquals(ScanUiEffect.NavigateToDetails(pdfUri), awaitItem())
+            assertEquals(ScanUiEffect.NavigateToPages(correctedUri), awaitItem())
         }
         assertTrue(photoUri in captureStore.discarded)
     }
