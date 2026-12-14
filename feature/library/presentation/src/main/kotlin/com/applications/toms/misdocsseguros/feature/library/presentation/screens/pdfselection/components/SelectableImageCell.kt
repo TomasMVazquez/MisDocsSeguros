@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import coil3.compose.AsyncImage
+import com.applications.toms.misdocsseguros.core.ui.designsystem.components.skeletonPainter
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
@@ -61,6 +62,7 @@ internal fun SelectableImageCell(
             imageLoader = currentDocumentImageLoader(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            placeholder = skeletonPainter(),
             error = painterResource(CoreUiR.drawable.ic_document),
             fallback = painterResource(CoreUiR.drawable.ic_document),
             modifier = Modifier.matchParentSize(),

@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.accessibility.accessibilityBlock
+import com.applications.toms.misdocsseguros.core.ui.designsystem.components.skeletonPainter
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
@@ -74,6 +75,7 @@ internal fun DocumentCard(
                 imageLoader = currentDocumentImageLoader(),
                 contentDescription = stringResource(CoreUiR.string.document_card_thumbnail_description, document.name),
                 contentScale = ContentScale.Crop,
+                placeholder = skeletonPainter(),
                 error = painterResource(CoreUiR.drawable.ic_document),
                 fallback = painterResource(CoreUiR.drawable.ic_document),
                 modifier = Modifier
