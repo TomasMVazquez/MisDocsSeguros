@@ -1684,6 +1684,7 @@ class LibraryViewModelTest {
             // Then
             assertTrue(expectMostRecentItem().isPreparingShare)
             shareStore.gate!!.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
         }
         assertEquals(1, shareStore.prepared.size)
     }
