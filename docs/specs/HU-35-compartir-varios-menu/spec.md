@@ -13,16 +13,15 @@ Cambio pedido por Toms (2026-12-14): el compartir varios documentos va en el men
 ### Criterios de aceptación *(siembran las pruebas RED)*
 - [ ] AC1: El menú ⋮ de la barra de la biblioteca tiene «Compartir varios» entre «Categorías» y «Crear PDF de imágenes». Con la biblioteca vacía aparece desactivado con el texto «No tienes documentos».
 - [ ] AC2: «Compartir varios» abre el modo selección **sin ningún documento marcado**: barra «0 seleccionados», ✕ y «Compartir (0)» desactivado; las tarjetas tienen casilla (todo lo demás del modo selección de HU-33 queda igual: AC3 a AC11 de HU-33).
-- [ ] AC3: El «Compartir» del ⋮ de una tarjeta comparte solo ese documento, sin modo selección: abre el menú de compartir de Android (o, cuando exista HU-34, la hoja «tal cual / con marca de agua»).
+- [ ] AC3: El «Compartir» del ⋮ de una tarjeta comparte solo ese documento, sin modo selección: abre el menú de compartir de Android. Cuando HU-34 esté integrada, tanto este «Compartir» como «Compartir (N)» pasan por la hoja «tal cual / con marca de agua» de HU-34.
 - [ ] AC4: El visor no cambia (comparte el documento que se ve).
 - [ ] AC5: Con el desbloqueo activado, ni compartir uno ni salir del modo selección piden el desbloqueo al cancelar y volver (DEF-11).
 
 ### Fuera de alcance
-- «Seleccionar todo»; compartir por categoría; marca de agua con varios.
+- «Seleccionar todo»; compartir por categoría. La hoja con marca de agua es de HU-34.
 
-## 2. Preguntas para Toms
-1. **Cero marcados al entrar**: ¿correcto, o prefieres que «Compartir varios» ofrezca «Seleccionar todo»? Propongo no añadirlo ahora.
-2. **Orden del menú**: Categorías, Compartir varios, Crear PDF de imágenes, Ajustes. ¿Bien?
+## 2. Decisiones de Toms (2026-12-14)
+- Entra sin nada marcado, sin «Seleccionar todo», entre Categorías y Crear PDF de imágenes.
 
 ## 3. `:presentation`
 - `LibraryTopMenu`: nuevo ítem `OnShareManyClick` con su texto (`library_menu_share_many`, `library_menu_share_many_disabled`).
