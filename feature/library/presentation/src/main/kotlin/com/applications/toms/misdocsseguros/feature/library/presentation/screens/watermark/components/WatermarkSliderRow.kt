@@ -15,7 +15,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 
-/** What a slider row shows: [valueText] next to the [label], and [stateText] announced instead of the raw fraction. */
 @Immutable
 internal data class WatermarkSliderSpec(
     val label: String,

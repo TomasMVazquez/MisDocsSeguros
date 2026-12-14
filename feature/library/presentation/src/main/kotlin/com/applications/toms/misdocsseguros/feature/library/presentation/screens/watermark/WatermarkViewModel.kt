@@ -54,7 +54,7 @@ class WatermarkViewModel(
         savedStateHandle.getStateFlow(KEY_LAYER_ENABLED, false),
         savedStateHandle.getStateFlow(KEY_LAYER_INTENSITY, WatermarkLayout.DEFAULT_SECURITY_LAYER),
     ) { rotation, color, opacity, layerEnabled, layerIntensity ->
-        Style(rotation, WatermarkColor.valueOf(color), opacity, layerEnabled, layerIntensity)
+        Style(rotation, WatermarkColor.entries.firstOrNull { it.name == color } ?: WatermarkColor.WHITE, opacity, layerEnabled, layerIntensity)
     }
 
     private val dateLabel = MutableStateFlow("")

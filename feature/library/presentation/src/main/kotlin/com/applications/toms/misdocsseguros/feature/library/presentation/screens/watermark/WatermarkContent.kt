@@ -32,10 +32,10 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.SecurityLayerSection
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkColorRow
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkDateCheckbox
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkOpacitySlider
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkRotationSlider
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkField
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkOpacitySlider
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkPreview
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkRotationSlider
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkSizeSlider
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkDocumentUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiAction

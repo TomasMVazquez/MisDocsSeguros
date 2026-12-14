@@ -200,7 +200,7 @@
     <string name="watermark_share_error">No se pudo preparar el documento con marca de agua</string>
     <string name="watermark_rotation_label">Giro</string>
     <string name="watermark_rotation_value">%1$d°</string>
-    <string name="watermark_rotation_state">%1$d grados</string>
+    <string name="watermark_rotation_state">Giro %1$d grados</string>
     <string name="watermark_color_label">Color</string>
     <string name="watermark_color_white">Blanco</string>
     <string name="watermark_color_black">Negro</string>
@@ -209,8 +209,8 @@
     <string name="watermark_color_grey">Gris</string>
     <string name="watermark_opacity_label">Opacidad</string>
     <string name="watermark_percent_value">%1$d %%</string>
-    <string name="watermark_opacity_state">%1$d por ciento</string>
+    <string name="watermark_opacity_state">Opacidad %1$d por ciento</string>
     <string name="watermark_layer_label">Capa de seguridad</string>
     <string name="watermark_layer_intensity_label">Intensidad de la capa</string>
-    <string name="watermark_layer_intensity_state">%1$d por ciento</string>
+    <string name="watermark_layer_intensity_state">Intensidad de la capa %1$d por ciento</string>
 </resources>

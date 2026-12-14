@@ -16,8 +16,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
-import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkBox
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
+import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkBox
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkLayout
 import kotlin.math.roundToInt
 

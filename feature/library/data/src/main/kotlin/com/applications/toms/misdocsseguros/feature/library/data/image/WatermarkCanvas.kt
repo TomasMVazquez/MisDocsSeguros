@@ -9,7 +9,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Waterma
 
 private const val MEASURE_FONT_SIZE = 100f
 
-/** Draws the security layer, if any, and then the label on a page of [pageWidth] x [pageHeight] pixels, where [WatermarkLayout] says. */
+/** The layer goes first so the label stays readable on top of it. */
 internal fun Canvas.drawWatermark(pageWidth: Float, pageHeight: Float, watermark: Watermark) {
     watermark.securityLayer?.let { drawColor(WatermarkLayout.securityLayerArgb(it)) }
     val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
