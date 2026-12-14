@@ -25,7 +25,7 @@ fun ScanScreen(
     BackHandler { viewModel.onAction(ScanUiAction.OnCancelClick) }
     ObserveAsEvents(viewModel.effects) { effect ->
         when (effect) {
-            is ScanUiEffect.NavigateToDetails -> onNavigation(OnScanNavigation.OnOpenDetails(effect.pdfUri))
+            is ScanUiEffect.NavigateToPages -> onNavigation(OnScanNavigation.OnOpenPages(effect.pageUri))
             ScanUiEffect.NavigateBack -> onNavigation(OnScanNavigation.OnBack)
             is ScanUiEffect.ShowError -> screenState.showError(effect.message)
         }

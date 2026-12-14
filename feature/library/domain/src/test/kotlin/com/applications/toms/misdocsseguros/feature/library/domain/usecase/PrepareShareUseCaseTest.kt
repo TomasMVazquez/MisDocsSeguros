@@ -1,0 +1,94 @@
+package com.applications.toms.misdocsseguros.feature.library.domain.usecase
+
+import com.applications.toms.misdocsseguros.core.domain.result.DataError
+import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.fake.FakeDocumentRepository
+import com.applications.toms.misdocsseguros.feature.library.domain.fake.FakeShareFileStore
+import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Document
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
+import kotlin.time.Instant
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PrepareShareUseCaseTest {
+    private val repository = FakeDocumentRepository()
+    private val store = FakeShareFileStore()
+    private val prepareShare = PrepareShareUseCase(repository, store)
+
+    private fun document(id: String, name: String, ext: String, type: DocumentType = DocumentType.IMAGE) = Document(
+        id = DocumentId(id),
+        name = name,
+        categoryId = CategoryId(1),
+        type = type,
+        filePath = "documents/$id.$ext.enc",
+        createdAt = Instant.fromEpochMilliseconds(0),
+    )
+
+    @Test
+    fun `given two documents, when preparing both, then each comes back with its name and mime type in library order`() = runTest {
+        // Given
+        repository.documents.value = listOf(
+            document("b", "Contrato", "pdf", DocumentType.PDF),
+            document("a", "DNI", "jpg"),
+        )
+
+        // When
+        val result = prepareShare(setOf(DocumentId("a"), DocumentId("b")))
+
+        // Then
+        assertEquals(
+            Result.Success(
+                listOf(
+                    ShareFile("content://share/Contrato.pdf", "Contrato.pdf", "application/pdf"),
+                    ShareFile("content://share/DNI.jpg", "DNI.jpg", "image/jpeg"),
+                ),
+            ),
+            result,
+        )
+    }
+
+    @Test
+    fun `given the second document fails, when preparing both, then the error is returned and the first copy is removed`() = runTest {
+        // Given
+        repository.documents.value = listOf(document("a", "DNI", "jpg"), document("b", "Contrato", "pdf", DocumentType.PDF))
+        store.failOn = "b"
+
+        // When
+        val result = prepareShare(setOf(DocumentId("a"), DocumentId("b")))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.DISK_FULL), result)
+        assertEquals(1, store.clearCalls)
+        assertTrue(store.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given an id that is not in the library, when preparing it, then it is not found and nothing is copied`() = runTest {
+        // Given
+        repository.documents.value = listOf(document("a", "DNI", "jpg"))
+
+        // When
+        val result = prepareShare(setOf(DocumentId("a"), DocumentId("gone")))
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertTrue(store.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given the sweep, when it runs, then every shared copy is cleared`() = runTest {
+        // Given
+        val sweep = SweepShareFilesUseCase(store)
+
+        // When
+        sweep()
+
+        // Then
+        assertEquals(1, store.clearCalls)
+    }
+}

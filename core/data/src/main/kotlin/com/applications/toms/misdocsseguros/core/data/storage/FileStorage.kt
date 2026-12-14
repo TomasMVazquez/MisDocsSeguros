@@ -91,6 +91,22 @@ class FileStorage(
             }
         }
 
+    /** A failed copy leaves no partial [target]. */
+    suspend fun decryptTo(relativePath: String, target: File): EmptyResult<DataError.Local> =
+        withContext(dispatchers.io) {
+            safeLocalCall(errorReporter) {
+                val source = resolve(relativePath)
+                if (!source.isFile || !source.canRead()) throw FileNotFoundException(relativePath)
+                target.parentFile?.mkdirs()
+                try {
+                    source.inputStream().use { input -> target.outputStream().use { cipher.decrypt(input, it) } }
+                } catch (e: Exception) {
+                    target.delete()
+                    throw e
+                }
+            }
+        }
+
     /** Removes a file made by [readablePath]; anything outside the temporary folder is left alone. */
     fun discardTemporary(path: String) {
         val file = File(path).canonicalFile

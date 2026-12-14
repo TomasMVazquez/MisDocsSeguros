@@ -1,18 +1,27 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer
 
+import android.content.Context
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.platform.LocalContext
+import com.applications.toms.misdocsseguros.core.ui.UiText
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.startShareChooser
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.applications.toms.misdocsseguros.core.domain.dispatchers.AppDispatchers
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.PdfPageRenderer
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.pdfCallOrNull
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
@@ -20,12 +29,27 @@ import org.koin.compose.koinInject
 fun rememberDocumentViewerState(
     pagesListState: LazyListState = rememberLazyListState(),
     dispatchers: AppDispatchers = koinInject(),
-): DocumentViewerState = remember(pagesListState, dispatchers) { DocumentViewerState(pagesListState, dispatchers) }
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    context: Context = LocalContext.current,
+    scope: CoroutineScope = rememberCoroutineScope(),
+): DocumentViewerState =
+    remember(pagesListState, dispatchers, snackbarHostState, context, scope) {
+        DocumentViewerState(pagesListState, dispatchers, snackbarHostState, context, scope)
+    }
 
 class DocumentViewerState(
     val pagesListState: LazyListState,
     private val dispatchers: AppDispatchers,
+    val snackbarHostState: SnackbarHostState,
+    private val context: Context,
+    private val scope: CoroutineScope,
 ) {
+    fun share(files: List<ShareFile>) = context.startShareChooser(files)
+
+    fun showMessage(message: UiText) {
+        scope.launch { snackbarHostState.showSnackbar(message.asString(context)) }
+    }
+
     var pdfRenderer: PdfPageRenderer? by mutableStateOf<PdfPageRenderer?>(null)
         private set
 

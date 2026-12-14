@@ -8,4 +8,5 @@ data class DocumentViewerUiState(
     val name: String? = null,
     val content: ViewerContent = ViewerContent.Loading,
     val areBarsVisible: Boolean = true,
+    val isPreparingShare: Boolean = false,
 )

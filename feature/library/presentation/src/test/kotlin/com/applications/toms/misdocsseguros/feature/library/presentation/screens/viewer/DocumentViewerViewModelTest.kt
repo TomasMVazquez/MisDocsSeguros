@@ -8,7 +8,13 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.OpenDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareShareUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ReleaseDocumentFileUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
+import com.applications.toms.misdocsseguros.core.ui.UiText
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeShareFileStore
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
@@ -30,6 +36,7 @@ class DocumentViewerViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeDocumentRepository()
+    private val shareStore = FakeShareFileStore()
     private val dni = DocumentFile(document("abc", "DNI", categoryId = 1, createdAtMillis = 0), "/data/files/documents/abc.jpg")
 
     private val contract = DocumentFile(
@@ -44,6 +51,8 @@ class DocumentViewerViewModelTest {
             override fun localPathOf(relativePath: String): String? = null
             override fun discardTemporary(localPath: String) = Unit
         }),
+        PrepareShareUseCase(repository, shareStore),
+        SweepShareFilesUseCase(shareStore),
     )
 
     @Test
@@ -255,5 +264,104 @@ class DocumentViewerViewModelTest {
 
         // Then
         assertEquals(ViewerContent.Pdf("/data/files/documents/abc.pdf", pageCount = 24, currentPage = 7), viewModel.uiState.value.content)
+    }
+
+    private suspend fun showDni() {
+        repository.openResult = Result.Success(dni)
+        repository.documents.emit(listOf(dni.document))
+    }
+
+    @Test
+    fun `given an image on screen, when sharing, then one share launches with that document's copy`() = runTest {
+        // Given
+        showDni()
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+            // Then
+            assertEquals(
+                DocumentViewerUiEffect.LaunchShare(listOf(ShareFile("content://share/DNI.jpg", "DNI.jpg", "image/jpeg"))),
+                awaitItem(),
+            )
+        }
+        assertFalse(viewModel.uiState.value.isPreparingShare)
+    }
+
+    @Test
+    fun `given a copy that fails, when sharing, then the error shows and sharing can be tried again`() = runTest {
+        // Given
+        showDni()
+        shareStore.failure = DataError.Local.DISK_FULL
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+            // Then
+            assertEquals(DocumentViewerUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_share_error)), awaitItem())
+        }
+        assertFalse(viewModel.uiState.value.isPreparingShare)
+    }
+
+    @Test
+    fun `given a viewer that could not open the file, when sharing, then nothing is prepared`() = runTest {
+        // Given
+        repository.openResult = Result.Failure(DataError.Local.NOT_FOUND)
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+        // Then
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given the copy being prepared, when pressing share again, then it prepares once and shows progress`() = runTest {
+        // Given
+        showDni()
+        shareStore.gate = CompletableDeferred()
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+        // Then
+        assertTrue(viewModel.uiState.value.isPreparingShare)
+        shareStore.gate!!.complete(Unit)
+        assertEquals(1, shareStore.prepared.size)
+    }
+
+    @Test
+    fun `given a share was launched, when the screen resumes, then the shared copies are swept once`() = runTest {
+        // Given
+        showDni()
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnShareLaunched)
+        viewModel.onAction(DocumentViewerUiAction.OnScreenResumed)
+        viewModel.onAction(DocumentViewerUiAction.OnScreenResumed)
+
+        // Then
+        assertEquals(1, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given no share was launched, when the screen resumes, then nothing is swept`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnScreenResumed)
+
+        // Then
+        assertEquals(0, shareStore.clearCalls)
     }
 }

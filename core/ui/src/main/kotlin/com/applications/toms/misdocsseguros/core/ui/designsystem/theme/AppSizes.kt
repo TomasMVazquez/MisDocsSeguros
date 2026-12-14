@@ -28,6 +28,8 @@ data class AppSizes(
     val selectionCellHeight: Dp = 96.dp,
     val orderBadge: Dp = 24.dp,
     val selectionBorder: Dp = 3.dp,
+    val scanPageHeight: Dp = 150.dp,
+    val pageBorder: Dp = 1.dp,
 )
 
 internal val LocalAppSizes = staticCompositionLocalOf { AppSizes() }

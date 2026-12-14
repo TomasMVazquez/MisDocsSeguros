@@ -285,4 +285,46 @@ class FileStorageTest {
         // Then
         assertEquals(Result.Success(Unit), result)
     }
+
+    @Test
+    fun `given an encrypted file, when decrypting it to a target, then the target holds the plain bytes`() = runTest {
+        // Given
+        val storage = storage()
+        val bytes = ByteArray(5_000) { it.toByte() }
+        storage.write("documents/a.jpg.enc", bytes)
+        val target = tempFolder.newFolder("out").resolve("a.jpg")
+
+        // When
+        val result = storage.decryptTo("documents/a.jpg.enc", target)
+
+        // Then
+        assertEquals(Result.Success(Unit), result)
+        assertArrayEquals(bytes, target.readBytes())
+    }
+
+    @Test
+    fun `given a missing file, when decrypting it to a target, then NOT_FOUND is returned and no target is left`() = runTest {
+        // Given
+        val storage = storage()
+        val target = tempFolder.newFolder("out").resolve("a.jpg")
+
+        // When
+        val result = storage.decryptTo("documents/missing.enc", target)
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun `given a path outside the root, when decrypting it to a target, then it is rejected`() = runTest {
+        // Given
+        val target = tempFolder.newFolder("out").resolve("a.jpg")
+
+        // When
+        val result = storage().decryptTo("../outside.enc", target)
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.PERMISSION_DENIED), result)
+    }
 }

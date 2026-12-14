@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.applications.toms.misdocsseguros.core.ui.ObserveAsEvents
 import com.applications.toms.misdocsseguros.core.ui.device.LocalExternalActivityLaunches
@@ -31,6 +33,8 @@ fun LibraryScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val externalLaunches = LocalExternalActivityLaunches.current
     BackHandler(enabled = state.searchQuery != null) { viewModel.onAction(LibraryUiAction.OnSearchClose) }
+    BackHandler(enabled = state.selection != null) { viewModel.onAction(LibraryUiAction.OnSelectionClose) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onAction(LibraryUiAction.OnScreenResumed) }
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onAction(LibraryUiAction.OnPhotoPicked(uri?.toString()))
     }
@@ -70,6 +74,11 @@ fun LibraryScreen(
             LibraryUiEffect.LaunchFilePicker -> {
                 externalLaunches.beforeLaunch()
                 filePicker.launch(IMPORTABLE_MIME_TYPES)
+            }
+            is LibraryUiEffect.LaunchShare -> {
+                externalLaunches.beforeLaunch()
+                screenState.share(effect.files)
+                viewModel.onAction(LibraryUiAction.OnShareLaunched)
             }
             is LibraryUiEffect.NavigateToDocumentViewer ->
                 onNavigation(OnLibraryNavigation.OnOpenDocument(effect.documentId))

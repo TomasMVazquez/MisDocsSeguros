@@ -148,6 +148,16 @@
     <string name="scan_move_down">Mover %1$s hacia abajo</string>
     <string name="scan_move_left">Mover %1$s hacia la izquierda</string>
     <string name="scan_move_right">Mover %1$s hacia la derecha</string>
+    <string name="scan_pages_title_count">Páginas · %1$d</string>
+    <string name="scan_add_page">Añadir otra página</string>
+    <string name="scan_finish">Terminar</string>
+    <string name="scan_page_label">Página %1$d</string>
+    <string name="scan_page_description">Página %1$d de %2$d</string>
+    <string name="scan_discard_title">¿Descartar el escaneo?</string>
+    <string name="scan_discard_body_one">Se perderá 1 página.</string>
+    <string name="scan_discard_body_other">Se perderán %1$d páginas.</string>
+    <string name="scan_discard_confirm">Descartar</string>
+    <string name="scan_discard_keep">Seguir escaneando</string>
     <string name="library_menu_create_pdf">Crear PDF de imágenes</string>
     <string name="library_menu_create_pdf_disabled">No tienes imágenes</string>
     <string name="pdf_selection_title">Elige imágenes</string>
@@ -158,4 +168,15 @@
     <string name="pdf_selection_state_selected">seleccionada, posición %1$d</string>
     <string name="pdf_selection_state_unselected">no seleccionada</string>
     <string name="document_default_pdf_name">PDF %1$s</string>
+    <string name="library_share">Compartir</string>
+    <string name="library_share_count">Compartir (%1$d)</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="other">%1$d seleccionados</item>
+    </plurals>
+    <string name="library_share_error">No se pudo preparar el documento para compartir</string>
+    <string name="library_share_preparing">Preparando…</string>
+    <string name="library_selection_close">Salir de la selección</string>
+    <string name="library_selection_state_selected">seleccionada</string>
+    <string name="library_selection_state_unselected">no seleccionada</string>
 </resources>
