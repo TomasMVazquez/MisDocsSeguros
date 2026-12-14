@@ -21,7 +21,9 @@ class AndroidScanPlatform(private val contentResolver: ContentResolver) : ScanPl
             ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifOrientation.NORMAL)
         } ?: return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        contentResolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        // With inJustDecodeBounds decodeStream returns null even when it succeeds; only the missing stream means failure.
+        val boundsStream = contentResolver.openInputStream(source) ?: return null
+        boundsStream.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val options = BitmapFactory.Options().apply {
             inSampleSize = ScanGeometry.sampleSizeFor(max(bounds.outWidth, bounds.outHeight), maxLongSide)
