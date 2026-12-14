@@ -35,7 +35,7 @@ class ShareFileNamesTest {
         val names = ShareFileNames.of(documents)
 
         // Then
-        assertEquals(listOf("Contrato.PDF"), names)
+        assertEquals(listOf("Contrato.pdf"), names)
     }
 
     @Test
