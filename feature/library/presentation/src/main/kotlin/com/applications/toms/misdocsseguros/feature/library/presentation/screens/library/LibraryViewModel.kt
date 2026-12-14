@@ -190,13 +190,14 @@ class LibraryViewModel(
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToPdfSelection)
             }
-            is LibraryUiAction.OnShareDocumentClick -> {
-                localState.update { it.copy(menuDocumentId = null) }
-                share(setOf(action.id))
-            }
+            is LibraryUiAction.OnShareDocumentClick ->
+                localState.update { it.copy(menuDocumentId = null, pendingShareIds = setOf(action.id)) }
             LibraryUiAction.OnShareManyClick -> localState.update { it.copy(isTopMenuVisible = false, selection = emptySet()) }
+            LibraryUiAction.OnShareAsIsClick -> takePendingShare()?.let(::share)
+            LibraryUiAction.OnShareWithWatermarkClick -> takePendingShare()?.let { send(LibraryUiEffect.NavigateToWatermark(it.toList())) }
+            LibraryUiAction.OnShareOptionsDismiss -> localState.update { it.copy(pendingShareIds = null) }
             LibraryUiAction.OnSelectionClose -> closeSelection()
-            LibraryUiAction.OnShareSelectedClick -> shareSelected()
+            LibraryUiAction.OnShareSelectedClick -> askHowToShare(uiState.value.selection.orEmpty())
             LibraryUiAction.OnScreenResumed -> sweepAfterShare()
             LibraryUiAction.OnShareLaunched -> shareLaunched = true
             LibraryUiAction.OnSettingsClick -> {
@@ -212,7 +213,15 @@ class LibraryViewModel(
         }
     }
 
-    private fun shareSelected() = share(uiState.value.selection.orEmpty())
+    private fun askHowToShare(ids: Set<String>) {
+        if (ids.isNotEmpty() && !localState.value.isPreparingShare) localState.update { it.copy(pendingShareIds = ids) }
+    }
+
+    private fun takePendingShare(): Set<String>? {
+        val ids = localState.value.pendingShareIds
+        localState.update { it.copy(pendingShareIds = null) }
+        return ids
+    }
 
     private fun share(ids: Set<String>) {
         if (ids.isEmpty() || localState.value.isPreparingShare) return

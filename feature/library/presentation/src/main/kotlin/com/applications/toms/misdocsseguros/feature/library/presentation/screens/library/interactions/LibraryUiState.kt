@@ -31,4 +31,6 @@ data class LibraryUiState(
     /** Null outside selection mode. */
     val selection: Set<String>? = null,
     val isPreparingShare: Boolean = false,
+    /** Documents waiting for the choice «as is» or «with watermark»; null while the sheet is closed. */
+    val pendingShareIds: Set<String>? = null,
 )

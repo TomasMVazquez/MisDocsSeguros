@@ -1573,6 +1573,7 @@ class LibraryViewModelTest {
             viewModel.effects.test {
                 // When
                 viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+                viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
 
                 // Then
                 assertEquals(
@@ -1600,6 +1601,7 @@ class LibraryViewModelTest {
             viewModel.effects.test {
                 // When
                 viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+                viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
 
                 // Then
                 assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_share_error)), awaitItem())
@@ -1622,7 +1624,9 @@ class LibraryViewModelTest {
 
             // When
             viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
             viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
 
             // Then
             assertTrue(expectMostRecentItem().isPreparingShare)
@@ -1630,6 +1634,94 @@ class LibraryViewModelTest {
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(1, shareStore.prepared.size)
+    }
+
+    @Test
+    fun `given a card menu, when choosing share, then the options sheet opens for that document and nothing is prepared yet`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnDocumentMenuClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+
+            // Then
+            val state = expectMostRecentItem()
+            assertEquals(setOf("a"), state.pendingShareIds)
+            assertNull(state.menuDocumentId)
+            assertNull(state.selection)
+        }
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given two marked documents, when pressing share, then the options sheet opens for both and nothing is prepared yet`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareManyClick)
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("a"))
+            viewModel.onAction(LibraryUiAction.OnDocumentClick("b"))
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+
+            // Then
+            assertEquals(setOf("a", "b"), expectMostRecentItem().pendingShareIds)
+        }
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given the options sheet, when choosing with watermark, then it goes to the watermark screen with those documents and the sheet closes`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+
+            viewModel.effects.test {
+                // When
+                viewModel.onAction(LibraryUiAction.OnShareWithWatermarkClick)
+
+                // Then
+                assertEquals(LibraryUiEffect.NavigateToWatermark(listOf("a")), awaitItem())
+            }
+            assertNull(expectMostRecentItem().pendingShareIds)
+        }
+        assertTrue(shareStore.prepared.isEmpty())
+        assertTrue(shareStore.watermarked.isEmpty())
+    }
+
+    @Test
+    fun `given the options sheet, when dismissing it, then it closes without sharing`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareOptionsDismiss)
+
+            // Then
+            assertNull(expectMostRecentItem().pendingShareIds)
+        }
+        assertTrue(shareStore.prepared.isEmpty())
     }
 
     @Test
@@ -1696,6 +1788,7 @@ class LibraryViewModelTest {
             viewModel.effects.test {
                 // When
                 viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+                viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
 
                 // Then
                 assertEquals(
@@ -1730,6 +1823,7 @@ class LibraryViewModelTest {
             viewModel.effects.test {
                 // When
                 viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+                viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
 
                 // Then
                 assertEquals(LibraryUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_share_error)), awaitItem())
@@ -1755,6 +1849,7 @@ class LibraryViewModelTest {
 
             // When
             viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
 
             // Then
             expectNoEvents()
@@ -1777,7 +1872,9 @@ class LibraryViewModelTest {
 
             // When
             viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
             viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
 
             // Then
             assertTrue(expectMostRecentItem().isPreparingShare)
@@ -1851,6 +1948,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnDocumentClick("a"))
             skipItems(2)
             viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -1905,6 +2003,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnDocumentClick("a"))
             skipItems(2)
             viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -1928,6 +2027,7 @@ class LibraryViewModelTest {
             viewModel.onAction(LibraryUiAction.OnDocumentClick("a"))
             skipItems(2)
             viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            viewModel.onAction(LibraryUiAction.OnShareAsIsClick)
             skipItems(1)
 
             // When

@@ -17,6 +17,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.ViewerContent
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.OnShareOptionsAction
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.ShareOptionsSheet
 
 /** [pdfRenderer] is null until the screen has opened the PDF (and always for images). */
 @Composable
@@ -66,6 +68,19 @@ fun DocumentViewerContent(
             }
         }
         ViewerContent.Error -> ViewerError(name = state.name, onBack = onBack, modifier = modifier)
+    }
+    if (state.isShareOptionsVisible) {
+        ShareOptionsSheet(
+            onAction = { option ->
+                onAction(
+                    when (option) {
+                        OnShareOptionsAction.OnAsIs -> DocumentViewerUiAction.OnShareAsIsClick
+                        OnShareOptionsAction.OnWithWatermark -> DocumentViewerUiAction.OnShareWithWatermarkClick
+                        OnShareOptionsAction.OnDismiss -> DocumentViewerUiAction.OnShareOptionsDismiss
+                    },
+                )
+            },
+        )
     }
 }
 

@@ -133,4 +133,40 @@ class ShareFileNamesTest {
         // Then
         assertEquals(listOf("a_gnp.exe.jpg"), names)
     }
+
+    @Test
+    fun `given a png image, when naming it for a watermarked copy, then it is a jpg and the old extension is not kept in the name`() {
+        // Given
+        val documents = listOf(document("Foto.png", "documents/a.png.enc"))
+
+        // When
+        val names = ShareFileNames.of(documents, watermarked = true)
+
+        // Then
+        assertEquals(listOf("Foto.jpg"), names)
+    }
+
+    @Test
+    fun `given a pdf, when naming it for a watermarked copy, then it stays a pdf`() {
+        // Given
+        val documents = listOf(document("Contrato", "documents/a.pdf.enc", DocumentType.PDF))
+
+        // When
+        val names = ShareFileNames.of(documents, watermarked = true)
+
+        // Then
+        assertEquals(listOf("Contrato.pdf"), names)
+    }
+
+    @Test
+    fun `given an image and a pdf, when asking the mime type of watermarked copies, then the image is jpeg and the pdf is pdf`() {
+        // Given
+        val image = document("Foto", "documents/a.webp.enc")
+        val pdf = document("Contrato", "documents/b.pdf.enc", DocumentType.PDF)
+
+        // Then
+        assertEquals("image/jpeg", ShareFileNames.mimeTypeOf(image, watermarked = true))
+        assertEquals("application/pdf", ShareFileNames.mimeTypeOf(pdf, watermarked = true))
+        assertEquals("image/webp", ShareFileNames.mimeTypeOf(image))
+    }
 }

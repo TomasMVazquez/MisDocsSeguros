@@ -41,6 +41,7 @@ fun DocumentViewerScreen(
                 screenState.share(effect.files)
                 viewModel.onAction(DocumentViewerUiAction.OnShareLaunched)
             }
+            is DocumentViewerUiEffect.NavigateToWatermark -> onNavigation(OnDocumentViewerNavigation.OnOpenWatermark(effect.documentId))
             is DocumentViewerUiEffect.ShowError -> screenState.showMessage(effect.message)
         }
     }

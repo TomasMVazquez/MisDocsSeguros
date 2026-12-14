@@ -34,24 +34,25 @@ Al compartir uno o varios documentos, el usuario puede añadir una marca de agua
 2. **Varios documentos**: una sola marca para todos, en la misma posición relativa. ¿Y si un documento es horizontal y otro vertical? La posición es una fracción de la página, así que queda en el mismo punto relativo en cada uno.
 
 ## 3. `:domain`
+Implementado (cambios respecto a lo previsto: el texto ya llega compuesto con la fecha, así que `Watermark` no lleva `includeDate` ni el caso de uso recibe fecha; y `PrepareShareUseCase` admite una marca opcional en vez de un caso de uso nuevo, para no duplicar el «todo o nada»):
 ```kotlin
-data class Watermark(val text: String, val includeDate: Boolean, val x: Float, val y: Float, val size: Float)   // fracciones de la página
-interface WatermarkRenderer {      // puerto (Android detrás)
-    suspend fun applyToImage(source: File, watermark: Watermark, date: LocalDate, target: File): Result<Unit, ShareError>
-    suspend fun applyToPdf(source: File, watermark: Watermark, date: LocalDate, target: File): Result<Unit, ShareError>
-}
-class PrepareWatermarkedShareUseCase(openDocument, renderer, store, clock)   // lista de ids → lista de ShareFile; todo o nada (AC9)
-object WatermarkText { fun of(watermark: Watermark, date: LocalDate, formatter): String? }   // null si vacío (AC3, AC4)
-object WatermarkPosition { fun clamp(x: Float, y: Float): Pair<Float, Float> }               // AC5
+data class Watermark(val text: String, val x: Float, val y: Float, val size: Float)   // x, y = centro de la marca; size = fuente; todo como fracción de la página
+object WatermarkText { const val MAX_LENGTH = 60; fun limit(input): String; fun of(text, includeDate, dateLabel): String? }   // null si vacío (AC3, AC4)
+object WatermarkLayout { clampSize; clampCenter(center, halfExtent); box(pageWidth, pageHeight, watermark, advancePerFontUnit): WatermarkBox }   // la misma cuenta en la previsualización y en la copia (AC5)
+ShareFileStore.prepareWatermarked(document, fileName, watermark)          // puerto nuevo
+PrepareShareUseCase(ids, watermark: Watermark? = null)                    // todo o nada (AC9)
+ShareFileNames.of(documents, watermarked)                                 // imagen con marca → .jpg
 ```
 ## 4. `:data`
-- `AndroidWatermarkRenderer`: imagen con `BitmapFactory` + `ExifInterface` (respeta la rotación) → `Canvas` → JPEG 95; PDF con `PdfRenderer` (una página a la vez, a 150 dpi como en HU-32) → `Canvas` con la marca → `PdfDocument` en A4 de la página original. Validar contra el código de AOSP: `PdfRenderer.openPage` solo permite una página abierta a la vez y `Page.render` exige un bitmap `ARGB_8888`.
-- Koin en `libraryDataModule` (constructor DSL).
+- `FileProviderShareFileStore.prepareWatermarked`: descifra a `cache/share-work/` (fuera de la carpeta compartida por el FileProvider), llama a `WatermarkRenderer`, deja solo el resultado en `cache/share/<uuid>/` y borra el original en claro siempre.
+- `AndroidWatermarkRenderer` (plataforma, solo se prueba en el móvil): imagen con `BitmapFactory` + `ExifInterface` (rotación) → `Canvas` → JPEG 95; PDF con `PdfRenderer` (una página abierta y un bitmap vivo a la vez, 150 dpi, tope 2339 px) → `Canvas` → `PdfDocument` con el tamaño en puntos de la página original. `WatermarkCanvas.drawWatermark` dibuja la marca con `WatermarkLayout`.
+- Koin: `AndroidWatermarkRenderer(get())` en el registro de `ShareFileStore` (`libraryDataModule`).
 
 ## 5. `:presentation`
-- Ruta nueva `WatermarkKey(documentIds)` en el paquete de navegación de la biblioteca (Navigation 3). Pantalla `screens/watermark/` con `WatermarkScreen` / `WatermarkContent`, `WatermarkState` (`rememberWatermarkState`: Context y Locale aquí dentro), `interactions/`, `components/` (`WatermarkPreview`, `WatermarkField`, `WatermarkDateCheckbox`).
-- Hoja `ShareOptionsSheet` en `screens/library/components/` y en el visor (un solo composable compartido en `share/`).
-- Textos e iconos solo en `:core:ui` con `CoreUiR` (es y en).
+- `WatermarkKey(documentIds)` (Navigation 3) y `screens/watermark/` con `WatermarkScreen`, `WatermarkContent`, `WatermarkState` (`rememberWatermarkState`: Context, Locale y fecha de hoy aquí dentro), `WatermarkViewModel` (texto, fecha, posición, tamaño y documento en `SavedStateHandle`, AC11), `interactions/`, `mappers/` y `components/` (`WatermarkPreview` con arrastre y acciones de TalkBack, `WatermarkLabel`, `WatermarkField`, `WatermarkSizeSlider`, `WatermarkDateCheckbox`, `DocumentPager`).
+- `share/ShareOptionsSheet` (hoja «Compartir tal cual» / «Con marca de agua», un solo composable para la biblioteca y el visor). Biblioteca: «Compartir» de la tarjeta y «Compartir (N)» abren la hoja; visor: el icono de compartir también.
+- Textos e iconos solo en `:core:ui` con `CoreUiR` (es y en): iconos nuevos `ic_watermark`, `ic_chevron_left`, `ic_chevron_right`; token `watermarkPreviewMaxHeight`.
+- La fecha de la marca usa el formato corto del idioma del móvil con día y mes de dos cifras y año de cuatro (`04/12/2026` o `12/04/2026`).
 
 ## 6. Pruebas
 - Cloud (JVM): `WatermarkTextTest`, `WatermarkPositionTest`, `PrepareWatermarkedShareUseCaseTest` (con renderer falso), `WatermarkViewModelTest`, Konsist.

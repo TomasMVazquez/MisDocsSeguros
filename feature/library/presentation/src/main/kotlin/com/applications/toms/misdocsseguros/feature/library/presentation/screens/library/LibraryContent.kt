@@ -32,6 +32,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SearchEmptyState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SharePreparingIndicator
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.OnShareOptionsAction
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.ShareOptionsSheet
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
@@ -116,6 +118,19 @@ fun LibraryContent(
     }
     if (state.isAddSheetVisible) {
         AddDocumentSheet(canTakePhoto = state.canTakePhoto, onAction = onAction)
+    }
+    if (state.pendingShareIds != null) {
+        ShareOptionsSheet(
+            onAction = { option ->
+                onAction(
+                    when (option) {
+                        OnShareOptionsAction.OnAsIs -> LibraryUiAction.OnShareAsIsClick
+                        OnShareOptionsAction.OnWithWatermark -> LibraryUiAction.OnShareWithWatermarkClick
+                        OnShareOptionsAction.OnDismiss -> LibraryUiAction.OnShareOptionsDismiss
+                    },
+                )
+            },
+        )
     }
     if (state.isCameraSettingsDialogVisible) {
         CameraPermissionSettingsDialog(

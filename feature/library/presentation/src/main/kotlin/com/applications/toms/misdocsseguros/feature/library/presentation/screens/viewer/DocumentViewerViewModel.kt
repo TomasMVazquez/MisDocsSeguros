@@ -80,17 +80,31 @@ class DocumentViewerViewModel(
                 if (state.content is ViewerContent.Pdf) state.copy(content = state.content.copy(currentPage = action.index)) else state
             }
             is DocumentViewerUiAction.OnPageZoomChanged -> _uiState.update { it.copy(areBarsVisible = !action.isZoomed) }
-            DocumentViewerUiAction.OnShareClick -> share()
+            DocumentViewerUiAction.OnShareClick -> askHowToShare()
+            DocumentViewerUiAction.OnShareAsIsClick -> {
+                _uiState.update { it.copy(isShareOptionsVisible = false) }
+                share()
+            }
+            DocumentViewerUiAction.OnShareWithWatermarkClick -> {
+                _uiState.update { it.copy(isShareOptionsVisible = false) }
+                viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateToWatermark(documentId)) }
+            }
+            DocumentViewerUiAction.OnShareOptionsDismiss -> _uiState.update { it.copy(isShareOptionsVisible = false) }
             DocumentViewerUiAction.OnScreenResumed -> sweepAfterShare()
             DocumentViewerUiAction.OnShareLaunched -> shareLaunched = true
             DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
         }
     }
 
+    private fun askHowToShare() {
+        if (_uiState.value.canShare()) _uiState.update { it.copy(isShareOptionsVisible = true) }
+    }
+
+    private fun DocumentViewerUiState.canShare() =
+        (content is ViewerContent.Image || content is ViewerContent.Pdf) && !isPreparingShare
+
     private fun share() {
-        val state = _uiState.value
-        if (state.content !is ViewerContent.Image && state.content !is ViewerContent.Pdf) return
-        if (state.isPreparingShare) return
+        if (!_uiState.value.canShare()) return
         _uiState.update { it.copy(isPreparingShare = true) }
         viewModelScope.launch {
             val result = prepareShare(setOf(DocumentId(documentId)))

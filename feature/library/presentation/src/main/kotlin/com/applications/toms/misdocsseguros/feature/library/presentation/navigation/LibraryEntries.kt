@@ -19,6 +19,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.interactions.OnPdfSelectionNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.OnSettingsNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.WatermarkScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.OnWatermarkNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.interactions.OnWelcomeNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryBanner
@@ -39,6 +41,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
     onEditDocument: (documentId: String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPdfSelection: () -> Unit,
+    onOpenWatermark: (WatermarkKey) -> Unit,
     onPdfCreated: (DocumentDetailsKey) -> Unit,
     onWelcomeFinished: () -> Unit,
     onBack: () -> Unit,
@@ -60,6 +63,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
                     OnLibraryNavigation.OnOpenCategories -> onOpenCategories()
                     OnLibraryNavigation.OnOpenSettings -> onOpenSettings()
                     OnLibraryNavigation.OnOpenPdfSelection -> onOpenPdfSelection()
+                    is OnLibraryNavigation.OnOpenWatermark -> onOpenWatermark(WatermarkKey(navigation.documentIds))
                     is OnLibraryNavigation.OnEditDocument -> onEditDocument(navigation.documentId)
                 }
             },
@@ -169,6 +173,17 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             onNavigation = { navigation ->
                 when (navigation) {
                     OnDocumentViewerNavigation.OnBack -> onBack()
+                    is OnDocumentViewerNavigation.OnOpenWatermark -> onOpenWatermark(WatermarkKey(listOf(navigation.documentId)))
+                }
+            },
+        )
+    }
+    entry<WatermarkKey> { key ->
+        WatermarkScreen(
+            documentIds = key.documentIds,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    OnWatermarkNavigation.OnBack -> onBack()
                 }
             },
         )

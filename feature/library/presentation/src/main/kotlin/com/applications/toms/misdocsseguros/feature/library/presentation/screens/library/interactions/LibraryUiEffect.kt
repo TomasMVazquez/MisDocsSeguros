@@ -25,5 +25,6 @@ sealed interface LibraryUiEffect {
     data object NavigateToSettings : LibraryUiEffect
     data object NavigateToPdfSelection : LibraryUiEffect
     data class NavigateToEditDocument(val documentId: String) : LibraryUiEffect
+    data class NavigateToWatermark(val documentIds: List<String>) : LibraryUiEffect
     data class LaunchShare(val files: List<ShareFile>) : LibraryUiEffect
 }

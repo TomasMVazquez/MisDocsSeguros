@@ -20,6 +20,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportS
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PdfPage
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
@@ -129,6 +130,15 @@ class FakeShareFileStore : ShareFileStore {
         failure?.let { return Result.Failure(it) }
         prepared += document to fileName
         return Result.Success("content://share/$fileName")
+    }
+
+    val watermarked = mutableListOf<Triple<Document, String, Watermark>>()
+
+    override suspend fun prepareWatermarked(document: Document, fileName: String, watermark: Watermark): Result<String, DataError.Local> {
+        gate?.await()
+        failure?.let { return Result.Failure(it) }
+        watermarked += Triple(document, fileName, watermark)
+        return Result.Success("content://share/marked/$fileName")
     }
 
     override suspend fun clearAll() {
