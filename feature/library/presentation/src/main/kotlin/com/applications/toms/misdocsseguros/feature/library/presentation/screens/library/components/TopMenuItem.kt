@@ -6,7 +6,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
-/** The item is disabled, and says why, while [disabledHint] is not null. */
 @Composable
 internal fun TopMenuItem(label: String, disabledHint: String?, onClick: () -> Unit) {
     DropdownMenuItem(

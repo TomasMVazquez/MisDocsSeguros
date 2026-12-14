@@ -30,12 +30,12 @@ internal fun LibraryTopMenu(expanded: Boolean, canShareMany: Boolean, canCreateP
             )
             TopMenuItem(
                 label = stringResource(CoreUiR.string.library_menu_share_many),
-                disabledHint = stringResource(CoreUiR.string.library_menu_share_many_disabled).takeIf { !canShareMany },
+                disabledHint = stringResource(CoreUiR.string.library_menu_share_many_disabled).takeUnless { canShareMany },
                 onClick = { onAction(LibraryUiAction.OnShareManyClick) },
             )
             TopMenuItem(
                 label = stringResource(CoreUiR.string.library_menu_create_pdf),
-                disabledHint = stringResource(CoreUiR.string.library_menu_create_pdf_disabled).takeIf { !canCreatePdf },
+                disabledHint = stringResource(CoreUiR.string.library_menu_create_pdf_disabled).takeUnless { canCreatePdf },
                 onClick = { onAction(LibraryUiAction.OnCreatePdfClick) },
             )
             DropdownMenuItem(

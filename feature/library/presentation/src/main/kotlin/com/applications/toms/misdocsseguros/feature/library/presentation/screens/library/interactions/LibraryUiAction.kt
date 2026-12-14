@@ -48,10 +48,8 @@ sealed interface LibraryUiAction {
     data object OnSettingsClick : LibraryUiAction
     data object OnCreatePdfClick : LibraryUiAction
 
-    /** «Compartir» of a card's ⋮ menu: shares only that document. */
     data class OnShareDocumentClick(val id: String) : LibraryUiAction
 
-    /** «Compartir varios» of the library ⋮ menu: opens selection mode with nothing marked. */
     data object OnShareManyClick : LibraryUiAction
     data object OnSelectionClose : LibraryUiAction
     data object OnShareSelectedClick : LibraryUiAction
