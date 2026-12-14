@@ -4,6 +4,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.crop.CropViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.PdfSelectionViewModel
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ComposePdfFromDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.details.DocumentDetailsViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryViewModel
@@ -53,11 +55,13 @@ val libraryPresentationModule = module {
     factoryOf(::DiscardCameraCaptureUseCase)
     factoryOf(::SweepCameraCapturesUseCase)
     factoryOf(::CropPhotoUseCase)
+    factoryOf(::ComposePdfFromDocumentsUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)
     viewModelOf(::LibraryViewModel)
     viewModelOf(::DocumentDetailsViewModel)
     viewModelOf(::CropViewModel)
+    viewModelOf(::PdfSelectionViewModel)
     viewModelOf(::EditDocumentViewModel)
     viewModelOf(::DocumentViewerViewModel)
     viewModelOf(::CategoriesViewModel)

@@ -52,6 +52,16 @@ class FileProviderCameraCaptureStoreTest {
     }
 
     @Test
+    fun `given a pdf suffix, when creating a target, then the file in the camera folder ends in pdf`() = runTest {
+        // When
+        val uri = (store().createTarget(".pdf") as Result.Success).data
+
+        // Then
+        assertTrue(uri.endsWith(".pdf"))
+        assertTrue(fileOf(uri).isFile)
+    }
+
+    @Test
     fun `given a target the camera has not written, when asking for content, then there is none`() = runTest {
         // Given
         val store = store()

@@ -10,5 +10,6 @@ sealed class OnLibraryNavigation {
     data class OnOpenDocument(val documentId: String) : OnLibraryNavigation()
     data object OnOpenCategories : OnLibraryNavigation()
     data object OnOpenSettings : OnLibraryNavigation()
+    data object OnOpenPdfSelection : OnLibraryNavigation()
     data class OnEditDocument(val documentId: String) : OnLibraryNavigation()
 }

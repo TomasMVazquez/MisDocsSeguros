@@ -15,6 +15,8 @@ data class LibraryUiState(
     /** Null while the search is closed; empty while it is open without text. */
     val searchQuery: String? = null,
     val canSearch: Boolean = false,
+    /** The library has at least one image, so a PDF can be made from images. */
+    val hasImages: Boolean = false,
     /** The text matches no document of the selected category. */
     val noSearchResults: Boolean = false,
     val isAddSheetVisible: Boolean = false,
