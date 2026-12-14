@@ -1,7 +1,19 @@
 package com.applications.toms.misdocsseguros.feature.library.domain.model
 
-/** A label placed on a page, in the page's own units. */
-data class WatermarkBox(val fontSize: Float, val left: Float, val top: Float, val width: Float, val height: Float)
+/** A label placed on a page, in the page's own units. [left] and [top] are those of the label before it is turned. */
+data class WatermarkBox(
+    val fontSize: Float,
+    val left: Float,
+    val top: Float,
+    val width: Float,
+    val height: Float,
+    val rotation: Float = 0f,
+) {
+    val centerX: Float get() = left + width / 2f
+    val centerY: Float get() = top + height / 2f
+    val rotatedWidth: Float get() = TODO("TDD RED")
+    val rotatedHeight: Float get() = TODO("TDD RED")
+}
 
 object WatermarkLayout {
     const val DEFAULT_X = 0.5f
@@ -15,11 +27,34 @@ object WatermarkLayout {
     const val PADDING_Y = 0.3f
     const val LINE_HEIGHT = 1.2f
     const val CORNER_RADIUS = 0.4f
-    const val BACKGROUND_ARGB = 0x8C505050.toInt()
+    const val DARK_BACKGROUND_ARGB = 0x8C505050.toInt()
+    const val LIGHT_BACKGROUND_ARGB = 0xB3F5F5F5.toInt()
+
+    const val DEFAULT_ROTATION = 0f
+    const val MIN_ROTATION = -90f
+    const val MAX_ROTATION = 90f
+    const val ROTATION_STEP = 5f
+
+    const val MIN_TEXT_OPACITY = 0.2f
+    const val MAX_TEXT_OPACITY = 1f
+
+    const val MIN_SECURITY_LAYER = 0.1f
+    const val MAX_SECURITY_LAYER = 0.5f
+    const val DEFAULT_SECURITY_LAYER = 0.25f
+    private const val SECURITY_LAYER_RGB = 0x404040
     private const val MAX_LABEL_FRACTION = 0.96f
-    const val TEXT_ARGB = 0xFFFFFFFF.toInt()
 
     fun clampSize(size: Float): Float = size.coerceIn(MIN_SIZE, MAX_SIZE)
+
+    fun clampRotation(degrees: Float): Float = TODO("TDD RED")
+
+    fun clampTextOpacity(opacity: Float): Float = TODO("TDD RED")
+
+    fun clampSecurityLayer(intensity: Float): Float = TODO("TDD RED")
+
+    fun textArgb(color: WatermarkColor, opacity: Float): Int = TODO("TDD RED")
+
+    fun securityLayerArgb(intensity: Float): Int = TODO("TDD RED")
 
     /** Keeps a label centre at least [halfExtent] away from both edges; a label wider than the page stays centred. */
     fun clampCenter(center: Float, halfExtent: Float): Float =
