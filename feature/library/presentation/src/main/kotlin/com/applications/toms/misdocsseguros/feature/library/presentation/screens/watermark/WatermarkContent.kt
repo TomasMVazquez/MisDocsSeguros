@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +38,6 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiState
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WatermarkContent(
     state: WatermarkUiState,

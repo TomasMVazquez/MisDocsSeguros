@@ -47,7 +47,6 @@ import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 private const val A4_RATIO = 0.707f
 private const val MEASURE_FONT_SIZE = 100f
 
-/** The page with the label on it; dragging anywhere on the page moves the label, and TalkBack gets four move actions. */
 @Composable
 internal fun WatermarkPreview(state: WatermarkUiState, onAction: (WatermarkUiAction) -> Unit, modifier: Modifier = Modifier) {
     val document = state.documents.getOrNull(state.currentIndex)
@@ -75,10 +74,16 @@ internal fun WatermarkPreview(state: WatermarkUiState, onAction: (WatermarkUiAct
                 val advance = textMeasurer.widthAt(it, with(density) { MEASURE_FONT_SIZE.toSp() }) / MEASURE_FONT_SIZE
                 WatermarkLayout.box(pageWidth, pageHeight, Watermark(it, state.x, state.y, state.size), advance)
             }
+            // Two drag events can arrive before the next recomposition; the second must start from where the first ended.
+            val lastSent = remember(box) { arrayOfNulls<Float>(2) }
             val moveBy: (Float, Float) -> Unit = { dx, dy ->
                 if (box != null) {
-                    val x = WatermarkLayout.clampCenter((box.left + box.width / 2f) / pageWidth + dx, box.width / pageWidth / 2f)
-                    val y = WatermarkLayout.clampCenter((box.top + box.height / 2f) / pageHeight + dy, box.height / pageHeight / 2f)
+                    val fromX = lastSent[0] ?: ((box.left + box.width / 2f) / pageWidth)
+                    val fromY = lastSent[1] ?: ((box.top + box.height / 2f) / pageHeight)
+                    val x = WatermarkLayout.clampCenter(fromX + dx, box.width / pageWidth / 2f)
+                    val y = WatermarkLayout.clampCenter(fromY + dy, box.height / pageHeight / 2f)
+                    lastSent[0] = x
+                    lastSent[1] = y
                     onAction(WatermarkUiAction.OnPositionChanged(x, y))
                 }
             }

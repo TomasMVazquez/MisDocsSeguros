@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PorterDuff
 import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
@@ -38,6 +39,7 @@ class AndroidWatermarkRenderer(private val errorReporter: ErrorReporter) : Water
         errorReporter.recordNonFatal(e, tag = "watermark_io")
         Result.Failure(if (e.message.orEmpty().contains(NO_SPACE_LEFT)) DataError.Local.DISK_FULL else DataError.Local.UNKNOWN)
     } catch (e: OutOfMemoryError) {
+        errorReporter.recordNonFatal(e, tag = "watermark_oom")
         Result.Failure(DataError.Local.UNKNOWN)
     } catch (e: Exception) {
         errorReporter.recordNonFatal(e, tag = "watermark_render")
@@ -47,7 +49,11 @@ class AndroidWatermarkRenderer(private val errorReporter: ErrorReporter) : Water
     private fun renderImage(source: File, watermark: Watermark, target: File) {
         val upright = decodeUpright(source) ?: throw IOException("Not a decodable image")
         try {
-            Canvas(upright).drawWatermark(upright.width.toFloat(), upright.height.toFloat(), watermark)
+            // JPEG has no transparency: a PNG or WebP with see-through areas would turn black.
+            Canvas(upright).apply {
+                drawColor(Color.WHITE, PorterDuff.Mode.DST_OVER)
+                drawWatermark(upright.width.toFloat(), upright.height.toFloat(), watermark)
+            }
             target.outputStream().use { check(upright.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)) { "JPEG not written" } }
         } finally {
             upright.recycle()

@@ -8,13 +8,11 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Waterma
 @Immutable
 data class WatermarkUiState(
     val documents: List<WatermarkDocumentUi> = emptyList(),
-    /** Document shown in the preview. */
     val currentIndex: Int = 0,
     val text: String = "",
     val includeDate: Boolean = false,
     /** Today, formatted by the screen for the phone's language. */
     val dateLabel: String = "",
-    /** Centre of the label as fractions of the page. */
     val x: Float = WatermarkLayout.DEFAULT_X,
     val y: Float = WatermarkLayout.DEFAULT_Y,
     val size: Float = WatermarkLayout.DEFAULT_SIZE,

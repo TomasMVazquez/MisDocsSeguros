@@ -5,7 +5,6 @@ sealed interface WatermarkUiAction {
     data class OnIncludeDateChanged(val include: Boolean) : WatermarkUiAction
     data class OnDateLabelReady(val label: String) : WatermarkUiAction
 
-    /** The label centre, already kept inside the page by the preview. */
     data class OnPositionChanged(val x: Float, val y: Float) : WatermarkUiAction
     data class OnSizeChanged(val size: Float) : WatermarkUiAction
     data object OnPreviousDocumentClick : WatermarkUiAction

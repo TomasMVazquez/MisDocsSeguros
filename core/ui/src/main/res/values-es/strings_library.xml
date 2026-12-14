@@ -193,7 +193,6 @@
     <string name="watermark_previous_document">Documento anterior</string>
     <string name="watermark_next_document">Documento siguiente</string>
     <string name="watermark_preview_description">Previsualización de %1$s con la marca de agua</string>
-    <string name="watermark_label_description">Marca de agua: %1$s</string>
     <string name="watermark_move_up">Mover arriba</string>
     <string name="watermark_move_down">Mover abajo</string>
     <string name="watermark_move_left">Mover a la izquierda</string>

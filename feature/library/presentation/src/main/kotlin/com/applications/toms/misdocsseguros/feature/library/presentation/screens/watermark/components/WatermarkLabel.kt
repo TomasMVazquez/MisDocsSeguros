@@ -19,7 +19,6 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Waterma
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkLayout
 import kotlin.math.roundToInt
 
-/** The label where [WatermarkLayout] puts it; its font is the same one the shared copy is drawn with. */
 @Composable
 internal fun WatermarkLabel(text: String, box: WatermarkBox, modifier: Modifier = Modifier) {
     val density = LocalDensity.current

@@ -17,7 +17,6 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiAction
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
-/** «‹ DNI · 1 of 3 ›»: lets the user check the same watermark on each document. */
 @Composable
 internal fun DocumentPager(name: String, index: Int, count: Int, onAction: (WatermarkUiAction) -> Unit, modifier: Modifier = Modifier) {
     Row(
