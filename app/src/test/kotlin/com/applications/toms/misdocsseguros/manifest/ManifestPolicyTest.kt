@@ -54,7 +54,7 @@ class ManifestPolicyTest {
     }
 
     @Test
-    fun `given the camera file provider, when other apps ask for it, then it is private and shares only the camera folder`() {
+    fun `given the camera file provider, when other apps ask for it, then it is private and shares only the camera and share folders`() {
         // Given
         val provider = parse("src/main/AndroidManifest.xml").elements("provider").single()
         val paths = parse("src/main/res/xml/camera_paths.xml")
@@ -65,8 +65,8 @@ class ManifestPolicyTest {
         assertEquals("false", provider.getAttributeNS(androidNs, "exported"))
         assertEquals("true", provider.getAttributeNS(androidNs, "grantUriPermissions"))
         val shared = paths.documentElement.childNodes.let { nodes -> (0 until nodes.length).map { nodes.item(it) }.filterIsInstance<Element>() }
-        assertEquals(listOf("cache-path"), shared.map { it.tagName })
-        assertEquals("camera/", shared.single().getAttribute("path"))
+        assertEquals(listOf("cache-path", "cache-path"), shared.map { it.tagName })
+        assertEquals(listOf("camera/", "share/"), shared.map { it.getAttribute("path") })
     }
 
     @Test
