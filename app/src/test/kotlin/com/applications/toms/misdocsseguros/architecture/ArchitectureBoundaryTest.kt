@@ -60,6 +60,15 @@ class ArchitectureBoundaryTest {
     }
 
     @Test
+    fun `given production files, when their text is inspected, then TopAppBar is only called inside AppTopBar`() {
+        // Given
+        val filesOutsideAppTopBar = Konsist.scopeFromProduction().files.filter { it.name != "AppTopBar" }
+
+        // When / Then
+        filesOutsideAppTopBar.assertFalse { file -> file.text.contains("TopAppBar(") }
+    }
+
+    @Test
     fun `given feature presentation composables, when their parameters are counted, then none has more than 3 data parameters or 3 or more event lambdas`() {
         // Given
         val composables = Konsist.scopeFromProduction()
