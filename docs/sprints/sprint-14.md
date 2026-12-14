@@ -1,7 +1,7 @@
 # Sprint 14 · 2026-12-14
 
 - Estado: PLANIFICACIÓN. Spec y mockup de HU-31 pendientes de aprobación de Toms; INI-5 en refinamiento.
-- Objetivo: escanear varios páginas en un solo PDF (INI-4) y dejar refinada INI-5 (compartir con marca de agua).
+- Objetivo: escanear varias páginas en un solo PDF (INI-4) y dejar refinada INI-5 (compartir con marca de agua).
 - Capacidad: 4 h por semana · Compromiso propuesto: 3 puntos (HU-31); HU-33 (compartir sin marca, 3 puntos) entra si Toms responde las preguntas de INI-5 a tiempo.
 - Velocidad de referencia: sprints 1 a 13 = 3, 8, 4, 6, 9, 7, 9, 6, 7, 5, 3, 6 y 8 puntos.
 
