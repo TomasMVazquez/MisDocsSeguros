@@ -1,10 +1,10 @@
 # Feature Spec: HU-33 · Compartir documentos tal cual
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14) · implementada en la rama, pendiente de revisión y prueba conjunta
 - **Branch**: `HU-33-compartir-documentos` (sale de `sprint/14`, PR hacia `sprint/14`). En paralelo con HU-31 (archivos distintos).
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation`, `:app` (solo `res/xml` del `FileProvider`)
-- **Diseño**: `docs/design/mockups/HU-33.html` (pendiente de aprobación)
+- **Diseño**: `docs/design/mockups/HU-33.html` (aprobado)
 - **Last Updated**: `2026-12-14`
 
 ## 1. Problema y objetivos
@@ -65,3 +65,9 @@ object ShareFileName { fun of(name: String, type: DocumentType): String }       
 - Borrar la copia al volver puede cortar un envío lento en la app destino (sube un PDF grande en segundo plano). Se prueba con un archivo grande; si falla, se pospone el borrado al barrido de la próxima apertura.
 - `ACTION_SEND_MULTIPLE` con tipos mezclados: algunas apps solo aceptan un tipo; se prueba.
 - APIs a verificar en AOSP/androidx: `FileProvider.getUriForFile` con `cache-path`, `ClipData`, `createChooser`.
+
+## 8. Desviaciones menores respecto al borrador (implementación)
+- Los errores son `DataError.Local` (no un `ShareError` propio): `NOT_FOUND`, `DISK_FULL`… ya cubren los casos y la UI muestra un solo aviso.
+- `ShareFileNames` recibe los documentos (usa la extensión guardada, no solo el tipo) y devuelve nombres únicos; `ShareFileStore.prepare` crea cada copia en su propia subcarpeta de `cache/share/`, así dos envíos nunca se pisan.
+- La selección vive en el estado local del `LibraryViewModel` (AC9: al matar la app se vuelve a la biblioteca normal).
+- El intent lo arma `ShareCompat.IntentBuilder` (ACTION_SEND o ACTION_SEND_MULTIPLE según el número, con `clipData` y permiso de lectura); con tipos mezclados el MIME es `*/*`.
