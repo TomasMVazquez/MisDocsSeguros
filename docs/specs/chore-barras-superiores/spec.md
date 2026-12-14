@@ -1,6 +1,6 @@
 # Chore Spec: Barras superiores legibles y unificadas
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14)
 - **Branch**: `chore-barras-superiores` (sale de `sprint/15`, PR hacia `sprint/15`)
 - **Footprint**: `UI_ONLY` · **Target Modules**: `:core:ui`, `:feature:library:presentation`
 - **Diseño**: `docs/design/mockups/chore-barras.html` (pendiente de aprobación)

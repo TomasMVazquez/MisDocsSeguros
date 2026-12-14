@@ -1,6 +1,6 @@
 # Feature Spec: HU-35 · Compartir varios desde el menú de la biblioteca
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14)
 - **Branch**: `HU-35-compartir-varios-menu` (sale de `sprint/15`, PR hacia `sprint/15`)
 - **Feature Footprint**: `UI_ONLY` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:presentation`, `:core:ui` (textos)

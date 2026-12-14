@@ -1,6 +1,6 @@
 # Feature Spec: HU-36 · Estilo de la marca y capa de seguridad
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14)
 - **Branch**: `HU-36-estilo-marca` (sale de `sprint/15` **después** de integrar HU-34; PR hacia `sprint/15`)
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation`, `:core:ui`

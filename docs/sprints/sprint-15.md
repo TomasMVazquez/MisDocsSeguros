@@ -1,6 +1,6 @@
 # Sprint 15 · 2026-12-14
 
-- Estado: EN PLANIFICACIÓN. Specs y mockups de HU-34, HU-35, HU-36 y el chore de barras pendientes de aprobación de Toms, HU-36 y del chore de barras.
+- Estado: EN CURSO. Specs y mockups de HU-34, HU-35, HU-36 y el chore de barras aprobados por Toms (2026-12-14); 13 puntos aceptados.
 - Objetivo: compartir con marca de agua de texto (INI-5) y corregir el punto de entrada del compartir varios.
 - Capacidad: 4 h por semana · Compromiso: **13 puntos** por decisión de Toms (todo junto): HU-34 6, HU-36 3, HU-35 2, chore de barras 2. Supera en 4 su máximo (9); riesgo alto de no cerrar.
 - Si no cabe, el orden de recorte propuesto es: 1) capa de seguridad (la mitad de HU-36, 1 punto), 2) el resto de HU-36, 3) unificar las otras barras del chore. Se decide a mitad de sprint según avance.
@@ -11,10 +11,10 @@
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Revisar el framework Android (v1.3.7) | Tarea | `chore-revisar-framework-9` | Primero, sola | Hecha (sin cambios que adoptar: v1.3.7) |
-| 2 | HU-34 · Marca de agua de texto en uno o varios documentos (tamaño ajustable) | 6 | `HU-34-marca-de-agua` | En paralelo con HU-35 y el chore | Spec en borrador |
-| 2 | HU-35 · Compartir varios desde el menú de la biblioteca | 2 | `HU-35-compartir-varios-menu` | En paralelo | Spec en borrador |
-| 2 | Chore · Barras superiores legibles y unificadas | 2 | `chore-barras-superiores` | En paralelo | Spec en borrador |
-| 3 | HU-36 · Giro, color y opacidad de la marca y capa de seguridad opcional | 3 | `HU-36-estilo-marca` | Tras integrar HU-34 (misma pantalla) | Spec en borrador |
+| 2 | HU-34 · Marca de agua de texto en uno o varios documentos (tamaño ajustable) | 6 | `HU-34-marca-de-agua` | En paralelo con HU-35 y el chore | Aprobada |
+| 2 | HU-35 · Compartir varios desde el menú de la biblioteca | 2 | `HU-35-compartir-varios-menu` | En paralelo | Aprobada |
+| 2 | Chore · Barras superiores legibles y unificadas | 2 | `chore-barras-superiores` | En paralelo | Aprobada |
+| 3 | HU-36 · Giro, color y opacidad de la marca y capa de seguridad opcional | 3 | `HU-36-estilo-marca` | Tras integrar HU-34 (misma pantalla) | Aprobada |
 | | **Total** | **13** | | | |
 
 ## Alcance extra durante el sprint

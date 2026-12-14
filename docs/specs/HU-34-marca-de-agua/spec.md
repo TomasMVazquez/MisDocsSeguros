@@ -1,6 +1,6 @@
 # Feature Spec: HU-34 · Compartir con marca de agua de texto (uno o varios documentos)
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14)
 - **Branch**: `HU-34-marca-de-agua` (sale de `sprint/15`, PR hacia `sprint/15`). En paralelo con HU-35 y el chore de barras; HU-36 sale de aquí cuando se integre.
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation`, `:core:ui` (textos e iconos)
