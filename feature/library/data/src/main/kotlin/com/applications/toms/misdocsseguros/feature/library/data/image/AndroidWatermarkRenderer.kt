@@ -60,7 +60,7 @@ class AndroidWatermarkRenderer(private val errorReporter: ErrorReporter) : Water
         BitmapFactory.decodeFile(file.path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
-        while (max(bounds.outWidth, bounds.outHeight) / sample > MAX_IMAGE_SIDE) sample *= 2
+        while (max(bounds.outWidth, bounds.outHeight) / sample > MAX_PHOTO_SIDE) sample *= 2
         val options = BitmapFactory.Options().apply {
             inSampleSize = sample
             inMutable = true
@@ -91,7 +91,7 @@ class AndroidWatermarkRenderer(private val errorReporter: ErrorReporter) : Water
     }
 
     private fun addMarkedPage(output: PdfDocument, page: PdfRenderer.Page, pageNumber: Int, watermark: Watermark) {
-        val scale = min(RENDER_DPI / POINTS_PER_INCH, MAX_IMAGE_SIDE.toFloat() / max(page.width, page.height))
+        val scale = min(RENDER_DPI / POINTS_PER_INCH, MAX_PAGE_SIDE.toFloat() / max(page.width, page.height))
         val bitmap = Bitmap.createBitmap(
             max(1, (page.width * scale).roundToInt()),
             max(1, (page.height * scale).roundToInt()),
@@ -117,7 +117,10 @@ class AndroidWatermarkRenderer(private val errorReporter: ErrorReporter) : Water
         const val JPEG_QUALITY = 95
         const val RENDER_DPI = 150f
         const val POINTS_PER_INCH = 72f
-        const val MAX_IMAGE_SIDE = PdfPageLayout.MAX_IMAGE_SIDE
+        const val MAX_PAGE_SIDE = PdfPageLayout.MAX_IMAGE_SIDE
+
+        // A 12 MP photo stays at full detail (about 48 MB as ARGB_8888); anything bigger is halved until it fits.
+        const val MAX_PHOTO_SIDE = 4096
         const val NO_SPACE_LEFT = "ENOSPC"
     }
 }
