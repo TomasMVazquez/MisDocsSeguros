@@ -1,10 +1,10 @@
 # Feature Spec: HU-30 · Escanear una página y guardarla como PDF
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-14: escáner propio, una página, sin detección automática)
 - **Branch**: `HU-30-escanear-documento` (sale de `sprint/13`, PR hacia `sprint/13`). En paralelo con HU-32; usa su `PdfComposer` cuando esté fusionado.
 - **Feature Footprint**: `FULL_STACK` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:domain`, `:feature:library:data`, `:feature:library:presentation`
-- **Diseño**: `docs/design/mockups/HU-30.html` (pendiente de aprobación)
+- **Diseño**: `docs/design/mockups/HU-30.html` (aprobado)
 - **Last Updated**: `2026-12-14`
 
 ## 1. Problema y objetivos
@@ -46,7 +46,7 @@ sealed interface ScanError { Unreadable; OutOfMemory; Storage(DataError.Local) }
 class ScanDocumentUseCase(corrector, composer /* PdfComposer de HU-32 */, store)   // corrige y compone; borra la foto
 ```
 ## 4. `:data`
-- `MatrixPerspectiveCorrector`: lee EXIF, decodifica con `inSampleSize` (lado largo ≤ 3508), `Matrix.setPolyToPoly` de las 4 esquinas al rectángulo de salida, `Bitmap.createBitmap` + `drawBitmap`, JPEG 95 en `cache/camera/`, borra el original. `OutOfMemoryError` → `OutOfMemory`.
+- `MatrixPerspectiveCorrector`: lee EXIF, decodifica con `inSampleSize` (potencia de 2, lado largo ≤ 3508), `Matrix.setPolyToPoly` de las 4 esquinas al rectángulo de salida (lado largo ≤ 3508), `Bitmap.createBitmap` + `drawBitmap`, JPEG 95 en `cache/camera/`. No borra el original: lo borra `ScanDocumentUseCase` cuando el PDF ya existe, para que un fallo del PDF deje reintentar. «Sin corregir» también pasa por el corrector (con el cuadrilátero entero), que es donde la foto se endereza según EXIF. `OutOfMemoryError` → `OutOfMemory`.
 - `PdfComposer` (HU-32) con `PdfPage.File(uri)`. Koin: constructor DSL en `libraryDataModule`.
 
 ## 5. `:presentation`
