@@ -14,7 +14,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
-/** Only options that already work: «Scan» arrives with INI-4. */
+/** Both camera options are hidden on a phone without a camera. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddDocumentSheet(canTakePhoto: Boolean, onAction: (LibraryUiAction) -> Unit) {
@@ -27,6 +27,11 @@ internal fun AddDocumentSheet(canTakePhoto: Boolean, onAction: (LibraryUiAction)
                 .semantics { heading() },
         )
         if (canTakePhoto) {
+            AddDocumentOption(
+                label = stringResource(CoreUiR.string.library_scan),
+                iconRes = CoreUiR.drawable.ic_scan,
+                onClick = { onAction(LibraryUiAction.OnScanClick) },
+            )
             AddDocumentOption(
                 label = stringResource(CoreUiR.string.library_take_photo),
                 iconRes = CoreUiR.drawable.ic_camera,

@@ -16,9 +16,12 @@ sealed interface LibraryUiEffect {
     data class NavigateToDocumentDetails(val sourceUri: String, val suggestedName: String?, val categoryId: Long?) : LibraryUiEffect
     /** A camera photo goes through the crop first; gallery and files go straight to the details. */
     data class NavigateToCrop(val photoUri: String, val suggestedName: String?, val categoryId: Long?) : LibraryUiEffect
+    /** A scan photo goes to the corner adjustment, then to the details as a PDF. */
+    data class NavigateToScan(val photoUri: String, val suggestedName: String?, val categoryId: Long?) : LibraryUiEffect
     data class ShowError(val message: UiText) : LibraryUiEffect
     data class NavigateToDocumentViewer(val documentId: String) : LibraryUiEffect
     data object NavigateToCategories : LibraryUiEffect
     data object NavigateToSettings : LibraryUiEffect
+    data object NavigateToPdfSelection : LibraryUiEffect
     data class NavigateToEditDocument(val documentId: String) : LibraryUiEffect
 }

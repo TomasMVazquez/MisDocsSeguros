@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
+import com.applications.toms.misdocsseguros.core.ui.designsystem.components.skeletonPainter
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.components.ClearNameButton
@@ -59,6 +60,7 @@ internal fun DocumentDetailsForm(
             imageLoader = currentDocumentImageLoader(),
             contentDescription = stringResource(CoreUiR.string.document_details_preview_description),
             contentScale = ContentScale.Fit,
+            placeholder = skeletonPainter(),
             error = painterResource(CoreUiR.drawable.ic_document),
             modifier = Modifier
                 .fillMaxWidth()

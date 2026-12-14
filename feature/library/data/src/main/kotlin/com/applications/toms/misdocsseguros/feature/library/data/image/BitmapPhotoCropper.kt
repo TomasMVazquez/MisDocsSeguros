@@ -4,7 +4,6 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
-import android.graphics.Matrix
 import android.graphics.Rect
 import android.media.ExifInterface
 import android.net.Uri
@@ -85,27 +84,6 @@ class BitmapPhotoCropper(
         if (upright !== raw) raw.recycle()
         return upright
     }
-
-    private fun uprightMatrix(orientation: Int): Matrix? = Matrix().apply {
-        when (orientation) {
-            ExifOrientation.FLIP_HORIZONTAL -> setScale(-1f, 1f)
-            ExifOrientation.ROTATE_180 -> setRotate(180f)
-            ExifOrientation.FLIP_VERTICAL -> {
-                setRotate(180f)
-                postScale(-1f, 1f)
-            }
-            ExifOrientation.TRANSPOSE -> {
-                setRotate(90f)
-                postScale(-1f, 1f)
-            }
-            ExifOrientation.ROTATE_90 -> setRotate(90f)
-            ExifOrientation.TRANSVERSE -> {
-                setRotate(-90f)
-                postScale(-1f, 1f)
-            }
-            ExifOrientation.ROTATE_270 -> setRotate(-90f)
-        }
-    }.takeUnless { it.isIdentity }
 
     private companion object {
         const val JPEG_QUALITY = 95

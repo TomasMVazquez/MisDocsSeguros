@@ -9,12 +9,13 @@ sealed interface LibraryUiAction {
     data class OnPhotoPicked(val uri: String?) : LibraryUiAction
     data object OnImportFromFilesClick : LibraryUiAction
     data object OnTakePhotoClick : LibraryUiAction
+    data object OnScanClick : LibraryUiAction
 
     /** [canAskAgain] is false when the system will no longer show the permission dialog. */
     data class OnCameraPermissionResult(val granted: Boolean, val canAskAgain: Boolean) : LibraryUiAction
 
-    /** Result of the system camera; [suggestedName] is the name «Foto <fecha>» for the details screen. */
-    data class OnPhotoTaken(val success: Boolean, val suggestedName: String) : LibraryUiAction
+    /** Result of the system camera; the names are «Foto <fecha>» and «Escaneo <fecha>», for whichever of the two was started. */
+    data class OnPhotoTaken(val success: Boolean, val suggestedName: String, val suggestedScanName: String) : LibraryUiAction
 
     /** No camera app answered. */
     data object OnCameraLaunchFailed : LibraryUiAction
@@ -45,4 +46,5 @@ sealed interface LibraryUiAction {
     data object OnTopMenuDismiss : LibraryUiAction
     data object OnCategoriesClick : LibraryUiAction
     data object OnSettingsClick : LibraryUiAction
+    data object OnCreatePdfClick : LibraryUiAction
 }

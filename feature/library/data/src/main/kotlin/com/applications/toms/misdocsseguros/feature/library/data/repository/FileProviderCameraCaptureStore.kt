@@ -20,10 +20,10 @@ class FileProviderCameraCaptureStore(
 
     private val captureDir = File(cacheDir, CAPTURE_FOLDER)
 
-    override suspend fun createTarget(): Result<String, DataError.Local> = withContext(dispatchers.io) {
+    override suspend fun createTarget(suffix: String): Result<String, DataError.Local> = withContext(dispatchers.io) {
         safeLocalCall(errorReporter) {
             captureDir.mkdirs()
-            uriFor(File.createTempFile(FILE_PREFIX, FILE_SUFFIX, captureDir))
+            uriFor(File.createTempFile(FILE_PREFIX, suffix, captureDir))
         }
     }
 
@@ -50,6 +50,5 @@ class FileProviderCameraCaptureStore(
     private companion object {
         const val CAPTURE_FOLDER = "camera"
         const val FILE_PREFIX = "photo_"
-        const val FILE_SUFFIX = ".jpg"
     }
 }
