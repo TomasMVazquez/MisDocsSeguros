@@ -21,15 +21,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerColors
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
+
+// The bar fades out only below its content, so the title and icons always sit on the darkest part.
+private val SCRIM_STOPS = listOf(0f to 1f, 0.7f to 0.75f, 1f to 0f)
+private const val TEXT_SHADOW_BLUR = 8f
 
 @Composable
 internal fun ViewerBar(name: String?, isPreparingShare: Boolean, onBack: () -> Unit, onShare: (() -> Unit)?) {
@@ -37,12 +42,12 @@ internal fun ViewerBar(name: String?, isPreparingShare: Boolean, onBack: () -> U
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(colors.barScrim, Color.Transparent)))
+            .background(Brush.verticalGradient(SCRIM_STOPS.map { (stop, alpha) -> stop to colors.barScrim.copy(alpha = colors.barScrim.alpha * alpha) }.toTypedArray()))
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(
                 start = MaterialTheme.spacing.extraSmall,
                 end = MaterialTheme.spacing.medium,
-                bottom = MaterialTheme.spacing.mediumSmall,
+                bottom = MaterialTheme.spacing.large,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
@@ -59,8 +64,10 @@ internal fun ViewerBar(name: String?, isPreparingShare: Boolean, onBack: () -> U
         } else {
             Text(
                 text = name,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(shadow = Shadow(color = colors.barScrim, blurRadius = TEXT_SHADOW_BLUR)),
                 color = colors.content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
         }
