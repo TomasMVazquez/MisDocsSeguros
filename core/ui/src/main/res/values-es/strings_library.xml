@@ -160,6 +160,8 @@
     <string name="scan_discard_keep">Seguir escaneando</string>
     <string name="library_menu_create_pdf">Crear PDF de imágenes</string>
     <string name="library_menu_create_pdf_disabled">No tienes imágenes</string>
+    <string name="library_menu_share_many">Compartir varios</string>
+    <string name="library_menu_share_many_disabled">No tienes documentos</string>
     <string name="pdf_selection_title">Elige imágenes</string>
     <string name="pdf_selection_title_count">Elige imágenes · %1$d</string>
     <string name="pdf_selection_create">Crear PDF</string>

@@ -190,7 +190,11 @@ class LibraryViewModel(
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToPdfSelection)
             }
-            is LibraryUiAction.OnShareDocumentClick -> localState.update { it.copy(menuDocumentId = null, selection = setOf(action.id)) }
+            is LibraryUiAction.OnShareDocumentClick -> {
+                localState.update { it.copy(menuDocumentId = null) }
+                share(setOf(action.id))
+            }
+            LibraryUiAction.OnShareManyClick -> localState.update { it.copy(isTopMenuVisible = false, selection = emptySet()) }
             LibraryUiAction.OnSelectionClose -> closeSelection()
             LibraryUiAction.OnShareSelectedClick -> shareSelected()
             LibraryUiAction.OnScreenResumed -> sweepAfterShare()
@@ -208,12 +212,13 @@ class LibraryViewModel(
         }
     }
 
-    private fun shareSelected() {
-        val selection = uiState.value.selection.orEmpty()
-        if (selection.isEmpty() || localState.value.isPreparingShare) return
+    private fun shareSelected() = share(uiState.value.selection.orEmpty())
+
+    private fun share(ids: Set<String>) {
+        if (ids.isEmpty() || localState.value.isPreparingShare) return
         localState.update { it.copy(isPreparingShare = true) }
         shareJob = viewModelScope.launch {
-            when (val result = prepareShare(selection.mapTo(HashSet()) { DocumentId(it) })) {
+            when (val result = prepareShare(ids.mapTo(HashSet()) { DocumentId(it) })) {
                 is Result.Success -> {
                     localState.update { it.copy(selection = null, isPreparingShare = false) }
                     _effects.send(LibraryUiEffect.LaunchShare(result.data))
