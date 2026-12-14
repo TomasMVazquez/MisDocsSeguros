@@ -9,7 +9,8 @@ class WatermarkLayoutTest {
     private val tolerance = 0.001f
     private val advance = 6f
 
-    private fun watermark(x: Float = 0.5f, y: Float = 0.5f, size: Float = 0.05f) = Watermark("Solo alquiler", x, y, size)
+    private fun watermark(x: Float = 0.5f, y: Float = 0.5f, size: Float = 0.05f, rotation: Float = 0f) =
+        Watermark("Solo alquiler", x, y, size, rotation)
 
     @Test
     fun `given a centred watermark, when placing it, then the font is the size fraction of the page width and the label is centred`() {
@@ -94,5 +95,92 @@ class WatermarkLayoutTest {
         assertEquals(WatermarkLayout.MIN_SIZE, WatermarkLayout.clampSize(0f), tolerance)
         assertEquals(WatermarkLayout.MAX_SIZE, WatermarkLayout.clampSize(1f), tolerance)
         assertEquals(0.05f, WatermarkLayout.clampSize(0.05f), tolerance)
+    }
+
+    @Test
+    fun `given a label turned 90 degrees, when measuring it, then its rotated bounds swap width and height`() {
+        // When
+        val box = WatermarkLayout.box(1000f, 1400f, watermark(rotation = 90f), advance)
+
+        // Then
+        assertEquals(box.height, box.rotatedWidth, tolerance)
+        assertEquals(box.width, box.rotatedHeight, tolerance)
+    }
+
+    @Test
+    fun `given a label turned 45 degrees, when measuring it, then its rotated bounds are the same on both axes`() {
+        // When
+        val box = WatermarkLayout.box(1000f, 1400f, watermark(rotation = 45f), advance)
+
+        // Then
+        assertEquals(box.rotatedWidth, box.rotatedHeight, tolerance)
+        assertEquals(45f, box.rotation, tolerance)
+    }
+
+    @Test
+    fun `given a turned label dragged to the left edge, when placing it, then its turned bounds touch the edge`() {
+        // When
+        val box = WatermarkLayout.box(1000f, 1400f, watermark(x = 0f, rotation = 90f), advance)
+
+        // Then
+        assertEquals(0f, box.centerX - box.rotatedWidth / 2f, tolerance)
+    }
+
+    @Test
+    fun `given a turned label dragged to the bottom edge, when placing it, then its turned bounds end at the edge`() {
+        // When
+        val box = WatermarkLayout.box(1000f, 1400f, watermark(y = 1f, rotation = 45f), advance)
+
+        // Then
+        assertEquals(1400f, box.centerY + box.rotatedHeight / 2f, tolerance)
+    }
+
+    @Test
+    fun `given a long text turned 45 degrees, when placing it, then the turned label fits inside the page`() {
+        // When
+        val box = WatermarkLayout.box(1000f, 1400f, watermark(x = 0f, y = 0f, size = WatermarkLayout.MAX_SIZE, rotation = 45f), advancePerFontUnit = 40f)
+
+        // Then
+        assertTrue(box.rotatedWidth <= 1000f + tolerance)
+        assertTrue(box.rotatedHeight <= 1400f + tolerance)
+        assertTrue(box.centerX - box.rotatedWidth / 2f >= -tolerance)
+        assertTrue(box.centerY - box.rotatedHeight / 2f >= -tolerance)
+    }
+
+    @Test
+    fun `given values outside the style ranges, when clamping them, then they land on the nearest limit`() {
+        // Then
+        assertEquals(-90f, WatermarkLayout.clampRotation(-200f), tolerance)
+        assertEquals(90f, WatermarkLayout.clampRotation(200f), tolerance)
+        assertEquals(15f, WatermarkLayout.clampRotation(15f), tolerance)
+        assertEquals(0.2f, WatermarkLayout.clampTextOpacity(0f), tolerance)
+        assertEquals(1f, WatermarkLayout.clampTextOpacity(3f), tolerance)
+        assertEquals(0.1f, WatermarkLayout.clampSecurityLayer(0f), tolerance)
+        assertEquals(0.5f, WatermarkLayout.clampSecurityLayer(1f), tolerance)
+    }
+
+    @Test
+    fun `given a colour and an opacity, when building the text colour, then it keeps the colour and scales the alpha`() {
+        // When
+        val full = WatermarkLayout.textArgb(WatermarkColor.RED, 1f)
+        val half = WatermarkLayout.textArgb(WatermarkColor.RED, 0.5f)
+
+        // Then
+        assertEquals(0xFFD32F2F.toInt(), full)
+        assertEquals(0x80D32F2F.toInt(), half)
+    }
+
+    @Test
+    fun `given a layer intensity, when building its colour, then it is dark grey with that alpha`() {
+        // Then
+        assertEquals(0x40404040, WatermarkLayout.securityLayerArgb(0.25f))
+        assertEquals(0x80404040.toInt(), WatermarkLayout.securityLayerArgb(0.5f))
+    }
+
+    @Test
+    fun `given the five colours, when listing them, then white is first and each has a distinct colour`() {
+        // Then
+        assertEquals(WatermarkColor.WHITE, WatermarkColor.entries.first())
+        assertEquals(5, WatermarkColor.entries.map { it.rgb }.toSet().size)
     }
 }

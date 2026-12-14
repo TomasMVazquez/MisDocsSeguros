@@ -2,6 +2,7 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 
 import androidx.compose.runtime.Immutable
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
+import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkColor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkLayout
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkText
 
@@ -16,6 +17,11 @@ data class WatermarkUiState(
     val x: Float = WatermarkLayout.DEFAULT_X,
     val y: Float = WatermarkLayout.DEFAULT_Y,
     val size: Float = WatermarkLayout.DEFAULT_SIZE,
+    val rotation: Float = WatermarkLayout.DEFAULT_ROTATION,
+    val color: WatermarkColor = WatermarkColor.WHITE,
+    val textOpacity: Float = WatermarkLayout.MAX_TEXT_OPACITY,
+    val securityLayerEnabled: Boolean = false,
+    val securityLayerIntensity: Float = WatermarkLayout.DEFAULT_SECURITY_LAYER,
     val isPreparing: Boolean = false,
 ) {
     /** What is printed; null while the user has typed nothing. */
@@ -23,7 +29,9 @@ data class WatermarkUiState(
 
     val canShare: Boolean get() = label != null && documents.isNotEmpty() && !isPreparing
 
-    val watermark: Watermark? get() = label?.let { Watermark(it, x, y, size) }
+    val watermark: Watermark? get() = label?.let {
+        Watermark(it, x, y, size, rotation, color, textOpacity, securityLayerIntensity.takeIf { securityLayerEnabled })
+    }
 }
 
 @Immutable

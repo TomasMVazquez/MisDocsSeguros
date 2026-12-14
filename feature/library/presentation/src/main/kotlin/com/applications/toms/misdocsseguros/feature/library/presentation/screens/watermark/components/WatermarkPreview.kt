@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -36,7 +37,6 @@ import androidx.compose.ui.unit.TextUnit
 import coil3.compose.AsyncImage
 import com.applications.toms.misdocsseguros.core.ui.designsystem.components.skeletonPainter
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.sizes
-import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkLayout
 import com.applications.toms.misdocsseguros.feature.library.presentation.image.currentDocumentImageLoader
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiAction
@@ -69,19 +69,19 @@ internal fun WatermarkPreview(state: WatermarkUiState, onAction: (WatermarkUiAct
         ) {
             val pageWidth = constraints.maxWidth.toFloat()
             val pageHeight = constraints.maxHeight.toFloat()
-            val label = state.label
-            val box = label?.let {
-                val advance = textMeasurer.widthAt(it, with(density) { MEASURE_FONT_SIZE.toSp() }) / MEASURE_FONT_SIZE
-                WatermarkLayout.box(pageWidth, pageHeight, Watermark(it, state.x, state.y, state.size), advance)
+            val watermark = state.watermark
+            val box = watermark?.let {
+                val advance = textMeasurer.widthAt(it.text, with(density) { MEASURE_FONT_SIZE.toSp() }) / MEASURE_FONT_SIZE
+                WatermarkLayout.box(pageWidth, pageHeight, it, advance)
             }
             // Two drag events can arrive before the next recomposition; the second must start from where the first ended.
             val lastSent = remember(box) { arrayOfNulls<Float>(2) }
             val moveBy: (Float, Float) -> Unit = { dx, dy ->
                 if (box != null) {
-                    val fromX = lastSent[0] ?: ((box.left + box.width / 2f) / pageWidth)
-                    val fromY = lastSent[1] ?: ((box.top + box.height / 2f) / pageHeight)
-                    val x = WatermarkLayout.clampCenter(fromX + dx, box.width / pageWidth / 2f)
-                    val y = WatermarkLayout.clampCenter(fromY + dy, box.height / pageHeight / 2f)
+                    val fromX = lastSent[0] ?: (box.centerX / pageWidth)
+                    val fromY = lastSent[1] ?: (box.centerY / pageHeight)
+                    val x = WatermarkLayout.clampCenter(fromX + dx, box.rotatedWidth / pageWidth / 2f)
+                    val y = WatermarkLayout.clampCenter(fromY + dy, box.rotatedHeight / pageHeight / 2f)
                     lastSent[0] = x
                     lastSent[1] = y
                     onAction(WatermarkUiAction.OnPositionChanged(x, y))
@@ -104,6 +104,9 @@ internal fun WatermarkPreview(state: WatermarkUiState, onAction: (WatermarkUiAct
                 },
                 modifier = Modifier.fillMaxSize(),
             )
+            if (state.securityLayerEnabled) {
+                Box(modifier = Modifier.fillMaxSize().background(Color(WatermarkLayout.securityLayerArgb(state.securityLayerIntensity))))
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -123,7 +126,7 @@ internal fun WatermarkPreview(state: WatermarkUiState, onAction: (WatermarkUiAct
                         }
                     },
             )
-            if (label != null && box != null) WatermarkLabel(text = label, box = box)
+            if (watermark != null && box != null) WatermarkLabel(watermark = watermark, box = box)
         }
     }
 }

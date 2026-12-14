@@ -29,9 +29,13 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SharePreparingIndicator
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.DocumentPager
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.SecurityLayerSection
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkColorRow
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkDateCheckbox
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkField
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkOpacitySlider
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkPreview
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkRotationSlider
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkSizeSlider
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkDocumentUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiAction
@@ -78,6 +82,15 @@ fun WatermarkContent(
             }
             WatermarkField(text = state.text, onTextChange = { onAction(WatermarkUiAction.OnTextChanged(it)) })
             WatermarkSizeSlider(size = state.size, onSizeChange = { onAction(WatermarkUiAction.OnSizeChanged(it)) })
+            WatermarkRotationSlider(degrees = state.rotation, onDegreesChange = { onAction(WatermarkUiAction.OnRotationChanged(it)) })
+            WatermarkColorRow(selected = state.color, onColorSelected = { onAction(WatermarkUiAction.OnTextColorChanged(it)) })
+            WatermarkOpacitySlider(opacity = state.textOpacity, onOpacityChange = { onAction(WatermarkUiAction.OnTextOpacityChanged(it)) })
+            SecurityLayerSection(
+                enabled = state.securityLayerEnabled,
+                intensity = state.securityLayerIntensity,
+                onEnabledChange = { onAction(WatermarkUiAction.OnSecurityLayerChanged(it)) },
+                onIntensityChange = { onAction(WatermarkUiAction.OnSecurityLayerIntensityChanged(it)) },
+            )
             WatermarkDateCheckbox(checked = state.includeDate, onCheckedChange = { onAction(WatermarkUiAction.OnIncludeDateChanged(it)) })
             Button(
                 onClick = { onAction(WatermarkUiAction.OnShareClick) },

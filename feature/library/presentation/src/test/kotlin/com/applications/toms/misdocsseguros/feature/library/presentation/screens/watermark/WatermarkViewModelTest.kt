@@ -6,6 +6,7 @@ import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.ui.UiText
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
+import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkColor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkLayout
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkText
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
@@ -156,6 +157,110 @@ class WatermarkViewModelTest {
         assertEquals(0.2f, state.x, 0f)
         assertEquals(0.8f, state.y, 0f)
         assertEquals(WatermarkLayout.MAX_SIZE, state.size, 0f)
+    }
+
+    @Test
+    fun `given a new screen, when it opens, then the style is the plain white watermark without layer`() = runTest {
+        // When
+        val state = viewModel().uiState.value
+
+        // Then
+        assertEquals(0f, state.rotation, 0f)
+        assertEquals(WatermarkColor.WHITE, state.color)
+        assertEquals(1f, state.textOpacity, 0f)
+        assertFalse(state.securityLayerEnabled)
+        assertEquals(0.25f, state.securityLayerIntensity, 0f)
+    }
+
+    @Test
+    fun `given style values, when they change, then the state holds them and out of range ones land on the limit`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(WatermarkUiAction.OnRotationChanged(-300f))
+        viewModel.onAction(WatermarkUiAction.OnTextColorChanged(WatermarkColor.BLUE))
+        viewModel.onAction(WatermarkUiAction.OnTextOpacityChanged(0f))
+        viewModel.onAction(WatermarkUiAction.OnSecurityLayerIntensityChanged(0.9f))
+
+        // Then
+        val state = viewModel.uiState.value
+        assertEquals(-90f, state.rotation, 0f)
+        assertEquals(WatermarkColor.BLUE, state.color)
+        assertEquals(0.2f, state.textOpacity, 0f)
+        assertEquals(0.5f, state.securityLayerIntensity, 0f)
+    }
+
+    @Test
+    fun `given a style and the security layer on, when sharing two documents, then both copies carry the style and the layer`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.type("Solo alquiler")
+        viewModel.onAction(WatermarkUiAction.OnRotationChanged(15f))
+        viewModel.onAction(WatermarkUiAction.OnTextColorChanged(WatermarkColor.RED))
+        viewModel.onAction(WatermarkUiAction.OnTextOpacityChanged(0.6f))
+        viewModel.onAction(WatermarkUiAction.OnSecurityLayerChanged(true))
+        viewModel.onAction(WatermarkUiAction.OnSecurityLayerIntensityChanged(0.4f))
+
+        // When
+        viewModel.onAction(WatermarkUiAction.OnShareClick)
+
+        // Then
+        val expected = Watermark("Solo alquiler", 0.5f, 0.5f, 0.05f, 15f, WatermarkColor.RED, 0.6f, 0.4f)
+        assertEquals(listOf(expected, expected), shareStore.watermarked.map { it.third })
+    }
+
+    @Test
+    fun `given the security layer switched off after setting its intensity, when sharing, then the copies have no layer`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.type("Solo alquiler")
+        viewModel.onAction(WatermarkUiAction.OnSecurityLayerChanged(true))
+        viewModel.onAction(WatermarkUiAction.OnSecurityLayerIntensityChanged(0.4f))
+        viewModel.onAction(WatermarkUiAction.OnSecurityLayerChanged(false))
+
+        // When
+        viewModel.onAction(WatermarkUiAction.OnShareClick)
+
+        // Then
+        assertNull(shareStore.watermarked.first().third.securityLayer)
+        assertEquals(0.4f, viewModel.uiState.value.securityLayerIntensity, 0f)
+    }
+
+    @Test
+    fun `given the security layer on and no text, when sharing, then it is not allowed because the layer does not replace the mark`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.onAction(WatermarkUiAction.OnSecurityLayerChanged(true))
+
+        // When
+        viewModel.onAction(WatermarkUiAction.OnShareClick)
+
+        // Then
+        assertFalse(viewModel.uiState.value.canShare)
+        assertTrue(shareStore.watermarked.isEmpty())
+    }
+
+    @Test
+    fun `given a style and the layer chosen, when the screen is recreated with the saved state, then everything is kept`() = runTest {
+        // Given
+        val saved = SavedStateHandle()
+        val first = viewModel(savedStateHandle = saved)
+        first.onAction(WatermarkUiAction.OnRotationChanged(30f))
+        first.onAction(WatermarkUiAction.OnTextColorChanged(WatermarkColor.GREY))
+        first.onAction(WatermarkUiAction.OnTextOpacityChanged(0.5f))
+        first.onAction(WatermarkUiAction.OnSecurityLayerChanged(true))
+        first.onAction(WatermarkUiAction.OnSecurityLayerIntensityChanged(0.3f))
+
+        // When
+        val state = viewModel(savedStateHandle = saved).uiState.value
+
+        // Then
+        assertEquals(30f, state.rotation, 0f)
+        assertEquals(WatermarkColor.GREY, state.color)
+        assertEquals(0.5f, state.textOpacity, 0f)
+        assertTrue(state.securityLayerEnabled)
+        assertEquals(0.3f, state.securityLayerIntensity, 0f)
     }
 
     @Test

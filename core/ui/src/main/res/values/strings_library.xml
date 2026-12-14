@@ -198,4 +198,19 @@
     <string name="watermark_move_left">Move left</string>
     <string name="watermark_move_right">Move right</string>
     <string name="watermark_share_error">Couldn\'t prepare the document with the watermark</string>
+    <string name="watermark_rotation_label">Rotation</string>
+    <string name="watermark_rotation_value">%1$d°</string>
+    <string name="watermark_rotation_state">Rotation %1$d degrees</string>
+    <string name="watermark_color_label">Colour</string>
+    <string name="watermark_color_white">White</string>
+    <string name="watermark_color_black">Black</string>
+    <string name="watermark_color_red">Red</string>
+    <string name="watermark_color_blue">Blue</string>
+    <string name="watermark_color_grey">Grey</string>
+    <string name="watermark_opacity_label">Opacity</string>
+    <string name="watermark_percent_value">%1$d %%</string>
+    <string name="watermark_opacity_state">Opacity %1$d per cent</string>
+    <string name="watermark_layer_label">Security layer</string>
+    <string name="watermark_layer_intensity_label">Layer intensity</string>
+    <string name="watermark_layer_intensity_state">Layer intensity %1$d per cent</string>
 </resources>

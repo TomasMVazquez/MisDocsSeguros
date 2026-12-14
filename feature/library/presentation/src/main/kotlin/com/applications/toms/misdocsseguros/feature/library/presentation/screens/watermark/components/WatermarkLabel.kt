@@ -11,16 +11,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkBox
 import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkLayout
 import kotlin.math.roundToInt
 
 @Composable
-internal fun WatermarkLabel(text: String, box: WatermarkBox, modifier: Modifier = Modifier) {
+internal fun WatermarkLabel(watermark: Watermark, box: WatermarkBox, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val fontSize = with(density) { box.fontSize.toSp() }
     Box(
@@ -28,12 +30,13 @@ internal fun WatermarkLabel(text: String, box: WatermarkBox, modifier: Modifier 
             .offset { IntOffset(box.left.roundToInt(), box.top.roundToInt()) }
             .width(with(density) { box.width.toDp() })
             .height(with(density) { box.height.toDp() })
-            .background(Color(WatermarkLayout.BACKGROUND_ARGB), RoundedCornerShape(with(density) { (box.fontSize * WatermarkLayout.CORNER_RADIUS).toDp() })),
+            .graphicsLayer { rotationZ = box.rotation }
+            .background(Color(watermark.color.backgroundArgb), RoundedCornerShape(with(density) { (box.fontSize * WatermarkLayout.CORNER_RADIUS).toDp() })),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = text,
-            style = TextStyle(fontFamily = FontFamily.Default, fontSize = fontSize, color = Color(WatermarkLayout.TEXT_ARGB)),
+            text = watermark.text,
+            style = TextStyle(fontFamily = FontFamily.Default, fontSize = fontSize, color = Color(WatermarkLayout.textArgb(watermark.color, watermark.textOpacity))),
             softWrap = false,
         )
     }
