@@ -10,15 +10,15 @@ object ShareFileNames {
     fun of(documents: List<Document>, watermarked: Boolean = false): List<String> {
         val taken = mutableSetOf<String>()
         return documents.map { document ->
-            val extension = extensionOf(document)
-            val base = baseOf(document.name, extension)
+            val base = baseOf(document.name, extensionOf(document))
+            val extension = outputExtensionOf(document, watermarked)
             generateSequence(1) { it + 1 }
                 .map { attempt -> if (attempt == 1) "$base.$extension" else "$base ($attempt).$extension" }
                 .first { taken.add(it.lowercase()) }
         }
     }
 
-    fun mimeTypeOf(document: Document, watermarked: Boolean = false): String = when (extensionOf(document)) {
+    fun mimeTypeOf(document: Document, watermarked: Boolean = false): String = when (outputExtensionOf(document, watermarked)) {
         "jpg", "jpeg" -> "image/jpeg"
         "png" -> "image/png"
         "webp" -> "image/webp"
@@ -31,6 +31,10 @@ object ShareFileNames {
         val withoutExtension = if (clean.endsWith(".$extension", ignoreCase = true)) clean.dropLast(extension.length + 1) else clean
         return withoutExtension.ifBlank { FALLBACK_NAME }
     }
+
+    /** A watermarked image is always drawn into a new JPEG, whatever format it was stored in. */
+    private fun outputExtensionOf(document: Document, watermarked: Boolean): String =
+        if (watermarked && document.type == DocumentType.IMAGE) "jpg" else extensionOf(document)
 
     private fun extensionOf(document: Document): String {
         val fileName = document.filePath.substringAfterLast('/').removeSuffix(ENCRYPTED_SUFFIX)

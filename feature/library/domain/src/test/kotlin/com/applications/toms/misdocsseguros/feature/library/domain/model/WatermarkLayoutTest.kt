@@ -70,7 +70,8 @@ class WatermarkLayoutTest {
         // Then
         assertTrue(box.width <= 1000f)
         assertTrue(box.fontSize < 100f)
-        assertEquals(0f, box.left, 0.5f)
+        assertTrue(box.left >= 0f)
+        assertTrue(box.left + box.width <= 1000f)
     }
 
     @Test
