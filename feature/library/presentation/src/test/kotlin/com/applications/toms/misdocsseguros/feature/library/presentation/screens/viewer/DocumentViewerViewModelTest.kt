@@ -345,6 +345,7 @@ class DocumentViewerViewModelTest {
         viewModel.onAction(DocumentViewerUiAction.OnShareClick)
 
         // When
+        viewModel.onAction(DocumentViewerUiAction.OnShareLaunched)
         viewModel.onAction(DocumentViewerUiAction.OnScreenResumed)
         viewModel.onAction(DocumentViewerUiAction.OnScreenResumed)
 

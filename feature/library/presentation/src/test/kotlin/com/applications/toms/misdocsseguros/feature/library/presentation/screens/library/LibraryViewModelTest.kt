@@ -1754,6 +1754,7 @@ class LibraryViewModelTest {
         }
 
         // When
+        viewModel.onAction(LibraryUiAction.OnShareLaunched)
         viewModel.onAction(LibraryUiAction.OnScreenResumed)
         viewModel.onAction(LibraryUiAction.OnScreenResumed)
 
@@ -1788,5 +1789,53 @@ class LibraryViewModelTest {
             // Then
             assertEquals(listOf(false, true), expectMostRecentItem().documents.map { it.isSelected })
         }
+    }
+
+    @Test
+    fun `given the share sheet not opened yet, when the screen resumes, then the copies are kept`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            cancelAndIgnoreRemainingEvents()
+        }
+
+        // When
+        viewModel.onAction(LibraryUiAction.OnScreenResumed)
+
+        // Then
+        assertEquals(1, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given copies being prepared, when closing the selection, then no share launches and the copies are swept`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        shareStore.gate = CompletableDeferred()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("a"))
+            skipItems(1)
+            viewModel.onAction(LibraryUiAction.OnShareSelectedClick)
+            skipItems(1)
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnSelectionClose)
+            shareStore.gate!!.complete(Unit)
+
+            // Then
+            val state = expectMostRecentItem()
+            assertNull(state.selection)
+            assertFalse(state.isPreparingShare)
+        }
+        viewModel.effects.test { expectNoEvents() }
+        assertEquals(2, shareStore.clearCalls)
     }
 }

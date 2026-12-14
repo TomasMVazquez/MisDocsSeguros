@@ -2,6 +2,7 @@ package com.applications.toms.misdocsseguros.feature.library.domain.model
 
 import kotlin.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShareFileNamesTest {
@@ -104,5 +105,32 @@ class ShareFileNamesTest {
 
         // When / Then
         cases.forEach { (document, expected) -> assertEquals(expected, ShareFileNames.mimeTypeOf(document)) }
+    }
+
+    @Test
+    fun `given a very long name with emoji, when naming it, then the file name fits in 120 bytes without splitting a character`() {
+        // Given
+        val documents = listOf(document("😀".repeat(80), "documents/a.jpg.enc"))
+
+        // When
+        val name = ShareFileNames.of(documents).single()
+
+        // Then
+        assertTrue(name.toByteArray(Charsets.UTF_8).size <= 120 + ".jpg".length)
+        assertTrue(name.endsWith(".jpg"))
+        assertEquals(name.removeSuffix(".jpg"), name.removeSuffix(".jpg").filter { it != '\uFFFD' })
+        assertTrue(name.removeSuffix(".jpg").codePoints().allMatch { it == 0x1F600 })
+    }
+
+    @Test
+    fun `given a direction override character, when naming it, then it is replaced`() {
+        // Given
+        val documents = listOf(document("a\u202Egnp.exe", "documents/a.jpg.enc"))
+
+        // When
+        val names = ShareFileNames.of(documents)
+
+        // Then
+        assertEquals(listOf("a_gnp.exe.jpg"), names)
     }
 }

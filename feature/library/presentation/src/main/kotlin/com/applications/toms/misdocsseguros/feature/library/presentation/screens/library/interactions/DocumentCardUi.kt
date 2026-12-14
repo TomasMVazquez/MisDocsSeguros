@@ -12,6 +12,5 @@ data class DocumentCardUi(
     val createdAt: Instant,
     /** Absolute path resolved by :data; null shows the generic document icon. */
     val thumbnailPath: String?,
-    /** Null outside selection mode. */
     val isSelected: Boolean? = null,
 )

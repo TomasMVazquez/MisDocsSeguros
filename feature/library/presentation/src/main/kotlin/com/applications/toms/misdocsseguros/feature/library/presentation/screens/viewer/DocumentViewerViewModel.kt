@@ -82,6 +82,7 @@ class DocumentViewerViewModel(
             is DocumentViewerUiAction.OnPageZoomChanged -> _uiState.update { it.copy(areBarsVisible = !action.isZoomed) }
             DocumentViewerUiAction.OnShareClick -> share()
             DocumentViewerUiAction.OnScreenResumed -> sweepAfterShare()
+            DocumentViewerUiAction.OnShareLaunched -> shareLaunched = true
             DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
         }
     }
@@ -95,10 +96,7 @@ class DocumentViewerViewModel(
             val result = prepareShare(setOf(DocumentId(documentId)))
             _uiState.update { it.copy(isPreparingShare = false) }
             when (result) {
-                is Result.Success -> {
-                    shareLaunched = true
-                    _effects.send(DocumentViewerUiEffect.LaunchShare(result.data))
-                }
+                is Result.Success -> _effects.send(DocumentViewerUiEffect.LaunchShare(result.data))
                 is Result.Failure ->
                     _effects.send(DocumentViewerUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_share_error)))
             }

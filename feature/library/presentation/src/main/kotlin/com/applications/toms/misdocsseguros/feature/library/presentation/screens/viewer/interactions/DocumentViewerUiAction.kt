@@ -13,4 +13,7 @@ sealed interface DocumentViewerUiAction {
 
     /** The screen came back to the foreground, possibly from the system share sheet. */
     data object OnScreenResumed : DocumentViewerUiAction
+
+    /** The share sheet was opened; only from then on does coming back mean the copies can go. */
+    data object OnShareLaunched : DocumentViewerUiAction
 }

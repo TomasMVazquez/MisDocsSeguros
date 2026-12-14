@@ -39,6 +39,7 @@ fun DocumentViewerScreen(
             is DocumentViewerUiEffect.LaunchShare -> {
                 externalLaunches.beforeLaunch()
                 screenState.share(effect.files)
+                viewModel.onAction(DocumentViewerUiAction.OnShareLaunched)
             }
             is DocumentViewerUiEffect.ShowError -> screenState.showMessage(effect.message)
         }

@@ -3,6 +3,7 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,7 +54,9 @@ internal fun ViewerBar(name: String?, isPreparingShare: Boolean, onBack: () -> U
                 tint = colors.content,
             )
         }
-        if (name != null) {
+        if (name == null) {
+            Spacer(Modifier.weight(1f))
+        } else {
             Text(
                 text = name,
                 style = MaterialTheme.typography.titleLarge,

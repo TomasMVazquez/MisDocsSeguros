@@ -91,7 +91,7 @@ class FileStorage(
             }
         }
 
-    /** Writes the decrypted bytes of [relativePath] to [target]; a failed copy leaves no partial [target]. */
+    /** A failed copy leaves no partial [target]. */
     suspend fun decryptTo(relativePath: String, target: File): EmptyResult<DataError.Local> =
         withContext(dispatchers.io) {
             safeLocalCall(errorReporter) {

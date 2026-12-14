@@ -78,6 +78,7 @@ fun LibraryScreen(
             is LibraryUiEffect.LaunchShare -> {
                 externalLaunches.beforeLaunch()
                 screenState.share(effect.files)
+                viewModel.onAction(LibraryUiAction.OnShareLaunched)
             }
             is LibraryUiEffect.NavigateToDocumentViewer ->
                 onNavigation(OnLibraryNavigation.OnOpenDocument(effect.documentId))
