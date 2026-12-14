@@ -5,6 +5,7 @@ import com.applications.toms.misdocsseguros.core.data.storage.EncryptedDatabaseS
 import com.applications.toms.misdocsseguros.core.data.storage.SqlCipherDatabaseStore
 import com.applications.toms.misdocsseguros.core.security.database.DatabaseKeyProvider
 import com.applications.toms.misdocsseguros.feature.library.data.image.AndroidPdfPlatform
+import com.applications.toms.misdocsseguros.feature.library.data.image.AndroidScanPlatform
 import com.applications.toms.misdocsseguros.feature.library.data.image.BitmapPhotoCropper
 import com.applications.toms.misdocsseguros.feature.library.data.image.MatrixPerspectiveCorrector
 import com.applications.toms.misdocsseguros.feature.library.data.image.PdfDocumentComposer
@@ -59,7 +60,7 @@ val libraryDataModule = module {
         )
     }
     single<PhotoCropper> { BitmapPhotoCropper(androidContext().contentResolver, get(), get(), get()) }
-    single<PerspectiveCorrector> { MatrixPerspectiveCorrector(androidContext().contentResolver, get(), get(), get()) }
+    single<PerspectiveCorrector> { MatrixPerspectiveCorrector(AndroidScanPlatform(androidContext().contentResolver), get(), get(), get()) }
     single<PdfComposer> {
         PdfDocumentComposer(get(), get(), AndroidPdfPlatform(androidContext().contentResolver), get(), get(), get())
     }
