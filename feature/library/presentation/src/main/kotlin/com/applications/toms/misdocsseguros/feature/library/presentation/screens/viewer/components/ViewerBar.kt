@@ -18,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -32,17 +33,20 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerCol
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
-// The bar fades out only below its content, so the title and icons always sit on the darkest part.
+// Stays dark behind the title and icons and fades out in the extra bottom padding, so the page shows through below.
 private val SCRIM_STOPS = listOf(0f to 1f, 0.7f to 0.75f, 1f to 0f)
 private const val TEXT_SHADOW_BLUR = 8f
 
 @Composable
 internal fun ViewerBar(name: String?, isPreparingShare: Boolean, onBack: () -> Unit, onShare: (() -> Unit)?) {
     val colors = MaterialTheme.viewerColors
+    val scrimBrush = remember(colors.barScrim) {
+        Brush.verticalGradient(*SCRIM_STOPS.map { (stop, factor) -> stop to colors.barScrim.copy(alpha = colors.barScrim.alpha * factor) }.toTypedArray())
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(SCRIM_STOPS.map { (stop, alpha) -> stop to colors.barScrim.copy(alpha = colors.barScrim.alpha * alpha) }.toTypedArray()))
+            .background(scrimBrush)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(
                 start = MaterialTheme.spacing.extraSmall,

@@ -10,9 +10,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
+import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,5 +39,5 @@ fun AppTopBar(
 @FontScalePreviews
 @Composable
 private fun AppTopBarPreview() {
-    AppTheme { AppTopBar(title = { Text("Título") }) }
+    AppTheme { AppTopBar(title = { Text(stringResource(CoreUiR.string.app_name)) }) }
 }
