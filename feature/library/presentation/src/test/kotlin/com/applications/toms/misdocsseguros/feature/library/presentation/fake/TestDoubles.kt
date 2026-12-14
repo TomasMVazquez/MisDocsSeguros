@@ -3,6 +3,7 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.fake
 import com.applications.toms.misdocsseguros.core.domain.result.DataError
 import com.applications.toms.misdocsseguros.core.domain.result.EmptyResult
 import com.applications.toms.misdocsseguros.core.domain.result.Result
+import com.applications.toms.misdocsseguros.feature.library.domain.error.ComposePdfError
 import com.applications.toms.misdocsseguros.feature.library.domain.error.CropPhotoError
 import com.applications.toms.misdocsseguros.feature.library.domain.error.InspectSourceError
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Category
@@ -16,6 +17,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
+import com.applications.toms.misdocsseguros.feature.library.domain.model.PdfPage
 import com.applications.toms.misdocsseguros.feature.library.domain.model.PredefinedCategory
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.CameraCaptureStore
@@ -23,6 +25,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.repository.Ca
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.DocumentRepository
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PerspectiveCorrector
+import com.applications.toms.misdocsseguros.feature.library.domain.repository.PdfComposer
 import com.applications.toms.misdocsseguros.feature.library.domain.repository.PhotoCropper
 import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -183,7 +186,7 @@ class FakeCameraCaptureStore : CameraCaptureStore {
     val discarded = mutableListOf<String>()
     val sweptKeeping = mutableListOf<String?>()
 
-    override suspend fun createTarget(): Result<String, DataError.Local> = createResult
+    override suspend fun createTarget(suffix: String): Result<String, DataError.Local> = createResult
 
     override suspend fun hasContent(uri: String): Boolean = uri in urisWithContent
 
@@ -215,6 +218,18 @@ class FakePerspectiveCorrector : PerspectiveCorrector {
 
     override suspend fun correct(page: ScanPage): Result<String, ScanError> {
         calls += page
+        gate?.await()
+        return result
+    }
+}
+
+class FakePdfComposer : PdfComposer {
+    var result: Result<String, ComposePdfError> = Result.Success("content://captures/camera/pdf_1.pdf")
+    var gate: CompletableDeferred<Unit>? = null
+    val calls = mutableListOf<List<PdfPage>>()
+
+    override suspend fun compose(pages: List<PdfPage>): Result<String, ComposePdfError> {
+        calls += pages
         gate?.await()
         return result
     }

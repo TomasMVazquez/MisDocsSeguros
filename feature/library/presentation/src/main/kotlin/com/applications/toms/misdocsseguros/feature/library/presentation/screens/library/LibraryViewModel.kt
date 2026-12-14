@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.applications.toms.misdocsseguros.core.domain.result.Result
 import com.applications.toms.misdocsseguros.core.ui.UiText
+import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ImportSource
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
@@ -88,6 +89,7 @@ class LibraryViewModel(
             filters = if (documents.isEmpty()) emptyList() else categories.toFilters(selectedId),
             searchQuery = query,
             canSearch = documents.isNotEmpty(),
+            hasImages = documents.any { it.type == DocumentType.IMAGE },
             noSearchResults = inCategory.isNotEmpty() && visible.isEmpty(),
             emptyCategoryLabel = if (documents.isNotEmpty() && inCategory.isEmpty()) {
                 selectedId?.let(categoriesById::get)?.label()
@@ -165,6 +167,10 @@ class LibraryViewModel(
             LibraryUiAction.OnCategoriesClick -> {
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToCategories)
+            }
+            LibraryUiAction.OnCreatePdfClick -> {
+                localState.update { it.copy(isTopMenuVisible = false) }
+                send(LibraryUiEffect.NavigateToPdfSelection)
             }
             LibraryUiAction.OnSettingsClick -> {
                 localState.update { it.copy(isTopMenuVisible = false) }

@@ -25,6 +25,9 @@ data class AppSizes(
     val cropFrameStroke: Dp = 2.dp,
     /** Room around the photo so the handles at its borders can still be grabbed. */
     val cropStagePadding: Dp = 24.dp,
+    val selectionCellHeight: Dp = 96.dp,
+    val orderBadge: Dp = 24.dp,
+    val selectionBorder: Dp = 3.dp,
 )
 
 internal val LocalAppSizes = staticCompositionLocalOf { AppSizes() }

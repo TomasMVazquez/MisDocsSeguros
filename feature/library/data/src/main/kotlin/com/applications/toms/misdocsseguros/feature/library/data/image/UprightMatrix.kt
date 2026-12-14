@@ -2,7 +2,7 @@ package com.applications.toms.misdocsseguros.feature.library.data.image
 
 import android.graphics.Matrix
 
-/** The transform that turns the stored pixels of a photo with the given EXIF [orientation] upright; null when they already are. */
+/** Null when the stored pixels are already upright. */
 internal fun uprightMatrix(orientation: Int): Matrix? = Matrix().apply {
     when (orientation) {
         ExifOrientation.FLIP_HORIZONTAL -> setScale(-1f, 1f)

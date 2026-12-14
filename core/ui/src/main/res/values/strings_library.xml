@@ -148,4 +148,14 @@
     <string name="scan_move_down">Move %1$s down</string>
     <string name="scan_move_left">Move %1$s left</string>
     <string name="scan_move_right">Move %1$s right</string>
+    <string name="library_menu_create_pdf">Create PDF from images</string>
+    <string name="library_menu_create_pdf_disabled">You have no images</string>
+    <string name="pdf_selection_title">Choose images</string>
+    <string name="pdf_selection_title_count">Choose images · %1$d</string>
+    <string name="pdf_selection_create">Create PDF</string>
+    <string name="pdf_selection_creating">Creating the PDF…</string>
+    <string name="pdf_selection_error">Couldn\'t create the PDF</string>
+    <string name="pdf_selection_state_selected">selected, position %1$d</string>
+    <string name="pdf_selection_state_unselected">not selected</string>
+    <string name="document_default_pdf_name">PDF %1$s</string>
 </resources>

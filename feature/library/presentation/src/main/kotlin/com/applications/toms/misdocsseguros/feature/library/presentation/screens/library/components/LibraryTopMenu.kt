@@ -1,10 +1,12 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
@@ -15,7 +17,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
 @Composable
-internal fun LibraryTopMenu(expanded: Boolean, onAction: (LibraryUiAction) -> Unit) {
+internal fun LibraryTopMenu(expanded: Boolean, canCreatePdf: Boolean, onAction: (LibraryUiAction) -> Unit) {
     Box {
         IconButton(onClick = { onAction(LibraryUiAction.OnTopMenuClick) }) {
             Icon(
@@ -29,6 +31,21 @@ internal fun LibraryTopMenu(expanded: Boolean, onAction: (LibraryUiAction) -> Un
                 onClick = { onAction(LibraryUiAction.OnCategoriesClick) },
             )
             DropdownMenuItem(
+                text = {
+                    Column {
+                        Text(stringResource(CoreUiR.string.library_menu_create_pdf))
+                        if (!canCreatePdf) {
+                            Text(
+                                text = stringResource(CoreUiR.string.library_menu_create_pdf_disabled),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                },
+                enabled = canCreatePdf,
+                onClick = { onAction(LibraryUiAction.OnCreatePdfClick) },
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(CoreUiR.string.library_menu_settings)) },
                 onClick = { onAction(LibraryUiAction.OnSettingsClick) },
             )
@@ -39,5 +56,5 @@ internal fun LibraryTopMenu(expanded: Boolean, onAction: (LibraryUiAction) -> Un
 @PreviewLightDark
 @Composable
 private fun LibraryTopMenuPreview() {
-    AppTheme { LibraryTopMenu(expanded = true, onAction = {}) }
+    AppTheme { LibraryTopMenu(expanded = true, canCreatePdf = false, onAction = {}) }
 }

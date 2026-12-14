@@ -47,6 +47,21 @@ class PdfPageLayoutTest {
         assertThrows(IllegalArgumentException::class.java) { PdfPageLayout.fit(0, 100) }
     }
 
+    @Test
+    fun `given an image within the maximum side, when choosing the sample size, then it is decoded whole`() {
+        assertEquals(1, PdfPageLayout.sampleSizeFor(2339, 1000))
+    }
+
+    @Test
+    fun `given a 12 megapixel photo, when choosing the sample size, then its long side ends up within the maximum`() {
+        assertEquals(2, PdfPageLayout.sampleSizeFor(4000, 3000))
+    }
+
+    @Test
+    fun `given a very large image, when choosing the sample size, then the factor is a power of two`() {
+        assertEquals(8, PdfPageLayout.sampleSizeFor(9000, 12000))
+    }
+
     private fun assertPlacement(expected: Placement, actual: Placement) {
         assertEquals(expected.left, actual.left, DELTA)
         assertEquals(expected.top, actual.top, DELTA)

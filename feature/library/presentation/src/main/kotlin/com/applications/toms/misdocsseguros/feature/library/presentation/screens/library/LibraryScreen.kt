@@ -83,6 +83,7 @@ fun LibraryScreen(
                 onNavigation(OnLibraryNavigation.OnOpenScan(effect.photoUri, effect.suggestedName, effect.categoryId))
             LibraryUiEffect.NavigateToCategories -> onNavigation(OnLibraryNavigation.OnOpenCategories)
             LibraryUiEffect.NavigateToSettings -> onNavigation(OnLibraryNavigation.OnOpenSettings)
+            LibraryUiEffect.NavigateToPdfSelection -> onNavigation(OnLibraryNavigation.OnOpenPdfSelection)
             is LibraryUiEffect.ShowError -> screenState.showMessage(effect.message)
         }
     }

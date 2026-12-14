@@ -1032,6 +1032,43 @@ class LibraryViewModelTest {
     }
 
     @Test
+    fun `given a library with an image, when it loads, then creating a pdf from images is available`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(listOf(dni))
+
+        // Then
+        viewModel.uiState.test { assertTrue(expectMostRecentItem().hasImages) }
+    }
+
+    @Test
+    fun `given a library with only pdfs, when it loads, then creating a pdf from images is not available`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(listOf(dni.copy(type = DocumentType.PDF)))
+
+        // Then
+        viewModel.uiState.test { assertFalse(expectMostRecentItem().hasImages) }
+    }
+
+    @Test
+    fun `given the top bar menu is open, when choosing create pdf, then the menu closes and the screen navigates to the image selection`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        documents.documents.emit(listOf(dni))
+        viewModel.onAction(LibraryUiAction.OnTopMenuClick)
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(LibraryUiAction.OnCreatePdfClick)
+
+            // Then
+            assertEquals(LibraryUiEffect.NavigateToPdfSelection, awaitItem())
+        }
+        viewModel.uiState.test { assertFalse(expectMostRecentItem().isTopMenuVisible) }
+    }
+
+    @Test
     fun `given an own category and saved documents, when the library loads, then its chip is listed after the predefined ones`() = runTest {
         // Given
         categories.categories.value = categories.categories.value + Category.Custom(CategoryId(6), "Mascotas", CategoryIcon.PETS)

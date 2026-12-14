@@ -1,6 +1,6 @@
 package com.applications.toms.misdocsseguros.feature.library.domain.model
 
-/** One page of a PDF made by [com.applications.toms.misdocsseguros.feature.library.domain.repository.PdfComposer]; the page list is ordered, so reordering or removing pages later only changes the list. */
+/** The composer takes an ordered page list, so reordering or removing pages later only changes the list. */
 sealed interface PdfPage {
     data class LibraryImage(val documentId: DocumentId) : PdfPage
 
