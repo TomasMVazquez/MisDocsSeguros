@@ -1,7 +1,7 @@
 # Historias de INI-5 · Compartir con marca de agua
 
 - Iniciativa: `docs/iniciativas/INI-5.md` (MVP, después de INI-4).
-- Estado: borradores del 2026-12-14 refinados con las respuestas de Toms (2026-12-14). Falta decidir cómo poner la marca en un PDF sin convertirlo a imagen (ver HU-34) y confirmar la posición de la marca.
+- Estado: borradores del 2026-12-14 refinados con las respuestas de Toms. HU-33 va en el sprint 14; HU-34, en el sprint 15.
 
 ## EP-12 · Exportar y compartir
 
@@ -22,9 +22,10 @@ DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos (pregu
 Como usuario, quiero añadir una marca de agua con un texto mío (y la fecha si quiero) antes de compartir, para que la copia no se pueda reutilizar para otro fin; el original guardado no cambia.
 Criterios de aceptación (borrador):
 - Dado «Compartir», cuando elijo «Con marca de agua», entonces escribo el texto libremente, una casilla decide si se incluye la fecha de hoy y yo elijo dónde va la marca en la página. La misma marca, en la misma posición, se pone en cada página del documento (decisión de Toms, 2026-12-14).
+- Dado la previsualización, cuando arrastro la marca, entonces cambia de posición y esa posición se aplica a todas las páginas.
 - Dado el texto, cuando lo cambio, entonces la previsualización muestra la marca (capa gris semitransparente con el texto) sobre el documento.
 - Dado que confirmo, cuando se genera la copia, entonces se crea una copia con la marca (imagen o PDF) y se abre el menú de compartir; el original no se toca.
 - Dado que no escribo texto, entonces «Compartir» queda desactivado.
 Estimación: 5 puntos (propuesta) · Diseño: pantalla de marca con previsualización (mockup en el refinamiento)
-Dependencias: HU-33. Decisiones de Toms (2026-12-14): la marca se pone en cada página en la posición que elige el usuario; no se recuerda el último texto; las páginas del PDF no deberían pasar a imagen (se acepta perder el texto seleccionable si no hay otra opción). Pendiente: opción técnica para PDF (rasterizar con `PdfRenderer` o superponer con una librería PDF, YELLOW) y cómo se elige la posición (arrastrar la marca sobre la previsualización o cinco posiciones fijas: arriba, centro, abajo, diagonal, esquinas).
+Dependencias: HU-33. Decisiones de Toms (2026-12-14): la marca se pone en cada página en la posición que elige el usuario; no se recuerda el último texto; las páginas del PDF no deberían pasar a imagen (se acepta perder el texto seleccionable si no hay otra opción). Decididas (2026-12-14): para PDF se rasteriza con `PdfRenderer` y se arma un PDF nuevo con `PdfDocument` (sin librería; se pierde el texto seleccionable), y la posición se elige arrastrando la marca sobre la previsualización.
 DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos (preguntas abiertas) [ ] diseño [x] datos
