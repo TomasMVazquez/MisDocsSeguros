@@ -148,6 +148,16 @@
     <string name="scan_move_down">Move %1$s down</string>
     <string name="scan_move_left">Move %1$s left</string>
     <string name="scan_move_right">Move %1$s right</string>
+    <string name="scan_pages_title_count">Pages · %1$d</string>
+    <string name="scan_add_page">Add another page</string>
+    <string name="scan_finish">Finish</string>
+    <string name="scan_page_label">Page %1$d</string>
+    <string name="scan_page_description">Page %1$d of %2$d</string>
+    <string name="scan_discard_title">Discard the scan?</string>
+    <string name="scan_discard_body_one">You will lose 1 page.</string>
+    <string name="scan_discard_body_other">You will lose %1$d pages.</string>
+    <string name="scan_discard_confirm">Discard</string>
+    <string name="scan_discard_keep">Keep scanning</string>
     <string name="library_menu_create_pdf">Create PDF from images</string>
     <string name="library_menu_create_pdf_disabled">You have no images</string>
     <string name="pdf_selection_title">Choose images</string>

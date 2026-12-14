@@ -10,7 +10,7 @@
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Revisar el framework Android (v1.3.7) | Tarea | `chore-revisar-framework-8` | Primero, sola | Hecha (sin cambios que adoptar: v1.3.7) |
-| 2 | HU-31 · Escanear varias páginas en un mismo PDF (incluye medir el PDF de 10 páginas) | 3 | `HU-31-varias-paginas` | En paralelo con HU-33 | Aprobada |
+| 2 | HU-31 · Escanear varias páginas en un mismo PDF (incluye medir el PDF de 10 páginas) | 3 | `HU-31-varias-paginas` | En paralelo con HU-33 | Aprobada; en PR #73 |
 | 2 | HU-33 · Compartir documentos tal cual, con modo selección (INI-5) | 5 | `HU-33-compartir-documentos` | En paralelo con HU-31 | Spec en borrador |
 | | **Total** | **8** | | | |
 
