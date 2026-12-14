@@ -9,13 +9,14 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.DocumentCardUi
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
-internal fun Document.toCardUi(category: Category, thumbnailPath: String?): DocumentCardUi =
+internal fun Document.toCardUi(category: Category, thumbnailPath: String?, isSelected: Boolean?): DocumentCardUi =
     DocumentCardUi(
         id = id.value,
         name = name,
         categoryLabel = category.label(),
         createdAt = createdAt,
         thumbnailPath = thumbnailPath,
+        isSelected = isSelected,
     )
 
 internal fun InspectSourceError.toUiText(): UiText = when (this) {

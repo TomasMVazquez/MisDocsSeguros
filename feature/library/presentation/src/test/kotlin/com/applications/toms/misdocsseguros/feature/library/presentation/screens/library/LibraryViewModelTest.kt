@@ -1772,4 +1772,21 @@ class LibraryViewModelTest {
         // Then
         assertEquals(1, shareStore.clearCalls)
     }
+
+    @Test
+    fun `given selection mode, when the list shows, then each card says whether it is marked and outside the mode they say nothing`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            documents.documents.emit(listOf(dni, payslip))
+            assertEquals(listOf(null, null), awaitItem().documents.map { it.isSelected })
+
+            // When
+            viewModel.onAction(LibraryUiAction.OnShareDocumentClick("b"))
+
+            // Then
+            assertEquals(listOf(false, true), expectMostRecentItem().documents.map { it.isSelected })
+        }
+    }
 }

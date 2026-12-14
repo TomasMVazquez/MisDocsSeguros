@@ -84,11 +84,17 @@ class LibraryViewModel(
         val query = savedQuery.takeIf { documents.isNotEmpty() }
         val inCategory = documents.filter { selectedId == null || it.categoryId.value == selectedId }
         val visible = searchDocumentsByName(inCategory, query.orEmpty())
+        // Marked documents can be hidden by the filter or the search, but not gone from the library.
+        val selection = current.selection?.intersect(documents.mapTo(HashSet()) { it.id.value })
         current.copy(
             isLoading = false,
             documents = visible.mapNotNull { document ->
                 categoriesById[document.categoryId.value]?.let { category ->
-                    document.toCardUi(category, thumbnailPath = resolveDocumentPath(document.filePath))
+                    document.toCardUi(
+                        category,
+                        thumbnailPath = resolveDocumentPath(document.filePath),
+                        isSelected = selection?.contains(document.id.value),
+                    )
                 }
             },
             filters = if (documents.isEmpty()) emptyList() else categories.toFilters(selectedId),
@@ -103,8 +109,7 @@ class LibraryViewModel(
             },
             // A confirmation for a document that is no longer listed would delete nothing the user can see.
             pendingDeletion = current.pendingDeletion?.takeIf { pending -> documents.any { it.id.value == pending.id } },
-            // Marked documents can be hidden by the filter or the search, but not gone from the library.
-            selection = current.selection?.intersect(documents.mapTo(HashSet()) { it.id.value }),
+            selection = selection,
         )
     }.stateIn(
         scope = viewModelScope,

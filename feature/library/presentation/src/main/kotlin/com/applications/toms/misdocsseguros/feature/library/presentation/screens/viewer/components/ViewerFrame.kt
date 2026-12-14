@@ -12,12 +12,14 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.color.viewerCol
 internal fun ViewerFrame(
     name: String?,
     isBarVisible: Boolean,
+    isPreparingShare: Boolean,
     onBack: () -> Unit,
+    onShare: (() -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Box(modifier = modifier.fillMaxSize().background(MaterialTheme.viewerColors.background)) {
         content()
-        if (isBarVisible) ViewerBar(name = name, onBack = onBack)
+        if (isBarVisible) ViewerBar(name = name, isPreparingShare = isPreparingShare, onBack = onBack, onShare = onShare)
     }
 }
