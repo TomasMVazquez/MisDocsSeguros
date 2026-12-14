@@ -4,6 +4,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.SettingsViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.welcome.WelcomeViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.crop.CropViewModel
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pages.PagesViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.ScanViewModel
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.PdfSelectionViewModel
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ComposePdfFromDocumentsUseCase
@@ -17,7 +18,9 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CropP
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
-import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ScanDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CorrectScanPageUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardScanUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.FinishScanUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.UpdateCategoryUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
@@ -57,7 +60,9 @@ val libraryPresentationModule = module {
     factoryOf(::DiscardCameraCaptureUseCase)
     factoryOf(::SweepCameraCapturesUseCase)
     factoryOf(::CropPhotoUseCase)
-    factoryOf(::ScanDocumentUseCase)
+    factoryOf(::CorrectScanPageUseCase)
+    factoryOf(::FinishScanUseCase)
+    factoryOf(::DiscardScanUseCase)
     factoryOf(::ComposePdfFromDocumentsUseCase)
     // One loader for cards and previews, so PDF thumbnails share its memory cache.
     singleOf(::documentImageLoader)
@@ -65,6 +70,7 @@ val libraryPresentationModule = module {
     viewModelOf(::DocumentDetailsViewModel)
     viewModelOf(::CropViewModel)
     viewModelOf(::ScanViewModel)
+    viewModelOf(::PagesViewModel)
     viewModelOf(::PdfSelectionViewModel)
     viewModelOf(::EditDocumentViewModel)
     viewModelOf(::DocumentViewerViewModel)

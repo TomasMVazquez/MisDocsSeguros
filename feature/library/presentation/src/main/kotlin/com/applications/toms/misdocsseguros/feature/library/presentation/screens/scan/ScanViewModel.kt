@@ -60,7 +60,16 @@ class ScanViewModel(
     }
 
     private fun scan(area: Quad) {
-        TODO("TDD RED")
+        _uiState.update { it.copy(isProcessing = true) }
+        viewModelScope.launch {
+            when (val result = correctScanPage(ScanPage(photoUri, area))) {
+                is Result.Success -> _effects.send(ScanUiEffect.NavigateToPages(result.data))
+                is Result.Failure -> {
+                    _uiState.update { it.copy(isProcessing = false) }
+                    _effects.send(ScanUiEffect.ShowError(UiText.StringResource(CoreUiR.string.scan_error)))
+                }
+            }
+        }
     }
 
     private fun send(effect: ScanUiEffect) {

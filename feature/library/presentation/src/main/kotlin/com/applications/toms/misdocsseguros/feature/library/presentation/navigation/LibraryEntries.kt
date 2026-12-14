@@ -11,6 +11,8 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.EditDocumentScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.edit.interactions.OnEditDocumentNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.LibraryScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pages.PagesScreen
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pages.interactions.OnPagesNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.ScanScreen
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.interactions.OnScanNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.pdfselection.PdfSelectionScreen
@@ -30,6 +32,7 @@ fun EntryProviderScope<NavKey>.libraryEntries(
     onOpenCrop: (CropKey) -> Unit,
     onCropFinished: (DocumentDetailsKey) -> Unit,
     onOpenScan: (ScanKey) -> Unit,
+    onOpenPages: (PagesKey) -> Unit,
     onScanFinished: (DocumentDetailsKey) -> Unit,
     onOpenDocument: (documentId: String) -> Unit,
     onOpenCategories: () -> Unit,
@@ -79,9 +82,23 @@ fun EntryProviderScope<NavKey>.libraryEntries(
             photoUri = key.photoUri,
             onNavigation = { navigation ->
                 when (navigation) {
-                    is OnScanNavigation.OnOpenDetails ->
-                        onScanFinished(DocumentDetailsKey(navigation.pdfUri, key.suggestedName, key.categoryId))
+                    is OnScanNavigation.OnOpenPages ->
+                        onOpenPages(PagesKey(key.previousPages + navigation.pageUri, key.suggestedName, key.categoryId))
                     OnScanNavigation.OnBack -> onBack()
+                }
+            },
+        )
+    }
+    entry<PagesKey> { key ->
+        PagesScreen(
+            pageUris = key.pageUris,
+            onNavigation = { navigation ->
+                when (navigation) {
+                    is OnPagesNavigation.OnOpenScan ->
+                        onOpenScan(ScanKey(navigation.photoUri, key.suggestedName, key.categoryId, navigation.pageUris))
+                    is OnPagesNavigation.OnOpenDetails ->
+                        onScanFinished(DocumentDetailsKey(navigation.pdfUri, key.suggestedName, key.categoryId))
+                    OnPagesNavigation.OnBack -> onBack()
                 }
             },
         )
