@@ -44,7 +44,7 @@ HU-31 (varias páginas, 3 puntos) va en el sprint 14, después de HU-30.
 
 ### Retro
 
-Propuesta (pendiente de acordar con Toms):
+Acordada por Toms el 2026-12-14 («Retro OK»).
 
 Bien:
 - HU-32 entregó el `PdfComposer` y HU-30 lo integró después sin choques: la dependencia entre historias en paralelo funcionó.
@@ -55,9 +55,9 @@ A mejorar:
 - Los extras (esqueleto de carga y cobertura) se aprobaron a mitad de sprint sin puntos ni anotación en el plan; la velocidad real queda subestimada.
 - El tamaño del PDF era el riesgo principal y no está medido todavía.
 
-Acciones propuestas:
+Acciones acordadas:
 1. Todo extra aprobado a mitad de sprint se anota en `sprint-NN.md` en el momento, con puntos o con «sin puntos» y el motivo.
-2. Medir el tamaño del PDF (TC-7) y, si es excesivo, fijar una resolución máxima en un DEF o chore del sprint 14.
+2. Pendiente para el sprint 14: Toms informa el tamaño del PDF (TC-7); medirlo y, si es excesivo, fijar una resolución máxima en un DEF o chore del sprint 14.
 
 ## Checklist de cierre
 
@@ -65,5 +65,5 @@ Acciones propuestas:
 - [x] QA de cada historia registrado (`docs/pruebas/HU-30.md` y `HU-32.md`)
 - [ ] QA del sprint sobre `sprint/13` (regresión ligera con CI en verde): pendiente del PR a `develop`
 - [ ] PR `sprint/13` → `develop` aprobado y fusionado
-- [ ] Retrospectiva registrada (propuesta, pendiente de Toms)
+- [x] Retrospectiva registrada (acordada por Toms, 2026-12-14)
 - [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello lo muevo yo desde el coordinador
