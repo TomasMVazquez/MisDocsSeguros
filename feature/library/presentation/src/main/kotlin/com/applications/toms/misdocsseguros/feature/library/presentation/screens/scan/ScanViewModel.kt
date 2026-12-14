@@ -9,9 +9,8 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Corner
 import com.applications.toms.misdocsseguros.feature.library.domain.model.Quad
 import com.applications.toms.misdocsseguros.feature.library.domain.model.QuadMath
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ScanPage
-import com.applications.toms.misdocsseguros.feature.library.domain.model.ScanSession
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DiscardCameraCaptureUseCase
-import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ScanDocumentUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.CorrectScanPageUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.interactions.ScanUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.interactions.ScanUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.scan.interactions.ScanUiState
@@ -27,7 +26,7 @@ import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 class ScanViewModel(
     private val photoUri: String,
     private val savedStateHandle: SavedStateHandle,
-    private val scanDocument: ScanDocumentUseCase,
+    private val correctScanPage: CorrectScanPageUseCase,
     private val discardCameraCapture: DiscardCameraCaptureUseCase,
 ) : ViewModel() {
 
@@ -61,16 +60,7 @@ class ScanViewModel(
     }
 
     private fun scan(area: Quad) {
-        _uiState.update { it.copy(isProcessing = true) }
-        viewModelScope.launch {
-            when (val result = scanDocument(ScanSession().append(ScanPage(photoUri, area)))) {
-                is Result.Success -> _effects.send(ScanUiEffect.NavigateToDetails(result.data))
-                is Result.Failure -> {
-                    _uiState.update { it.copy(isProcessing = false) }
-                    _effects.send(ScanUiEffect.ShowError(UiText.StringResource(CoreUiR.string.scan_error)))
-                }
-            }
-        }
+        TODO("TDD RED")
     }
 
     private fun send(effect: ScanUiEffect) {
