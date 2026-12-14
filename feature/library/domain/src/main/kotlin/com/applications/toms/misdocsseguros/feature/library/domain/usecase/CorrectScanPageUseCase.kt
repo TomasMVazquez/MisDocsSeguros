@@ -11,5 +11,9 @@ class CorrectScanPageUseCase(
     private val corrector: PerspectiveCorrector,
     private val store: CameraCaptureStore,
 ) {
-    suspend operator fun invoke(page: ScanPage): Result<String, ScanError> = TODO("TDD RED")
+    suspend operator fun invoke(page: ScanPage): Result<String, ScanError> {
+        val corrected = corrector.correct(page)
+        if (corrected is Result.Success) store.discard(page.imageUri)
+        return corrected
+    }
 }
