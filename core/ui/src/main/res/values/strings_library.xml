@@ -158,4 +158,15 @@
     <string name="pdf_selection_state_selected">selected, position %1$d</string>
     <string name="pdf_selection_state_unselected">not selected</string>
     <string name="document_default_pdf_name">PDF %1$s</string>
+    <string name="library_share">Share</string>
+    <string name="library_share_count">Share (%1$d)</string>
+    <plurals name="library_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="library_share_error">Couldn\'t prepare the document to share</string>
+    <string name="library_share_preparing">Preparing…</string>
+    <string name="library_selection_close">Exit selection</string>
+    <string name="library_selection_state_selected">selected</string>
+    <string name="library_selection_state_unselected">not selected</string>
 </resources>

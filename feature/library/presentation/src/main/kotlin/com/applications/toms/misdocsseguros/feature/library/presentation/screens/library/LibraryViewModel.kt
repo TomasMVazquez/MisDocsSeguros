@@ -15,9 +15,11 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Inspe
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveCategoriesUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareShareUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.model.label
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
@@ -50,6 +52,8 @@ class LibraryViewModel(
     private val confirmCameraCapture: ConfirmCameraCaptureUseCase,
     private val discardCameraCapture: DiscardCameraCaptureUseCase,
     sweepCameraCaptures: SweepCameraCapturesUseCase,
+    private val prepareShare: PrepareShareUseCase,
+    private val sweepShareFiles: SweepShareFilesUseCase,
 ) : ViewModel() {
 
     private val localState = MutableStateFlow(LibraryUiState())
@@ -172,6 +176,10 @@ class LibraryViewModel(
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToPdfSelection)
             }
+            is LibraryUiAction.OnShareDocumentClick -> Unit
+            LibraryUiAction.OnSelectionClose -> Unit
+            LibraryUiAction.OnShareSelectedClick -> Unit
+            LibraryUiAction.OnScreenResumed -> Unit
             LibraryUiAction.OnSettingsClick -> {
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToSettings)

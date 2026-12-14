@@ -47,4 +47,12 @@ sealed interface LibraryUiAction {
     data object OnCategoriesClick : LibraryUiAction
     data object OnSettingsClick : LibraryUiAction
     data object OnCreatePdfClick : LibraryUiAction
+
+    /** «Compartir» in a card's menu: opens selection mode with that card marked. */
+    data class OnShareDocumentClick(val id: String) : LibraryUiAction
+    data object OnSelectionClose : LibraryUiAction
+    data object OnShareSelectedClick : LibraryUiAction
+
+    /** The screen came back to the foreground, possibly from the system share sheet. */
+    data object OnScreenResumed : LibraryUiAction
 }
