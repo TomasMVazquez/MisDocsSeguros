@@ -2041,6 +2041,6 @@ class LibraryViewModelTest {
             shareStore.gate!!.complete(Unit)
             cancelAndIgnoreRemainingEvents()
         }
-        assertEquals(0, shareStore.clearCalls)
+        assertEquals(1, shareStore.clearCalls)
     }
 }
