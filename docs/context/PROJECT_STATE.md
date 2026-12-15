@@ -96,10 +96,11 @@
 - ADR-0002 Sin capa de red ni sincronización en el MVP
 - ADR-0003 Cifrado local con Android Keystore y SQLCipher
 - ADR-0004 Desbloqueo con huella y credencial del dispositivo
-- ADR-0005 Escaneo con ML Kit Document Scanner
+- ADR-0005 Escaneo con ML Kit Document Scanner (sustituido por ADR-0009)
 - ADR-0006 PDF y marca de agua con APIs de la plataforma
 - ADR-0007 FLAG_SECURE y sin copia de seguridad del sistema
 - ADR-0008 Patrón de presentación MVI-Lite
+- ADR-0009 Escáner propio con APIs de la plataforma
 
 ---
 
