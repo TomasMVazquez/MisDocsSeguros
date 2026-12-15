@@ -13,3 +13,5 @@
 | TC-3 | Añadir página desde «Escanear»/páginas con la cámara: volver no pide desbloqueo | PENDIENTE (Toms, móvil) |
 | TC-4 | Tras volver de la cámara, salir de la app a segundo plano y volver pide el desbloqueo | PASA (automático: `AppLockTest`) |
 | TC-5 | Un diálogo del sistema que no detiene la actividad no impide bloquear en una salida posterior | PASA (automático: `AppLockTest`) |
+
+Limitación conocida: si el usuario sale a segundo plano mientras el diálogo del permiso sigue abierto, esa salida cuenta como la del lanzamiento y no bloquea (igual que con los demás lanzadores); no tiene arreglo barato.

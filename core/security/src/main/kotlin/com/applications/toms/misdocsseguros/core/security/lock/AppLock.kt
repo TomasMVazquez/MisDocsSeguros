@@ -13,7 +13,7 @@ class AppLock {
         unlockedInForeground = true
     }
 
-    /** The system screen the app opened (picker, camera, dialog) may stop the activity; that stop is not a trip to the background. */
+    /** The system screen the app opened may stop the activity; that stop is not a trip to the background. */
     fun onExternalLaunch() {
         returningFromExternal = true
     }
