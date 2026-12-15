@@ -73,8 +73,8 @@ Acciones acordadas:
 
 - [x] Review hecha con lo terminado según el DOD
 - [x] QA de cada historia registrado (`docs/pruebas/`)
-- [ ] QA del sprint sobre `sprint/16` (regresión ligera con CI en verde): pendiente del PR a `develop`
-- [ ] PR `sprint/16` → `develop` aprobado y fusionado
+- [x] QA del sprint sobre `sprint/16` (regresión ligera con CI en verde)
+- [x] PR `sprint/16` → `develop` aprobado y fusionado (PR #94, 8eca274)
 - [x] Retrospectiva registrada (acordada por Toms, 2026-12-15)
-- [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello lo muevo yo desde el coordinador
-- [ ] Publicación: `develop` → `main` (YELLOW), activar GitHub Pages y subir el AAB a la Play Console (Toms)
+- [x] Trello y PROJECT_STATE.md al día
+- [x] Publicación: `develop` → `main` (PR #95), GitHub Pages activo y app enviada a revisión en la Play Console (Toms, 2026-12-15)
