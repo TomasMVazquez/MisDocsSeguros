@@ -8,7 +8,7 @@
 - **Last Updated**: `2026-12-15`
 
 ## 1. Problema y objetivos
-Google exige una política de privacidad pública y la sección «Seguridad de los datos». Decisión de Toms (2026-12-15): alojarla gratis en GitHub Pages en el mismo repositorio, basarla en la de su otra aplicación (My Pet Agenda) y añadir una página de **términos de uso** con el mismo modelo. Contacto: `mi.contacto.cliente@gmail.com`. Titular: como en su otra app, la política no nombra a una persona; el pie dice «CountDownLooper» (a confirmar).
+Google exige una política de privacidad pública y la sección «Seguridad de los datos». Decisión de Toms (2026-12-15): alojarla gratis en GitHub Pages en el mismo repositorio, basarla en la de su otra aplicación (My Pet Agenda) y añadir una página de **términos de uso** con el mismo modelo. Contacto: `mi.contacto.cliente@gmail.com`. Titular: como en su otra app, la política no nombra a una persona; el pie dice «Toms» (a confirmar).
 
 ### Criterios de aceptación
 - [ ] AC0: Dos páginas en `site/`: `privacy.html` y `terms.html`, cada una en español e inglés (selector de idioma por enlace), con la misma estructura de secciones que las de My Pet Agenda: la política con introducción, recogida de información, menores, uso y tratamiento (RGPD), divulgación, conservación, transferencia, derechos RGPD y cómo ejercerlos, enlaces a otros recursos, seguridad, brecha, cambios, aceptación y contacto; los términos con aceptación, descargo, elegibilidad y edad, uso permitido, licencia limitada, uso bajo propio riesgo, garantía, limitación de responsabilidad, comentarios, cambios en la app, indemnización y contacto. Se adaptan a esta app (ver AC0b); `index.html` enlaza a las dos.
