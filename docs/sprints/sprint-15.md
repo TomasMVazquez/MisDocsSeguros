@@ -42,7 +42,9 @@
 - Prueba manual conjunta sobre `sprint/15` 9a4a49f: casos 1, 18 y 27 OK; Toms encontró tres defectos del flujo de compartir. DEF-15 (bloquear todo mientras se prepara) y DEF-16 (volver atrás tras compartir con marca) arreglados en #81. DEF-17 (no vuelve a la app tras enviar con Teams): sin cambio de código, lo decide la app destino; el selector se lanza sin `NEW_TASK` y `MainActivity` no declara `launchMode`.
 - Reprueba de DEF-15 y DEF-16 sobre `1defdf5`: pendiente de Toms.
 
-### Retro (propuesta, pendiente de «Retro OK»)
+### Retro
+
+Acordada por Toms el 2026-12-15 («Retro OK»).
 
 Bien:
 - Tres historias en paralelo y una cuarta encadenada (HU-36 tras HU-34) se integraron sin choques; el Reviewer encontró DEF-14 antes de cerrar.
@@ -52,7 +54,7 @@ A mejorar:
 - Las specs de HU-33 y HU-34 pedían «botones inactivos mientras se prepara» y no decían qué pasa en la pantalla al volver del menú de compartir: de ahí DEF-15, 16 y 17. Tres defectos del mismo flujo salieron en la prueba de Toms y no en la spec.
 - El sprint se aceptó con 13 puntos, por encima de los 9 máximos previos; se completó, pero la velocidad real de referencia sube a 13 con un solo dato.
 
-Acciones propuestas:
+Acciones acordadas:
 1. Toda spec que lance una app externa lleva dos criterios fijos: la pantalla queda bloqueada del todo mientras se prepara (capa modal, Atrás ignorado) y se dice a dónde vuelve el usuario al regresar; y se avisa a Toms de lo que decide la app destino.
 2. Mantener la velocidad de referencia con los 14 sprints (media 6,4) y tratar los 13 puntos como un pico, no como capacidad nueva.
 
@@ -62,5 +64,5 @@ Acciones propuestas:
 - [x] QA de cada historia registrado (`docs/pruebas/HU-34.md`, `HU-35.md`, `HU-36.md`, `chore-barras-superiores.md`, `DEF-15.md`)
 - [ ] QA del sprint sobre `sprint/15` (regresión ligera con CI en verde): pendiente del PR a `develop`
 - [ ] PR `sprint/15` → `develop` aprobado y fusionado
-- [ ] Retrospectiva registrada (propuesta; falta «Retro OK»)
+- [x] Retrospectiva registrada (acordada por Toms, 2026-12-15)
 - [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello lo muevo yo desde el coordinador
