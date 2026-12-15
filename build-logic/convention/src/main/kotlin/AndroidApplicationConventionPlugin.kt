@@ -99,6 +99,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     }
 }
 
+private val releasePackagingTasks = setOf("bundleRelease", "assembleRelease", "packageRelease")
+
 private val uploadKeyNames = listOf("UPLOAD_STORE_FILE", "UPLOAD_STORE_PASSWORD", "UPLOAD_KEY_ALIAS", "UPLOAD_KEY_PASSWORD")
 
 /** Upload key values from local.properties, then environment variables; null unless all four exist. */
@@ -114,10 +116,12 @@ private fun Project.uploadKeyProperties(): Map<String, String>? {
         ?.mapValues { it.value!! }
 }
 
-/** Debug builds and `-PskipSigning` (CI) keep working without keys; a signed release does not. */
+/** Only a requested release package needs the keys: debug, test, lint and Kover runs also reach `preReleaseBuild`. */
 private fun Project.failReleaseWithoutUploadKey() {
     val message = "Release signing needs ${uploadKeyNames.joinToString()} in local.properties or the environment " +
         "(see docs/store/guia-publicacion.md), or pass -PskipSigning for an unsigned build."
+    val releaseRequested = gradle.startParameter.taskNames.any { it.substringAfterLast(':') in releasePackagingTasks }
+    if (!releaseRequested) return
     tasks.configureEach {
         if (name == "preReleaseBuild") {
             doFirst { throw GradleException(message) }
