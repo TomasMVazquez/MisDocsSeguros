@@ -9,6 +9,8 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Documen
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
 import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
+import com.applications.toms.misdocsseguros.feature.library.domain.model.Watermark
+import com.applications.toms.misdocsseguros.feature.library.domain.model.WatermarkColor
 import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -78,6 +80,58 @@ class PrepareShareUseCaseTest {
         // Then
         assertEquals(Result.Failure(DataError.Local.NOT_FOUND), result)
         assertTrue(store.prepared.isEmpty())
+    }
+
+    private val watermark = Watermark("Solo alquiler", 0.3f, 0.7f, 0.05f)
+
+    @Test
+    fun `given a watermark, when preparing two documents, then both copies carry it and keep their file names`() = runTest {
+        // Given
+        repository.documents.value = listOf(document("a", "Foto.png", "png"), document("b", "Contrato", "pdf", DocumentType.PDF))
+
+        // When
+        val result = prepareShare(setOf(DocumentId("a"), DocumentId("b")), watermark)
+
+        // Then
+        assertEquals(
+            Result.Success(
+                listOf(
+                    ShareFile("content://share/marked/Foto.jpg", "Foto.jpg", "image/jpeg"),
+                    ShareFile("content://share/marked/Contrato.pdf", "Contrato.pdf", "application/pdf"),
+                ),
+            ),
+            result,
+        )
+        assertEquals(listOf(watermark, watermark), store.watermarked.map { it.third })
+        assertTrue(store.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given a styled watermark with a security layer, when preparing two documents, then both copies receive the same style and layer`() = runTest {
+        // Given
+        repository.documents.value = listOf(document("a", "DNI", "jpg"), document("b", "Contrato", "pdf", DocumentType.PDF))
+        val styled = Watermark("Solo alquiler", 0.3f, 0.7f, 0.05f, rotation = 15f, color = WatermarkColor.RED, textOpacity = 0.6f, securityLayer = 0.25f)
+
+        // When
+        prepareShare(setOf(DocumentId("a"), DocumentId("b")), styled)
+
+        // Then
+        assertEquals(listOf(styled, styled), store.watermarked.map { it.third })
+    }
+
+    @Test
+    fun `given the second watermarked copy fails, when preparing both, then the error is returned and the first copy is removed`() = runTest {
+        // Given
+        repository.documents.value = listOf(document("a", "DNI", "jpg"), document("b", "Contrato", "pdf", DocumentType.PDF))
+        store.failOn = "b"
+
+        // When
+        val result = prepareShare(setOf(DocumentId("a"), DocumentId("b")), watermark)
+
+        // Then
+        assertEquals(Result.Failure(DataError.Local.DISK_FULL), result)
+        assertEquals(1, store.clearCalls)
+        assertTrue(store.watermarked.isEmpty())
     }
 
     @Test

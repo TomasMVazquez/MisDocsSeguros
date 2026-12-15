@@ -29,7 +29,6 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toFilters
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toUiText
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,7 +129,6 @@ class LibraryViewModel(
         }
 
     private var shareLaunched = false
-    private var shareJob: Job? = null
 
     private var captureIsForScan: Boolean
         get() = savedStateHandle.get<Boolean>(KEY_CAPTURE_IS_FOR_SCAN) ?: false
@@ -190,9 +188,14 @@ class LibraryViewModel(
                 localState.update { it.copy(isTopMenuVisible = false) }
                 send(LibraryUiEffect.NavigateToPdfSelection)
             }
-            is LibraryUiAction.OnShareDocumentClick -> localState.update { it.copy(menuDocumentId = null, selection = setOf(action.id)) }
+            is LibraryUiAction.OnShareDocumentClick ->
+                localState.update { it.copy(menuDocumentId = null, pendingShareIds = setOf(action.id)) }
+            LibraryUiAction.OnShareManyClick -> localState.update { it.copy(isTopMenuVisible = false, selection = emptySet()) }
+            LibraryUiAction.OnShareAsIsClick -> takePendingShare()?.let(::share)
+            LibraryUiAction.OnShareWithWatermarkClick -> takePendingShare()?.let { send(LibraryUiEffect.NavigateToWatermark(it.toList())) }
+            LibraryUiAction.OnShareOptionsDismiss -> localState.update { it.copy(pendingShareIds = null) }
             LibraryUiAction.OnSelectionClose -> closeSelection()
-            LibraryUiAction.OnShareSelectedClick -> shareSelected()
+            LibraryUiAction.OnShareSelectedClick -> askHowToShare(uiState.value.selection.orEmpty())
             LibraryUiAction.OnScreenResumed -> sweepAfterShare()
             LibraryUiAction.OnShareLaunched -> shareLaunched = true
             LibraryUiAction.OnSettingsClick -> {
@@ -208,12 +211,21 @@ class LibraryViewModel(
         }
     }
 
-    private fun shareSelected() {
-        val selection = uiState.value.selection.orEmpty()
-        if (selection.isEmpty() || localState.value.isPreparingShare) return
+    private fun askHowToShare(ids: Set<String>) {
+        if (ids.isNotEmpty() && !localState.value.isPreparingShare) localState.update { it.copy(pendingShareIds = ids) }
+    }
+
+    private fun takePendingShare(): Set<String>? {
+        val ids = localState.value.pendingShareIds
+        localState.update { it.copy(pendingShareIds = null) }
+        return ids
+    }
+
+    private fun share(ids: Set<String>) {
+        if (ids.isEmpty() || localState.value.isPreparingShare) return
         localState.update { it.copy(isPreparingShare = true) }
-        shareJob = viewModelScope.launch {
-            when (val result = prepareShare(selection.mapTo(HashSet()) { DocumentId(it) })) {
+        viewModelScope.launch {
+            when (val result = prepareShare(ids.mapTo(HashSet()) { DocumentId(it) })) {
                 is Result.Success -> {
                     localState.update { it.copy(selection = null, isPreparingShare = false) }
                     _effects.send(LibraryUiEffect.LaunchShare(result.data))
@@ -227,11 +239,8 @@ class LibraryViewModel(
     }
 
     private fun closeSelection() {
-        val preparing = shareJob?.takeIf { it.isActive }
-        preparing?.cancel()
-        localState.update { it.copy(selection = null, isPreparingShare = false) }
-        // Cancelling mid-copy can leave finished copies behind.
-        if (preparing != null) viewModelScope.launch { sweepShareFiles() }
+        if (localState.value.isPreparingShare) return
+        localState.update { it.copy(selection = null) }
     }
 
     private fun sweepAfterShare() {

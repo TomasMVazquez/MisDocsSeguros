@@ -280,6 +280,7 @@ class DocumentViewerViewModelTest {
         viewModel.effects.test {
             // When
             viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+            viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
 
             // Then
             assertEquals(
@@ -288,6 +289,66 @@ class DocumentViewerViewModelTest {
             )
         }
         assertFalse(viewModel.uiState.value.isPreparingShare)
+    }
+
+    @Test
+    fun `given an image on screen, when pressing share, then the options sheet opens and nothing is prepared yet`() = runTest {
+        // Given
+        showDni()
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+        // Then
+        assertTrue(viewModel.uiState.value.isShareOptionsVisible)
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given the options sheet, when choosing with watermark, then it goes to the watermark screen with this document and the sheet closes`() = runTest {
+        // Given
+        showDni()
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentViewerUiAction.OnShareWithWatermarkClick)
+
+            // Then
+            assertEquals(DocumentViewerUiEffect.NavigateToWatermark("abc"), awaitItem())
+        }
+        assertFalse(viewModel.uiState.value.isShareOptionsVisible)
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given the options sheet, when dismissing it, then it closes without sharing`() = runTest {
+        // Given
+        showDni()
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnShareOptionsDismiss)
+
+        // Then
+        assertFalse(viewModel.uiState.value.isShareOptionsVisible)
+        assertTrue(shareStore.prepared.isEmpty())
+    }
+
+    @Test
+    fun `given a viewer that could not open the file, when pressing share, then no sheet opens`() = runTest {
+        // Given
+        repository.openResult = Result.Failure(DataError.Local.NOT_FOUND)
+        val viewModel = viewModel()
+
+        // When
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+
+        // Then
+        assertFalse(viewModel.uiState.value.isShareOptionsVisible)
     }
 
     @Test
@@ -300,6 +361,7 @@ class DocumentViewerViewModelTest {
         viewModel.effects.test {
             // When
             viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+            viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
 
             // Then
             assertEquals(DocumentViewerUiEffect.ShowError(UiText.StringResource(CoreUiR.string.library_share_error)), awaitItem())
@@ -315,6 +377,7 @@ class DocumentViewerViewModelTest {
 
         // When
         viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+        viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
 
         // Then
         assertTrue(shareStore.prepared.isEmpty())
@@ -329,7 +392,9 @@ class DocumentViewerViewModelTest {
 
         // When
         viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+        viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
         viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+        viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
 
         // Then
         assertTrue(viewModel.uiState.value.isPreparingShare)
@@ -338,11 +403,31 @@ class DocumentViewerViewModelTest {
     }
 
     @Test
+    fun `given the copy being prepared, when tapping back, then it stays`() = runTest {
+        // Given
+        showDni()
+        shareStore.gate = CompletableDeferred()
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+        viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentViewerUiAction.OnBackClick)
+
+            // Then
+            expectNoEvents()
+        }
+        shareStore.gate!!.complete(Unit)
+    }
+
+    @Test
     fun `given a share was launched, when the screen resumes, then the shared copies are swept once`() = runTest {
         // Given
         showDni()
         val viewModel = viewModel()
         viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+        viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
 
         // When
         viewModel.onAction(DocumentViewerUiAction.OnShareLaunched)

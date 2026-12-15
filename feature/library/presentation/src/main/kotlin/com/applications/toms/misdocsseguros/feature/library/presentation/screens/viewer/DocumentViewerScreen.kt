@@ -20,6 +20,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.OnDocumentViewerNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.ViewerContent
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
@@ -41,6 +42,7 @@ fun DocumentViewerScreen(
                 screenState.share(effect.files)
                 viewModel.onAction(DocumentViewerUiAction.OnShareLaunched)
             }
+            is DocumentViewerUiEffect.NavigateToWatermark -> onNavigation(OnDocumentViewerNavigation.OnOpenWatermark(effect.documentId))
             is DocumentViewerUiEffect.ShowError -> screenState.showMessage(effect.message)
         }
     }
@@ -71,6 +73,7 @@ fun DocumentViewerScreen(
                 pagesListState = screenState.pagesListState,
             )
             SnackbarHost(hostState = screenState.snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
+            if (state.isPreparingShare) SharePreparingOverlay()
         }
     }
 }

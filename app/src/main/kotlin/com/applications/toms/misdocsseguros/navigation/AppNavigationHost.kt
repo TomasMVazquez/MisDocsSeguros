@@ -75,6 +75,9 @@ fun AppNavigationHost(
                     backStack.removeLastOrNull()
                     backStack.add(key)
                 },
+                onOpenWatermark = { key ->
+                    if (backStack.lastOrNull() != key) backStack.add(key)
+                },
                 onOpenSettings = {
                     if (backStack.lastOrNull() != SettingsKey) backStack.add(SettingsKey)
                 },
