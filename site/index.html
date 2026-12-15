@@ -1,27 +1,42 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MisDocsSeguros</title>
-<style>
-:root{color-scheme:light dark;--bg:#fff;--fg:#1d1b20;--accent:#0b5cad}
-@media (prefers-color-scheme:dark){:root{--bg:#141318;--fg:#e6e1e9;--accent:#9cc7ff}}
-body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:46rem;margin:0 auto;padding:1.5rem 1.25rem 4rem}
-a{color:var(--accent);display:inline-block;padding:.5rem 0}
-</style>
+<meta name="description" content="MisDocsSeguros: tus documentos importantes, cifrados y guardados solo en tu móvil. / Your important documents, encrypted and kept only on your phone.">
+<link rel="stylesheet" href="assets/styles.css?v=1">
+<script src="assets/site.js?v=1"></script>
 </head>
 <body>
-<main>
+<a class="skip" href="#content"><span lang="es">Saltar al contenido</span><span lang="en">Skip to content</span></a>
+<div class="wrap">
+<header class="top">
+<nav aria-label="MisDocsSeguros"><a href="index.html">MisDocsSeguros</a></nav>
+<div class="switches">
+<a class="switch" lang="en" hreflang="en" href="#en">English</a>
+<a class="switch" lang="es" hreflang="es" href="#es">Español</a>
+<button class="theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro / Dark theme" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+<span class="track"><span class="thumb"></span></span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8.3 8.3 0 1 1 10 3.6a6.8 6.8 0 0 0 9.5 11Z"/><path d="M17.5 3.5v4M15.5 5.5h4"/></svg>
+</button>
+</div>
+</header>
+</div>
+<main id="content">
+<div class="wrap">
+<div class="hero">
 <h1>MisDocsSeguros</h1>
-<p lang="es">Tus documentos importantes, cifrados y guardados solo en tu móvil.</p>
-<p lang="en">Your important documents, encrypted and kept only on your phone.</p>
-<ul>
-<li><a href="privacy.html">Política de privacidad / Privacy policy</a></li>
-<li><a href="terms.html">Términos de uso / Terms of use</a></li>
-</ul>
-<p><a href="mailto:mi.contacto.cliente@gmail.com">mi.contacto.cliente@gmail.com</a></p>
+<p class="lead" lang="es">Tus documentos importantes, cifrados y guardados solo en tu móvil.</p>
+<p class="lead" lang="en">Your important documents, encrypted and kept only on your phone.</p>
+<div class="links">
+<a class="button" href="privacy.html"><span lang="es">Política de privacidad</span><span lang="en">Privacy policy</span></a>
+<a class="button button-outline" href="terms.html"><span lang="es">Términos de uso</span><span lang="en">Terms of use</span></a>
+</div>
+<p class="updated contact"><a href="mailto:mi.contacto.cliente@gmail.com">mi.contacto.cliente@gmail.com</a></p>
+</div>
+</div>
 </main>
 </body>
 </html>
