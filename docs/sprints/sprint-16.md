@@ -53,7 +53,9 @@ Fuera de los puntos: la publicación en sí (subir el AAB, rellenar la Play Cons
 - **MVP cerrado en código.** Queda lo que solo hace Toms: publicar la web en `main` (GitHub Pages solo publica desde ahí), activar Pages, generar el AAB con su clave y publicar con `docs/store/guia-publicacion-play-console.md`.
 - **Punto de control (Toms, 2026-12-15):** reunión con negocio y POs para validar las pruebas del MVP y decidir qué arreglar o cambiar antes de la fase 2 (INI-7 e INI-8). No hay historias planificadas hasta entonces.
 
-### Retro (propuesta, pendiente de «Retro OK»)
+### Retro
+
+Acordada por Toms el 2026-12-15 («Retro OK»).
 
 Bien:
 - Seis trabajos en paralelo (icono, build, política, ficha, guía y README) sin choques, y los materiales de la ficha salieron completos y listos para copiar.
@@ -63,7 +65,7 @@ A mejorar:
 - DEF-20 volvió a ser un lanzador de una app externa que no avisaba a `AppLock` (la petición del permiso de cámara); ya había pasado con DEF-11. Se revisaron a mano todos los lanzadores.
 - La nota de DEF-20 deja una limitación conocida sin reproducir en la nube.
 
-Acciones propuestas:
+Acciones acordadas:
 1. Una prueba de política mecánica (Konsist) obliga a que todo `startActivity`, petición de permiso o selector de las pantallas llame antes a `externalLaunches.beforeLaunch()`, para que no dependa de la revisión humana.
 2. Antes de la reunión con negocio y POs preparo un resumen de una página del MVP (qué hace, cómo se probó, defectos hallados y arreglados, límites conocidos como el borrado de datos al desinstalar) para decidir con datos.
 
@@ -73,6 +75,6 @@ Acciones propuestas:
 - [x] QA de cada historia registrado (`docs/pruebas/`)
 - [ ] QA del sprint sobre `sprint/16` (regresión ligera con CI en verde): pendiente del PR a `develop`
 - [ ] PR `sprint/16` → `develop` aprobado y fusionado
-- [ ] Retrospectiva registrada (propuesta; falta «Retro OK»)
+- [x] Retrospectiva registrada (acordada por Toms, 2026-12-15)
 - [ ] Trello y PROJECT_STATE.md al día: PROJECT_STATE hecho; Trello lo muevo yo desde el coordinador
 - [ ] Publicación: `develop` → `main` (YELLOW), activar GitHub Pages y subir el AAB a la Play Console (Toms)
