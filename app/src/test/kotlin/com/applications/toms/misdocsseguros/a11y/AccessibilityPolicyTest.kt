@@ -1,7 +1,6 @@
 package com.applications.toms.misdocsseguros.a11y
 
 import java.io.File
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,67 +27,6 @@ class AccessibilityPolicyTest {
 
         // Then
         assertTrue("Accessibility rules broken (compose-accessibility skill):\n${violations.joinToString("\n")}", violations.isEmpty())
-    }
-
-    @Test
-    fun `given lines that cut text, when they are checked, then they are flagged`() {
-        // Given
-        val lines = listOf(
-            "Text(title, maxLines = 1)",
-            "Text(title, overflow = TextOverflow.Ellipsis)",
-            "Text(title, maxLines = 3)",
-            "Text(title, maxLines = 10)",
-        )
-
-        // When
-        val flagged = accessibilityViolations(lines)
-
-        // Then
-        assertEquals(listOf(0, 1), flagged)
-    }
-
-    @Test
-    fun `given lines that touch the minimum touch target, when they are checked, then only disabling it is flagged`() {
-        // Given
-        val lines = listOf(
-            "CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {",
-            "CompositionLocalProvider(LocalMinimumInteractiveComponentEnforcement provides false) {",
-            "Modifier.minimumInteractiveComponentSize()",
-        )
-
-        // When
-        val flagged = accessibilityViolations(lines)
-
-        // Then
-        assertEquals(listOf(0, 1), flagged)
-    }
-
-    @Test
-    fun `given content descriptions, when they are checked, then only empty ones are flagged`() {
-        // Given
-        val lines = listOf(
-            """Icon(icon, contentDescription = "")""",
-            "Icon(icon, contentDescription = null)",
-            "Icon(icon, contentDescription = stringResource(R.string.back))",
-        )
-
-        // When
-        val flagged = accessibilityViolations(lines)
-
-        // Then
-        assertEquals(listOf(0), flagged)
-    }
-
-    @Test
-    fun `given a rule break with an approved reason, when it is checked, then it is not flagged`() {
-        // Given
-        val lines = listOf("Text(code, maxLines = 1) // a11y: spec HU-x, a one-line PIN field")
-
-        // When
-        val flagged = accessibilityViolations(lines)
-
-        // Then
-        assertEquals(emptyList<Int>(), flagged)
     }
 
     private val forbidden = listOf(

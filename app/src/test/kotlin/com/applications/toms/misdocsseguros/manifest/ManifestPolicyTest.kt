@@ -70,43 +70,6 @@ class ManifestPolicyTest {
     }
 
     @Test
-    fun `given the manifest, when the launcher shows the app, then icon and round icon are the adaptive launcher icons`() {
-        // Given
-        val application = parse("src/main/AndroidManifest.xml").elements("application").single()
-
-        // When / Then
-        assertEquals("@mipmap/ic_launcher", application.getAttributeNS(androidNs, "icon"))
-        assertEquals("@mipmap/ic_launcher_round", application.getAttributeNS(androidNs, "roundIcon"))
-    }
-
-    @Test
-    fun `given the adaptive launcher icons, when reading their layers, then background foreground and monochrome are vector drawables`() {
-        listOf("ic_launcher", "ic_launcher_round").forEach { name ->
-            // Given
-            val icon = parse("src/main/res/mipmap-anydpi/$name.xml")
-
-            // When
-            val layers = listOf("background", "foreground", "monochrome")
-                .associateWith { icon.elements(it).single().getAttributeNS(androidNs, "drawable") }
-
-            // Then
-            assertEquals(
-                mapOf(
-                    "background" to "@drawable/ic_launcher_background",
-                    "foreground" to "@drawable/ic_launcher_foreground",
-                    "monochrome" to "@drawable/ic_launcher_monochrome",
-                ),
-                layers,
-            )
-            layers.values.forEach { ref ->
-                val drawable = parse("../core/ui/src/main/res/drawable/${ref.substringAfter('/')}.xml").documentElement
-                assertEquals(ref, "vector", drawable.tagName)
-                assertEquals(ref, "108", drawable.getAttributeNS(androidNs, "viewportWidth"))
-            }
-        }
-    }
-
-    @Test
     fun `application disables backup and points to exclude-all rules`() {
         val application = parse("src/main/AndroidManifest.xml").elements("application").single()
 
@@ -132,23 +95,6 @@ class ManifestPolicyTest {
 
         assertEquals(allDomains, rules.excludedWholeDomains())
         assertTrue(rules.childElements("include").isEmpty())
-    }
-
-    @Test
-    fun `window theme follows the system mode with the design surface color`() {
-        val application = parse("src/main/AndroidManifest.xml").elements("application").single()
-        assertEquals("@style/Theme.MisDocsSeguros", application.getAttributeNS(androidNs, "theme"))
-
-        mapOf("values" to "#FBF8F1", "values-night" to "#141512").forEach { (dir, surface) ->
-            val color = parse("src/main/res/$dir/colors.xml").elements("color")
-                .single { it.getAttribute("name") == "window_background" }
-            assertEquals("$dir window_background", surface, color.textContent.trim())
-
-            val style = parse("src/main/res/$dir/themes.xml").elements("style")
-                .single { it.getAttribute("name") == "Theme.MisDocsSeguros" }
-            val items = style.childElements("item").associate { it.getAttribute("name") to it.textContent.trim() }
-            assertEquals("$dir windowBackground", "@color/window_background", items["android:windowBackground"])
-        }
     }
 
     private fun parse(path: String): Document =

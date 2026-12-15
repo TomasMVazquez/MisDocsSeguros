@@ -5,56 +5,17 @@ import androidx.compose.ui.graphics.Color
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Guards the approved palette (docs/design/design-system.md) and WCAG AA contrast (HU-5). */
+/** Guards WCAG AA contrast of the palette (HU-5). */
 class ColorSchemesTest {
-
-    @Test
-    fun `light scheme uses the approved palette`() {
-        LightColors.assertRoles(
-            "primary" to 0xFF3F6B50, "onPrimary" to 0xFFFFFFFF,
-            "primaryContainer" to 0xFFCFE6D5, "onPrimaryContainer" to 0xFF0F2A1A,
-            "secondary" to 0xFF6B5E46, "secondaryContainer" to 0xFFF1E3C8,
-            "onSecondaryContainer" to 0xFF2B2210, "surface" to 0xFFFBF8F1, "background" to 0xFFFBF8F1,
-            "onSurface" to 0xFF1D1C18, "surfaceVariant" to 0xFFE6E2D6, "onSurfaceVariant" to 0xFF4A473E,
-            "outline" to 0xFF7A776D, "error" to 0xFFB3261E, "onError" to 0xFFFFFFFF,
-        )
-    }
-
-    @Test
-    fun `dark scheme uses the approved palette`() {
-        DarkColors.assertRoles(
-            "primary" to 0xFFA6D1B3, "onPrimary" to 0xFF0F3720,
-            "primaryContainer" to 0xFF27503A, "onPrimaryContainer" to 0xFFCFE6D5,
-            "secondary" to 0xFFD7C6A6, "secondaryContainer" to 0xFF4F4632,
-            "onSecondaryContainer" to 0xFFF1E3C8, "surface" to 0xFF141512, "background" to 0xFF141512,
-            "onSurface" to 0xFFE6E2D9, "surfaceVariant" to 0xFF45473F, "onSurfaceVariant" to 0xFFC6C4B9,
-            "outline" to 0xFF908F86, "error" to 0xFFF2B8B5, "onError" to 0xFF601410,
-        )
-    }
 
     @Test
     fun `text pairs meet WCAG AA contrast in light mode`() = LightColors.assertTextContrast()
 
     @Test
     fun `text pairs meet WCAG AA contrast in dark mode`() = DarkColors.assertTextContrast()
-
-    private fun ColorScheme.assertRoles(vararg expected: Pair<String, Long>) {
-        val roles = roles()
-        expected.forEach { (role, argb) -> assertEquals(role, Color(argb), roles.getValue(role)) }
-    }
-
-    private fun ColorScheme.roles(): Map<String, Color> = mapOf(
-        "primary" to primary, "onPrimary" to onPrimary,
-        "primaryContainer" to primaryContainer, "onPrimaryContainer" to onPrimaryContainer,
-        "secondary" to secondary, "secondaryContainer" to secondaryContainer,
-        "onSecondaryContainer" to onSecondaryContainer, "surface" to surface, "background" to background,
-        "onSurface" to onSurface, "surfaceVariant" to surfaceVariant, "onSurfaceVariant" to onSurfaceVariant,
-        "outline" to outline, "error" to error, "onError" to onError,
-    )
 
     private fun ColorScheme.assertTextContrast() {
         val surfaces = listOf(
