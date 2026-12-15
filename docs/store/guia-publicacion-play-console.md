@@ -22,9 +22,10 @@ Datos fijos:
    - Si no se lanzó solo, en Actions ejecuta «Publish site» (Run workflow).
    - Comprueba en el navegador, **sin sesión**, que abren `…/privacy.html` y `…/terms.html`.
 2. **Genera el AAB firmado** con tu clave de subida: ver `guia-publicacion.md` (`./gradlew bundleRelease`). Resultado: `app/build/outputs/bundle/release/app-release.aab`.
-3. **Instala el AAB en tu móvil** antes de subirlo (por ejemplo con `bundletool`, o súbelo a prueba interna y descárgalo desde ahí) y repasa biblioteca, bloqueo, escaneo y marca de agua. R8 puede romper algo que la versión de depuración no muestra.
+3. **Instala el AAB en tu móvil** (con `bundletool`, o sube el AAB a prueba interna en el paso 7 y descárgalo desde ahí) y repasa biblioteca, bloqueo, escaneo y marca de agua. R8 puede romper algo que la versión de depuración no muestra.
 4. **Haz las capturas** con la versión de depuración: lista y reglas en `capturas.md`. Necesitas al menos 4 por idioma (es y en).
-5. **Ten a mano** estos archivos: `docs/store/icono-512.png`, `grafico-funciones-es.png`, `grafico-funciones-en.png`.
+5. **Verificación de la cuenta de desarrollador**: debe estar completa (identidad, correo y dirección de contacto). Si Google la pide, la consola no deja publicar hasta terminarla. Comprueba qué datos se muestran públicamente en la ficha.
+6. **Ten a mano** estos archivos: `docs/store/icono-512.png`, `grafico-funciones-es.png`, `grafico-funciones-en.png`.
 
 ## 1. Crear la app
 
@@ -36,11 +37,11 @@ Play Console > **Crear aplicación**.
 | Idioma predeterminado | Español (España) – es-ES |
 | Aplicación o juego | **Aplicación** |
 | Gratuita o de pago | **Gratuita** (no se puede cambiar a de pago después) |
-| Declaraciones | Acepta las políticas para desarrolladores y las leyes de exportación de EE. UU. (ver la nota de cifrado en `clasificacion-y-declaraciones.md`: cifrado estándar solo para proteger datos locales) |
+| Declaraciones | Marca las casillas de políticas para desarrolladores y de leyes de exportación de EE. UU. (el cifrado es estándar y solo protege datos locales; basta con marcar la casilla) |
 
 ## 2. Play App Signing
 
-Release > Configuración > **Integridad de la aplicación** (o «Firma de aplicaciones»). Acepta **Play App Signing**: Google custodia la clave final y tú firmas cada AAB con la clave de subida (`upload-keystore.jks`). Es lo normal para apps nuevas y se activa al subir el primer AAB.
+Es obligatorio para apps nuevas con AAB: Google custodia la clave final y tú firmas cada AAB con la clave de subida (`upload-keystore.jks`). No hay un paso previo: la consola te pide confirmarlo al subir el primer AAB (paso 7).
 
 ## 3. Configurar la app (panel «Configura tu aplicación» / Contenido de la app)
 
@@ -72,13 +73,15 @@ Inicia el cuestionario con el correo de contacto. Categoría: **Utilidad, produc
 ### 3.6 Seguridad de los datos
 Sigue la tabla de `seguridad-datos.md`:
 - ¿Recoge o comparte alguno de los tipos de datos obligatorios? **No**.
-- Con eso la consola salta el resto. Si pregunta por prácticas de seguridad, marca **Los datos se cifran en reposo** si la consola lo ofrece.
+- Con eso la consola omite el resto de preguntas. El cifrado en reposo no es obligatorio declararlo; si el formulario ofrece una opción sobre cifrado, solo aplica al tránsito y aquí no hay red.
 - Política de privacidad: la URL de 3.1.
 - Compartir (botón «Compartir») abre el selector del sistema con una copia: es una acción del usuario, no una recogida por la app.
 
 ### 3.7 Otras declaraciones
+- **Condición de comerciante (UE, DSA)**: la consola lo pide para distribuir en la UE. Como la app es gratuita y no es una actividad comercial tuya, elige la opción que corresponda a tu situación (si no es comerciante, «No soy comerciante»); si tienes dudas, decídelo tú: es una declaración personal.
+- Si aparecen los formularios **Funciones financieras** o **Apps de salud**: **No** en ambos.
 - **ID de publicidad**: No lo usa.
-- **Permisos sensibles**: `CAMERA` no está en la lista restringida; basta con la declaración de seguridad de datos y la ficha (la cámara solo sirve para escanear y fotografiar; la app funciona sin ella).
+- **Permisos sensibles**: `CAMERA` no requiere declaración aparte (la cámara solo sirve para escanear y fotografiar; la app funciona sin ella).
 - **Aplicaciones gubernamentales, financieras, de salud**: No.
 
 ## 4. Ficha de la tienda principal (español)
@@ -92,18 +95,18 @@ Crecer > Presencia en la tienda > **Ficha de la tienda principal**. Idioma es-ES
 | Descripción completa | `ficha-es.md` > Descripción larga |
 | Icono de la app (512 × 512, PNG) | `docs/store/icono-512.png` |
 | Gráfico de funciones (1024 × 500) | `docs/store/grafico-funciones-es.png` |
-| Capturas de teléfono (mínimo 4, 1080 × 1920) | tus capturas `es-1…es-4` (ver `capturas.md`) |
+| Capturas de teléfono (Play exige 2; nosotros usamos 4, de 1080 × 1920) | tus capturas `es-1…es-4` (ver `capturas.md`) |
 | Captura de tableta | No hace falta |
 | Vídeo | Vacío |
 
-### Configuración de la tienda (pestaña Ajustes de la ficha o «Detalles de la app»)
+### Configuración de la tienda («Configuración de la tienda» o «Detalles de la app», según la consola)
 | Campo | Valor |
 | --- | --- |
 | Categoría | **Herramientas** |
 | Etiquetas | las más cercanas a «escáner de documentos» y «documentos» que ofrezca la consola |
 | Correo electrónico | mi.contacto.cliente@gmail.com |
 | Sitio web | https://tomasmvazquez.github.io/MisDocsSeguros/ |
-| Teléfono | vacío |
+| Teléfono | vacío (comprueba que la verificación de cuenta no haya hecho público uno) |
 
 ## 5. Traducción al inglés
 
@@ -134,17 +137,17 @@ First release of MisDocsSeguros: scan, store and share your documents with total
 
 ## 8. Producción
 
-1. **No hace falta la prueba cerrada de 12 testers y 14 días** porque tu cuenta personal es antigua. Compruébalo: en el panel de la app, el apartado de «Pruebas y lanzamiento de producción» (o en la sección «Lanzar a producción») no debe exigir la prueba cerrada. Si la exigiera (cuentas personales creadas después de noviembre de 2023), la consola mostrará el requisito y habrá que cumplirlo antes.
+1. **No hace falta la prueba cerrada de 12 testers y 14 días** porque tu cuenta personal es antigua. Compruébalo en el panel de la app, en el apartado de acceso a producción: no debe pedirte «Solicitar acceso a producción» ni una prueba cerrada. Si no aparece nada de eso, sigue con el paso 2. Si la exigiera (cuentas personales creadas después de noviembre de 2023), la consola mostrará el requisito y habrá que cumplirlo antes.
 2. Producción > **Crear nueva versión** > sube el mismo AAB (o «Añadir desde biblioteca» el de la prueba interna).
 3. Pega las mismas notas de la versión del paso 7.
 4. Revisa el resumen: no debe haber errores (los avisos se pueden leer, no bloquean).
 5. Antes de enviar, comprueba en el panel que todas las tareas de «Configura tu aplicación» están en verde: política de privacidad, acceso, anuncios, clasificación, público objetivo, seguridad de los datos y ficha.
-6. **Enviar a revisión** (Publicar cambios). Elige «Publicar automáticamente» tras la aprobación, o gestionado si prefieres elegir tú el momento.
+6. **Enviar a revisión** (Publicar cambios). Si activas la «Publicación gestionada», decides tú cuándo sale tras la aprobación; si no, se publica sola.
 
 ## 9. La espera
 
 - La primera revisión suele tardar de unos pocos días a una semana; puede alargarse. Google avisa por correo y en la consola («Resumen de publicación»).
-- Si rechazan: lee el motivo en el correo y en «Políticas > Estado de la app». Lo más probable es una declaración que no coincide (por ejemplo seguridad de los datos) o la política sin abrir: corrígelo y vuelve a enviar.
+- Si rechazan: lee el motivo en el correo y en «Política y programas > Estado de la app». Lo más probable es una declaración que no coincide (por ejemplo seguridad de los datos) o la política sin abrir: corrígelo y vuelve a enviar.
 - Cuando se publique, busca la app en Play Store desde otro móvil y comprueba ficha, icono y capturas en ambos idiomas.
 
 ## 10. Después
