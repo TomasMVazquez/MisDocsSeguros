@@ -128,7 +128,8 @@ Siguiente revisión: <fecha> · Aprobado por: <quién>, <fecha>
 - [ ] QA del sprint sobre sprint/NN (regresión ligera con CI en verde)
 - [ ] PR sprint/NN → develop aprobado y fusionado
 - [ ] Retrospectiva registrada
-- [ ] Trello y PROJECT_STATE.md al día
+- [ ] Trello al día
+- [ ] PROJECT_STATE.md al día: «Estado del proceso», registro de módulos, specs completadas y deuda técnica (sin entradas duplicadas ni pendientes ya hechos)
 ```
 
 **Revisión (docs/specs/<slug>/review.md, fase 3)**

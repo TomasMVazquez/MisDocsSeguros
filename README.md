@@ -2,7 +2,7 @@
 
 App Android gratuita para guardar tus documentos personales (DNI, pasaporte, carnet de conducir, nóminas, contratos) en un solo lugar, ordenados por categorías, protegidos con huella y cifrados en el propio móvil, y compartirlos de forma segura con una marca de agua opcional.
 
-> **Estado (diciembre 2026):** sprint 16 en curso ([sprint](docs/sprints/sprint-16.md)), con el General Framework IA **v1.3.7**. El MVP funcional está hecho hasta el sprint 15: biblioteca con categorías propias, bloqueo y cifrado, importar desde galería y archivos, foto con recorte, escaneo propio de varias páginas a PDF, compartir con marca de agua y capa de seguridad, e icono de la app. Falta cerrar la publicación en Google Play (INI-6). El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
+> **Estado (diciembre 2026):** MVP 1.0.0 terminado (sprints 1 a 16, General Framework IA **v1.3.7**) y enviado a revisión de Google Play. Incluye biblioteca con categorías propias, bloqueo y cifrado, importar desde galería y archivos, foto con recorte, escaneo propio de varias páginas a PDF, compartir con marca de agua y capa de seguridad, e icono de la app. Siguiente: reunión con negocio y POs antes de la fase 2. El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
 
 ## Características del MVP
 
