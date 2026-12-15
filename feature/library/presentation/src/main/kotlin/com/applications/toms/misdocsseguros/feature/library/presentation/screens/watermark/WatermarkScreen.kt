@@ -1,14 +1,13 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark
 
-import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +17,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.image.L
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.OnWatermarkNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiEffect
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf

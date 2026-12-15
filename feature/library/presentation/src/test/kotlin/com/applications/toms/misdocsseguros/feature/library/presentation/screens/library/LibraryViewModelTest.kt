@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
@@ -20,16 +21,15 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareShareUseCase
-import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
-import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
-import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeShareFileStore
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeShareFileStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
@@ -40,8 +40,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -2016,7 +2016,7 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `given copies being prepared, when closing the selection, then the selection stays and the share goes on`() = runTest {
+    fun `given copies being prepared, when closing the selection, then the selection stays and it keeps preparing`() = runTest {
         // Given
         val viewModel = viewModel()
         shareStore.gate = CompletableDeferred()

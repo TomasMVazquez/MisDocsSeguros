@@ -26,6 +26,8 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 
+private const val SCRIM_ALPHA = 0.5f
+
 @Composable
 internal fun SharePreparingOverlay(modifier: Modifier = Modifier) {
     BackHandler {}
@@ -48,8 +50,6 @@ internal fun SharePreparingOverlay(modifier: Modifier = Modifier) {
         }
     }
 }
-
-private const val SCRIM_ALPHA = 0.5f
 
 @PreviewLightDark
 @Composable

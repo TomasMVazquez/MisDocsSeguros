@@ -1,6 +1,5 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer
 
-import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHost
@@ -21,6 +20,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.DocumentViewerUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.OnDocumentViewerNavigation
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer.interactions.ViewerContent
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
