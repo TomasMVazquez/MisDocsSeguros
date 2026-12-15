@@ -3,4 +3,6 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 sealed interface SettingsUiEffect {
     data object NavigateBack : SettingsUiEffect
     data object RequestDeviceConfirmation : SettingsUiEffect
+    data object OpenPrivacyPolicy : SettingsUiEffect
+    data object OpenTermsOfUse : SettingsUiEffect
 }

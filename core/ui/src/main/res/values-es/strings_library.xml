@@ -213,4 +213,9 @@
     <string name="watermark_layer_label">Capa de seguridad</string>
     <string name="watermark_layer_intensity_label">Intensidad de la capa</string>
     <string name="watermark_layer_intensity_state">Intensidad de la capa %1$d por ciento</string>
+    <string name="settings_privacy_policy">Política de privacidad</string>
+    <string name="settings_terms_of_use">Términos de uso</string>
+    <string name="settings_link_description">%1$s, se abre en el navegador</string>
+    <string name="settings_privacy_policy_error">No se pudo abrir la política de privacidad.</string>
+    <string name="settings_terms_of_use_error">No se pudieron abrir los términos de uso.</string>
 </resources>

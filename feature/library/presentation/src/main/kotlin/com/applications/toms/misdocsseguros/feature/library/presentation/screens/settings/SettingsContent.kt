@@ -11,6 +11,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +26,7 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.components.AppT
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.components.EnableUnlockDialog
+import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.components.SettingsLinkRow
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.unlock.components.UnlockAvailability
@@ -34,11 +37,13 @@ import com.applications.toms.misdocsseguros.core.ui.R as CoreUiR
 fun SettingsContent(
     state: SettingsUiState,
     hasScreenLock: Boolean,
+    snackbarHostState: SnackbarHostState,
     onAction: (SettingsUiAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             AppTopBar(
                 title = { Text(stringResource(CoreUiR.string.settings_title)) },
@@ -96,6 +101,14 @@ fun SettingsContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            SettingsLinkRow(
+                title = stringResource(CoreUiR.string.settings_privacy_policy),
+                onClick = { onAction(SettingsUiAction.OnPrivacyPolicyClick) },
+            )
+            SettingsLinkRow(
+                title = stringResource(CoreUiR.string.settings_terms_of_use),
+                onClick = { onAction(SettingsUiAction.OnTermsOfUseClick) },
+            )
         }
     }
 
@@ -110,17 +123,17 @@ fun SettingsContent(
 @PreviewLightDark
 @Composable
 private fun SettingsOffPreview() {
-    AppTheme { SettingsContent(state = SettingsUiState(), hasScreenLock = true, onAction = {}) }
+    AppTheme { SettingsContent(state = SettingsUiState(), hasScreenLock = true, snackbarHostState = SnackbarHostState(), onAction = {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun SettingsOnPreview() {
-    AppTheme { SettingsContent(state = SettingsUiState(lockEnabled = true), hasScreenLock = true, onAction = {}) }
+    AppTheme { SettingsContent(state = SettingsUiState(lockEnabled = true), hasScreenLock = true, snackbarHostState = SnackbarHostState(), onAction = {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun SettingsNoScreenLockPreview() {
-    AppTheme { SettingsContent(state = SettingsUiState(), hasScreenLock = false, onAction = {}) }
+    AppTheme { SettingsContent(state = SettingsUiState(), hasScreenLock = false, snackbarHostState = SnackbarHostState(), onAction = {}) }
 }

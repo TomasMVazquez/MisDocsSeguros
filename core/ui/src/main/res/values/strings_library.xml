@@ -213,4 +213,9 @@
     <string name="watermark_layer_label">Security layer</string>
     <string name="watermark_layer_intensity_label">Layer intensity</string>
     <string name="watermark_layer_intensity_state">Layer intensity %1$d per cent</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_terms_of_use">Terms of use</string>
+    <string name="settings_link_description">%1$s, opens in the browser</string>
+    <string name="settings_privacy_policy_error">The privacy policy could not be opened.</string>
+    <string name="settings_terms_of_use_error">The terms of use could not be opened.</string>
 </resources>

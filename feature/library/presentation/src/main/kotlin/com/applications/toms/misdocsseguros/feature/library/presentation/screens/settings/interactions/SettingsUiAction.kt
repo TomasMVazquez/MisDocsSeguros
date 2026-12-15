@@ -8,5 +8,7 @@ sealed interface SettingsUiAction {
 
     /** Sent once the phone's unlock has confirmed that the user may turn the unlock off. */
     data object OnDisableConfirmed : SettingsUiAction
+    data object OnPrivacyPolicyClick : SettingsUiAction
+    data object OnTermsOfUseClick : SettingsUiAction
     data object OnBackClick : SettingsUiAction
 }
