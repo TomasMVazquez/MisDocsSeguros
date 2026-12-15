@@ -92,7 +92,8 @@ class DocumentViewerViewModel(
             DocumentViewerUiAction.OnShareOptionsDismiss -> _uiState.update { it.copy(isShareOptionsVisible = false) }
             DocumentViewerUiAction.OnScreenResumed -> sweepAfterShare()
             DocumentViewerUiAction.OnShareLaunched -> shareLaunched = true
-            DocumentViewerUiAction.OnBackClick -> viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
+            DocumentViewerUiAction.OnBackClick ->
+                if (!_uiState.value.isPreparingShare) viewModelScope.launch { _effects.send(DocumentViewerUiEffect.NavigateBack) }
         }
     }
 

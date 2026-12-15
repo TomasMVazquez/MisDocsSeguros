@@ -1,5 +1,6 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.viewer
 
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHost
@@ -72,6 +73,7 @@ fun DocumentViewerScreen(
                 pagesListState = screenState.pagesListState,
             )
             SnackbarHost(hostState = screenState.snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
+            if (state.isPreparingShare) SharePreparingOverlay()
         }
     }
 }

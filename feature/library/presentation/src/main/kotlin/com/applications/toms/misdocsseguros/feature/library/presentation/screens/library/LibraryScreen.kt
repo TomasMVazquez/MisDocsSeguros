@@ -1,5 +1,9 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.library
 
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import android.Manifest
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -98,12 +102,15 @@ fun LibraryScreen(
         }
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
-        LibraryContent(
-            state = state.copy(canTakePhoto = screenState.isCameraAvailable),
-            onAction = viewModel::onAction,
-            snackbarHostState = screenState.snackbarHostState,
-            banner = banner,
-        )
+        Box(Modifier.fillMaxSize()) {
+            LibraryContent(
+                state = state.copy(canTakePhoto = screenState.isCameraAvailable),
+                onAction = viewModel::onAction,
+                snackbarHostState = screenState.snackbarHostState,
+                banner = banner,
+            )
+            if (state.isPreparingShare) SharePreparingOverlay()
+        }
     }
 }
 

@@ -30,7 +30,6 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.LibraryTopBar
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.NoScreenLockBanner
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SearchEmptyState
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SharePreparingIndicator
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.CategoryFilterUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.share.OnShareOptionsAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.share.ShareOptionsSheet
@@ -58,7 +57,6 @@ fun LibraryContent(
                     state = state,
                     onAction = onAction,
                 )
-                if (state.isPreparingShare) SharePreparingIndicator()
                 when (banner) {
                     LibraryBanner.None -> Unit
                     LibraryBanner.NoScreenLock -> NoScreenLockBanner(text = stringResource(CoreUiR.string.library_no_screen_lock_banner))

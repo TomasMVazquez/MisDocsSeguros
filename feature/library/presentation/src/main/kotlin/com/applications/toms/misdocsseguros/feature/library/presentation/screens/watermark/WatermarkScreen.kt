@@ -1,5 +1,9 @@
 package com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark
 
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,6 +46,9 @@ fun WatermarkScreen(
         }
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
-        WatermarkContent(state = state, onAction = viewModel::onAction, snackbarHostState = screenState.snackbarHostState)
+        Box(Modifier.fillMaxSize()) {
+            WatermarkContent(state = state, onAction = viewModel::onAction, snackbarHostState = screenState.snackbarHostState)
+            if (state.isPreparing) SharePreparingOverlay()
+        }
     }
 }

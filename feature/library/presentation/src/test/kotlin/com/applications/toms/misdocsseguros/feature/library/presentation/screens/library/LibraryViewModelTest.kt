@@ -41,6 +41,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -2015,7 +2016,7 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `given copies being prepared, when closing the selection, then no share launches and the copies are swept`() = runTest {
+    fun `given copies being prepared, when closing the selection, then the selection stays and the share goes on`() = runTest {
         // Given
         val viewModel = viewModel()
         shareStore.gate = CompletableDeferred()
@@ -2032,14 +2033,14 @@ class LibraryViewModelTest {
 
             // When
             viewModel.onAction(LibraryUiAction.OnSelectionClose)
-            shareStore.gate!!.complete(Unit)
 
             // Then
-            val state = expectMostRecentItem()
-            assertNull(state.selection)
-            assertFalse(state.isPreparingShare)
+            val state = viewModel.uiState.value
+            assertNotNull(state.selection)
+            assertTrue(state.isPreparingShare)
+            shareStore.gate!!.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
         }
-        viewModel.effects.test { expectNoEvents() }
-        assertEquals(2, shareStore.clearCalls)
+        assertEquals(0, shareStore.clearCalls)
     }
 }
