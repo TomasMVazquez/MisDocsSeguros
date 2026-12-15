@@ -7,8 +7,8 @@ android {
 
     defaultConfig {
         applicationId = "com.applications.toms.misdocsseguros"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = providers.gradleProperty("APP_VERSION_CODE").get().toInt()
+        versionName = providers.gradleProperty("APP_VERSION_NAME").get()
     }
 
     // HU-6: only English (default) and Spanish; library translations to other languages are

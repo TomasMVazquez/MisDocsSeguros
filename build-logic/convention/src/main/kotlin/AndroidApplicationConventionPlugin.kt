@@ -1,9 +1,12 @@
 import com.android.build.api.dsl.ApplicationExtension
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.Plugin
+import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import java.io.StringReader
+import java.util.Properties
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -15,11 +18,30 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             configureKotlinAndroid(this)
             defaultConfig.targetSdk = libs.version("targetSdk").toInt()
             buildFeatures.compose = true
+            val uploadKey = uploadKeyProperties()
+            val unsigned = hasProperty("skipSigning")
+            if (uploadKey != null && !unsigned) {
+                signingConfigs.create("release") {
+                    storeFile = file(uploadKey.getValue("UPLOAD_STORE_FILE"))
+                    storePassword = uploadKey.getValue("UPLOAD_STORE_PASSWORD")
+                    keyAlias = uploadKey.getValue("UPLOAD_KEY_ALIAS")
+                    keyPassword = uploadKey.getValue("UPLOAD_KEY_PASSWORD")
+                }
+            }
+            buildTypes.getByName("debug") {
+                isDebuggable = true
+                isMinifyEnabled = false
+                applicationIdSuffix = ".debug"
+                versionNameSuffix = "-debug"
+            }
             buildTypes.getByName("release") {
+                isDebuggable = false
                 isMinifyEnabled = true
                 isShrinkResources = true
                 proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+                signingConfig = signingConfigs.findByName("release")
             }
+            if (uploadKey == null && !unsigned) failReleaseWithoutUploadKey()
             packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
             testOptions.unitTests.isReturnDefaultValues = true
         }
@@ -73,6 +95,32 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     }
                 }
             }
+        }
+    }
+}
+
+private val uploadKeyNames = listOf("UPLOAD_STORE_FILE", "UPLOAD_STORE_PASSWORD", "UPLOAD_KEY_ALIAS", "UPLOAD_KEY_PASSWORD")
+
+/** Upload key values from local.properties, then environment variables; null unless all four exist. */
+private fun Project.uploadKeyProperties(): Map<String, String>? {
+    val local = Properties().apply {
+        val file = rootProject.layout.projectDirectory.file("local.properties")
+        providers.fileContents(file).asText.orNull?.let { load(StringReader(it)) }
+    }
+    val values = uploadKeyNames.associateWith { name ->
+        local.getProperty(name)?.takeIf { it.isNotBlank() } ?: providers.environmentVariable(name).orNull
+    }
+    return values.takeIf { it.values.all { value -> !value.isNullOrBlank() } }
+        ?.mapValues { it.value!! }
+}
+
+/** Debug builds and `-PskipSigning` (CI) keep working without keys; a signed release does not. */
+private fun Project.failReleaseWithoutUploadKey() {
+    val message = "Release signing needs ${uploadKeyNames.joinToString()} in local.properties or the environment " +
+        "(see docs/store/guia-publicacion.md), or pass -PskipSigning for an unsigned build."
+    tasks.configureEach {
+        if (name == "preReleaseBuild") {
+            doFirst { throw GradleException(message) }
         }
     }
 }

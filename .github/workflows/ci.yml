@@ -52,6 +52,10 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug
 
+      # HU-38: unsigned release bundle so a broken R8 rule fails the PR, not the store upload.
+      - name: Bundle release without signing (R8 check)
+        run: ./gradlew bundleRelease -PskipSigning
+
       - name: Upload test & lint reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
