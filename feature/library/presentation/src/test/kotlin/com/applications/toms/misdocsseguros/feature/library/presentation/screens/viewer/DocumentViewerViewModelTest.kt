@@ -403,6 +403,25 @@ class DocumentViewerViewModelTest {
     }
 
     @Test
+    fun `given the copy being prepared, when tapping back, then it stays`() = runTest {
+        // Given
+        showDni()
+        shareStore.gate = CompletableDeferred()
+        val viewModel = viewModel()
+        viewModel.onAction(DocumentViewerUiAction.OnShareClick)
+        viewModel.onAction(DocumentViewerUiAction.OnShareAsIsClick)
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(DocumentViewerUiAction.OnBackClick)
+
+            // Then
+            expectNoEvents()
+        }
+        shareStore.gate!!.complete(Unit)
+    }
+
+    @Test
     fun `given a share was launched, when the screen resumes, then the shared copies are swept once`() = runTest {
         // Given
         showDni()

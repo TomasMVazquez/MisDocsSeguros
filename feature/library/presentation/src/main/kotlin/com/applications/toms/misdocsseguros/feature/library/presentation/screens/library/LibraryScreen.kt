@@ -2,14 +2,17 @@ package com.applications.toms.misdocsseguros.feature.library.presentation.screen
 
 import android.Manifest
 import android.content.ActivityNotFoundException
-import androidx.activity.compose.rememberLauncherForActivityResult
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +23,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.OnLibraryNavigation
+import com.applications.toms.misdocsseguros.feature.library.presentation.share.SharePreparingOverlay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -98,12 +102,15 @@ fun LibraryScreen(
         }
     }
     CompositionLocalProvider(LocalDocumentImageLoader provides koinInject()) {
-        LibraryContent(
-            state = state.copy(canTakePhoto = screenState.isCameraAvailable),
-            onAction = viewModel::onAction,
-            snackbarHostState = screenState.snackbarHostState,
-            banner = banner,
-        )
+        Box(Modifier.fillMaxSize()) {
+            LibraryContent(
+                state = state.copy(canTakePhoto = screenState.isCameraAvailable),
+                onAction = viewModel::onAction,
+                snackbarHostState = screenState.snackbarHostState,
+                banner = banner,
+            )
+            if (state.isPreparingShare) SharePreparingOverlay()
+        }
     }
 }
 

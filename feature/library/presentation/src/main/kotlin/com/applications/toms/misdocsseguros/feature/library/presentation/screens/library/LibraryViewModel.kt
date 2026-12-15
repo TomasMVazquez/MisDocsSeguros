@@ -29,7 +29,6 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toCardUi
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toFilters
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.mappers.toUiText
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,7 +129,6 @@ class LibraryViewModel(
         }
 
     private var shareLaunched = false
-    private var shareJob: Job? = null
 
     private var captureIsForScan: Boolean
         get() = savedStateHandle.get<Boolean>(KEY_CAPTURE_IS_FOR_SCAN) ?: false
@@ -226,7 +224,7 @@ class LibraryViewModel(
     private fun share(ids: Set<String>) {
         if (ids.isEmpty() || localState.value.isPreparingShare) return
         localState.update { it.copy(isPreparingShare = true) }
-        shareJob = viewModelScope.launch {
+        viewModelScope.launch {
             when (val result = prepareShare(ids.mapTo(HashSet()) { DocumentId(it) })) {
                 is Result.Success -> {
                     localState.update { it.copy(selection = null, isPreparingShare = false) }
@@ -241,11 +239,8 @@ class LibraryViewModel(
     }
 
     private fun closeSelection() {
-        val preparing = shareJob?.takeIf { it.isActive }
-        preparing?.cancel()
-        localState.update { it.copy(selection = null, isPreparingShare = false) }
-        // Cancelling mid-copy can leave finished copies behind.
-        if (preparing != null) viewModelScope.launch { sweepShareFiles() }
+        if (localState.value.isPreparingShare) return
+        localState.update { it.copy(selection = null) }
     }
 
     private fun sweepAfterShare() {
