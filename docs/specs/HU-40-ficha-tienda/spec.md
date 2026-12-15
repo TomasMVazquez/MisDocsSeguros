@@ -17,8 +17,8 @@ Dejar escritos y generados todos los materiales de la ficha en español e inglé
 - [ ] AC5: Ningún texto promete lo que la app no hace (no «copia en la nube», no «reconocimiento de texto»).
 
 ## 2. Preguntas para Toms
-1. **Categoría** de la ficha: «Productividad» o «Herramientas». Propongo Productividad.
-2. **Lema**: propongo «Tus documentos importantes, cifrados y en tu móvil» / «Your important documents, encrypted on your phone». ¿Te gusta?
+1. **Categoría**: Herramientas (decidido por Toms, 2026-12-15).
+2. **Lema**: «Escanea, guarda y comparte tus documentos con total privacidad» (elegido por Toms, 2026-12-15; 62 caracteres, cabe en la descripción corta de 80). La versión inglesa la propongo yo: «Scan, store and share your documents with total privacy».
 3. **Capturas**: las haces tú con documentos de ejemplo. Te dejo la lista de qué fotografiar. ¿De acuerdo?
 
 ## 3. Pruebas
