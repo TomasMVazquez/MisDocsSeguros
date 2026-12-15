@@ -30,7 +30,14 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room con SQLCi
 ./gradlew installDebug           # instalar en el dispositivo conectado
 ./gradlew testDebugUnitTest      # pruebas unitarias
 ./gradlew lintDebug              # análisis estático
+./gradlew bundleRelease          # AAB firmado para Google Play (necesita la clave de subida)
 ```
+
+### Publicación
+
+`bundleRelease` firma con una clave de subida que **no** está en el repositorio: se lee de `local.properties` o de las variables de entorno `UPLOAD_STORE_FILE`, `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS` y `UPLOAD_KEY_PASSWORD`. Sin ellas el build falla con un mensaje claro; `-PskipSigning` genera un AAB sin firmar (lo usa la CI). Cómo crear la clave y subir el AAB: [guía de publicación](docs/store/guia-publicacion.md).
+
+La [política de privacidad](https://tomasmvazquez.github.io/MisDocsSeguros/privacy.html) y los [términos de uso](https://tomasmvazquez.github.io/MisDocsSeguros/terms.html) se publican en GitHub Pages desde la carpeta [`site/`](site/).
 
 ### Integración continua
 
