@@ -24,13 +24,13 @@ Criterios de aceptación (borrador):
 Estimación: 3 puntos (propuesta) · Diseño: sin interfaz
 Dependencias: ninguna. Notas: cambio de Gradle y de manifiesto (YELLOW); R8 puede romper Koin, SQLCipher o Room, hay que probar el AAB en un móvil. DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos (clave de subida) [ ] diseño [x] datos
 
-### HU-39: Política de privacidad y seguridad de los datos (épica EP-13)
+### HU-39: Política de privacidad, términos de uso y seguridad de los datos (épica EP-13)
 Como usuario, quiero leer qué hace la app con mis datos, para confiar en ella.
 Criterios de aceptación (borrador):
 - Dado la Play Console, cuando completo «Seguridad de los datos», entonces declaro que la app no recoge ni comparte datos (todo se queda en el móvil y cifrado) y que usa la cámara solo en el dispositivo.
 - Dado la política de privacidad en español e inglés, cuando abro su dirección web, entonces se ve sin iniciar sesión y dice qué se guarda, dónde, cómo se cifra y qué se comparte solo cuando el usuario lo envía.
 - Dado Ajustes, cuando toco «Política de privacidad», entonces se abre en el navegador (la app sigue sin tener permiso de red).
-Estimación: 2 puntos (propuesta) · Diseño: fila nueva en Ajustes (mockup en el refinamiento)
+Estimación: 3 puntos (2 política y seguridad de datos + 1 términos de uso; Toms los pidió el 2026-12-15, basados en los de su otra app) · Diseño: fila nueva en Ajustes (mockup en el refinamiento)
 Dependencias: ninguna. Notas: necesita un sitio donde alojar la política (¿GitHub Pages?). DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos (dónde alojarla) [ ] diseño [x] datos
 
 ### HU-40: Ficha de la tienda en español e inglés (épica EP-13)
