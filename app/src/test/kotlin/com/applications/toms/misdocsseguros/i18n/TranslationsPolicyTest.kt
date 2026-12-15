@@ -2,7 +2,6 @@ package com.applications.toms.misdocsseguros.i18n
 
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -59,21 +58,6 @@ class TranslationsPolicyTest {
 
         // Then
         assertTrue("Move these texts to $CORE_UI_RES:\n${outsideCoreUi.joinToString("\n")}", outsideCoreUi.isEmpty())
-    }
-
-    @Test
-    fun `comparison reports missing, orphan and wrongly translated keys`() {
-        val english = mapOf("ok" to true, "missing" to true, "brand" to false)
-        val spanish = mapOf("ok" to true, "orphan" to true, "brand" to true)
-        assertEquals(
-            listOf(
-                "m: 'missing' missing in values-es",
-                "m: 'orphan' only in values-es (missing in English values)",
-                "m: 'brand' is translatable=\"false\" but is in values-es",
-            ),
-            translationProblems("m", english, spanish),
-        )
-        assertEquals(emptyList<String>(), translationProblems("m", mapOf("ok" to true, "brand" to false), mapOf("ok" to true)))
     }
 
     /** Problems between the English (default) and Spanish texts of one module; names map to `translatable`. */

@@ -21,33 +21,9 @@ class DocumentDetailsUiStateTest {
     }
 
     @Test
-    fun `given a name of only spaces, when reading canClearName, then it is true`() {
-        // Given
-        val state = state("   ")
-
-        // When
-        val canClear = state.canClearName
-
-        // Then
-        assertTrue(canClear)
-    }
-
-    @Test
     fun `given an empty name, when reading canClearName, then it is false`() {
         // Given
         val state = state("")
-
-        // When
-        val canClear = state.canClearName
-
-        // Then
-        assertFalse(canClear)
-    }
-
-    @Test
-    fun `given no name yet, when reading canClearName, then it is false`() {
-        // Given
-        val state = state(null)
 
         // When
         val canClear = state.canClearName

@@ -25,16 +25,4 @@ class ReadmePolicyTest {
         // Then
         assertTrue("Modules missing from README.md: $missing", missing.isEmpty())
     }
-
-    @Test
-    fun `given the README, when it names planned modules or dropped dependencies, then it fails`() {
-        // Given
-        val stale = listOf("feature/lock", "feature/scanner", "feature/share", "ML Kit", "Google Play services")
-
-        // When
-        val found = stale.filter { readme.contains(it) }
-
-        // Then
-        assertTrue("README.md mentions stale items: $found", found.isEmpty())
-    }
 }

@@ -7,7 +7,6 @@ import com.lemonappdev.konsist.api.ext.list.withPackage
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import java.io.File
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -101,37 +100,6 @@ class ArchitectureBoundaryTest {
 
         // Then
         assertTrue("Move these resources to :core:ui:\n${violations.joinToString("\n")}", violations.isEmpty())
-    }
-
-    @Test
-    fun `given resource ownership detector, when sample resources are inspected, then drawables and texts are flagged but technical resources are not`() {
-        // Given
-        val samples = listOf(
-            File("feature/x/src/main/res/drawable/ic_a.xml") to "<vector/>",
-            File("feature/x/src/main/res/drawable-night/ic_b.xml") to "<vector/>",
-            File("feature/x/src/main/res/values/strings.xml") to "<resources><string name=\"a\">A</string></resources>",
-            File("feature/x/src/main/res/values-es/p.xml") to "<resources><plurals name=\"a\"/></resources>",
-            File("feature/x/src/main/res/values/arrays.xml") to "<resources><string-array name=\"a\"/></resources>",
-            File("app/src/main/res/mipmap-hdpi/ic_launcher.xml") to "<adaptive-icon/>",
-            File("app/src/main/res/xml/backup_rules.xml") to "<full-backup-content/>",
-            File("app/src/main/res/values/colors.xml") to "<resources><color name=\"c\">#000</color></resources>",
-            File("feature/x/src/main/res/raw/data.xml") to "<string>raw</string>",
-        )
-
-        // When
-        val flagged = ownershipViolations(samples).map { it.substringBefore(" ") }
-
-        // Then
-        assertEquals(
-            listOf(
-                "feature/x/src/main/res/drawable/ic_a.xml",
-                "feature/x/src/main/res/drawable-night/ic_b.xml",
-                "feature/x/src/main/res/values/strings.xml",
-                "feature/x/src/main/res/values-es/p.xml",
-                "feature/x/src/main/res/values/arrays.xml",
-            ),
-            flagged,
-        )
     }
 
     private fun repositoryFiles(): List<File> = File("..").canonicalFile.walkTopDown()

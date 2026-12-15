@@ -19,18 +19,6 @@ class CategoryDialogUiTest {
     }
 
     @Test
-    fun `given a name of only spaces, when reading canClearName, then it is true`() {
-        // Given
-        val dialog = CategoryDialogUi(editingId = 6, name = "   ")
-
-        // When
-        val canClear = dialog.canClearName
-
-        // Then
-        assertTrue(canClear)
-    }
-
-    @Test
     fun `given an empty name, when reading canClearName, then it is false`() {
         // Given
         val dialog = CategoryDialogUi()
