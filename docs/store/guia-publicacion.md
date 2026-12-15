@@ -1,5 +1,7 @@
 # Guía de publicación
 
+Esta página cubre la clave de subida y el AAB. Los pasos en la Play Console están en [`guia-publicacion-play-console.md`](guia-publicacion-play-console.md).
+
 ## Clave de subida (una sola vez)
 Play App Signing custodia la clave final; tú firmas cada AAB con una clave de subida.
 
