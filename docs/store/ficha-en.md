@@ -53,7 +53,7 @@ SHARE CAREFULLY
 REAL PRIVACY
 • Your documents are stored encrypted on your phone and never leave it, except when you share them.
 • The app has no internet permission: it cannot send anything on its own.
-• It locks with your phone's screen lock (fingerprint, face, PIN or pattern) every time you return to it.
+• You can turn on unlock with your phone's screen lock (fingerprint, face, PIN or pattern): the app asks for it every time you return to it.
 • Screenshots and the recent-apps preview are hidden.
 • The camera is only used to scan and photograph documents.
 • No ads and no analytics.

@@ -53,7 +53,7 @@ COMPARTE CON CUIDADO
 PRIVACIDAD DE VERDAD
 • Tus documentos se guardan cifrados en tu móvil y no salen de él, salvo cuando tú los compartes.
 • La app no tiene permiso de internet: no puede enviar nada por su cuenta.
-• Se bloquea con el bloqueo de pantalla de tu móvil (huella, rostro, PIN o patrón) cada vez que vuelves a ella.
+• Puedes activar el desbloqueo con el bloqueo de pantalla de tu móvil (huella, rostro, PIN o patrón): la app lo pide cada vez que vuelves a ella.
 • Las capturas de pantalla y la vista previa de apps recientes están ocultas.
 • La cámara solo se usa para escanear y fotografiar documentos.
 • Sin anuncios ni analítica.

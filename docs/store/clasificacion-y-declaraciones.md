@@ -21,7 +21,7 @@ Respuestas para «Contenido de la app» y la ficha. Cada una refleja lo que la a
 | Declaración | Respuesta |
 | --- | --- |
 | Anuncios | **No** contiene anuncios |
-| Acceso a la app | Sin restricciones: no hay cuenta ni inicio de sesión. La app se desbloquea con el bloqueo de pantalla del móvil; un revisor sin bloqueo de pantalla entra igualmente (con un aviso). No hace falta dar credenciales |
+| Acceso a la app | Sin restricciones: no hay cuenta ni inicio de sesión. El desbloqueo con el bloqueo de pantalla del móvil es opcional (Ajustes); un revisor sin bloqueo de pantalla entra igualmente (con un aviso). No hace falta dar credenciales |
 | Público objetivo | **18 años o más** (solo adultos). No está dirigida a niños |
 | Aplicación de noticias | No |
 | Apps de seguimiento de contactos / salud / gobierno / finanzas | No |

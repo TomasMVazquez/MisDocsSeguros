@@ -13,15 +13,18 @@ Las haces tú, con la **versión de depuración** (`./gradlew installDebug`, ins
 
 | # | Qué mostrar | Cómo llegar | Por qué |
 | --- | --- | --- | --- |
-| 1 | **Biblioteca**: 6 a 8 documentos de ejemplo con miniaturas, categorías visibles y el campo de búsqueda | Biblioteca con documentos importados; deja las categorías «Identidad», «Seguros», «Facturas» (en inglés las que traiga la app) | Es la primera impresión: orden y variedad |
-| 2 | **Escanear**: la pantalla de las cuatro esquinas ajustadas sobre un documento inclinado | «Añadir» > «Escanear documento» > foto del documento de ejemplo, con las esquinas ya sobre sus bordes | Muestra la función estrella |
+| 1 | **Biblioteca**: 6 a 8 documentos de ejemplo con miniaturas, categorías visibles y el campo de búsqueda | Biblioteca con documentos importados; usa las categorías que trae la app (Identidad, Trabajo, Vehículo, Salud, Otros) o crea «Seguros» y «Facturas» antes; en inglés, las que traiga la app | Es la primera impresión: orden y variedad |
+| 2 | **Escanear**: la pantalla de las cuatro esquinas ajustadas sobre un documento inclinado | «Escanear» (botón de la biblioteca) > foto del documento de ejemplo, con las esquinas ya sobre sus bordes | Muestra la función estrella |
 | 3 | **Marca de agua**: previsualización con texto de ejemplo («Solo para alquilar el piso») ya colocado sobre el documento | Documento > Compartir > «Con marca de agua»; escribe el texto y arrástralo | Es lo que distingue a la app |
-| 4 | **Compartir**: la selección de varios documentos con «Compartir (N)» visible, o el menú de compartir de Android con la copia lista | Mantén pulsado un documento, marca 2 o 3, «Compartir (N)» | Cierra el recorrido: escanear → guardar → compartir |
+| 4 | **Compartir**: la selección de varios documentos con «Compartir (N)» visible, o el menú de compartir de Android con la copia lista | Biblioteca > ⋮ > «Compartir varios», marca 2 o 3 documentos y toca «Compartir (N)» | Cierra el recorrido: escanear → guardar → compartir |
 | 5 *(opcional)* | **Privacidad**: la pantalla de bloqueo/Ajustes con el interruptor «Activar desbloqueo» | Biblioteca > ⋮ > Ajustes | Refuerza el lema; solo si el diseño se ve limpio |
 
 ## Reglas para no prometer de más
 - No muestres ni escribas «nube», «copia de seguridad» ni «reconocimiento de texto»: la app no los tiene.
 - No pongas texto añadido sobre las capturas que diga algo que la app no hace.
+
+## Generar el gráfico de funciones
+Si cambias el lema: abre `grafico-funciones.html?lang=es` (o `en`) en Playwright con viewport 1024 × 500, haz la captura y conviértela a RGB (sin alfa).
 
 ## Después
 Dime que están hechas (o súbelas a `docs/store/capturas/` en una rama aparte) y las repaso contra esta lista; la guía de publicación (HU-41) dice dónde subirlas en la Play Console.
