@@ -1,6 +1,6 @@
 # Store listing · English (en-US)
 
-Text to paste into the Play Console (Grow > Store presence > Main store listing). `FichaLimitsTest` checks the limits.
+Text to paste into the Play Console (Grow > Store presence > Main store listing).
 
 ## Título (max. 30)
 

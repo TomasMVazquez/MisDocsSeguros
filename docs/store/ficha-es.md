@@ -1,6 +1,6 @@
 # Ficha de la tienda · Español (es-ES)
 
-Textos para pegar en la Play Console (Presencia en Google Play > Ficha de la tienda principal). Los límites los comprueba `FichaLimitsTest`.
+Textos para pegar en la Play Console (Presencia en Google Play > Ficha de la tienda principal).
 
 ## Título (máx. 30)
 
