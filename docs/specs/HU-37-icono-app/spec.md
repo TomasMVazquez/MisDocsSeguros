@@ -27,7 +27,7 @@ La app no tiene icono de lanzador: el manifiesto no declara `android:icon` y no 
 2. **Icono temático**: en Android 13 o superior, si el usuario activa los iconos temáticos, el icono pasa a un solo color. ¿Bien?
 
 ## 3. Diseño técnico
-Recursos en `:app/src/main/res/`: `drawable/ic_launcher_background.xml` (degradado), `drawable/ic_launcher_foreground.xml` (vectores), `drawable/ic_launcher_monochrome.xml`, `mipmap-anydpi/ic_launcher.xml` y `ic_launcher_round.xml`. Los textos no cambian. Los iconos del icono de lanzador viven en `:app`, no en `:core:ui`, porque son recursos del paquete de la aplicación (excepción a la regla de CoreUiR, que cubre los iconos de la interfaz); el Reviewer lo confirma contra v1.3.7.
+Capas en `:core:ui/src/main/res/drawable/` (`ic_launcher_background.xml` con degradado, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`), porque `ArchitectureBoundaryTest` y la regla v1.3.7 reservan todos los `drawable` a `:core:ui`. Los `mipmap-anydpi/ic_launcher.xml` y `ic_launcher_round.xml` se quedan en `:app` (la regla v1.3.7 lo permite para `mipmap`). Los textos no cambian. `docs/store/icono-512.png` se genera de los mismos vectores (primer plano sobre el degradado, recorte 72 × 72 del lienzo de 108).
 
 ## 4. Pruebas
 - Cloud (JVM): `ManifestPolicyTest` (AC6); `lint` comprueba el icono adaptable. Local (Toms): ver el icono en el lanzador con tres máscaras distintas y en modo temático.
