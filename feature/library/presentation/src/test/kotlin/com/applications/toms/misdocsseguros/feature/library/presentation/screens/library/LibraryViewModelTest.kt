@@ -11,6 +11,7 @@ import com.applications.toms.misdocsseguros.feature.library.domain.model.Categor
 import com.applications.toms.misdocsseguros.feature.library.domain.model.CategoryId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentId
 import com.applications.toms.misdocsseguros.feature.library.domain.model.DocumentType
+import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
 import com.applications.toms.misdocsseguros.feature.library.domain.model.SourceInfo
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ConfirmCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.DeleteDocumentUseCase
@@ -20,16 +21,15 @@ import com.applications.toms.misdocsseguros.feature.library.domain.usecase.Obser
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ObserveDocumentsUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareCameraCaptureUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.PrepareShareUseCase
-import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
-import com.applications.toms.misdocsseguros.feature.library.domain.model.ShareFile
-import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeShareFileStore
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.ResolveDocumentPathUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SearchDocumentsByNameUseCase
 import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepCameraCapturesUseCase
+import com.applications.toms.misdocsseguros.feature.library.domain.usecase.SweepShareFilesUseCase
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCameraCaptureStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeCategoryRepository
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentFileLocator
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeDocumentRepository
+import com.applications.toms.misdocsseguros.feature.library.presentation.fake.FakeShareFileStore
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.MainDispatcherRule
 import com.applications.toms.misdocsseguros.feature.library.presentation.fake.document
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.interactions.LibraryUiAction
@@ -40,6 +40,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -2015,7 +2016,7 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `given copies being prepared, when closing the selection, then no share launches and the copies are swept`() = runTest {
+    fun `given copies being prepared, when closing the selection, then the selection stays and it keeps preparing`() = runTest {
         // Given
         val viewModel = viewModel()
         shareStore.gate = CompletableDeferred()
@@ -2032,14 +2033,14 @@ class LibraryViewModelTest {
 
             // When
             viewModel.onAction(LibraryUiAction.OnSelectionClose)
-            shareStore.gate!!.complete(Unit)
 
             // Then
-            val state = expectMostRecentItem()
-            assertNull(state.selection)
-            assertFalse(state.isPreparingShare)
+            val state = viewModel.uiState.value
+            assertNotNull(state.selection)
+            assertTrue(state.isPreparingShare)
+            shareStore.gate!!.complete(Unit)
+            cancelAndIgnoreRemainingEvents()
         }
-        viewModel.effects.test { expectNoEvents() }
-        assertEquals(2, shareStore.clearCalls)
+        assertEquals(1, shareStore.clearCalls)
     }
 }

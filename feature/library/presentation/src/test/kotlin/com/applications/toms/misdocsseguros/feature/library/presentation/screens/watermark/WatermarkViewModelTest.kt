@@ -374,7 +374,7 @@ class WatermarkViewModelTest {
     }
 
     @Test
-    fun `given copies being prepared, when going back, then it leaves, stops preparing and sweeps what was made`() = runTest {
+    fun `given copies being prepared, when going back, then it stays and keeps preparing`() = runTest {
         // Given
         val viewModel = viewModel(ids = listOf("a"))
         viewModel.type("Solo alquiler")
@@ -386,10 +386,58 @@ class WatermarkViewModelTest {
             viewModel.onAction(WatermarkUiAction.OnBackClick)
 
             // Then
+            expectNoEvents()
+        }
+        assertTrue(viewModel.uiState.value.isPreparing)
+        assertEquals(0, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given nothing is being prepared, when going back, then it navigates back`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(WatermarkUiAction.OnBackClick)
+
+            // Then
             assertEquals(WatermarkUiEffect.NavigateBack, awaitItem())
         }
-        assertFalse(viewModel.uiState.value.isPreparing)
-        assertEquals(1, shareStore.clearCalls)
+    }
+
+    @Test
+    fun `given a share was launched, when the screen resumes, then it navigates back once`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.type("Solo alquiler")
+        viewModel.onAction(WatermarkUiAction.OnShareClick)
+        viewModel.onAction(WatermarkUiAction.OnShareLaunched)
+
+        viewModel.effects.test {
+            skipItems(1)
+            // When
+            viewModel.onAction(WatermarkUiAction.OnScreenResumed)
+            viewModel.onAction(WatermarkUiAction.OnScreenResumed)
+
+            // Then
+            assertEquals(WatermarkUiEffect.NavigateBack, awaitItem())
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `given no share was launched, when the screen resumes, then it does not navigate back`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        viewModel.effects.test {
+            // When
+            viewModel.onAction(WatermarkUiAction.OnScreenResumed)
+
+            // Then
+            expectNoEvents()
+        }
     }
 
     @Test

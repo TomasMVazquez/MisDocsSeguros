@@ -17,7 +17,6 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiEffect
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.interactions.WatermarkUiState
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.mappers.toWatermarkDocuments
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +91,6 @@ class WatermarkViewModel(
     )
 
     private var shareLaunched = false
-    private var shareJob: Job? = null
 
     fun onAction(action: WatermarkUiAction) {
         when (action) {
@@ -129,7 +127,7 @@ class WatermarkViewModel(
         val watermark = state.watermark
         if (!state.canShare || watermark == null) return
         isPreparing.value = true
-        shareJob = viewModelScope.launch {
+        viewModelScope.launch {
             val result = prepareShare(state.documents.mapTo(LinkedHashSet()) { DocumentId(it.id) }, watermark)
             isPreparing.value = false
             when (result) {
@@ -140,18 +138,17 @@ class WatermarkViewModel(
     }
 
     private fun goBack() {
-        val preparing = shareJob?.takeIf { it.isActive }
-        preparing?.cancel()
-        isPreparing.value = false
-        // Cancelling mid-copy can leave finished copies behind.
-        if (preparing != null) viewModelScope.launch { sweepShareFiles() }
+        if (isPreparing.value) return
         viewModelScope.launch { _effects.send(WatermarkUiEffect.NavigateBack) }
     }
 
     private fun sweepAfterShare() {
         if (!shareLaunched) return
         shareLaunched = false
-        viewModelScope.launch { sweepShareFiles() }
+        viewModelScope.launch {
+            sweepShareFiles()
+            _effects.send(WatermarkUiEffect.NavigateBack)
+        }
     }
 
     private data class Style(

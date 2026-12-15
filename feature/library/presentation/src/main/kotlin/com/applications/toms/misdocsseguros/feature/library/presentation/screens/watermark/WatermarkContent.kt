@@ -27,7 +27,6 @@ import com.applications.toms.misdocsseguros.core.ui.designsystem.components.AppT
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.AppTheme
 import com.applications.toms.misdocsseguros.core.ui.designsystem.theme.spacing
 import com.applications.toms.misdocsseguros.core.ui.preview.FontScalePreviews
-import com.applications.toms.misdocsseguros.feature.library.presentation.screens.library.components.SharePreparingIndicator
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.DocumentPager
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.SecurityLayerSection
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.watermark.components.WatermarkColorRow
@@ -74,7 +73,6 @@ fun WatermarkContent(
                 .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         ) {
-            if (state.isPreparing) SharePreparingIndicator()
             WatermarkPreview(state = state, onAction = onAction)
             val shown = state.documents.getOrNull(state.currentIndex)
             if (shown != null && state.documents.size > 1) {
