@@ -2,7 +2,7 @@
 
 - Iniciativa: docs/iniciativas/INI-1.md
 - Estado: LISTAS (DOR cumplido) — en Trello: https://trello.com/b/O61iJlFP/misdocsseguros
-- Estimación total: 18 puntos (HU-1 3 + HU-8 2 + HU-2 2 + HU-3 3 + HU-4 1 + HU-5 2 + HU-6 2 + HU-7 2)
+- Estimación total: 19 puntos (HU-1 3 + HU-8 2 + HU-2 2 + HU-3 3 + HU-4 1 + HU-9 1 + HU-5 2 + HU-6 2 + HU-7 2)
 
 ## EP-1 · Bootstrap del proyecto
 
@@ -12,6 +12,8 @@ Criterios de aceptación:
 - Dado un proyecto Android vacío en GitHub\MisDocsSeguros, cuando se ejecuta el prompt de bootstrap del framework, entonces existen los módulos del núcleo y :app y el proyecto compila.
 - Dado el proyecto creado, cuando se ejecutan las pruebas unitarias, entonces todas pasan.
 - Dado el repositorio, cuando se revisa .gitignore, entonces no se versionan secretos, keystores ni local.properties.
+- Dado el proyecto creado, cuando lo abro con Android Studio, entonces sincroniza sin errores ni pasos extra y puedo ejecutar y depurar la configuración «app» en un emulador o dispositivo.
+- Dado el proyecto creado, cuando se revisa, entonces el applicationId y el namespace son com.applications.toms.misdocsseguros.
 - Dado que el bootstrap propone versiones de librerías (zona YELLOW), cuando aún no hay aprobación, entonces no se modifica ningún archivo de Gradle.
 Estimación: 3 puntos · Diseño: no aplica · Datos de prueba: no aplica
 Nota: dividida el 2026-12-05 para que quepa en un sprint de 1 semana (4 puntos); los ajustes de arquitectura pasan a HU-8.
@@ -58,6 +60,19 @@ Estimación: 1 punto · Diseño: no aplica · Datos de prueba: no aplica
 Dependencias: el segundo criterio se verifica tras la primera subida a prueba interna (INI-6).
 DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño [x] datos
 
+### HU-9: JDK del daemon de Gradle definido en el proyecto (épica EP-2)
+Como desarrollador, quiero que el proyecto fije el JDK con el que corre el daemon de Gradle (Daemon JVM criteria), para que Android Studio, la terminal y la CI usen el mismo JDK 21 y no haya daemons compitiendo.
+Criterios de aceptación:
+- Dado el repositorio, cuando se revisa, entonces existe gradle/gradle-daemon-jvm.properties generado con ./gradlew updateDaemonJvm, pide JDK 21 e incluye las URLs de descarga (vía foojay-resolver, HU-3), y está versionado.
+- Dado el proyecto abierto en Android Studio, cuando sincroniza, entonces el JDK de Gradle es el definido por el proyecto (Daemon JVM criteria) y el IDE ya no recomienda migrar.
+- Dado Windows con Android Studio y la terminal abiertos, cuando ejecuto ./gradlew y sincronizo el IDE, entonces ambos reutilizan el mismo daemon y no aparecen errores de caché de Kotlin por daemons con JDK distintos.
+- Dada una máquina o la CI sin JDK 21 instalado, cuando ejecuto ./gradlew, entonces Gradle descarga el JDK 21 y la compilación, las pruebas y el lint pasan (check «Test, Lint & Assemble Debug» en verde).
+- Dado el README, cuando lo leo, entonces explica cómo actualizar el JDK del daemon con ./gradlew updateDaemonJvm.
+Estimación: 1 punto · Diseño: no aplica · Datos de prueba: no aplica
+Dependencias: HU-3. Toca archivos raíz de Gradle (zona YELLOW): requiere aprobación antes de implementar.
+Nota: añadida el 2026-12-07 a pedido de Toms, porque Android Studio recomienda migrar y apareció un problema de caché de Kotlin en Windows por daemons compitiendo.
+DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño [x] datos
+
 ## EP-3 · Sistema de diseño base e idiomas
 
 ### HU-5: Tema visual claro y oscuro (épica EP-3)
@@ -89,4 +104,4 @@ DOR: [x] redactada [x] criterios [x] estimada [x] sin bloqueos [x] diseño [x] d
 
 ## Dudas abiertas
 
-Ninguna. Diseño y arquitectura aprobados: las 8 historias cumplen el DOR y están en el tablero de Trello «MisDocsSeguros» (columna «Listo (DOR)»).
+Ninguna. Diseño y arquitectura aprobados: las 9 historias cumplen el DOR y están en el tablero de Trello «MisDocsSeguros» (columna «Listo (DOR)»).

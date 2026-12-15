@@ -18,6 +18,8 @@
 
 General Framework IA v1.0 (ADR-0001): Kotlin, JDK 21, `minSdk 26`, Jetpack Compose + Material 3, MVI-Lite (ADR-0008), Navigation 3, Koin (Constructor DSL), Room, DataStore, arquitectura Onion Core + Feature.
 
+Paquete: `com.applications.toms.misdocsseguros` (applicationId y namespace de `:app`; los módulos usan `com.applications.toms.misdocsseguros.<módulo>`), según el paquete base de todos los proyectos Android de Toms.
+
 Ajustes al framework para esta app (todos con ADR):
 - Se omiten Retrofit, OkHttp, la tabla Outbox y la sincronización con WorkManager (ADR-0002).
 - Se añade el módulo `:core:security` (ADR-0003).
@@ -41,27 +43,20 @@ Los diagramas usan Mermaid (se ven en GitHub y en `docs/architecture-diagrams.ht
 ```mermaid
 graph TD
   app[":app"]
-  lock[":feature:lock"]
   library[":feature:library"]
-  scanner[":feature:scanner"]
-  share[":feature:share"]
   ui[":core:ui"]
   data[":core:data"]
   security[":core:security"]
   domain[":core:domain"]
-  app --> lock & library & scanner & share
+  app --> library
   app --> ui & data & security
-  lock --> ui & security & domain
   library --> ui & data & domain
-  scanner --> ui & data & domain
-  share --> ui & domain
-  share --> library
   data --> security & domain
   security --> domain
   ui --> domain
 ```
 
-`:feature:share` solo usa el `domain` de la biblioteca (para leer el documento), nunca su `data` ni su `presentation`.
+El bloqueo vive en `:core:security`; el escaneo, compartir y la marca de agua viven en `:feature:library` (ADR-0009).
 
 ### D2 · Flujo de datos por capas (ejemplo: biblioteca)
 
@@ -119,15 +114,15 @@ sequenceDiagram
 sequenceDiagram
   actor U as Usuario
   participant SC as ScannerScreen
-  participant ML as ML Kit Document Scanner
+  participant ML as Recorte con 4 esquinas
   participant VM as ScannerViewModel
   participant UC as SaveDocumentUseCase
   participant R as DocumentRepository
   participant FS as EncryptedFileStore
   participant DB as Room (SQLCipher)
   U->>SC: Pulsa «Escanear»
-  SC->>ML: Abrir escáner
-  ML-->>SC: PDF temporal (páginas recortadas)
+  SC->>ML: Foto de la página
+  ML-->>SC: Página recortada (PdfDocument arma el PDF)
   U->>SC: Escribe nombre y elige categoría
   SC->>VM: UiAction.OnSaveClick
   VM->>UC: Guardar(nombre, categoría, PDF temporal)
@@ -150,12 +145,9 @@ sequenceDiagram
 | `:core:data` | Base de datos Room (cifrada), DataStore, almacén de archivos cifrados | `:core:domain`, `:core:security` |
 | `:core:security` | Clave en Keystore, cifrado y descifrado de archivos, clave de la base de datos, `BiometricPrompt` | `:core:domain` |
 | `:core:ui` | Sistema de diseño (`designsystem`), `UiText`, utilidades de accesibilidad | `:core:domain` |
-| `:feature:lock` | Bienvenida, configuración y pantalla de bloqueo (INI-2) | core |
-| `:feature:library` | Biblioteca, categorías, importar, visor (INI-3) | core |
-| `:feature:scanner` | Escaneo y conversión a PDF (INI-4) | core |
-| `:feature:share` | Hoja de compartir y marca de agua (INI-5) | core, `:feature:library:domain` |
+| `:feature:library` | Biblioteca, categorías, importar, visor, foto, escáner, compartir y marca de agua (INI-3 a INI-5) | core |
 
-Cada `:feature:*` se divide en `domain`, `data` y `presentation`, como exige el framework.
+`:feature:library` se divide en `domain`, `data` y `presentation`, como exige el framework.
 
 ## Modelo de datos
 
@@ -178,7 +170,7 @@ Cada `:feature:*` se divide en `domain`, `data` y `presentation`, como exige el 
 - Desbloqueo con `BiometricPrompt` (huella) y respaldo con el PIN, patrón o contraseña del propio móvil (ADR-0004, aceptado). La app exige que el móvil tenga bloqueo de pantalla y no guarda ningún PIN.
 - `FLAG_SECURE` en la ventana: oculta la app en la vista de recientes y bloquea capturas de pantalla (ADR-0007).
 - Sin copia de seguridad del sistema ni transferencia entre dispositivos (ADR-0007).
-- Permisos: `USE_BIOMETRIC`. Sin `INTERNET`, sin permisos de almacenamiento (se usa el selector de fotos y de archivos del sistema), sin `CAMERA` si el escáner usa la interfaz de ML Kit (ADR-0005).
+- Permisos: `USE_BIOMETRIC` y `CAMERA` (HU-23: se pide solo al hacer una foto; la cámara es la del sistema y la foto pasa por un `FileProvider` privado de `cache/camera/`). Sin `INTERNET`, sin permisos de almacenamiento (se usa el selector de fotos y de archivos del sistema); el escáner propio usa esa misma cámara del sistema (ADR-0009).
 
 ## Dependencias externas permitidas
 
@@ -187,7 +179,6 @@ Cada `:feature:*` se divide en `domain`, `data` y `presentation`, como exige el 
 | Las del General Framework IA salvo red y WorkManager | Base técnica aprobada |
 | `androidx.biometric` | Desbloqueo con huella (INI-2) |
 | SQLCipher para Android | Cifrado de la base de datos Room (ADR-0003) |
-| ML Kit Document Scanner (Google Play services) | Escaneo con detección de bordes y PDF (ADR-0005) |
 
 Cualquier otra dependencia es zona YELLOW: requiere ADR y aprobación.
 
@@ -196,10 +187,10 @@ Cualquier otra dependencia es zona YELLOW: requiere ADR y aprobación.
 | Iniciativa | Módulos |
 | --- | --- |
 | INI-1 Base técnica | `:app`, `:core:*` |
-| INI-2 Bloqueo y cifrado | `:core:security`, `:feature:lock`, `:app` |
+| INI-2 Bloqueo y cifrado | `:core:security`, `:app` |
 | INI-3 Biblioteca | `:feature:library`, `:core:data` |
-| INI-4 Escanear a PDF | `:feature:scanner` |
-| INI-5 Marca de agua | `:feature:share` |
+| INI-4 Escanear a PDF | `:feature:library` |
+| INI-5 Marca de agua | `:feature:library` |
 | INI-6 Publicación | `:app` (manifiesto, iconos), ficha de la Play Store |
 
 ## Riesgos técnicos
@@ -208,7 +199,6 @@ Cualquier otra dependencia es zona YELLOW: requiere ADR y aprobación.
 | --- | --- |
 | Si se pierde la clave del Keystore (restablecer el móvil, cambiar la seguridad del dispositivo), los documentos no se pueden descifrar | Avisar en la bienvenida de que no hay copia en la nube en el MVP; INI-8 resolverá las copias |
 | Rendimiento al cifrar PDF grandes | Cifrado por flujo (streaming) en un hilo de E/S; prueba con archivos de 20 MB |
-| ML Kit depende de Google Play services | Detectar si no está disponible y ofrecer solo importar (ADR-0005) |
 | La marca de agua en un PDF obliga a convertir sus páginas en imagen | Aceptable: la copia compartida no necesita texto seleccionable (ADR-0006) |
 | Los nombres de las categorías predefinidas deben traducirse | Guardar una clave fija y mostrar el texto desde recursos |
 
@@ -218,7 +208,8 @@ Cualquier otra dependencia es zona YELLOW: requiere ADR y aprobación.
 - ADR-0002 Sin capa de red ni sincronización en el MVP (aceptado)
 - ADR-0003 Cifrado local con Android Keystore y SQLCipher (aceptado)
 - ADR-0004 Desbloqueo con huella y credencial del dispositivo (aceptado)
-- ADR-0005 Escaneo con ML Kit Document Scanner (aceptado)
+- ADR-0005 Escaneo con ML Kit Document Scanner (sustituido por ADR-0009)
 - ADR-0006 PDF y marca de agua con APIs de la plataforma (aceptado)
 - ADR-0007 FLAG_SECURE y sin copia de seguridad del sistema (aceptado)
 - ADR-0008 Patrón de presentación MVI-Lite (aceptado)
+- ADR-0009 Escáner propio con APIs de la plataforma (aceptado)

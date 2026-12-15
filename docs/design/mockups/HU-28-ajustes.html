@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HU-28 · Ajustes: activar el desbloqueo más tarde</title><style>
+:root{--primary:#3F6B50;--onPrimary:#FFFFFF;--pc:#CFE6D5;--onPc:#0F2A1A;--surface:#FBF8F1;--sv:#E6E2D6;--onS:#1D1C18;--onSv:#4A473E;--outline:#7A776D;--error:#B3261E}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,"Segoe UI",system-ui,sans-serif;background:#EFEBE1;color:#1D1C18}
+main{max-width:1000px;margin:0 auto;padding:24px 20px 48px}h1{font-size:24px;margin:0 0 4px}.lead{color:#4A473E;margin:0 0 20px;font-size:14px}
+.status{display:inline-block;font-size:13px;padding:4px 10px;border-radius:999px;background:#F1E3C8;color:#2B2210;margin-bottom:16px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}.cap{font-size:13px;color:#4A473E;margin-top:8px;max-width:300px}
+.phone{width:300px;height:600px;border-radius:36px;border:10px solid #2a2a27;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--surface)}
+.bar{height:28px;flex:none}.top{padding:8px 16px;display:flex;align-items:center;gap:12px;flex:none}.top h3{margin:0;font-size:20px;font-weight:500;flex:1}
+.ic{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--onSv)}
+.menu{position:absolute;right:12px;top:64px;background:#FFFFFF;border-radius:12px;box-shadow:0 2px 10px #0003;min-width:200px;padding:6px 0;z-index:2}
+.menu div{padding:12px 16px;font-size:15px}
+.scrim{position:absolute;inset:0;background:#0000001f}
+.setting{display:flex;align-items:center;gap:12px;padding:16px 16px;border-bottom:1px solid var(--sv)}
+.setting .txt{flex:1}.setting .t{font-size:16px}.setting .s{font-size:13px;color:var(--onSv);margin-top:4px;line-height:1.4}
+.switch{width:52px;height:32px;border-radius:16px;background:var(--primary);position:relative;flex:none}
+.switch::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff}
+.switch.off{background:var(--sv);outline:2px solid var(--outline);outline-offset:-2px}.switch.off::after{right:auto;left:4px;background:var(--outline)}
+.note{font-size:13px;color:var(--onSv);padding:12px 16px;line-height:1.45}
+</style></head><body><main>
+<h1>HU-28 · Ajustes: activar el desbloqueo más tarde</h1>
+<p class="lead">Ajustes es nuevo en la app. Su única opción es «Activar desbloqueo». Se llega desde el ⋮ de la biblioteca, junto a «Categorías».</p>
+<span class="status">Borrador pendiente de aprobación</span>
+<div class="row">
+  <div>
+    <div class="phone">
+      <div class="bar"></div>
+      <div class="top"><h3>Mis documentos</h3><span class="ic">🔍</span><span class="ic">⋮</span></div>
+      <div class="scrim"></div>
+      <div class="menu"><div>Categorías</div><div>Ajustes</div></div>
+    </div>
+    <p class="cap">Estado 3 · Menú ⋮ de la biblioteca: «Ajustes» junto a «Categorías». El orden es provisional.</p>
+  </div>
+  <div>
+    <div class="phone">
+      <div class="bar"></div>
+      <div class="top"><span class="ic">←</span><h3>Ajustes</h3></div>
+      <div class="setting">
+        <div class="txt"><div class="t">Activar desbloqueo</div><div class="s">Pide tu huella o el bloqueo del móvil cada vez que abras la app.</div></div>
+        <div class="switch"></div>
+      </div>
+      <div class="note">Los documentos se cifran en este móvil. Si borras el bloqueo de pantalla o restableces el móvil, no podrás recuperarlos. Próximamente tendremos copia en la nube.</div>
+    </div>
+    <p class="cap">Estado 4 · Ajustes con el interruptor activado. Al desactivarlo, la app vuelve a entrar sin bloqueo y muestra el banner de HU-24.</p>
+  </div>
+</div>
+</main></body></html>

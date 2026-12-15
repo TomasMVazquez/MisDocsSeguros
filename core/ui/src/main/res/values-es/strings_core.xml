@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_disk_full">No queda espacio suficiente en el móvil.</string>
+    <string name="error_corrupted">No se han podido leer los datos guardados.</string>
+    <string name="error_not_found">No se ha encontrado el documento.</string>
+    <string name="error_permission_denied">La app no tiene permiso para hacer esto.</string>
+    <string name="error_generic">Algo ha ido mal. Inténtalo de nuevo.</string>
+
+    <string name="encryption_migration_title">Cifrando tus documentos</string>
+    <string name="encryption_migration_progress">%1$d de %2$d documentos</string>
+    <string name="encryption_migration_no_space">No hay espacio para cifrar tus documentos. Libera espacio y vuelve a intentarlo.</string>
+    <string name="encryption_migration_failed">No pudimos cifrar tus documentos.</string>
+    <string name="encryption_migration_retry">Reintentar</string>
+    <string name="lock_title">Desbloquea para ver tus documentos</string>
+    <string name="lock_body">Usa tu huella o el bloqueo del móvil.</string>
+    <string name="lock_unlock">Desbloquear</string>
+    <string name="lock_error">No se pudo verificar. Inténtalo de nuevo.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand name: not translated (HU-6). Used by the :app manifest and the library top bar. -->
+    <string name="app_name" translatable="false">MisDocsSeguros</string>
+    <string name="legal_privacy_url" translatable="false">https://tomasmvazquez.github.io/MisDocsSeguros/privacy.html</string>
+    <string name="legal_terms_url" translatable="false">https://tomasmvazquez.github.io/MisDocsSeguros/terms.html</string>
+
+    <string name="error_disk_full">There is not enough storage space on your phone.</string>
+    <string name="error_corrupted">The saved data could not be read.</string>
+    <string name="error_not_found">The document could not be found.</string>
+    <string name="error_permission_denied">The app does not have permission to do this.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <string name="encryption_migration_title">Encrypting your documents</string>
+    <string name="encryption_migration_progress">%1$d of %2$d documents</string>
+    <string name="encryption_migration_no_space">There isn\'t enough space to encrypt your documents. Free up space and try again.</string>
+    <string name="encryption_migration_failed">We couldn\'t encrypt your documents.</string>
+    <string name="encryption_migration_retry">Retry</string>
+    <string name="lock_title">Unlock to see your documents</string>
+    <string name="lock_body">Use your fingerprint or your phone lock.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_error">Could not verify. Try again.</string>
+</resources>

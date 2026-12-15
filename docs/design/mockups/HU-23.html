@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HU-23 · Hacer una foto a un documento</title><style>
+:root{--primary:#3F6B50;--onPrimary:#fff;--pc:#CFE6D5;--onPc:#0F2A1A;--surface:#FBF8F1;--sv:#E6E2D6;--onS:#1D1C18;--onSv:#4A473E;--outline:#7A776D;--sheet:#F4F0E6;--scrim:rgba(0,0,0,.32)}
+.dark{--primary:#A6D1B3;--onPrimary:#0F3720;--pc:#27503A;--onPc:#CFE6D5;--surface:#141512;--sv:#45473F;--onS:#E6E2D9;--onSv:#C6C4B9;--outline:#908F86;--sheet:#1E1F1B;--scrim:rgba(0,0,0,.6)}
+*{box-sizing:border-box}body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#EFEBE1;color:#1D1C18}main{max-width:1100px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:24px;margin:0 0 4px}.ctl{display:flex;gap:16px;margin:12px 0 20px;font-size:14px}.status{font-size:13px;padding:4px 10px;border-radius:999px;background:#F1E3C8}
+.row{display:flex;gap:28px;flex-wrap:wrap}.phone{width:300px;height:560px;border-radius:36px;border:10px solid #2a2a27;overflow:hidden;position:relative;background:var(--surface);color:var(--onS)}
+.cap{font-size:13px;color:#4A473E;margin-top:8px;text-align:center;width:300px}.top{padding:36px 16px 8px;font-size:20px}
+.scrim{position:absolute;inset:0;background:var(--scrim)}.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:12px 8px 20px;background:var(--sheet)}
+.handle{width:32px;height:4px;border-radius:2px;background:var(--outline);margin:0 auto 12px;opacity:.6}.sheet h4{margin:0 16px 4px;font-size:16px;font-weight:500}
+.item{display:flex;gap:16px;align-items:center;padding:14px 16px;font-size:16px;min-height:48px}.item.new{outline:2px solid var(--primary);border-radius:12px}
+.form{padding:8px 16px;display:flex;flex-direction:column;gap:14px}.preview{height:170px;border-radius:16px;background:linear-gradient(135deg,#e9e4d6,#f7f1e3);border:1px solid var(--outline)}
+.lbl{font-size:12px;color:var(--onSv);margin-bottom:-8px}.field{border-radius:8px;padding:12px;font-size:15px;border:1px solid var(--outline)}
+.chip{display:inline-block;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--outline);margin-right:6px}.chip.on{background:var(--pc);color:var(--onPc);border-color:var(--pc)}
+.btn{border-radius:999px;padding:12px 22px;font-size:14px;background:var(--primary);color:var(--onPrimary);display:inline-block}
+.snack{position:absolute;left:12px;right:12px;bottom:16px;border-radius:8px;padding:14px;font-size:14px;background:#32302A;color:#F4F0E6}
+</style></head><body><main>
+<h1>HU-23 · Hacer una foto a un documento</h1><p style="font-size:14px;color:#4A473E">La cámara es la del sistema y no se dibuja. Solo cambia la hoja «Añadir» y el nombre propuesto en «Datos del documento».</p><span class="status">Borrador pendiente de aprobación</span>
+<div class="ctl"><label>Tema <select onchange="document.body.className=this.value"><option value="">Claro</option><option value="dark">Oscuro</option></select></label></div>
+<div class="row">
+<div><div class="phone"><div class="top">MisDocsSeguros</div><div class="scrim"></div><div class="sheet"><div class="handle"></div><h4>Añadir</h4>
+<div class="item new">📷 Hacer foto</div><div class="item">🖼 Importar de la galería</div><div class="item">📄 Importar de archivos</div></div></div><div class="cap">1 · Hoja «Añadir»: «Hacer foto» es la primera opción</div></div>
+<div><div class="phone"><div class="top">Datos del documento</div><div class="form"><div class="preview"></div><div class="lbl">Nombre</div><div class="field">Foto 13 dic 2026</div><div class="lbl">Categoría</div><div><span class="chip">Identidad</span><span class="chip">Trabajo</span><span class="chip on">Otros</span></div><div style="text-align:right"><span class="btn">Guardar</span></div></div></div><div class="cap">2 · Tras aceptar la foto: vista previa y nombre «Foto <fecha>» editable</div></div>
+<div><div class="phone"><div class="top">MisDocsSeguros</div><div class="scrim"></div><div class="sheet"><div class="handle"></div><h4>Añadir</h4>
+<div class="item">🖼 Importar de la galería</div><div class="item">📄 Importar de archivos</div></div></div><div class="cap">3 · Móvil sin cámara: la opción no aparece</div></div>
+<div><div class="phone"><div class="top">MisDocsSeguros</div><div class="snack">No se puede abrir la cámara</div></div><div class="cap">4 · Hay cámara pero ninguna app responde: aviso</div></div>
+<div><div class="phone"><div class="top">MisDocsSeguros</div><div class="scrim"></div><div style="position:absolute;left:24px;right:24px;top:170px;background:var(--sheet);border-radius:28px;padding:24px"><div style="font-size:15px;margin-bottom:16px">¿Permitir que MisDocsSeguros haga fotos y grabe vídeo?</div><div style="font-size:14px;line-height:2;color:var(--primary)">Solo mientras la app está en uso<br>Solo esta vez<br>No permitir</div></div></div><div class="cap">5 · Diálogo del sistema (no se dibuja, es de Android)</div></div>
+<div><div class="phone"><div class="top">MisDocsSeguros</div><div class="snack">Necesito el permiso de cámara para hacer la foto</div></div><div class="cap">6 · Denegado una vez: aviso; al tocar «Hacer foto» se vuelve a pedir</div></div>
+<div><div class="phone"><div class="top">MisDocsSeguros</div><div class="scrim"></div><div style="position:absolute;left:24px;right:24px;top:170px;background:var(--sheet);border-radius:28px;padding:24px"><div style="font-size:20px;margin-bottom:12px">El permiso de cámara está desactivado</div><div style="font-size:14px;color:var(--onSv);margin-bottom:20px">Para hacer fotos, actívalo en los ajustes de la app.</div><div style="text-align:right;font-size:14px;color:var(--primary)">Cancelar &nbsp;&nbsp;&nbsp; <b>Abrir ajustes</b></div></div></div><div class="cap">7 · Denegado de forma permanente: diálogo con «Abrir ajustes»</div></div>
+</div>
+<ul style="font-size:13px;color:#4A473E"><li>Inglés del permiso: «I need camera permission to take the photo», «Camera permission is turned off», «Open settings».</li><li>Cancelar la cámara no muestra nada: vuelves a la biblioteca.</li><li>Zona táctil de 48 dp y texto accesible «Hacer foto» para TalkBack.</li><li>Inglés: «Take photo», «Photo Dec 13, 2026», «Can't open the camera».</li></ul>
+</main></body></html>
