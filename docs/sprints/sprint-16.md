@@ -2,7 +2,7 @@
 
 - Estado: EN PLANIFICACIÓN. Specs y mockups de HU-37 a HU-40 pendientes de aprobación de Toms; HU-41 es una guía.
 - Objetivo: dejar la app lista para subir a la Play Console (INI-6) y cerrar el MVP.
-- Capacidad: 4 h por semana · Compromiso propuesto: **11 puntos** (HU-37 2, HU-38 3, HU-39 2, HU-40 3, HU-41 1).
+- Capacidad: 4 h por semana · Compromiso propuesto: **12 puntos** (HU-37 2, HU-38 3, HU-39 2, HU-40 3, HU-41 1, chore README 1).
 - Velocidad de referencia: sprints 1 a 15 = 3, 8, 4, 6, 9, 7, 9, 6, 7, 5, 3, 6, 8, 8 y 13 puntos.
 - **Punto de control tras este sprint** (Toms, 2026-12-15): reunión con negocio y POs para validar las pruebas del MVP y decidir qué arreglar o cambiar antes de la fase 2. La publicación puede correr a la vez.
 
@@ -16,7 +16,8 @@
 | 2 | HU-39 · Política de privacidad (GitHub Pages) y seguridad de los datos | 2 | `HU-39-politica-privacidad` | En paralelo | Spec en borrador |
 | 3 | HU-40 · Ficha de la tienda en español e inglés | 3 | `HU-40-ficha-tienda` | Tras HU-37 y HU-38 | Spec en borrador |
 | 4 | HU-41 · Guía de publicación en la Play Console | 1 | `HU-41-guia-publicacion` | Al final | Borrador |
-| | **Total** | **11** | | | |
+| 4 | Chore · README y ADR al día con el MVP (ADR-0009 escáner propio) | 1 | `chore-readme-y-adr` | En paralelo; el cierre del README espera a HU-38 y HU-39 | Spec en borrador |
+| | **Total** | **12** | | | |
 
 Fuera de los puntos: la publicación en sí (subir el AAB, rellenar la Play Console y esperar la revisión de Google): la haces tú con la guía de HU-41; su duración depende de Google.
 
