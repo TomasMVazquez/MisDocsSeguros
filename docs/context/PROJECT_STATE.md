@@ -13,10 +13,10 @@
 - **Build**: Gradle 9.8.1 | AGP 9.5.3 (built-in Kotlin) | Kotlin 2.5.0 | KSP 2.3.15 — versions in `gradle/libs.versions.toml`, approved 2026-12-05
 - **Framework**: General Framework IA **v1.3.7** (v1.3.7 adopted 2026-12-13, sprint 12: strings and icons only in `:core:ui`, `docs/framework/revision-v1.3.7.md`; v1.3.5 from 2026-12-09, sprint 7; decisions in `docs/framework/revision-v1.3.5.md`, earlier reviews `revision-v1.3.4.md` and `revision-v1.2.1.md`): Iterative TDD on behavioral code, mandatory skill index (`AGENTS.md` §6), triage Tier S/M/L, `LOCAL_ONLY` data archetype, `given …, when …, then …` tests, Kover gates (≥ 80 % `:domain`, ≥ 70 % global in `:app`, Kover 0.9.11), Konsist `ArchitectureBoundaryTest` in `:app` (Konsist 0.18.1), presentation screens in `screens/<screen>/` (`interactions/`, `mappers/`, `components/`, `<Screen>Screen` + `<Screen>Content`), Composable signature caps (> 3 data → `data class`, ≥ 3 event lambdas → `sealed class` + one `onAction`; not counting `modifier`, `screenState`, `viewModel` or `remember*State` factories; checked by Konsist).
 - **Architecture**: Core + Feature Onion | Mandatory `UseCase` Mediation | MVI-Lite (ADR-0008) | Local-only: Room SSOT + DataStore + Files, **no network, Outbox or WorkManager** (ADR-0002)
-- **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 (not used yet), DataStore 1.3.0, File Storage
+- **Key Stack**: Kotlin, Coroutines/Flow, Koin Constructor DSL, Jetpack Compose (BOM 2026.12.00), Material 3, Navigation 3 1.2.2, Room 2.8.5 + SQLCipher 4.21.0, AES-GCM file encryption, Coil 3.7.0 (local images only), DataStore 1.3.0, File Storage
 - **Local build note**: Android Studio creates `local.properties` on first sync; from a terminal set `ANDROID_HOME` and a JDK 17+ `JAVA_HOME` (JDK 21 toolchain is auto-downloaded via foojay if missing). The Gradle daemon runs on JDK 21 fixed by `gradle/gradle-daemon-jvm.properties` (Daemon JVM criteria, HU-9); update it only with `./gradlew updateDaemonJvm --jvm-version=<N>`. CI: `.github/workflows/ci.yml`; same checks locally with `./gradlew testDebugUnitTest koverVerify lintDebug assembleDebug` (`:core:domain` tests now run under `testDebugUnitTest` through the convention alias).
 
-- **Active sprint**: sprint 15 closing in `sprint/15` (1defdf5) on 2026-12-15: HU-34 watermark on one or several documents (6 pts), HU-36 watermark style (rotation, colour, opacity) + optional security layer (3), HU-35 share several from the library menu (2), top bars chore (2) = 13 pts, plus DEF-14 to DEF-17 (DEF-17 is Teams' behaviour, no code). Manual test: cases 1, 18, 27 OK; DEF-15/16 awaiting Toms' retest. Waiting for Toms' OK to open `sprint/15` → `develop`. Next: sprint 16 (INI-5 remainder if any, then INI-6 Play Store).
+- **Active sprint**: sprint 16 closing in `sprint/16` (29eed3b) on 2026-12-15: INI-6 Play Store preparation done (icon HU-37, release build HU-38, privacy policy and terms HU-39, store listing HU-40, publishing guide HU-41, README/ADR chore) = 13 pts, plus DEF-18 to DEF-20; manual joint test all OK. MVP closed in code. Waiting for Toms' OK to open `sprint/16` → `develop`, then `develop` → `main` (GitHub Pages) and the Play Console publication. Next: business + PO review meeting to validate the MVP before phase 2 (INI-7, INI-8); no stories planned until then.
 
 - **Estado del proceso** (ver `ORCHESTRATOR.md`):
   - Fase actual: Fase 3 · sprint 7 cerrado el 2026-12-09 (PR #39); sprint 8 cerrado el 2026-12-10 (PR #44).
@@ -96,10 +96,11 @@
 - ADR-0002 Sin capa de red ni sincronización en el MVP
 - ADR-0003 Cifrado local con Android Keystore y SQLCipher
 - ADR-0004 Desbloqueo con huella y credencial del dispositivo
-- ADR-0005 Escaneo con ML Kit Document Scanner
+- ADR-0005 Escaneo con ML Kit Document Scanner (sustituido por ADR-0009)
 - ADR-0006 PDF y marca de agua con APIs de la plataforma
 - ADR-0007 FLAG_SECURE y sin copia de seguridad del sistema
 - ADR-0008 Patrón de presentación MVI-Lite
+- ADR-0009 Escáner propio con APIs de la plataforma
 
 ---
 

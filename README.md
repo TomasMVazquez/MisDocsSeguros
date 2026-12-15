@@ -2,25 +2,26 @@
 
 App Android gratuita para guardar tus documentos personales (DNI, pasaporte, carnet de conducir, nóminas, contratos) en un solo lugar, ordenados por categorías, protegidos con huella y cifrados en el propio móvil, y compartirlos de forma segura con una marca de agua opcional.
 
-> **Estado (diciembre 2026):** sprint 4 en curso ([sprint](docs/sprints/sprint-04.md)). Hechos: la base técnica con el General Framework IA v1.2.1, la CI, el tema claro y oscuro, inglés y español, la pantalla de inicio (biblioteca vacía) y la accesibilidad base; HU-4 (medir la estabilidad) en revisión. Todavía no se pueden guardar documentos: llegan con INI-3. El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
+> **Estado (diciembre 2026):** sprint 16 en curso ([sprint](docs/sprints/sprint-16.md)), con el General Framework IA **v1.3.7**. El MVP funcional está hecho hasta el sprint 15: biblioteca con categorías propias, bloqueo y cifrado, importar desde galería y archivos, foto con recorte, escaneo propio de varias páginas a PDF, compartir con marca de agua y capa de seguridad, e icono de la app. Falta cerrar la publicación en Google Play (INI-6). El estado vivo está en [PROJECT_STATE.md](docs/context/PROJECT_STATE.md).
 
 ## Características del MVP
 
-- Biblioteca de documentos con categorías predefinidas y propias.
-- Escanear con la cámara y convertir a PDF.
-- Compartir una copia con marca de agua opcional (texto libre y fecha).
-- Bloqueo con huella y cifrado local. Nada sale del móvil: la app no tiene acceso a internet.
+- Biblioteca de documentos con categorías predefinidas y propias: filtrar, buscar por nombre, editar, reordenar y eliminar.
+- Importar desde la galería o los archivos, hacer una foto con recorte y convertir imágenes a PDF.
+- Escáner propio (sin librerías externas): recorte con las 4 esquinas y varias páginas en un solo PDF.
+- Compartir uno o varios documentos tal cual o con marca de agua: texto libre, fecha, tamaño, giro, color y opacidad, y una capa de seguridad opcional.
+- Bloqueo con huella o credencial del dispositivo y cifrado local (archivos y base de datos). Nada sale del móvil: la app no tiene acceso a internet.
 - Español e inglés.
 
 ## Stack
 
-Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado con SQLCipher) · DataStore · Android Keystore · ML Kit Document Scanner · General Framework IA (arquitectura Onion, MVI-Lite).
+Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room con SQLCipher · DataStore · Android Keystore y cifrado AES-GCM de los archivos · Coil (solo imágenes locales) · `PdfDocument` y `PdfRenderer` de Android para el escáner, los PDF y la marca de agua (ADR-0009) · General Framework IA (arquitectura Onion, MVI-Lite).
 
 ## Requisitos
 
 - Android Studio (versión estable más reciente) y JDK 21 (toolchain de Gradle).
 - Desde terminal: `ANDROID_HOME` definido y un `JAVA_HOME` con JDK 17 o superior (solo arranca el wrapper; el daemon usa el JDK 21 del proyecto, ver abajo). Android Studio crea `local.properties` al sincronizar por primera vez.
-- Dispositivo o emulador con Android 8.0 (API 26) o superior y Google Play services (para el escáner).
+- Dispositivo o emulador con Android 8.0 (API 26) o superior.
 
 ## Compilar y ejecutar
 
@@ -29,7 +30,14 @@ Kotlin · Jetpack Compose + Material 3 · Navigation 3 · Koin · Room (cifrado 
 ./gradlew installDebug           # instalar en el dispositivo conectado
 ./gradlew testDebugUnitTest      # pruebas unitarias
 ./gradlew lintDebug              # análisis estático
+./gradlew bundleRelease          # AAB firmado para Google Play (necesita la clave de subida)
 ```
+
+### Publicación
+
+`bundleRelease` firma con una clave de subida que **no** está en el repositorio: se lee de `local.properties` o de las variables de entorno `UPLOAD_STORE_FILE`, `UPLOAD_STORE_PASSWORD`, `UPLOAD_KEY_ALIAS` y `UPLOAD_KEY_PASSWORD`. Sin ellas el build falla con un mensaje claro; `-PskipSigning` genera un AAB sin firmar (lo usa la CI). Cómo crear la clave y subir el AAB: [guía de publicación](docs/store/guia-publicacion.md).
+
+La [política de privacidad](https://tomasmvazquez.github.io/MisDocsSeguros/privacy.html) y los [términos de uso](https://tomasmvazquez.github.io/MisDocsSeguros/terms.html) se publican en GitHub Pages desde la carpeta [`site/`](site/).
 
 ### Integración continua
 
@@ -55,26 +63,17 @@ La app está en inglés (`values/`, idioma por defecto) y español (`values-es/`
 
 ## Estructura
 
-Módulos que ya existen:
-
 ```
-build-logic/         Plugins de convención de Gradle
-app/                 Raíz de composición (Koin) y navegación (Navigation 3)
-core/domain          Result, errores y dispatchers comunes (Kotlin puro)
-core/data            Llamadas locales seguras, DataStore y almacenamiento de archivos
-core/ui              Sistema de diseño (tema, estado vacío), UiText, textos comunes y accesibilidad
-core/security        Keystore, cifrado y desbloqueo biométrico (creado en HU-8; implementación en INI-2)
-feature/library/presentation  Pantalla de inicio: biblioteca vacía (HU-2); domain y data llegan en INI-3
-docs/                Documentación del producto y del proceso
-```
-
-Módulos planificados:
-
-```
-feature/lock         Bienvenida y bloqueo
-feature/library      Biblioteca (domain, data), categorías, importar y visor
-feature/scanner      Escaneo a PDF
-feature/share        Compartir con marca de agua
+build-logic/                    Plugins de convención de Gradle
+app/                            Raíz de composición (Koin) y navegación (Navigation 3)
+core/domain                     Result, errores y dispatchers comunes (Kotlin puro)
+core/data                       Llamadas locales seguras, DataStore, base de datos y almacenamiento de archivos
+core/ui                         Sistema de diseño, UiText, textos e iconos comunes y accesibilidad
+core/security                   Keystore, cifrado, desbloqueo biométrico y bloqueo de la app
+feature/library/domain          Documentos, categorías, escaneo, PDF y marca de agua (casos de uso)
+feature/library/data            Repositorios, Room y archivos cifrados de la biblioteca
+feature/library/presentation    Pantallas: biblioteca, visor, escáner, compartir y ajustes
+docs/                           Documentación del producto y del proceso
 ```
 
 ## Documentación

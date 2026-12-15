@@ -9,6 +9,7 @@ import com.applications.toms.misdocsseguros.feature.library.presentation.screens
 import com.applications.toms.misdocsseguros.feature.library.presentation.screens.settings.interactions.SettingsUiEffect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -107,5 +108,29 @@ class SettingsViewModelTest {
 
         // Then
         assertFalse(repository.current().lockEnabled)
+    }
+
+    @Test
+    fun `given the settings, when the user taps the privacy policy, then the policy is opened`() = runTest {
+        // Given
+        val viewModel = viewModel(FakeAppLockSettingsRepository(AppLockSettings(lockEnabled = false, welcomeSeen = true)))
+
+        // When
+        viewModel.onAction(SettingsUiAction.OnPrivacyPolicyClick)
+
+        // Then
+        assertEquals(SettingsUiEffect.OpenPrivacyPolicy, viewModel.effects.first())
+    }
+
+    @Test
+    fun `given the settings, when the user taps the terms of use, then the terms are opened`() = runTest {
+        // Given
+        val viewModel = viewModel(FakeAppLockSettingsRepository(AppLockSettings(lockEnabled = false, welcomeSeen = true)))
+
+        // When
+        viewModel.onAction(SettingsUiAction.OnTermsOfUseClick)
+
+        // Then
+        assertEquals(SettingsUiEffect.OpenTermsOfUse, viewModel.effects.first())
     }
 }

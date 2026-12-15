@@ -16,36 +16,28 @@ class ResultTest {
     }
 
     @Test
-    fun `map keeps failure untouched`() {
-        assertEquals(failure, failure.map { it * 2 })
-    }
-
-    @Test
     fun `mapError transforms failure error`() {
         val mapped = failure.mapError { TestError(it.name) }
         assertEquals(Result.Failure(TestError("DISK_FULL")), mapped)
     }
 
     @Test
-    fun `mapError keeps success untouched`() {
-        assertEquals(Result.Success(2), success.mapError { TestError(it.name) })
+    fun `map and mapError leave the other branch untouched`() {
+        assertEquals(failure, failure.map { it * 2 })
+        assertEquals(success, success.mapError { TestError(it.name) })
     }
 
     @Test
-    fun `onSuccess runs only for success`() {
-        var calls = 0
-        success.onSuccess { calls++ }
-        failure.onSuccess { calls++ }
-        assertEquals(1, calls)
-    }
+    fun `onSuccess and onFailure run only for their own branch`() {
+        var successes = 0
+        var failures = 0
 
-    @Test
-    fun `onFailure runs only for failure`() {
-        var received: DataError.Local? = null
-        success.onFailure { received = it }
-        assertEquals(null, received)
-        failure.onFailure { received = it }
-        assertEquals(DataError.Local.DISK_FULL, received)
+        listOf(success, failure).forEach { result ->
+            result.onSuccess { successes++ }.onFailure { failures++ }
+        }
+
+        assertEquals(1, successes)
+        assertEquals(1, failures)
     }
 
     @Test

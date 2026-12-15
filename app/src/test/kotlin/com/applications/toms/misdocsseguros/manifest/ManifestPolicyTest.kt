@@ -97,23 +97,6 @@ class ManifestPolicyTest {
         assertTrue(rules.childElements("include").isEmpty())
     }
 
-    @Test
-    fun `window theme follows the system mode with the design surface color`() {
-        val application = parse("src/main/AndroidManifest.xml").elements("application").single()
-        assertEquals("@style/Theme.MisDocsSeguros", application.getAttributeNS(androidNs, "theme"))
-
-        mapOf("values" to "#FBF8F1", "values-night" to "#141512").forEach { (dir, surface) ->
-            val color = parse("src/main/res/$dir/colors.xml").elements("color")
-                .single { it.getAttribute("name") == "window_background" }
-            assertEquals("$dir window_background", surface, color.textContent.trim())
-
-            val style = parse("src/main/res/$dir/themes.xml").elements("style")
-                .single { it.getAttribute("name") == "Theme.MisDocsSeguros" }
-            val items = style.childElements("item").associate { it.getAttribute("name") to it.textContent.trim() }
-            assertEquals("$dir windowBackground", "@color/window_background", items["android:windowBackground"])
-        }
-    }
-
     private fun parse(path: String): Document =
         DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder()

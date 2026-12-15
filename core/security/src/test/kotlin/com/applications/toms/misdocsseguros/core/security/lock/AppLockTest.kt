@@ -76,4 +76,36 @@ class AppLockTest {
         // Then
         assertTrue(lock.isLocked)
     }
+
+    @Test
+    fun `given a system dialog opened by the app that never stops it, when the app resumes and later goes to background, then it is locked again`() {
+        // Given
+        val lock = AppLock()
+        lock.onUnlocked()
+        lock.onExternalLaunch()
+
+        // When
+        lock.onResumed()
+        lock.onBackground()
+        lock.onForeground()
+
+        // Then
+        assertTrue(lock.isLocked)
+    }
+
+    @Test
+    fun `given the camera opened by the app, when the app stops and resumes, then it stays unlocked`() {
+        // Given
+        val lock = AppLock()
+        lock.onUnlocked()
+        lock.onExternalLaunch()
+
+        // When
+        lock.onBackground()
+        lock.onForeground()
+        lock.onResumed()
+
+        // Then
+        assertFalse(lock.isLocked)
+    }
 }

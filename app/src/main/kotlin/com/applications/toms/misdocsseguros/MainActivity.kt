@@ -1,6 +1,7 @@
 package com.applications.toms.misdocsseguros
 
 import android.app.KeyguardManager
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -77,9 +78,13 @@ class MainActivity : FragmentActivity() {
             .build()
     }
 
+    private val isDebuggable get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        if (!isDebuggable) {
+            window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        }
         enableEdgeToEdge()
         setContent {
             val settings by lockViewModel.settings.collectAsState()
@@ -139,6 +144,11 @@ class MainActivity : FragmentActivity() {
         appLock.onForeground()
         locked = appLock.isLocked
         if (locked) authenticate()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lockViewModel.appLock.onResumed()
     }
 
     override fun onStop() {

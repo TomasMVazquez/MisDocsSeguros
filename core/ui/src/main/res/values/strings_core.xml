@@ -2,6 +2,8 @@
 <resources>
     <!-- Brand name: not translated (HU-6). Used by the :app manifest and the library top bar. -->
     <string name="app_name" translatable="false">MisDocsSeguros</string>
+    <string name="legal_privacy_url" translatable="false">https://tomasmvazquez.github.io/MisDocsSeguros/privacy.html</string>
+    <string name="legal_terms_url" translatable="false">https://tomasmvazquez.github.io/MisDocsSeguros/terms.html</string>
 
     <string name="error_disk_full">There is not enough storage space on your phone.</string>
     <string name="error_corrupted">The saved data could not be read.</string>

@@ -57,6 +57,7 @@ fun LibraryScreen(
                 if (screenState.hasCameraPermission()) {
                     viewModel.onAction(LibraryUiAction.OnCameraPermissionResult(granted = true, canAskAgain = true))
                 } else {
+                    externalLaunches.beforeLaunch()
                     cameraPermission.launch(Manifest.permission.CAMERA)
                 }
             is LibraryUiEffect.LaunchCamera -> {

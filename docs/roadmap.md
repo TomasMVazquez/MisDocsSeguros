@@ -34,6 +34,8 @@
 | Siguiente | INI-7 | Empieza tras publicar, para perseguir las 50–100 descargas y fijar la métrica de OBJ-3 |
 | Después | INI-8, nuevos idiomas | Fuera del MVP por decisión de negocio (almacenamiento solo local y español e inglés en la primera versión) |
 
+**Punto de control tras el sprint 16 (Toms, 2026-12-15):** antes de empezar la fase 2 (INI-7 e INI-8) hay una reunión con negocio y POs para validar cómo fueron las pruebas del MVP y decidir qué arreglar o cambiar. No hay historias planificadas antes de esa reunión.
+
 Nota: el bloqueo con cifrado (INI-2) depende de que exista la biblioteca (INI-3); por eso se ejecuta justo después.
 
 ## Decisiones tomadas (2026-12-05)

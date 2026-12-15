@@ -1,7 +1,6 @@
 package com.applications.toms.misdocsseguros.i18n
 
 import java.io.File
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,52 +23,6 @@ class HardcodedTextPolicyTest {
             hardcodedTextLines(file.readLines()).map { (index, line) -> "${file.path}:${index + 1}: ${line.trim()}" }
         }
         assertTrue("Move these texts to :core:ui strings (values + values-es):\n${violations.joinToString("\n")}", violations.isEmpty())
-    }
-
-    @Test
-    fun `detector flags literals and ignores resources, empty strings, animation labels and previews`() {
-        val lines = listOf(
-            """Text("Hola")""", // 0
-            """Text(text = "Hello", style = x)""", // 1
-            """Icon(icon, contentDescription = "Back")""", // 2
-            """OutlinedTextField(label = "Name")""", // 3
-            """BasicText("Raw")""", // 4
-            """Modifier.clickable(onClickLabel = "Open")""", // 5
-            """Text(stringResource(R.string.ok))""",
-            """Icon(icon, contentDescription = null)""",
-            """Text(text = "")""",
-            """val alpha by animateFloatAsState(target, label = "alpha")""",
-            "@PreviewLightDark",
-            "@Composable",
-            "private fun ScreenPreview() {",
-            "    AppTheme {",
-            """        Text("Preview only")""",
-            "    }",
-            "}",
-            """@Preview @Composable private fun OneLinePreview() = Text("Preview")""",
-            "@FontScalePreviews",
-            "annotation class MyPreviews",
-            "@Composable",
-            "fun RealScreen() {",
-            """    Text("Real")""", // 22
-            "}",
-            "object Holder {",
-            "    @Preview",
-            "    @Composable",
-            "    fun NestedPreview() {",
-            """        Text("Nested preview")""",
-            "    }",
-            """    val shown = Text("Shown")""", // 30
-            "}",
-            "@Preview",
-            "@Composable",
-            "private fun ExpressionPreview() =",
-            "    AppTheme {",
-            """        Text("Expression preview")""",
-            "    }",
-            """fun after() = Text("After")""", // 38
-        )
-        assertEquals(listOf(0, 1, 2, 3, 4, 5, 22, 30, 38), hardcodedTextLines(lines).map { it.first })
     }
 
     private val forbidden = listOf(

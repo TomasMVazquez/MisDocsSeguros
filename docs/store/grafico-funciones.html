@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Gráfico de funciones</title>
+<style>
+  html,body{margin:0;width:1024px;height:500px;overflow:hidden}
+  body{background:linear-gradient(135deg,#3B4A56 0%,#1D222A 100%);font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#F4F8FB;position:relative}
+  .scan{position:absolute;left:0;right:0;top:250px;height:3px;background:#35E0F7;opacity:.18}
+  .zona{position:absolute;left:112px;right:112px;top:60px;bottom:60px;display:flex;align-items:center;gap:56px}
+  img{width:260px;height:260px;border-radius:56px;box-shadow:0 12px 40px rgba(0,0,0,.45);flex:none}
+  .t{display:flex;flex-direction:column;gap:14px}
+  .n{font-size:30px;font-weight:600;color:#9FE8F5;letter-spacing:.5px}
+  .l{font-size:44px;font-weight:700;line-height:1.15}
+</style></head><body>
+<div class="scan"></div>
+<div class="zona"><img src="icono-512.png" alt="">
+<div class="t"><div class="n">MisDocsSeguros</div><div class="l" id="lema"></div></div></div>
+<script>
+const lemas={es:"Escanea, guarda y comparte tus documentos con total privacidad",en:"Scan, store and share your documents with total privacy"};
+const l=new URLSearchParams(location.search).get("lang")||"es";
+document.documentElement.lang=l;document.getElementById("lema").textContent=lemas[l];
+</script></body></html>
