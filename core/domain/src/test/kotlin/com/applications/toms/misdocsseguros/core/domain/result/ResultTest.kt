@@ -22,6 +22,25 @@ class ResultTest {
     }
 
     @Test
+    fun `map and mapError leave the other branch untouched`() {
+        assertEquals(failure, failure.map { it * 2 })
+        assertEquals(success, success.mapError { TestError(it.name) })
+    }
+
+    @Test
+    fun `onSuccess and onFailure run only for their own branch`() {
+        var successes = 0
+        var failures = 0
+
+        listOf(success, failure).forEach { result ->
+            result.onSuccess { successes++ }.onFailure { failures++ }
+        }
+
+        assertEquals(1, successes)
+        assertEquals(1, failures)
+    }
+
+    @Test
     fun `asEmptyResult drops data and keeps error`() {
         assertTrue(success.asEmptyResult() == Result.Success(Unit))
         assertFalse(failure.asEmptyResult() is Result.Success)
