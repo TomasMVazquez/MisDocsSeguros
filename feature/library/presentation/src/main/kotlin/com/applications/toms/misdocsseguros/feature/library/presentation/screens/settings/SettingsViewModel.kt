@@ -45,11 +45,15 @@ class SettingsViewModel(
             }
             SettingsUiAction.OnEnableDismiss -> enableNoticeShown.update { false }
             SettingsUiAction.OnDisableConfirmed -> viewModelScope.launch { setAppLockEnabled(false) }
+            SettingsUiAction.OnPrivacyPolicyClick -> sendEffect(SettingsUiEffect.OpenPrivacyPolicy)
+            SettingsUiAction.OnTermsOfUseClick -> sendEffect(SettingsUiEffect.OpenTermsOfUse)
             SettingsUiAction.OnBackClick -> viewModelScope.launch { _effects.send(SettingsUiEffect.NavigateBack) }
         }
     }
 
-    private fun requestDisable() {
-        viewModelScope.launch { _effects.send(SettingsUiEffect.RequestDeviceConfirmation) }
+    private fun requestDisable() = sendEffect(SettingsUiEffect.RequestDeviceConfirmation)
+
+    private fun sendEffect(effect: SettingsUiEffect) {
+        viewModelScope.launch { _effects.send(effect) }
     }
 }
