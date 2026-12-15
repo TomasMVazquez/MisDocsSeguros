@@ -19,6 +19,7 @@
 
 ## Alcance extra durante el sprint
 (Se anota aquí en el momento, con puntos o «sin puntos» y el motivo.)
+- 2026-12-15 · Defectos de la prueba manual sobre `9a4a49f` (Toms), sin puntos (arreglos de lo ya entregado, Tier S): DEF-15 al preparar el archivo para compartir se puede seguir tocando (debe bloquear todo); DEF-16 tras compartir con marca de agua se queda en la pantalla de la marca (debe volver atrás); DEF-17 tras compartir no se vuelve a la app (debe volver; causa por investigar). Casos 1, 18 y 27 PASAN. Rama única propuesta: `DEF-15-flujo-compartir` → `sprint/15`.
 - HU-34 (2026-12-14, sin puntos): iconos nuevos `ic_watermark`, `ic_chevron_left` e `ic_chevron_right` y el token `watermarkPreviewMaxHeight` en `:core:ui`, necesarios para la hoja y la pantalla de marca.
 - HU-36 (2026-12-14, sin puntos): token `colorSwatch` en `:core:ui` para los círculos de color. Decisión mía a confirmar: el blanco lleva el fondo gris oscuro de HU-34 y los otros cuatro colores un fondo claro, para que se lean sobre cualquier documento.
 
