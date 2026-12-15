@@ -1,30 +1,37 @@
 # Sprint 16 · 2026-12-15
 
-- Estado: EN PLANIFICACIÓN. Borrador de INI-6 pendiente de las respuestas de Toms.
+- Estado: EN PLANIFICACIÓN. Specs y mockups de HU-37 a HU-40 pendientes de aprobación de Toms; HU-41 es una guía.
 - Objetivo: dejar la app lista para subir a la Play Console (INI-6) y cerrar el MVP.
-- Capacidad: 4 h por semana · Compromiso propuesto: 10 puntos como máximo (HU-37 2, HU-38 3, HU-39 2, HU-40 3); se afina con las respuestas.
+- Capacidad: 4 h por semana · Compromiso propuesto: **11 puntos** (HU-37 2, HU-38 3, HU-39 2, HU-40 3, HU-41 1).
 - Velocidad de referencia: sprints 1 a 15 = 3, 8, 4, 6, 9, 7, 9, 6, 7, 5, 3, 6, 8, 8 y 13 puntos.
-- **Punto de control tras este sprint** (Toms, 2026-12-15): reunión con negocio y POs para validar las pruebas del MVP y decidir qué arreglar o cambiar antes de la fase 2. La prueba cerrada de Google (14 días) puede correr a la vez.
+- **Punto de control tras este sprint** (Toms, 2026-12-15): reunión con negocio y POs para validar las pruebas del MVP y decidir qué arreglar o cambiar antes de la fase 2. La publicación puede correr a la vez.
 
 ## Trabajo comprometido
 
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Revisar el framework Android (v1.3.7) | Tarea | `chore-revisar-framework-10` | Primero, sola | Hecha (sin cambios que adoptar: v1.3.7) |
-| 2 | HU-37 · Icono de la app | 2 | `HU-37-icono-app` | En paralelo | Borrador |
-| 2 | HU-38 · Compilación de lanzamiento firmada | 3 | `HU-38-build-lanzamiento` | En paralelo | Borrador |
-| 2 | HU-39 · Política de privacidad y seguridad de los datos | 2 | `HU-39-politica-privacidad` | En paralelo | Borrador |
-| 3 | HU-40 · Ficha de la tienda (es y en) | 3 | `HU-40-ficha-tienda` | Tras HU-37 y HU-38 | Borrador |
-| | **Total** | **10** | | | |
+| 2 | HU-37 · Icono de la app (adaptable, monocromo y 512 px) | 2 | `HU-37-icono-app` | En paralelo | Spec en borrador |
+| 2 | HU-38 · Compilación de lanzamiento firmada y `debug` sin `FLAG_SECURE` | 3 | `HU-38-build-lanzamiento` | En paralelo | Spec en borrador |
+| 2 | HU-39 · Política de privacidad (GitHub Pages) y seguridad de los datos | 2 | `HU-39-politica-privacidad` | En paralelo | Spec en borrador |
+| 3 | HU-40 · Ficha de la tienda en español e inglés | 3 | `HU-40-ficha-tienda` | Tras HU-37 y HU-38 | Spec en borrador |
+| 4 | HU-41 · Guía de publicación en la Play Console | 1 | `HU-41-guia-publicacion` | Al final | Borrador |
+| | **Total** | **11** | | | |
 
-Fuera del sprint: HU-41, prueba cerrada y lanzamiento (tarea de Toms en la Play Console, 2 semanas de calendario).
+Fuera de los puntos: la publicación en sí (subir el AAB, rellenar la Play Console y esperar la revisión de Google): la haces tú con la guía de HU-41; su duración depende de Google.
+
+## Decisiones de Toms (2026-12-15)
+- Cuenta personal antigua, creada y verificada: **no** hace falta la prueba cerrada de 12 testers y 14 días.
+- `applicationId` `com.applications.toms.misdocsseguros` definitivo; política en GitHub Pages; versión de depuración sin `FLAG_SECURE`; publicar en todos los países.
+- El icono lo aporta Toms (imagen en `docs/design/`); se redibuja en vectores para el icono adaptable.
 
 ## Alcance extra durante el sprint
 (Se anota aquí en el momento, con puntos o «sin puntos» y el motivo.)
 
 ## Zona YELLOW prevista
-- HU-38: Gradle (buildType `release`, firma, R8) y posiblemente el manifiesto.
-- HU-37: recursos del manifiesto (`android:icon`).
+- HU-38: Gradle (buildTypes, firma, R8) y `ci.yml`.
+- HU-37: manifiesto (`android:icon`).
+- HU-39: workflow nuevo `pages.yml` y activar GitHub Pages.
 - Compilación local de Toms antes de fusionar cada historia; HU-38 se prueba como AAB en un móvil.
 
 ## Retro del sprint 15 (acciones vigentes)

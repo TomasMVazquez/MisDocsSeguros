@@ -7,11 +7,11 @@
 ## EP-13 · Ficha y cumplimiento
 
 ### HU-37: Icono de la app (épica EP-13)
-Como usuario, quiero ver un icono propio de MisDocsSeguros en mi móvil y en la tienda, para reconocer la app.
+Como usuario, quiero ver un icono propio de MisDocsSeguros en mi móvil y en la tienda, para reconocer la app. Toms aportó el diseño (2026-12-15): cuadrado oscuro con un DNI, línea de escaneo cian, esquinas de enfoque y un candado.
 Criterios de aceptación (borrador):
 - Dado el móvil, cuando miro el lanzador, entonces veo el icono adaptable de la app (primer plano y fondo) y, en Android 13 o superior, su versión monocroma para iconos temáticos.
 - Dado que la app tiene su icono, cuando la subo a la Play Console, entonces hay una versión de 512 × 512 px.
-Estimación: 2 puntos (propuesta) · Diseño: necesita el diseño del icono (Toms o el Diseñador)
+Estimación: 2 puntos (propuesta) · Diseño: imagen de Toms, redibujada en vectores (mockup en el refinamiento)
 Dependencias: ninguna. DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos (¿quién diseña el icono?) [ ] diseño [x] datos
 
 ### HU-38: Compilación de lanzamiento firmada (épica EP-14)
@@ -43,12 +43,10 @@ Dependencias: HU-37, HU-38 (versión de depuración sin bloqueo de capturas). DO
 
 ## EP-14 · Pruebas y lanzamiento
 
-### HU-41: Prueba cerrada y lanzamiento (épica EP-14)
-Como equipo, queremos probar la app con testers reales y publicarla, para llegar a producción.
+### HU-41: Guía de publicación en la Play Console (épica EP-14)
+Como Toms, quiero una guía paso a paso con todo lo que hay que rellenar en la Play Console, para publicar la app sin olvidar ningún requisito.
 Criterios de aceptación (borrador):
-- Dado el AAB, cuando lo subo a prueba interna, entonces lo instalan y lo abren los primeros testers.
-- Dado una cuenta personal nueva, cuando lanzo la prueba cerrada, entonces hay **al menos 12 testers** con la prueba activa **14 días seguidos** antes de pedir producción (requisito de Google; a confirmar según el tipo de cuenta de Toms).
-- Dado los 14 días, cuando pido producción, entonces respondo el formulario de la Play Console y espero la revisión (habitualmente menos de 7 días).
-- Dado el visto bueno, cuando publico, entonces la app está disponible gratis en España y en los países que decidamos.
-Estimación: sin puntos de código (tarea de Toms en la Play Console, con 2 semanas de calendario) · Diseño: sin interfaz
-Dependencias: HU-37 a HU-40. DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos (¿testers?) [ ] diseño [x] datos
+- Dado `docs/store/guia-publicacion.md`, cuando la sigo, entonces cubre en orden: crear la app, activar Play App Signing, completar «Contenido de la app» (política de privacidad, anuncios, acceso, clasificación de contenido, público objetivo, seguridad de los datos), ficha en español e inglés, países (todos), precio (gratis), subir el AAB a prueba interna, probar, subir a producción y enviar a revisión.
+- Dado cada pantalla de la Play Console, cuando la guía pide un dato, entonces ya está escrito en `docs/store/` (textos, respuestas de seguridad de datos, clasificación) para copiar y pegar.
+Estimación: 1 punto (la escribe el equipo; Toms ejecuta la publicación, que no cuenta en puntos) · Diseño: sin interfaz
+Dependencias: HU-37 a HU-40. Nota: Toms tiene una cuenta personal antigua, así que **no** necesita la prueba cerrada de 12 testers y 14 días. DOR: [x] redactada [ ] criterios (borrador) [ ] estimada [ ] sin bloqueos [ ] diseño [x] datos
