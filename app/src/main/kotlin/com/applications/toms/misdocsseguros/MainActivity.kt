@@ -146,6 +146,11 @@ class MainActivity : FragmentActivity() {
         if (locked) authenticate()
     }
 
+    override fun onResume() {
+        super.onResume()
+        lockViewModel.appLock.onResumed()
+    }
+
     override fun onStop() {
         super.onStop()
         // A rotation stops the activity too; it is not a trip to the background.

@@ -28,6 +28,7 @@ Fuera de los puntos: la publicación en sí (subir el AAB, rellenar la Play Cons
 
 ## Alcance extra durante el sprint
 (Se anota aquí en el momento, con puntos o «sin puntos» y el motivo.)
+- 2026-12-15 · DEF-20: volver de la cámara pedía el desbloqueo (petición del permiso sin avisar a `AppLock`). Sin puntos: defecto de HU-23, ver `docs/pruebas/DEF-20.md`.
 
 ## Zona YELLOW prevista
 - HU-38: Gradle (buildTypes, firma, R8) y `ci.yml`.
