@@ -1,6 +1,6 @@
 # Feature Spec: HU-40 · Ficha de la tienda
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-15)
 - **Branch**: `HU-40-ficha-tienda` (sale de `sprint/16` tras HU-37 y HU-38, PR hacia `sprint/16`)
 - **Feature Footprint**: `DOCS` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `docs/store/`

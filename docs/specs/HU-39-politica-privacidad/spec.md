@@ -1,6 +1,6 @@
 # Feature Spec: HU-39 · Política de privacidad y seguridad de los datos
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms) · **YELLOW**: CI (`pages.yml`) y ajuste de GitHub Pages
+- **Status**: `APPROVED` (Toms, 2026-12-15) · **YELLOW**: CI (`pages.yml`) y ajuste de GitHub Pages
 - **Branch**: `HU-39-politica-privacidad` (sale de `sprint/16`, PR hacia `sprint/16`)
 - **Feature Footprint**: `UI_ONLY` + sitio estático · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:feature:library:presentation` (Ajustes), `:core:ui` (textos), `site/`, `.github/workflows/`

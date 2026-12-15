@@ -1,6 +1,6 @@
 # Sprint 16 · 2026-12-15
 
-- Estado: EN PLANIFICACIÓN. Specs y mockups de HU-37 a HU-40 pendientes de aprobación de Toms; HU-41 es una guía.
+- Estado: EN CURSO. Specs y mockups aprobados por Toms (2026-12-15), 12 puntos; HU-39 y HU-40 esperan sus datos (correo, titular, categoría, lema).
 - Objetivo: dejar la app lista para subir a la Play Console (INI-6) y cerrar el MVP.
 - Capacidad: 4 h por semana · Compromiso propuesto: **12 puntos** (HU-37 2, HU-38 3, HU-39 2, HU-40 3, HU-41 1, chore README 1).
 - Velocidad de referencia: sprints 1 a 15 = 3, 8, 4, 6, 9, 7, 9, 6, 7, 5, 3, 6, 8, 8 y 13 puntos.
@@ -11,12 +11,12 @@
 | Orden | Trabajo | Puntos | Rama | Paralelo | Estado |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Revisar el framework Android (v1.3.7) | Tarea | `chore-revisar-framework-10` | Primero, sola | Hecha (sin cambios que adoptar: v1.3.7) |
-| 2 | HU-37 · Icono de la app (adaptable, monocromo y 512 px) | 2 | `HU-37-icono-app` | En paralelo | Spec en borrador |
-| 2 | HU-38 · Compilación de lanzamiento firmada y `debug` sin `FLAG_SECURE` | 3 | `HU-38-build-lanzamiento` | En paralelo | Spec en borrador |
-| 2 | HU-39 · Política de privacidad (GitHub Pages) y seguridad de los datos | 2 | `HU-39-politica-privacidad` | En paralelo | Spec en borrador |
-| 3 | HU-40 · Ficha de la tienda en español e inglés | 3 | `HU-40-ficha-tienda` | Tras HU-37 y HU-38 | Spec en borrador |
+| 2 | HU-37 · Icono de la app (adaptable, monocromo y 512 px) | 2 | `HU-37-icono-app` | En paralelo | Aprobada |
+| 2 | HU-38 · Compilación de lanzamiento firmada y `debug` sin `FLAG_SECURE` | 3 | `HU-38-build-lanzamiento` | En paralelo | Aprobada |
+| 2 | HU-39 · Política de privacidad (GitHub Pages) y seguridad de los datos | 2 | `HU-39-politica-privacidad` | En paralelo | Aprobada |
+| 3 | HU-40 · Ficha de la tienda en español e inglés | 3 | `HU-40-ficha-tienda` | Tras HU-37 y HU-38 | Aprobada |
 | 4 | HU-41 · Guía de publicación en la Play Console | 1 | `HU-41-guia-publicacion` | Al final | Borrador |
-| 4 | Chore · README y ADR al día con el MVP (ADR-0009 escáner propio) | 1 | `chore-readme-y-adr` | En paralelo; el cierre del README espera a HU-38 y HU-39 | Spec en borrador |
+| 4 | Chore · README y ADR al día con el MVP (ADR-0009 escáner propio) | 1 | `chore-readme-y-adr` | En paralelo; el cierre del README espera a HU-38 y HU-39 | Aprobada |
 | | **Total** | **12** | | | |
 
 Fuera de los puntos: la publicación en sí (subir el AAB, rellenar la Play Console y esperar la revisión de Google): la haces tú con la guía de HU-41; su duración depende de Google.

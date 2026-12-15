@@ -1,6 +1,6 @@
 # Feature Spec: HU-37 · Icono de la app
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-15)
 - **Branch**: `HU-37-icono-app` (sale de `sprint/16`, PR hacia `sprint/16`)
 - **Feature Footprint**: `UI_ONLY` · **Data Archetype**: `LOCAL_ONLY`
 - **Target Modules**: `:app` (recursos y manifiesto)

@@ -1,6 +1,6 @@
 # Chore Spec: README y ADR al día con el MVP
 
-- **Status**: `DRAFT` (pendiente de aprobación de Toms)
+- **Status**: `APPROVED` (Toms, 2026-12-15)
 - **Branch**: `chore-readme-y-adr` (sale de `sprint/16`, PR hacia `sprint/16`)
 - **Footprint**: `DOCS` · **Last Updated**: `2026-12-15`
 
